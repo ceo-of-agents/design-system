@@ -10,8 +10,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Atoms aligned to the v1 spec: Button gains `quiet` (was `secondary`), `destructive` and `option` variants and uses the shared spinner in place of the icon; IconButton gains `primary` and `overlay` (the `quiet` variant is gone); TextInput gains `code` and loses the search clear button; Textarea gains a composer variant; Select gains a settings width and a 12 px chevron in the quiet variant; Checkbox mixed uses the `indeterminate` property only; Badge and Counter are hidden from assistive technology and the violet counter pops on change; Dot is live work only; Chip drops the info tone and gains compact and openable forms; Avatar reads look, avatar and status tokens (person, chief of staff, department looks, custom colour, icon); StatusMark follows the status and health marks; Spinner is 12 or 16 and an image with a name; ProgressBar has no indeterminate form and can drain; Divider is a native `hr` or a day divider; Tooltip links to its trigger only when it adds a shortcut and stays open under the pointer.
 
+### Fixed
+
+- Button: disabled uses the disabled tokens for every variant (ghost keeps no fill), never opacity; the dead descendant selector is gone.
+- IconButton: `aria-pressed` styles only the ghost variant; primary and overlay keep their look.
+- StatusMark: the health "fine" story and tests use the label "hq OK".
+- OrgTile: the 40 px tile uses `radius.md` (12); avatars keep `radius.avatar.40` (8).
+
 ### Added
 
+- Spinner: `delay` prop (default 300 ms); hidden, with its space kept, until it elapses. Button loading shows its spinner at once.
+- StatusMark fades in on mount and on a change of tone (opacity only, `motion.duration.fast`, `motion.easing.appear`; none under reduced motion).
+- Link renders an anchor only for `https:`, `mailto:`, relative and `#` hrefs; other schemes render plain text with a development-only warning. `https:` links to another origin get `rel="noopener noreferrer"`.
+- Badge and Counter: documented as silent (the parent control's name carries the count) with an example story.
 - Package scaffold: TypeScript strict, tsup build, ESLint 9, Vitest.
 - W3C design tokens (`tokens/primitive.json`, `tokens/semantic.json`) with light and dark values, built with Style Dictionary 4 to `tokens.css` and a typed `tokens` object.
 - Albert Sans and JetBrains Mono as woff2 with `fonts.css` (SIL OFL 1.1).

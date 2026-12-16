@@ -1,16 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readSrc, rule } from './css-helpers';
 
-const buttonCss = readFileSync(join(__dirname, '../src/components/Button/Button.css'), 'utf8');
+const buttonCss = readSrc('components/Button/Button.css');
 const tokensCss = readFileSync(join(__dirname, '../dist/tokens.css'), 'utf8');
-
-/** The declarations of the rule whose selector is exactly `selector`. */
-function rule(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm').exec(css);
-  if (!match) throw new Error(`no rule for ${selector}`);
-  return match[1] ?? '';
-}
 
 /**
  * jsdom does not resolve custom properties through the cascade, so these tests read the stylesheet itself:

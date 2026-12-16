@@ -54,8 +54,9 @@
   outline-offset: var(--focus-offset);
 }
 
-/* Toggled: a soft shape behind the icon, never a filled twin of the icon. */
-.ds-icon-button[aria-pressed="true"] {
+/* Toggled is a ghost-only state: a soft shape behind the icon, never a filled twin of the icon. Primary and
+   overlay keep their own look when aria-pressed is set. */
+.ds-icon-button--ghost[aria-pressed="true"] {
   --_bg: var(--color-bg-selected);
   --_bg-hover: var(--color-bg-soft-hover);
   --_bg-pressed: var(--color-bg-soft-pressed);

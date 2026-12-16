@@ -55,7 +55,13 @@ function Grid() {
   return (
     <StateGrid
       states={states}
-      rows={variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s) })))}
+      rows={variants.flatMap((variant) =>
+        sizes.map((size) => ({
+          label: `${variant} ${size}`,
+          // Toggled is a ghost-only state: the other variants leave those cells empty.
+          render: (s: State) => (s.startsWith('toggled') && variant !== 'ghost' ? '' : cell(variant, size, s)),
+        })),
+      )}
     />
   );
 }

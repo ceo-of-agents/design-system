@@ -76,4 +76,26 @@ describe('IconButton', () => {
     );
     await expectNoA11yViolations(container);
   });
+
+  it('passes aria-pressed to every variant (only ghost styles it)', () => {
+    render(
+      <>
+        <IconButton label="Ghost" toggled>
+          {icon}
+        </IconButton>
+        <IconButton label="Send" variant="primary" toggled>
+          {icon}
+        </IconButton>
+        <IconButton label="Zoom" variant="overlay" toggled>
+          {icon}
+        </IconButton>
+      </>,
+    );
+    for (const name of ['Ghost', 'Send', 'Zoom']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+    }
+    expect(screen.getByRole('button', { name: 'Ghost' })).toHaveClass('ds-icon-button--ghost');
+    expect(screen.getByRole('button', { name: 'Send' })).not.toHaveClass('ds-icon-button--ghost');
+    expect(screen.getByRole('button', { name: 'Zoom' })).not.toHaveClass('ds-icon-button--ghost');
+  });
 });

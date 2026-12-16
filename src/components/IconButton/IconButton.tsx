@@ -14,7 +14,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   variant?: IconButtonVariant;
   /** 24 px (`xs`), 28 px (`sm`) or 36 px (`md`, default). */
   size?: IconButtonSize;
-  /** Makes the button a toggle and sets `aria-pressed`. On is a soft shape behind the icon, never a filled twin of the icon. */
+  /** Makes the button a toggle and sets `aria-pressed`. Only `ghost` styles it; `primary` and `overlay` keep their look. On is a soft shape behind the icon, never a filled twin of the icon. */
   toggled?: boolean;
 }
 

@@ -1,0 +1,75 @@
+.ds-icon-button {
+  --_bg: var(--color-action-ghost-bg);
+  --_bg-hover: var(--color-action-ghost-bg-hover);
+  --_bg-pressed: var(--color-action-ghost-bg-pressed);
+  --_fg: var(--color-action-ghost-fg);
+  --_fg-hover: var(--color-action-ghost-fg-hover);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: var(--_bg);
+  color: var(--_fg);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
+              color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-icon-button--primary {
+  --_bg: var(--color-action-primary-bg);
+  --_bg-hover: var(--color-action-primary-bg-hover);
+  --_bg-pressed: var(--color-action-primary-bg-pressed);
+  --_fg: var(--color-action-primary-fg);
+  --_fg-hover: var(--color-action-primary-fg);
+}
+.ds-icon-button--overlay {
+  --_bg: var(--color-bg-overlay);
+  --_bg-hover: var(--color-bg-soft-hover);
+  --_bg-pressed: var(--color-bg-soft-pressed);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  box-shadow: var(--shadow-sm);
+}
+.ds-icon-button--sm { width: var(--size-control-sm); height: var(--size-control-sm); }
+.ds-icon-button--xs { width: var(--size-hit-min); height: var(--size-hit-min); }
+/* The icon stays 16, and 12 inside the 24 px hit area. */
+.ds-icon-button--xs > svg { width: var(--size-icon-12); height: var(--size-icon-12); }
+
+.ds-icon-button:hover:not(:disabled),
+.ds-icon-button.is-hover {
+  background: var(--_bg-hover);
+  color: var(--_fg-hover);
+}
+.ds-icon-button:active:not(:disabled),
+.ds-icon-button.is-pressed {
+  background: var(--_bg-pressed);
+  color: var(--_fg-hover);
+  transition-duration: var(--motion-duration-press);
+}
+.ds-icon-button.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Toggled is a ghost-only state: a soft shape behind the icon, never a filled twin of the icon. Primary and
+   overlay keep their own look when aria-pressed is set. */
+.ds-icon-button--ghost[aria-pressed="true"] {
+  --_bg: var(--color-bg-selected);
+  --_bg-hover: var(--color-bg-soft-hover);
+  --_bg-pressed: var(--color-bg-soft-pressed);
+  --_fg: var(--color-text-primary);
+  --_fg-hover: var(--color-text-primary);
+}
+
+.ds-icon-button:disabled {
+  --_bg: var(--color-action-ghost-bg);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-icon-button--primary:disabled {
+  --_bg: var(--color-action-disabled-bg);
+  color: var(--color-action-disabled-fg);
+}

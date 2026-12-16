@@ -1,0 +1,79 @@
+.ds-avatar {
+  --_s: var(--size-avatar-24);
+  --_radius: var(--radius-capsule);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_s);
+  height: var(--_s);
+  border: var(--border-width-hairline) solid var(--color-avatar-border);
+  border-radius: var(--_radius);
+  background: var(--color-avatar-person-bg);
+  color: var(--color-avatar-person-fg);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  user-select: none;
+}
+.ds-avatar__face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+/* The department icon is 40 px in the 96 px tile; the 20 px grid scales, stroke included. */
+.ds-avatar__icon--40 { width: var(--size-avatar-40); height: var(--size-avatar-40); }
+
+/* Sizes: initials in caption up to 28, ui-strong at 40, title-l at 96. */
+.ds-avatar--20 { --_s: var(--size-avatar-20); }
+.ds-avatar--28 { --_s: var(--size-avatar-28); }
+.ds-avatar--40 { --_s: var(--size-avatar-40); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-avatar--96 { --_s: var(--size-avatar-96); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
+
+/* People are circles, each with the avatar border: the CEO soft neutral, the chief of staff ink. Never violet or teal. */
+.ds-avatar--cos { background: var(--color-avatar-cos-bg); color: var(--color-avatar-cos-fg); }
+
+/* Departments and org tiles are rounded squares, the radius following the size. */
+.ds-avatar--department,
+.ds-avatar--org { --_radius: var(--radius-avatar-24); }
+.ds-avatar--department.ds-avatar--20,
+.ds-avatar--org.ds-avatar--20 { --_radius: var(--radius-avatar-20); }
+.ds-avatar--department.ds-avatar--28,
+.ds-avatar--org.ds-avatar--28 { --_radius: var(--radius-avatar-28); }
+.ds-avatar--department.ds-avatar--40,
+.ds-avatar--org.ds-avatar--40 { --_radius: var(--radius-avatar-40); }
+.ds-avatar--department.ds-avatar--96,
+.ds-avatar--org.ds-avatar--96 { --_radius: var(--radius-avatar-96); }
+
+/* A department wears its look. Every avatar carries the 1 px avatar border (set on `.ds-avatar`). Identity, not meaning. */
+.ds-avatar--department {
+  background: var(--color-look-neutral-bg);
+  color: var(--color-look-neutral-glyph);
+}
+.ds-avatar--look-neutral { background: var(--color-look-neutral-bg); color: var(--color-look-neutral-glyph); }
+.ds-avatar--look-steel { background: var(--color-look-steel-bg); color: var(--color-look-steel-glyph); }
+.ds-avatar--look-silver { background: var(--color-look-silver-bg); color: var(--color-look-silver-glyph); }
+.ds-avatar--look-blue { background: var(--color-look-blue-bg); color: var(--color-look-blue-glyph); }
+.ds-avatar--look-navy { background: var(--color-look-navy-bg); color: var(--color-look-navy-glyph); }
+.ds-avatar--look-pink { background: var(--color-look-pink-bg); color: var(--color-look-pink-glyph); }
+.ds-avatar--look-fuchsia { background: var(--color-look-fuchsia-bg); color: var(--color-look-fuchsia-glyph); }
+.ds-avatar--look-plum { background: var(--color-look-plum-bg); color: var(--color-look-plum-glyph); }
+.ds-avatar--look-lime { background: var(--color-look-lime-bg); color: var(--color-look-lime-glyph); }
+.ds-avatar--look-moss { background: var(--color-look-moss-bg); color: var(--color-look-moss-glyph); }
+
+/* An organisation tile: raised, with the edge hairline, initials in ui-strong. */
+.ds-avatar--org {
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+}
+.ds-avatar--org.ds-avatar--20,
+.ds-avatar--org.ds-avatar--24,
+.ds-avatar--org.ds-avatar--28 { font: var(--font-caption); letter-spacing: var(--tracking-caption); }
+.ds-avatar--org.ds-avatar--96 { font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }

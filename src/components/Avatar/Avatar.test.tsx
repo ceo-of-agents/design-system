@@ -1,0 +1,151 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Avatar, customGlyph } from './Avatar';
+import { OrgTile } from './OrgTile';
+import { lookNames } from '../../looks';
+import { expectNoA11yViolations } from '../_internal/axe';
+
+describe('Avatar', () => {
+  it('is an image named by the name, with initials', () => {
+    render(<Avatar name="Ada Park" />);
+    const avatar = screen.getByRole('img', { name: 'Ada Park' });
+    expect(avatar).toHaveTextContent('AP');
+    expect(avatar).toHaveClass('ds-avatar--person', 'ds-avatar--24');
+  });
+
+  it('the chief of staff is an ink circle kind, not a colour prop', () => {
+    render(<Avatar kind="cos" name="Sam Lee" />);
+    expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveClass('ds-avatar--cos');
+  });
+
+  it('a department wears a look class, one per look', () => {
+    for (const look of lookNames) {
+      const { unmount } = render(<Avatar kind="department" look={look} name={`Dept ${look}`} />);
+      expect(screen.getByRole('img', { name: `Dept ${look}` })).toHaveClass(`ds-avatar--look-${look}`);
+      unmount();
+    }
+  });
+
+  it('look applies to departments only', () => {
+    render(<Avatar kind="person" look="blue" name="Ada Park" />);
+    expect(screen.getByRole('img')).not.toHaveClass('ds-avatar--look-blue');
+  });
+
+  it('a custom colour is drawn as given with an ink or paper glyph chosen by contrast', () => {
+    expect(customGlyph('#F5D0A9')).toBe('ink');
+    expect(customGlyph('#1F4D3A')).toBe('paper');
+    const { rerender } = render(<Avatar kind="department" color="#F5D0A9" name="Sales" />);
+    const light = screen.getByRole('img', { name: 'Sales' });
+    expect(light).toHaveClass('ds-avatar--custom');
+    expect(light.style.background).toBe('rgb(245, 208, 169)');
+    expect(light.style.color).toBe('var(--color-look-custom-glyph-ink)');
+    rerender(<Avatar kind="department" color="#1F4D3A" name="Sales" />);
+    expect(screen.getByRole('img', { name: 'Sales' }).style.color).toBe('var(--color-look-custom-glyph-paper)');
+  });
+
+  it('ignores an invalid custom colour and falls back to the look', () => {
+    render(<Avatar kind="department" color="violet" look="plum" name="Sales" />);
+    const avatar = screen.getByRole('img', { name: 'Sales' });
+    expect(avatar).toHaveClass('ds-avatar--look-plum');
+    expect(avatar.getAttribute('style')).toBeNull();
+  });
+
+  it('draws the picture, and falls back to initials when it fails', () => {
+    const { container } = render(<Avatar name="Ada Park" src="/ada.png" />);
+    const image = container.querySelector('img')!;
+    expect(image).toHaveAttribute('src', '/ada.png');
+    expect(image).toHaveAttribute('alt', '');
+    fireEvent.error(image);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Ada Park' })).toHaveTextContent('AP');
+  });
+
+  it('a picture wins over an icon, and an icon wins over initials', () => {
+    const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" src="/s.png" />);
+    expect(container.querySelector('img')).not.toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    rerender(<Avatar kind="department" name="Support" icon="chat" />);
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('img', { name: 'Support' })).not.toHaveTextContent('SU');
+  });
+
+  it('icons are 12 px up to size 24 and 16 above', () => {
+    const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" size={24} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-icon--12');
+    rerender(<Avatar kind="department" name="Support" icon="chat" size={28} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-icon--16');
+  });
+
+  it('icons are 40 px at size 96', () => {
+    const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" size={96} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-avatar__icon--40');
+    for (const size of [20, 24, 28, 40] as const) {
+      rerender(<Avatar kind="department" name="Support" icon="chat" size={size} />);
+      expect(container.querySelector('svg')).not.toHaveClass('ds-avatar__icon--40');
+    }
+    rerender(<Avatar kind="department" name="Support" icon="chat" size={40} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-icon--16');
+  });
+
+  it('derived initials keep the case typed', () => {
+    const { rerender } = render(<Avatar name="ada park" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^ap$/);
+    rerender(<Avatar name="Ada de Vries" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^AV$/);
+    rerender(<Avatar name="ada" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^a$/);
+    rerender(<Avatar name="ada park" initials="Xy" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^Xy$/);
+  });
+
+  it('decorative hides it beside a visible name', () => {
+    const { container } = render(<Avatar name="Ada Park" decorative />);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('has no detectable accessibility violations', async () => {
+    const { container } = render(
+      <div>
+        <Avatar name="Ada Park" />
+        <Avatar kind="department" look="lime" name="Design" size={40} />
+        <Avatar kind="org" size={40} name="Studio" />
+      </div>,
+    );
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('OrgTile', () => {
+  it('is a button named by its label, with aria-current only when active', () => {
+    const { rerender } = render(<OrgTile name="Harbor Studio" label="Harbor Studio, 4 waiting on you" count={4} />);
+    const tile = screen.getByRole('button', { name: 'Harbor Studio, 4 waiting on you' });
+    expect(tile).not.toHaveAttribute('aria-current');
+    rerender(<OrgTile name="Harbor Studio" label="Harbor Studio, 4 waiting on you" count={4} active />);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button')).toHaveClass('ds-org-tile--active');
+  });
+
+  it('defaults its name to the org name and draws no badge at zero', () => {
+    const { container } = render(<OrgTile name="Harbor Studio" />);
+    expect(screen.getByRole('button', { name: 'Harbor Studio' })).toBeInTheDocument();
+    expect(container.querySelector('.ds-badge')).toBeNull();
+    expect(container.querySelector('.ds-dot')).toBeNull();
+  });
+
+  it('shows a ringed badge and a ringed live dot', () => {
+    const { container } = render(<OrgTile name="Harbor Studio" count={3} busy />);
+    expect(container.querySelector('.ds-badge--ring')).not.toBeNull();
+    expect(container.querySelector('.ds-dot--ring')).not.toBeNull();
+  });
+
+  it('the add tile has a plus and no initials', () => {
+    const { container } = render(<OrgTile name="Add organisation" add />);
+    expect(container.querySelector('.ds-org-tile__plus')).not.toBeNull();
+    expect(container.querySelector('.ds-avatar')).toBeNull();
+  });
+
+  it('has no detectable accessibility violations', async () => {
+    const { container } = render(<OrgTile name="Harbor Studio" label="Harbor Studio, 2 waiting on you" count={2} busy active />);
+    await expectNoA11yViolations(container);
+  });
+});

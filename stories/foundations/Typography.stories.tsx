@@ -3,7 +3,6 @@ import { tokens } from '../../src/tokens';
 import { Page } from './helpers';
 
 const roles = [
-  ['display', 'Showcase hero only'],
   ['title-l', 'Screen titles'],
   ['title', 'Card and dialog titles'],
   ['body', 'Messages and composer'],
@@ -39,6 +38,6 @@ function Typography() {
   );
 }
 
-const meta: Meta<typeof Typography> = { title: 'Foundations/Typography', component: Typography };
+const meta: Meta<typeof Typography> = { title: 'Foundations/Typography', component: Typography, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Roles: StoryObj<typeof Typography> = {};

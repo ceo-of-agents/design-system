@@ -1,0 +1,61 @@
+.ds-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.ds-tooltip {
+  --_gap: var(--space-8);
+  --_dx: 0;
+  --_dy: 0;
+  position: absolute;
+  z-index: var(--z-tooltip);
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-8);
+  width: max-content;
+  max-width: var(--size-tooltip-max);
+  padding: var(--space-4) var(--space-8);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  /* It stays open while the pointer is over it; the bridge below covers the gap to the trigger. */
+}
+.ds-tooltip[hidden] { display: none; }
+.ds-tooltip--top { bottom: calc(100% + var(--_gap)); left: 50%; transform: translateX(-50%); }
+.ds-tooltip--bottom { top: calc(100% + var(--_gap)); left: 50%; transform: translateX(-50%); }
+.ds-tooltip--left { right: calc(100% + var(--_gap)); top: 50%; transform: translateY(-50%); }
+.ds-tooltip--right { left: calc(100% + var(--_gap)); top: 50%; transform: translateY(-50%); }
+
+.ds-tooltip::before { content: ""; position: absolute; }
+.ds-tooltip--top::before { left: 0; right: 0; top: 100%; height: var(--_gap); }
+.ds-tooltip--bottom::before { left: 0; right: 0; bottom: 100%; height: var(--_gap); }
+.ds-tooltip--left::before { top: 0; bottom: 0; left: 100%; width: var(--_gap); }
+.ds-tooltip--right::before { top: 0; bottom: 0; right: 100%; width: var(--_gap); }
+
+/* Show: fade and move a few pixels toward the trigger. Hide: a quicker fade with the exit curve. */
+.ds-tooltip.is-open {
+  animation: ds-tooltip-in var(--motion-duration-fast) var(--motion-easing-appear);
+}
+.ds-tooltip--top { --_dy: var(--motion-distance-sm); }
+.ds-tooltip--bottom { --_dy: calc(var(--motion-distance-sm) * -1); }
+.ds-tooltip--left { --_dx: var(--motion-distance-sm); }
+.ds-tooltip--right { --_dx: calc(var(--motion-distance-sm) * -1); }
+.ds-tooltip.is-leaving {
+  opacity: var(--opacity-hidden);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+}
+@keyframes ds-tooltip-in {
+  from { opacity: var(--opacity-hidden); translate: var(--_dx) var(--_dy); }
+  to { opacity: var(--opacity-visible); translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tooltip.is-open { animation: ds-tooltip-fade var(--motion-duration-frame) linear; }
+  .ds-tooltip.is-leaving { transition-duration: var(--motion-duration-frame); }
+}
+@keyframes ds-tooltip-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}

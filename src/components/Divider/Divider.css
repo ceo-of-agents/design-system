@@ -1,0 +1,27 @@
+.ds-divider {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--border-width-hairline);
+  margin: 0;
+  border: 0;
+  background: var(--color-border-separator);
+}
+
+/* Day or session divider: rule, label, rule. */
+.ds-divider--day {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  height: auto;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-divider__rule {
+  flex: 1;
+  height: var(--border-width-hairline);
+  background: var(--color-border-separator);
+}
+.ds-divider__label { flex: none; }

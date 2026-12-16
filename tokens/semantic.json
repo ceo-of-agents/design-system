@@ -76,6 +76,10 @@
       },
       "transparent": {
         "$value": "{color.transparent}"
+      },
+      "selected": {
+        "$value": "{color.bg.soft}",
+        "$description": "Selected state: option rows and underline tabs."
       }
     },
     "border": {
@@ -123,6 +127,10 @@
             "dark": "{color.neutral.725}"
           }
         }
+      },
+      "selected": {
+        "$value": "{color.action.primary.bg}",
+        "$description": "2 px ink ring on option rows, ink underline on underline tabs."
       }
     },
     "text": {
@@ -385,6 +393,9 @@
         },
         "border": {
           "$value": "{color.status.danger.fg}"
+        },
+        "icon": {
+          "$value": "{color.status.danger.fg}"
         }
       },
       "warning": {
@@ -403,6 +414,12 @@
               "dark": "{color.amber.900}"
             }
           }
+        },
+        "border": {
+          "$value": "{color.status.warning.fg}"
+        },
+        "icon": {
+          "$value": "{color.status.warning.fg}"
         }
       },
       "success": {
@@ -421,6 +438,12 @@
               "dark": "{color.green.900}"
             }
           }
+        },
+        "border": {
+          "$value": "{color.status.success.fg}"
+        },
+        "icon": {
+          "$value": "{color.status.success.fg}"
         }
       },
       "info": {
@@ -429,6 +452,12 @@
         },
         "bg": {
           "$value": "{color.bg.soft}"
+        },
+        "border": {
+          "$value": "{color.border.edge}"
+        },
+        "icon": {
+          "$value": "{color.text.secondary}"
         }
       },
       "neutral": {
@@ -437,6 +466,12 @@
         },
         "bg": {
           "$value": "{color.bg.soft}"
+        },
+        "border": {
+          "$value": "{color.border.edge}"
+        },
+        "icon": {
+          "$value": "{color.text.secondary}"
         }
       }
     },
@@ -493,6 +528,223 @@
         },
         "$description": "Light theme: the ink tile the flat mark sits on. Dark theme: none, the mark sits on the background."
       }
+    },
+    "avatar": {
+      "border": {
+        "$value": "{color.border.edge}",
+        "$description": "Hairline around every avatar. Violet and teal are never avatar fills (violet means you are needed, teal means live work)."
+      },
+      "person": {
+        "bg": {
+          "$value": "{color.bg.soft}",
+          "$description": "The CEO's circle when no picture. Violet and teal are never avatar fills (violet means you are needed, teal means live work)."
+        },
+        "fg": {
+          "$value": "{color.text.primary}"
+        }
+      },
+      "cos": {
+        "bg": {
+          "$value": "{color.action.primary.bg}",
+          "$description": "The chief of staff's circle when no picture. Violet and teal are never avatar fills (violet means you are needed, teal means live work)."
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      }
+    },
+    "look": {
+      "neutral": {
+        "bg": {
+          "$value": "{color.look.neutral.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.neutral.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.neutral.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.neutral.glyph-dark}"
+            }
+          }
+        }
+      },
+      "steel": {
+        "bg": {
+          "$value": "{color.look.steel.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.steel.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.steel.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.steel.glyph-dark}"
+            }
+          }
+        }
+      },
+      "silver": {
+        "bg": {
+          "$value": "{color.look.silver.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.silver.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.silver.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.silver.glyph-dark}"
+            }
+          }
+        }
+      },
+      "blue": {
+        "bg": {
+          "$value": "{color.look.blue.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.blue.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.blue.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.blue.glyph-dark}"
+            }
+          }
+        }
+      },
+      "navy": {
+        "bg": {
+          "$value": "{color.look.navy.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.navy.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.navy.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.navy.glyph-dark}"
+            }
+          }
+        }
+      },
+      "pink": {
+        "bg": {
+          "$value": "{color.look.pink.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.pink.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.pink.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.pink.glyph-dark}"
+            }
+          }
+        }
+      },
+      "fuchsia": {
+        "bg": {
+          "$value": "{color.look.fuchsia.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.fuchsia.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.fuchsia.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.fuchsia.glyph-dark}"
+            }
+          }
+        }
+      },
+      "plum": {
+        "bg": {
+          "$value": "{color.look.plum.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.plum.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.plum.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.plum.glyph-dark}"
+            }
+          }
+        }
+      },
+      "lime": {
+        "bg": {
+          "$value": "{color.look.lime.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.lime.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.lime.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.lime.glyph-dark}"
+            }
+          }
+        }
+      },
+      "moss": {
+        "bg": {
+          "$value": "{color.look.moss.bg-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.moss.bg-dark}"
+            }
+          }
+        },
+        "glyph": {
+          "$value": "{color.look.moss.glyph-light}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.look.moss.glyph-dark}"
+            }
+          }
+        }
+      },
+      "$description": "Identity, not meaning: only the fill and glyph of a department avatar tile, always with color.avatar.border. Never text, borders, dots, backgrounds or charts. A custom hex chosen by the user is drawn as stored, glyph color.look.custom.glyph-ink or glyph-paper by higher contrast (ink wins ties).",
+      "custom": {
+        "glyph-ink": {
+          "$value": "{color.neutral.925}",
+          "$description": "Glyph on a custom hex tile: whichever has the higher WCAG contrast; ink wins ties."
+        },
+        "glyph-paper": {
+          "$value": "{color.neutral.0}",
+          "$description": "Glyph on a custom hex tile: whichever has the higher WCAG contrast; ink wins ties."
+        }
+      }
     }
   },
   "font": {
@@ -523,16 +775,6 @@
   "type": {
     "$type": "typography",
     "$description": "Roles. Emitted as --font-<role> (font shorthand) and --tracking-<role>.",
-    "display": {
-      "$value": {
-        "fontFamily": "{font.family.sans}",
-        "fontSize": "{font.size.44}",
-        "lineHeight": "{font.line.48}",
-        "fontWeight": "{font.weight.strong}",
-        "letterSpacing": "{font.tracking.neg-0025}"
-      },
-      "$description": "Showcase hero only."
-    },
     "title-l": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -541,7 +783,7 @@
         "fontWeight": "{font.weight.strong}",
         "letterSpacing": "{font.tracking.neg-002}"
       },
-      "$description": "Screen titles, focus view dialog titles, showcase section titles."
+      "$description": "Screen titles, focus view dialog titles, section titles."
     },
     "title": {
       "$value": {
@@ -659,7 +901,17 @@
       "$value": "{dimension.96}"
     },
     "$type": "dimension",
-    "$description": "4 px base. Be generous."
+    "$description": "4 px base. Be generous.",
+    "gutter": {
+      "default": {
+        "$value": "{dimension.40}",
+        "$description": "Region padding."
+      },
+      "compact": {
+        "$value": "{dimension.24}",
+        "$description": "Region padding when the region is compact."
+      }
+    }
   },
   "size": {
     "$type": "dimension",
@@ -690,6 +942,10 @@
     "chat": {
       "max": {
         "$value": "{dimension.760}"
+      },
+      "min": {
+        "$value": "{dimension.560}",
+        "$description": "Minimum width of the chat column."
       }
     },
     "panel": {
@@ -836,6 +1092,10 @@
     "tab": {
       "max": {
         "$value": "{dimension.200}"
+      },
+      "min": {
+        "$value": "{dimension.120}",
+        "$description": "Minimum width of a tab."
       }
     },
     "message": {
@@ -847,37 +1107,6 @@
     "composer": {
       "min": {
         "$value": "{dimension.44}"
-      }
-    },
-    "page": {
-      "contents": {
-        "$value": "{dimension.240}",
-        "$description": "Showcase page contents column."
-      },
-      "content": {
-        "$value": "{dimension.880}",
-        "$description": "Showcase page content column."
-      },
-      "frame": {
-        "$value": "{dimension.360}",
-        "$description": "Showcase specimen frame, minimum width before frames stack."
-      },
-      "wide": {
-        "$value": "{dimension.1200}"
-      },
-      "swatch": {
-        "$value": "{dimension.40}"
-      },
-      "curve": {
-        "$value": "{dimension.120}"
-      },
-      "measure": {
-        "$value": "{dimension.640}",
-        "$description": "Showcase line length for prose."
-      },
-      "swatch-col": {
-        "$value": "{dimension.72}",
-        "$description": "Showcase primitive swatch column."
       }
     },
     "output": {
@@ -907,6 +1136,30 @@
         "$value": "{dimension.16}",
         "$description": "Clear space at 64 px: at least 0.21 x 64 = 13.4, up to the grid."
       }
+    },
+    "breakpoint": {
+      "centre-compact": {
+        "$value": "{dimension.720}",
+        "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
+      },
+      "composer-compact": {
+        "$value": "{dimension.600}",
+        "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
+      },
+      "settings-compact": {
+        "$value": "{dimension.760}",
+        "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
+      }
+    },
+    "select": {
+      "setting": {
+        "$value": "{dimension.220}",
+        "$description": "Select width in a settings row."
+      }
+    },
+    "measure": {
+      "$value": "{dimension.640}",
+      "$description": "Longest prose line, for example focus view paragraphs."
     }
   },
   "radius": {
@@ -938,6 +1191,24 @@
     "capsule": {
       "$value": "{dimension.999}",
       "$description": "Buttons, chips, badges, tabs, switch."
+    },
+    "avatar": {
+      "20": {
+        "$value": "{dimension.4}"
+      },
+      "24": {
+        "$value": "{dimension.4}"
+      },
+      "28": {
+        "$value": "{dimension.8}"
+      },
+      "40": {
+        "$value": "{dimension.8}"
+      },
+      "96": {
+        "$value": "{dimension.22}"
+      },
+      "$description": "Department avatar squares by size. Person circles use radius.capsule."
     }
   },
   "border": {

@@ -4,8 +4,32 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- Tokens v1 replace the first seed: no existing colour changed; `type.display` and `size.page.*` are removed (brand page only). The primitives documentation block no longer repeats semantic look tokens.
+
+- Atoms aligned to the v1 spec: Button gains `quiet` (was `secondary`), `destructive` and `option` variants and uses the shared spinner in place of the icon; IconButton gains `primary` and `overlay` (the `quiet` variant is gone); TextInput gains `code` and loses the search clear button; Textarea gains a composer variant; Select gains a settings width and a 12 px chevron in the quiet variant; Checkbox mixed uses the `indeterminate` property only; Badge and Counter are hidden from assistive technology and the violet counter pops on change; Dot is live work only; Chip drops the info tone and gains compact and openable forms; Avatar reads look, avatar and status tokens (person, chief of staff, department looks, custom colour, icon); StatusMark follows the status and health marks; Spinner is 12 or 16 and an image with a name; ProgressBar has no indeterminate form and can drain; Divider is a native `hr` or a day divider; Tooltip links to its trigger only when it adds a shortcut and stays open under the pointer.
+
+### Fixed
+
+- Link: the development-only warning no longer reads `process` unguarded, so it works in a browser or Electron renderer bundle where `process` is undefined.
+- Button: the small size gaps by `space.4`, and a leading icon or spinner trims the left padding (`space.12`, `space.8` at the small size).
+- Chip: a selected filter chip keeps its selected fill on hover and press.
+- Avatar: every avatar carries the 1 px `color.avatar.border` (people circles too); the department icon is 40 px at size 96; initials derived from the name keep the case as typed.
+- Storybook: state grids size to their content (the Button option row has its own grid), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
+- Button: disabled uses the disabled tokens for every variant (ghost keeps no fill), never opacity; the dead descendant selector is gone.
+- IconButton: `aria-pressed` styles only the ghost variant; primary and overlay keep their look.
+- StatusMark: the health "fine" story and tests use the label "hq OK".
+- OrgTile: the 40 px tile uses `radius.md` (12); avatars keep `radius.avatar.40` (8).
+
 ### Added
 
+- Storybook identity: a manager theme (light, ink selection, Albert Sans, token colours), a logo tile for the sidebar, sentence-case section headers, light as the default theme, and no empty Controls panel on foundation pages.
+- Storybook Overview page as the first entry, and a generated Docs page for every component (`autodocs`), with a description on every main prop.
+- Spinner: `delay` prop (default 300 ms); hidden, with its space kept, until it elapses. Button loading shows its spinner at once.
+- StatusMark fades in on mount and on a change of tone (opacity only, `motion.duration.fast`, `motion.easing.appear`; none under reduced motion).
+- Link renders an anchor only for `https:`, `mailto:`, relative and `#` hrefs; other schemes render plain text with a development-only warning. `https:` links to another origin get `rel="noopener noreferrer"`.
+- Badge and Counter: documented as silent (the parent control's name carries the count) with an example story.
 - Package scaffold: TypeScript strict, tsup build, ESLint 9, Vitest.
 - W3C design tokens (`tokens/primitive.json`, `tokens/semantic.json`) with light and dark values, built with Style Dictionary 4 to `tokens.css` and a typed `tokens` object.
 - Albert Sans and JetBrains Mono as woff2 with `fonts.css` (SIL OFL 1.1).
@@ -13,4 +37,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Coherence lint (Stylelint) that rejects raw colours, sizes and durations.
 - Contrast tests (WCAG 2.x) for the required pairs in both themes.
 - Storybook 8 with a Light / Dark / System toolbar and foundation stories: colours, typography, spacing, radii, elevation, motion, icons, contrast.
+- Action and form-control atoms: Button, IconButton, Link, TextInput (with search), Textarea, Select (with quiet variant), Checkbox, Radio and RadioGroup, Switch. Each has a state grid and a light and dark story, and tests for roles, keyboard, states and axe.
+- Display atoms: Icon, Badge, Counter, Dot, Chip, FileChip, FilterChip, Avatar, StatusMark, Spinner, Skeleton, ProgressBar, Divider, Tooltip, ShortcutHint. Each has a state grid, a playground, a light and dark story, and tests for roles, keyboard and axe.
+- Tokens v1: look tokens (ten department looks, bg and glyph per theme), avatar tokens, status border and icon tokens, selection tokens, layout and breakpoint tokens, avatar radius, select width and measure tokens. Required contrast pairs now cover looks, status icons and avatars.
+- `LinkButton`, `OrgTile`, `SkeletonGroup`; exported `lookNames` and `disabledPairs`.
 - CI workflow; a disabled GitHub Pages workflow for Storybook.

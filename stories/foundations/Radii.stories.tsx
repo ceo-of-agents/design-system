@@ -19,6 +19,6 @@ function Radii() {
   );
 }
 
-const meta: Meta<typeof Radii> = { title: 'Foundations/Radii', component: Radii };
+const meta: Meta<typeof Radii> = { title: 'Foundations/Radii', component: Radii, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Scale: StoryObj<typeof Radii> = {};

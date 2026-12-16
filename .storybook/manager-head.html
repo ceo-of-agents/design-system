@@ -1,0 +1,24 @@
+<style>
+  /* The fonts are the same files as ../fonts.css (staticDirs serves ../fonts at /fonts). */
+  @font-face {
+    font-family: "Albert Sans";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("./fonts/AlbertSans-VF.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url("./fonts/JetBrainsMono-VF.woff2") format("woff2");
+  }
+
+  /* Sidebar section headers ("Foundations", "Components") in sentence case, not tracked capitals. */
+  #storybook-explorer-tree [data-nodetype="root"],
+  #storybook-explorer-tree [data-nodetype="root"] * {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+</style>

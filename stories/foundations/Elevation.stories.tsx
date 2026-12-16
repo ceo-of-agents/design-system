@@ -26,6 +26,6 @@ function Elevation() {
   );
 }
 
-const meta: Meta<typeof Elevation> = { title: 'Foundations/Elevation', component: Elevation };
+const meta: Meta<typeof Elevation> = { title: 'Foundations/Elevation', component: Elevation, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Shadows: StoryObj<typeof Elevation> = {};

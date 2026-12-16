@@ -1,0 +1,85 @@
+import { render, screen } from '@testing-library/react';
+import { StatusMark } from './StatusMark';
+import type { StatusTone } from './StatusMark';
+import { expectNoA11yViolations } from '../_internal/axe';
+import { readSrc, rule } from '../../../test/css-helpers';
+
+const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing'];
+
+describe('StatusMark', () => {
+  it.each(tones)('says %s in text and hides the mark', (tone) => {
+    const { container } = render(<StatusMark tone={tone}>Some status</StatusMark>);
+    expect(container.firstElementChild).toHaveClass(`ds-status-mark--${tone}`);
+    expect(screen.getByText('Some status')).toBeInTheDocument();
+    expect(container.querySelector('.ds-status-mark__mark')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('draws a check for done and fine, an alert for action and failed', () => {
+    const marks = (tone: StatusTone) => {
+      const { container, unmount } = render(<StatusMark tone={tone}>Label</StatusMark>);
+      const path = container.querySelector('svg')?.innerHTML ?? '';
+      unmount();
+      return path;
+    };
+    expect(marks('done')).toBe(marks('fine'));
+    expect(marks('action')).toBe(marks('failed'));
+    expect(marks('done')).not.toBe(marks('action'));
+  });
+
+  it('draws no icon for working and waiting (a dot or ring is drawn by CSS) and the spinner for syncing', () => {
+    const { container, rerender } = render(<StatusMark tone="working">Working</StatusMark>);
+    expect(container.querySelector('svg')).toBeNull();
+    rerender(<StatusMark tone="waiting">Waiting</StatusMark>);
+    expect(container.querySelector('svg')).toBeNull();
+    rerender(<StatusMark tone="syncing">Syncing</StatusMark>);
+    expect(container.querySelector('svg.ds-spinner')).not.toBeNull();
+  });
+
+  it('can announce its label politely', () => {
+    const { rerender } = render(<StatusMark tone="fine">hq OK</StatusMark>);
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(
+      <StatusMark tone="fine" announce>
+        hq OK
+      </StatusMark>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('hq OK');
+  });
+
+  it('has no detectable accessibility violations', async () => {
+    const { container } = render(
+      <div>
+        {tones.map((t) => (
+          <StatusMark key={t} tone={t}>
+            Status {t}
+          </StatusMark>
+        ))}
+      </div>,
+    );
+    await expectNoA11yViolations(container);
+  });
+
+  it('restarts its fade on a tone change without re-creating the element', () => {
+    const { container, rerender } = render(<StatusMark tone="working" announce>Working</StatusMark>);
+    const root = container.firstElementChild as HTMLElement;
+    const label = screen.getByRole('status');
+    expect(root).toHaveClass('ds-status-mark--fade-0');
+    rerender(<StatusMark tone="done" announce>Done</StatusMark>);
+    expect(container.firstElementChild).toBe(root);
+    expect(screen.getByRole('status')).toBe(label);
+    expect(root).toHaveClass('ds-status-mark--fade-1');
+    rerender(<StatusMark tone="done" announce>Done</StatusMark>);
+    expect(root).toHaveClass('ds-status-mark--fade-1');
+    rerender(<StatusMark tone="failed" announce>Failed</StatusMark>);
+    expect(root).toHaveClass('ds-status-mark--fade-0');
+  });
+
+  it('fades opacity only, with the fast duration and appear easing, and none under reduced motion (stylesheet contract)', () => {
+    const css = readSrc('components/StatusMark/StatusMark.css');
+    expect(rule(css, '.ds-status-mark--fade-0')).toContain('var(--motion-duration-fast) var(--motion-easing-appear)');
+    expect(rule(css, '@keyframes ds-status-mark-appear-0')).toContain('opacity');
+    expect(rule(css, '@keyframes ds-status-mark-appear-0')).not.toContain('transform');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.ds-status-mark--fade-0,\s*\.ds-status-mark--fade-1 \{ animation: none; \}/);
+  });
+});

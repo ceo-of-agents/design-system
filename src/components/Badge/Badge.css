@@ -1,0 +1,45 @@
+.ds-badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--size-badge);
+  height: var(--size-badge);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-capsule);
+  background: var(--color-you-fg);
+  color: var(--color-text-on-you);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ds-badge--soft { background: var(--color-you-bg); color: var(--color-you-fg); }
+.ds-badge--neutral { background: var(--color-bg-soft); color: var(--color-text-secondary); }
+.ds-badge--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }
+
+/* A change of the waiting count scales in. This is the only use of the pop curve. */
+.ds-badge.is-popping { animation: ds-badge-pop var(--motion-duration-base) var(--motion-easing-pop); }
+@keyframes ds-badge-pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+@keyframes ds-badge-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-badge.is-popping { animation: ds-badge-fade var(--motion-duration-frame) linear; }
+}
+
+.ds-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  background: var(--color-live-fg);
+}
+.ds-dot--sm { width: var(--size-dot-sm); height: var(--size-dot-sm); }
+.ds-dot--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }

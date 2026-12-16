@@ -1,0 +1,51 @@
+import { forwardRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { Icon } from '../Icon/Icon';
+import type { IconName } from '../Icon/icons';
+import { SpinnerGlyph } from '../_internal/spinner';
+import { cx } from '../_internal/refs';
+
+/**
+ * Status marks: `done`, `working`, `waiting`, `action` (needs action), `failed`.
+ * Health marks: `fine` (a muted check, no colour), `syncing` (the spinner). For a health problem use `action`
+ * (warning) or `failed` (danger) with a label such as "Needs sync" or "Problem".
+ */
+export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing';
+
+export interface StatusMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+  /** Which mark to draw: a status or a health mark. */
+  tone: StatusTone;
+  /** Makes the label a polite live region (`role="status"`), so a change is announced. Use it for health. */
+  announce?: boolean;
+  /** The word beside the mark (for example "Done", "Needs action"). It is the accessible name: the mark is hidden. */
+  children: ReactNode;
+}
+
+const icons: Partial<Record<StatusTone, IconName>> = {
+  done: 'check',
+  action: 'alert',
+  failed: 'alert',
+  fine: 'check',
+};
+
+/** A 12 px mark and a word. The word always shows: colour is never the only cue, and green appears only on `done`. */
+export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
+  { tone, announce = false, className, children, ...rest },
+  ref,
+) {
+  // The fade runs on mount and restarts when the tone changes. The element is not re-created (a live label must
+  // keep its node to be announced), so the animation name alternates between two copies of the same keyframes.
+  const [fade, setFade] = useState({ tone, count: 0 });
+  if (fade.tone !== tone) setFade({ tone, count: fade.count + 1 });
+  const icon = icons[tone];
+  return (
+    <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, `ds-status-mark--fade-${fade.count % 2}`, className)}>
+      <span className="ds-status-mark__mark" aria-hidden="true">
+        {icon ? <Icon name={icon} size={12} /> : tone === 'syncing' ? <SpinnerGlyph /> : null}
+      </span>
+      <span className="ds-status-mark__label" role={announce ? 'status' : undefined}>
+        {children}
+      </span>
+    </span>
+  );
+});

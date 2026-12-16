@@ -243,6 +243,148 @@
       "black-60": {
         "$value": "rgba(0, 0, 0, 0.60)"
       }
+    },
+    "look": {
+      "neutral": {
+        "bg-light": {
+          "$value": "#1E293B"
+        },
+        "glyph-light": {
+          "$value": "#F0F6FF"
+        },
+        "bg-dark": {
+          "$value": "#1E293B"
+        },
+        "glyph-dark": {
+          "$value": "#E9EFF9"
+        }
+      },
+      "steel": {
+        "bg-light": {
+          "$value": "#404E62"
+        },
+        "glyph-light": {
+          "$value": "#EFF6FF"
+        },
+        "bg-dark": {
+          "$value": "#3B495C"
+        },
+        "glyph-dark": {
+          "$value": "#E8EFF9"
+        }
+      },
+      "silver": {
+        "bg-light": {
+          "$value": "#D5DFEB"
+        },
+        "glyph-light": {
+          "$value": "#363E48"
+        },
+        "bg-dark": {
+          "$value": "#AFB8C4"
+        },
+        "glyph-dark": {
+          "$value": "#192029"
+        }
+      },
+      "blue": {
+        "bg-light": {
+          "$value": "#C8E0FF"
+        },
+        "glyph-light": {
+          "$value": "#103D70"
+        },
+        "bg-dark": {
+          "$value": "#95BAEA"
+        },
+        "glyph-dark": {
+          "$value": "#081F3B"
+        }
+      },
+      "navy": {
+        "bg-light": {
+          "$value": "#2A4D7D"
+        },
+        "glyph-light": {
+          "$value": "#EFF6FF"
+        },
+        "bg-dark": {
+          "$value": "#254877"
+        },
+        "glyph-dark": {
+          "$value": "#E8EFF9"
+        }
+      },
+      "pink": {
+        "bg-light": {
+          "$value": "#FFCEE4"
+        },
+        "glyph-light": {
+          "$value": "#622345"
+        },
+        "bg-dark": {
+          "$value": "#DFA3BF"
+        },
+        "glyph-dark": {
+          "$value": "#331123"
+        }
+      },
+      "fuchsia": {
+        "bg-light": {
+          "$value": "#F8CDFE"
+        },
+        "glyph-light": {
+          "$value": "#55285C"
+        },
+        "bg-dark": {
+          "$value": "#D0A7D6"
+        },
+        "glyph-dark": {
+          "$value": "#2C1430"
+        }
+      },
+      "plum": {
+        "bg-light": {
+          "$value": "#73364C"
+        },
+        "glyph-light": {
+          "$value": "#FEF1F5"
+        },
+        "bg-dark": {
+          "$value": "#6D3046"
+        },
+        "glyph-dark": {
+          "$value": "#F8EBEE"
+        }
+      },
+      "lime": {
+        "bg-light": {
+          "$value": "#CFE9B0"
+        },
+        "glyph-light": {
+          "$value": "#2F4500"
+        },
+        "bg-dark": {
+          "$value": "#A9C18A"
+        },
+        "glyph-dark": {
+          "$value": "#172401"
+        }
+      },
+      "moss": {
+        "bg-light": {
+          "$value": "#405619"
+        },
+        "glyph-light": {
+          "$value": "#F2F7EC"
+        },
+        "bg-dark": {
+          "$value": "#3A5012"
+        },
+        "glyph-dark": {
+          "$value": "#ECF0E6"
+        }
+      }
     }
   },
   "font": {
@@ -303,9 +445,6 @@
       "26": {
         "$value": "26px"
       },
-      "44": {
-        "$value": "44px"
-      },
       "$type": "dimension"
     },
     "line": {
@@ -324,9 +463,6 @@
       "32": {
         "$value": "32px"
       },
-      "48": {
-        "$value": "48px"
-      },
       "$type": "dimension"
     },
     "tracking": {
@@ -339,9 +475,6 @@
       },
       "neg-002": {
         "$value": "-0.02em"
-      },
-      "neg-0025": {
-        "$value": "-0.025em"
       }
     }
   },
@@ -427,9 +560,6 @@
     "220": {
       "$value": "220px"
     },
-    "240": {
-      "$value": "240px"
-    },
     "280": {
       "$value": "280px"
     },
@@ -448,23 +578,26 @@
     "440": {
       "$value": "440px"
     },
+    "560": {
+      "$value": "560px"
+    },
+    "600": {
+      "$value": "600px"
+    },
     "640": {
       "$value": "640px"
     },
+    "720": {
+      "$value": "720px"
+    },
     "760": {
       "$value": "760px"
-    },
-    "880": {
-      "$value": "880px"
     },
     "960": {
       "$value": "960px"
     },
     "999": {
       "$value": "999px"
-    },
-    "1200": {
-      "$value": "1200px"
     },
     "$type": "dimension",
     "$description": "The 4 px grid, plus the fixed sizes of the interface."

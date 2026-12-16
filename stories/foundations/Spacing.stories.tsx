@@ -18,6 +18,6 @@ function Spacing() {
   );
 }
 
-const meta: Meta<typeof Spacing> = { title: 'Foundations/Spacing', component: Spacing };
+const meta: Meta<typeof Spacing> = { title: 'Foundations/Spacing', component: Spacing, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Scale: StoryObj<typeof Spacing> = {};

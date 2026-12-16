@@ -3,6 +3,7 @@ import type { Decorator, Preview } from '@storybook/react';
 import '../fonts.css';
 import '../dist/tokens.css';
 import '../src/styles.css';
+import { theme } from './theme';
 
 type ThemeChoice = 'light' | 'dark' | 'system';
 
@@ -19,7 +20,7 @@ function ThemeSetter({ choice }: { choice: ThemeChoice }) {
 
 const withTheme: Decorator = (Story, context) => (
   <>
-    <ThemeSetter choice={(context.globals['theme'] as ThemeChoice | undefined) ?? 'system'} />
+    <ThemeSetter choice={(context.globals['theme'] as ThemeChoice | undefined) ?? 'light'} />
     <Story />
   </>
 );
@@ -40,13 +41,14 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: 'system' },
+  initialGlobals: { theme: 'light' },
   decorators: [withTheme],
   parameters: {
     layout: 'fullscreen',
     backgrounds: { disable: true },
     controls: { expanded: true },
-    options: { storySort: { order: ['Foundations'] } },
+    docs: { theme },
+    options: { storySort: { order: ['Overview', 'Foundations', 'Components'] } },
   },
 };
 

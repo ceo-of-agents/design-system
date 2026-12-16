@@ -57,6 +57,6 @@ function Motion() {
   );
 }
 
-const meta: Meta<typeof Motion> = { title: 'Foundations/Motion', component: Motion };
+const meta: Meta<typeof Motion> = { title: 'Foundations/Motion', component: Motion, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Tokens: StoryObj<typeof Motion> = {};

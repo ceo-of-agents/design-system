@@ -12,7 +12,7 @@ Status: pre-release (0.x). The package is `private` until the first stable tag.
 | Fonts (Albert Sans, JetBrains Mono, woff2) | `fonts/`, `fonts.css` | copied as is |
 | Base layer and component CSS | `src/base.css`, `src/styles.css` | `dist/styles.css` |
 | React components | `src/` | `dist/index.js` + types |
-| Storybook | `stories/`, `.storybook/` | `storybook-static/` |
+| Storybook (opens on an Overview page, then Foundations and Components) | `stories/`, `.storybook/`, `assets/` | `storybook-static/` |
 
 ## Local development
 
@@ -20,7 +20,7 @@ Requires Node 20 or newer (`.nvmrc` pins 22).
 
 ```sh
 npm ci
-npm run storybook        # http://localhost:6006
+npm run storybook        # http://localhost:6006, opens on the Overview page
 ```
 
 | Script | What it does |
@@ -43,6 +43,14 @@ Names follow `<category>.<role>.<variant>.<state>` (`color.text.on-primary`, `si
 
 Light is the reference and lives in `$value`. A token that differs in dark keeps the dark value in `$extensions.mode.dark`. A token without it is the same in both themes.
 
+### Breakpoints
+
+Regions adapt by their own width, not by the window. CSS `@container` conditions cannot read custom properties, so the three breakpoints (`size.breakpoint.centre-compact` 720, `composer-compact` 600, `settings-compact` 760) are exported in the typed `tokens` object (`tokens.size.breakpoint.*`) and any component CSS that needs one inlines the same value in its `@container` rule (atoms do not use them).
+
+### Department looks and avatars
+
+`color.look.<name>.bg` and `.glyph` (ten looks, tuned per theme) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds. `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
+
 ## Theming
 
 `tokens.css` supports three modes:
@@ -56,6 +64,27 @@ Light is the reference and lives in `$value`. A token that differs in dark keeps
 Component CSS never contains a raw colour, a raw size or a raw duration. Every value is a token reference such as `var(--space-8)`. `npm run lint:css` fails on hex colours, `rgb()`/`hsl()` and other colour functions, named colours, and `px`, `rem`, `em`, `ms` and `s` units under `src/` and `stories/`. `0` is allowed. A test plants raw values and checks the lint rejects them. Components may use semantic tokens only, never `--p-*` primitives.
 
 Text colours are also checked: `npm test` measures WCAG 2.x contrast for the required pairs in both themes and fails below the threshold.
+
+## Components
+
+| Component | States covered |
+|---|---|
+| `Button` (primary, quiet, ghost, destructive, danger, option; sm, md; leading icon, block) | default, hover, pressed, focus-visible, disabled, loading (shared spinner before the label) |
+| `IconButton` (ghost, primary, overlay; xs, sm, md; required `label`) | default, hover, pressed, focus-visible, disabled, toggled |
+| `Link`, `LinkButton` | default, hover, focus-visible; external |
+| `TextInput` (text, code, search), `Textarea` (default, composer; optional autosize) | default, hover, focus, filled, disabled, error |
+| `Select` (default, quiet; settings width) | default, hover, focus, disabled, error |
+| `Checkbox`, `Radio` and `RadioGroup`, `Switch` | off, on, mixed (checkbox); default, hover, focus-visible, disabled |
+| `Icon` (12, 16, 20; decorative or labelled) | sizes |
+| `Badge`, `Counter` (99+, pops when the waiting count changes), `Dot` (live work only) | tones, sizes, ring |
+| `Chip` (kind, urgency, status, hint; compact), `FileChip` (removable, openable), `FilterChip` (toggle) | default, hover, pressed, focus-visible, selected, disabled |
+| `Avatar` (person, cos, department, org; 20 to 96; department looks, custom colour, icon), `OrgTile` | picture, icon, initials; org tile hover, active, count, working dot |
+| `StatusMark` (done, working, waiting, action, failed; health: fine, syncing) | all tones |
+| `Spinner` (12, 16) | still arc under reduced motion |
+| `Skeleton` (with `SkeletonGroup`), `ProgressBar` (always a value; undo-window drain), `Divider` (rule, day divider) | variants |
+| `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
+
+`danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 
 ## Adding a component
 

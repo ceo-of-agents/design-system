@@ -1,0 +1,12 @@
+.ds-glyph {
+  width: var(--size-icon-16);
+  height: var(--size-icon-16);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-icon);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ds-glyph--12 { width: var(--size-icon-12); height: var(--size-icon-12); }
+.ds-glyph--20 { width: var(--size-icon-20); height: var(--size-icon-20); }

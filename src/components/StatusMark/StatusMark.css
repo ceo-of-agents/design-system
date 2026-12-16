@@ -1,0 +1,66 @@
+.ds-status-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-secondary);
+}
+/* Fades in on mount and on a change of tone: opacity only, no movement. The component alternates `--fade-0` and
+   `--fade-1` on a change, so the same animation restarts without re-creating the element. */
+.ds-status-mark--fade-0 { animation: ds-status-mark-appear-0 var(--motion-duration-fast) var(--motion-easing-appear) both; }
+.ds-status-mark--fade-1 { animation: ds-status-mark-appear-1 var(--motion-duration-fast) var(--motion-easing-appear) both; }
+@keyframes ds-status-mark-appear-0 {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@keyframes ds-status-mark-appear-1 {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-status-mark--fade-0,
+  .ds-status-mark--fade-1 { animation: none; }
+}
+.ds-status-mark__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-icon-12);
+  height: var(--size-icon-12);
+}
+.ds-status-mark__mark .ds-icon { stroke-width: calc(var(--stroke-icon) * 1.3); }
+.ds-status-mark__mark .ds-spinner { width: var(--size-spinner-sm); height: var(--size-spinner-sm); }
+
+/* Done: the only place green appears. */
+.ds-status-mark--done .ds-status-mark__mark { color: var(--color-status-success-icon); }
+
+/* Needs action and failed: an alert icon in the status colour, and a label in it too. */
+.ds-status-mark--action { color: var(--color-status-warning-fg); }
+.ds-status-mark--action .ds-status-mark__mark { color: var(--color-status-warning-icon); }
+.ds-status-mark--failed { color: var(--color-status-danger-fg); }
+.ds-status-mark--failed .ds-status-mark__mark { color: var(--color-status-danger-icon); }
+
+/* Waiting: a ring dot. */
+.ds-status-mark--waiting .ds-status-mark__mark::before {
+  content: "";
+  box-sizing: border-box;
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-control);
+}
+
+/* Working: the teal dot, live work only. */
+.ds-status-mark--working { color: var(--color-live-fg); }
+.ds-status-mark--working .ds-status-mark__mark::before {
+  content: "";
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  background: var(--color-live-fg);
+}
+
+/* Health, fine: a muted check and no colour, quiet until it needs you. */
+.ds-status-mark--fine,
+.ds-status-mark--fine .ds-status-mark__mark { color: var(--color-text-muted); }

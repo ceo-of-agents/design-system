@@ -1,2 +1,30 @@
 /* One entry for all component CSS. Components add their file here. */
 @import "./base.css";
+
+/* Action and form-control atoms */
+@import "./components/_internal/glyphs.css";
+@import "./components/Button/Button.css";
+@import "./components/IconButton/IconButton.css";
+@import "./components/Link/Link.css";
+@import "./components/TextInput/TextInput.css";
+@import "./components/Textarea/Textarea.css";
+@import "./components/Select/Select.css";
+@import "./components/Checkbox/Checkbox.css";
+@import "./components/Radio/Radio.css";
+@import "./components/Switch/Switch.css";
+
+/* Display atoms */
+@import "./components/Icon/Icon.css";
+@import "./components/_internal/spinner.css";
+@import "./components/_internal/visually-hidden.css";
+@import "./components/Badge/Badge.css";
+@import "./components/Chip/Chip.css";
+@import "./components/Avatar/Avatar.css";
+@import "./components/Avatar/OrgTile.css";
+@import "./components/StatusMark/StatusMark.css";
+@import "./components/Spinner/Spinner.css";
+@import "./components/Skeleton/Skeleton.css";
+@import "./components/ProgressBar/ProgressBar.css";
+@import "./components/Divider/Divider.css";
+@import "./components/Tooltip/Tooltip.css";
+@import "./components/ShortcutHint/ShortcutHint.css";

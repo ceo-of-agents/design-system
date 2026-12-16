@@ -1,0 +1,87 @@
+.ds-input,
+.ds-textarea,
+.ds-select__control {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-control-bg);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-input,
+.ds-select__control {
+  height: var(--size-control-md);
+  padding: 0 var(--space-12);
+}
+.ds-input--sm,
+.ds-select--sm .ds-select__control {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-8);
+  font: var(--font-small);
+}
+.ds-input--code {
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+}
+.ds-input::placeholder,
+.ds-textarea::placeholder { color: var(--color-text-muted); }
+
+.ds-input:hover:not(:disabled),
+.ds-textarea:hover:not(:disabled),
+.ds-select__control:hover:not(:disabled),
+.ds-input.is-hover,
+.ds-textarea.is-hover,
+.ds-select__control.is-hover,
+.ds-search.is-hover .ds-input,
+.ds-select.is-hover .ds-select__control { border-color: var(--color-border-control-hover); }
+
+.ds-input:focus-visible,
+.ds-textarea:focus-visible,
+.ds-select__control:focus-visible,
+.ds-input.is-focus,
+.ds-textarea.is-focus,
+.ds-select__control.is-focus,
+.ds-search.is-focus .ds-input,
+.ds-select.is-focus .ds-select__control {
+  border-color: var(--color-border-control-hover);
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-input[aria-invalid="true"],
+.ds-textarea[aria-invalid="true"],
+.ds-select__control[aria-invalid="true"] { border-color: var(--color-status-danger-border); }
+
+.ds-input:disabled,
+.ds-textarea:disabled,
+.ds-select__control:disabled {
+  background: var(--color-bg-soft);
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-input:disabled::placeholder,
+.ds-textarea:disabled::placeholder { color: var(--color-text-disabled); }
+
+/* Search */
+.ds-search {
+  position: relative;
+  display: block;
+}
+.ds-search .ds-input { padding-left: var(--space-40); }
+.ds-search__icon {
+  position: absolute;
+  left: var(--space-12);
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.ds-search--sm .ds-input { padding-left: var(--space-32); }
+.ds-search--sm .ds-search__icon { left: var(--space-8); }
+.ds-input--search::-webkit-search-cancel-button,
+.ds-input--search::-webkit-search-decoration { appearance: none; }

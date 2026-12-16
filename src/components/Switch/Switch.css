@@ -1,0 +1,63 @@
+.ds-switch {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--size-hit-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: none;
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ds-switch__track {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border-radius: var(--radius-capsule);
+  background: var(--color-border-control);
+  transition: background-color var(--motion-duration-base) var(--motion-easing-move);
+}
+.ds-switch__track::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--size-switch-height) - var(--size-switch-thumb)) / 2);
+  left: calc((var(--size-switch-height) - var(--size-switch-thumb)) / 2);
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: 50%;
+  background: var(--color-control-thumb);
+  transition: transform var(--motion-duration-base) var(--motion-easing-move);
+}
+.ds-switch:not(:disabled):hover .ds-switch__track,
+.ds-switch.is-hover .ds-switch__track { background: var(--color-border-control-hover); }
+
+.ds-switch[aria-checked="true"] .ds-switch__track,
+.ds-switch.is-on .ds-switch__track { background: var(--color-control-on); }
+.ds-switch[aria-checked="true"]:not(:disabled):hover .ds-switch__track,
+.ds-switch.is-on.is-hover .ds-switch__track { background: var(--color-control-on-hover); }
+.ds-switch[aria-checked="true"] .ds-switch__track::after,
+.ds-switch.is-on .ds-switch__track::after {
+  background: var(--color-control-mark);
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+}
+
+.ds-switch:focus-visible { outline: none; }
+.ds-switch:focus-visible .ds-switch__track,
+.ds-switch.is-focus .ds-switch__track {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ds-switch:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-switch:disabled .ds-switch__track { background: var(--color-border-disabled); }
+.ds-switch:disabled .ds-switch__track::after { background: var(--color-bg-soft); }

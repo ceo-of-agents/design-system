@@ -1,0 +1,7 @@
+.ds-spinner-root {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.ds-spinner-root .ds-spinner { width: var(--size-spinner-md); height: var(--size-spinner-md); }
+.ds-spinner-root--12 .ds-spinner { width: var(--size-spinner-sm); height: var(--size-spinner-sm); }

@@ -14,6 +14,8 @@ Status: pre-release (0.x). The package is `private` until the first stable tag.
 | React components | `src/` | `dist/index.js` + types |
 | Storybook (opens on an Overview page, then Foundations and Components) | `stories/`, `.storybook/`, `assets/` | `storybook-static/` |
 
+Storybook is published at https://ceo-of-agents.github.io/design-system/.
+
 ## Local development
 
 Requires Node 20 or newer (`.nvmrc` pins 22).

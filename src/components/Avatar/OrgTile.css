@@ -1,0 +1,70 @@
+/* The rail cell holds the tile; the marker bar sits on its left edge. */
+.ds-org-tile {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-rail);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ds-org-tile__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar-40);
+  height: var(--size-avatar-40);
+  border-radius: var(--radius-avatar-40);
+}
+.ds-org-tile .ds-avatar { transition: border-color var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-org-tile:hover .ds-avatar,
+.ds-org-tile.is-hover .ds-avatar { border-color: var(--color-border-control); }
+.ds-org-tile--active .ds-avatar { background: var(--color-bg-selected); }
+.ds-org-tile--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--size-marker-width);
+  height: var(--size-marker-height);
+  margin: auto 0;
+  border-radius: 0 var(--radius-capsule) var(--radius-capsule) 0;
+  background: var(--color-you-fg);
+}
+.ds-org-tile:focus-visible .ds-org-tile__tile,
+.ds-org-tile.is-focus .ds-org-tile__tile {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-org-tile:focus-visible,
+.ds-org-tile.is-focus { outline: none; }
+
+.ds-org-tile__plus {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-avatar-40);
+  background: var(--color-bg-soft);
+  color: var(--color-text-secondary);
+}
+.ds-org-tile--add:hover .ds-org-tile__plus,
+.ds-org-tile--add.is-hover .ds-org-tile__plus { border-color: var(--color-border-control); color: var(--color-text-primary); }
+
+.ds-org-tile__badge {
+  position: absolute;
+  top: calc(var(--space-4) * -1);
+  right: calc(var(--space-4) * -1);
+}
+.ds-org-tile__busy {
+  position: absolute;
+  right: calc(var(--space-4) * -0.5);
+  bottom: calc(var(--space-4) * -0.5);
+}

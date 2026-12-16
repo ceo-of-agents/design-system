@@ -15,7 +15,21 @@
 }
 .ds-badge--soft { background: var(--color-you-bg); color: var(--color-you-fg); }
 .ds-badge--neutral { background: var(--color-bg-soft); color: var(--color-text-secondary); }
-.ds-badge--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-page)); }
+.ds-badge--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }
+
+/* A change of the waiting count scales in. This is the only use of the pop curve. */
+.ds-badge.is-popping { animation: ds-badge-pop var(--motion-duration-base) var(--motion-easing-pop); }
+@keyframes ds-badge-pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+@keyframes ds-badge-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-badge.is-popping { animation: ds-badge-fade var(--motion-duration-frame) linear; }
+}
 
 .ds-dot {
   position: relative;
@@ -28,10 +42,4 @@
   background: var(--color-live-fg);
 }
 .ds-dot--sm { width: var(--size-dot-sm); height: var(--size-dot-sm); }
-.ds-dot--you { background: var(--color-you-fg); }
-.ds-dot--neutral { background: var(--color-text-muted); }
-.ds-dot--success { background: var(--color-status-success-fg); }
-.ds-dot--warning { background: var(--color-status-warning-fg); }
-.ds-dot--danger { background: var(--color-status-danger-fg); }
-.ds-dot--info { background: var(--color-status-info-fg); }
-.ds-dot--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-page)); }
+.ds-dot--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }

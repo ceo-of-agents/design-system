@@ -4,9 +4,9 @@ import { SpinnerGlyph } from '../_internal/spinner';
 import { cx } from '../_internal/refs';
 
 export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** 12, 16 (default) or 20 px. */
-  size?: 12 | 16 | 20;
-  /** What is loading (for example "Loading messages"). With it the spinner is a status region; without it, decorative. */
+  /** 12 or 16 (default) px. */
+  size?: 12 | 16;
+  /** Names the work (for example "Working"). With it the spinner is an image with that name; without it, it is decorative and hidden. */
   label?: string;
 }
 
@@ -19,11 +19,12 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinne
     <span
       {...rest}
       ref={ref}
-      role={label ? 'status' : undefined}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
       className={cx('ds-spinner-root', `ds-spinner-root--${size}`, className)}
     >
       <SpinnerGlyph />
-      {label ? <span className="ds-visually-hidden">{label}</span> : null}
     </span>
   );
 });

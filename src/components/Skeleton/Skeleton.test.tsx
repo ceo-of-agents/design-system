@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import { Skeleton } from './Skeleton';
+import { render, screen } from '@testing-library/react';
+import { Skeleton, SkeletonGroup } from './Skeleton';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 describe('Skeleton', () => {
@@ -15,6 +15,17 @@ describe('Skeleton', () => {
     const el = container.firstElementChild as HTMLElement;
     expect(el.style.width).toBe('50%');
     expect(el.style.height).toBe('var(--size-avatar-96)');
+  });
+
+  it('SkeletonGroup is busy and named, its shapes hidden', () => {
+    render(
+      <SkeletonGroup label="Loading a waiting item">
+        <Skeleton />
+      </SkeletonGroup>,
+    );
+    const group = screen.getByRole('group', { name: 'Loading a waiting item' });
+    expect(group).toHaveAttribute('aria-busy', 'true');
+    expect(group.firstElementChild).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('has no detectable accessibility violations', async () => {

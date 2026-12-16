@@ -17,7 +17,7 @@ const meta: Meta<typeof Chip> = {
     },
   },
   args: { children: 'Design', tone: 'neutral' },
-  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'outline', 'info', 'success', 'warning', 'danger'] } },
+  argTypes: { tone: { control: 'inline-radio', options: ['neutral', 'outline', 'success', 'warning', 'danger'] } },
 };
 export default meta;
 type Story = StoryObj<typeof Chip>;
@@ -50,11 +50,11 @@ export const FilePlayground: Story = { name: 'File chip playground', render: () 
 
 const toneRows: Array<[string, ChipTone, string]> = [
   ['Kind', 'neutral', 'Design'],
-  ['Kind, outline', 'outline', 'Review pricing page'],
-  ['Urgency, soon', 'warning', 'Due today'],
-  ['Urgency, late', 'danger', 'Overdue'],
-  ['Status, success', 'success', 'Approved'],
-  ['Status, info', 'info', 'In review'],
+  ['Hint, outline', 'outline', 'Recommended'],
+  ['Urgency', 'warning', 'High'],
+  ['Status, success', 'success', 'Loaded'],
+  ['Status, warning', 'warning', 'Needs action'],
+  ['Status, danger', 'danger', 'Blocked'],
 ];
 const states = ['default', 'hover', 'pressed', 'focus-visible', 'disabled'] as const;
 type State = (typeof states)[number];
@@ -74,6 +74,11 @@ function Grid() {
           ),
         }))}
       />
+      <div style={{ display: 'flex', gap: 'var(--space-8)', padding: 'var(--space-8) 0' }}>
+        <Chip compact>Sonnet</Chip>
+        <Chip compact>+1</Chip>
+        <FileChip name="report.pdf" onOpen={() => {}} />
+      </div>
       <StateGrid
         states={states}
         rows={[

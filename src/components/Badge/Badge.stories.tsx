@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
 import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { Button } from '../Button/Button';
 import { Badge, Counter, Dot } from './Badge';
-import type { BadgeTone, DotStatus } from './Badge';
+import type { BadgeTone } from './Badge';
 
 const meta: Meta<typeof Counter> = {
   title: 'Components/Badge, Counter, Dot',
@@ -11,11 +13,11 @@ const meta: Meta<typeof Counter> = {
     docs: {
       description: {
         component:
-          'Small signs for attention. Violet (`you`) means something waits for you; teal (`live`) means an agent is working; grey is neutral. A counter caps at 99+ and uses tabular figures. A dot is decorative unless it has hidden text: always pair it with visible words. Status dots use the status colours, and info is grey.',
+          'Small signs for attention. The violet counter means something waits for you and scales in when the count changes; grey is neutral. A counter caps at 99+ and uses tabular figures; badges are hidden from assistive technology, so the parent control carries the count in its name. The teal dot means an agent is working, and nothing else: it is static and never pulses.',
       },
     },
   },
-  args: { count: 3, max: 99, tone: 'you', hiddenText: 'waiting', ring: false },
+  args: { count: 3, max: 99, tone: 'you', ring: false },
   argTypes: { tone: { control: 'inline-radio', options: ['you', 'soft', 'neutral'] } },
 };
 export default meta;
@@ -24,7 +26,6 @@ type Story = StoryObj<typeof Counter>;
 export const Playground: Story = {};
 
 const tones: BadgeTone[] = ['you', 'soft', 'neutral'];
-const statuses: DotStatus[] = ['success', 'warning', 'danger', 'info'];
 
 function Grid() {
   return (
@@ -33,23 +34,19 @@ function Grid() {
         states={['1', '12', '99', '120'] as const}
         rows={tones.map((tone) => ({
           label: `Counter ${tone}`,
-          render: (n: string) => <Counter count={Number(n)} tone={tone} hiddenText="waiting" />,
+          render: (n: string) => <Counter count={Number(n)} tone={tone} />,
         }))}
       />
       <StateGrid
         states={['md', 'sm', 'md with ring'] as const}
         rows={[
-          ...(['live', 'you', 'neutral'] as const).map((variant) => ({
-            label: `Dot ${variant}`,
-            render: (s: string) => <Dot variant={variant} size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} />,
-          })),
-          ...statuses.map((status) => ({
-            label: `Dot status ${status}`,
-            render: (s: string) => <Dot variant="status" status={status} size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} />,
-          })),
+          {
+            label: 'Dot live',
+            render: (s: string) => <Dot size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} label="Working" />,
+          },
         ]}
       />
-      <Badge tone="neutral">New</Badge>
+      <Badge tone="neutral">3</Badge>
     </>
   );
 }
@@ -65,3 +62,15 @@ export const BothThemes: Story = {
     </ThemeSplit>
   ),
 };
+
+function PopDemo() {
+  const [count, setCount] = useState(2);
+  return (
+    <div style={{ display: 'flex', gap: 'var(--space-12)', alignItems: 'center' }}>
+      <Counter count={count} />
+      <Button onClick={() => setCount(count + 1)}>Add one waiting item</Button>
+    </div>
+  );
+}
+
+export const PopOnChange: Story = { name: 'Pop on change', render: () => <PopDemo /> };

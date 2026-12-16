@@ -11,32 +11,35 @@ const meta: Meta<typeof StatusMark> = {
     docs: {
       description: {
         component:
-          'An icon or dot and a short text. Success is green, warning amber, danger red; info and neutral are grey; Working is the one teal mark. The text always says the status: colour is never the only cue.',
+          'A 12 px mark and a word. Done is the only place green appears; Needs action is amber and Failed red, each with an alert icon and a label in the same colour; Working is the one teal mark. Health is quiet: a muted check when everything is fine, the spinner while syncing, and an alert icon with a label when there is a problem. Never a bare green dot. The word always shows: colour is never the only cue.',
       },
     },
   },
-  args: { tone: 'success', children: 'Done' },
-  argTypes: { tone: { control: 'inline-radio', options: ['success', 'warning', 'danger', 'info', 'neutral', 'working'] } },
+  args: { tone: 'done', children: 'Done' },
+  argTypes: { tone: { control: 'inline-radio', options: ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing'] } },
 };
 export default meta;
 type Story = StoryObj<typeof StatusMark>;
 
 export const Playground: Story = {};
 
-const rows: Array<[StatusTone, string]> = [
-  ['success', 'Done'],
-  ['warning', 'Needs a check'],
-  ['danger', 'Failed'],
-  ['info', 'In review'],
-  ['neutral', 'Waiting'],
-  ['working', 'Working'],
+const rows: Array<[string, StatusTone, string]> = [
+  ['Done', 'done', 'Done'],
+  ['Working', 'working', 'Working'],
+  ['Waiting', 'waiting', 'Waiting'],
+  ['Needs action', 'action', 'Needs action'],
+  ['Failed', 'failed', 'Failed'],
+  ['Health, fine', 'fine', 'Synced'],
+  ['Health, syncing', 'syncing', 'Syncing'],
+  ['Health, warning', 'action', 'Needs sync'],
+  ['Health, danger', 'failed', 'Problem'],
 ];
 
 function Grid() {
   return (
     <StateGrid
       states={['default'] as const}
-      rows={rows.map(([tone, text]) => ({ label: tone, render: () => <StatusMark tone={tone}>{text}</StatusMark> }))}
+      rows={rows.map(([label, tone, text]) => ({ label, render: () => <StatusMark tone={tone}>{text}</StatusMark> }))}
     />
   );
 }

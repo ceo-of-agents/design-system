@@ -1,24 +1,27 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
 
 export type BadgeTone = 'you' | 'soft' | 'neutral';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   /** `you` is the solid violet waiting badge, `soft` the quiet violet one, `neutral` is grey. Violet means you are needed. */
   tone?: BadgeTone;
-  /** Draws a ring in the surface colour, for a badge that overlaps a tile or an avatar. */
+  /** Draws a 2 px ring in the side colour, for a badge that overlaps a tile or an avatar. */
   ring?: boolean;
   children: ReactNode;
 }
 
-/** A small capsule with a short text or number. The text carries the meaning; colour only supports it. */
+/**
+ * A small capsule holding a count. It is hidden from assistive technology: put the count in the name of the
+ * parent control (for example "Harbor Studio, 4 waiting on you").
+ */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { tone = 'you', ring = false, className, children, ...rest },
   ref,
 ) {
   return (
-    <span {...rest} ref={ref} className={cx('ds-badge', `ds-badge--${tone}`, ring && 'ds-badge--ring', className)}>
+    <span aria-hidden="true" {...rest} ref={ref} className={cx('ds-badge', `ds-badge--${tone}`, ring && 'ds-badge--ring', className)}>
       {children}
     </span>
   );
@@ -29,60 +32,64 @@ export interface CounterProps extends Omit<BadgeProps, 'children'> {
   count: number;
   /** Largest number shown; above it the badge reads `99+` style. Default 99. */
   max?: number;
-  /** Text for assistive technology that says what is counted (for example "waiting"). Read after the number. */
-  hiddenText?: string;
 }
 
-/** A badge for a count, with tabular figures. */
+/** A badge for a count, with tabular figures. The violet (`you`) counter scales in when its count changes. */
 export const Counter = forwardRef<HTMLSpanElement, CounterProps>(function Counter(
-  { count, max = 99, hiddenText, tone = 'you', ...rest },
+  { count, max = 99, tone = 'you', className, ...rest },
   ref,
 ) {
+  const previous = useRef(count);
+  const node = useRef<HTMLSpanElement | null>(null);
+  const [popping, setPopping] = useState(false);
+  useEffect(() => {
+    if (previous.current !== count && tone === 'you') setPopping(true);
+    previous.current = count;
+  }, [count, tone]);
+  useEffect(() => {
+    const el = node.current;
+    if (!popping || !el) return undefined;
+    const done = () => setPopping(false);
+    el.addEventListener('animationend', done, { once: true });
+    return () => el.removeEventListener('animationend', done);
+  }, [popping]);
+
   if (count <= 0) return null;
   const shown = count > max ? `${max}+` : String(count);
   return (
-    <Badge {...rest} ref={ref} tone={tone}>
-      <span>{shown}</span>
-      {hiddenText ? <span className="ds-visually-hidden">{` ${hiddenText}`}</span> : null}
+    <Badge
+      {...rest}
+      ref={mergeRefs(ref, node)}
+      tone={tone}
+      className={cx(popping && 'is-popping', className)}
+    >
+      {shown}
     </Badge>
   );
 });
 
-export type DotVariant = 'live' | 'you' | 'neutral' | 'status';
-export type DotStatus = 'success' | 'warning' | 'danger' | 'info';
-
 export interface DotProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** `live` (teal) marks something working or busy. `you` (violet) marks something waiting for you. `neutral` is grey. `status` follows `status`. */
-  variant?: DotVariant;
-  /** Colour for `variant="status"`. Success, warning and danger use the status colours; info is grey. */
-  status?: DotStatus;
-  /** `md` is 8 px, `sm` is 6 px. */
+  /** `md` is 8 px (rows), `sm` is 6 px (tabs). */
   size?: 'sm' | 'md';
-  /** Draws a ring in the surface colour, for a dot that overlaps a tile or an avatar. */
+  /** Draws a ring in the side colour, for a dot that sits on a tile corner. */
   ring?: boolean;
-  /** Text for assistive technology. Without it the dot is decorative: pair it with visible text. */
-  hiddenText?: string;
+  /** Accessible name (for example "Working"). Without it the dot is hidden: use that when the row text already says it. */
+  label?: string;
 }
 
+/** The teal dot: live work only. Static, it never pulses. */
 export const Dot = forwardRef<HTMLSpanElement, DotProps>(function Dot(
-  { variant = 'live', status = 'success', size = 'md', ring = false, hiddenText, className, ...rest },
+  { size = 'md', ring = false, label, className, ...rest },
   ref,
 ) {
   return (
     <span
       {...rest}
       ref={ref}
-      aria-hidden={hiddenText ? undefined : true}
-      className={cx(
-        'ds-dot',
-        `ds-dot--${variant}`,
-        variant === 'status' && `ds-dot--${status}`,
-        size === 'sm' && 'ds-dot--sm',
-        ring && 'ds-dot--ring',
-        className,
-      )}
-    >
-      {hiddenText ? <span className="ds-visually-hidden">{hiddenText}</span> : null}
-    </span>
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cx('ds-dot', size === 'sm' && 'ds-dot--sm', ring && 'ds-dot--ring', className)}
+    />
   );
 });

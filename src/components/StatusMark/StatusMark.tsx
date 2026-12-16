@@ -2,36 +2,45 @@ import { forwardRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
+import { SpinnerGlyph } from '../_internal/spinner';
 import { cx } from '../_internal/refs';
 
-export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'working';
+/**
+ * Status marks: `done`, `working`, `waiting`, `action` (needs action), `failed`.
+ * Health marks: `fine` (a muted check, no colour), `syncing` (the spinner). For a health problem use `action`
+ * (warning) or `failed` (danger) with a label such as "Needs sync" or "Problem".
+ */
+export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing';
 
 export interface StatusMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  /** What the status means. The mark is an icon or a dot next to the text; the text always says it, colour only supports it. */
   tone: StatusTone;
-  /** The status text (for example "Done", "Needs a check", "Failed"). */
+  /** Makes the label a polite live region (`role="status"`), so a change is announced. Use it for health. */
+  announce?: boolean;
+  /** The word beside the mark (for example "Done", "Needs action"). It is the accessible name: the mark is hidden. */
   children: ReactNode;
 }
 
 const icons: Partial<Record<StatusTone, IconName>> = {
-  success: 'check',
-  warning: 'alert',
-  danger: 'close',
-  info: 'info',
+  done: 'check',
+  action: 'alert',
+  failed: 'alert',
+  fine: 'check',
 };
 
-/** An icon (or a dot) and a short text. `working` is the one teal mark: a live dot and the word. */
+/** A 12 px mark and a word. The word always shows: colour is never the only cue, and green appears only on `done`. */
 export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
-  { tone, className, children, ...rest },
+  { tone, announce = false, className, children, ...rest },
   ref,
 ) {
   const icon = icons[tone];
   return (
     <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, className)}>
       <span className="ds-status-mark__mark" aria-hidden="true">
-        {icon ? <Icon name={icon} size={12} /> : null}
+        {icon ? <Icon name={icon} size={12} /> : tone === 'syncing' ? <SpinnerGlyph /> : null}
       </span>
-      {children}
+      <span className="ds-status-mark__label" role={announce ? 'status' : undefined}>
+        {children}
+      </span>
     </span>
   );
 });

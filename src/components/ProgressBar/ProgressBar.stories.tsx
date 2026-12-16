@@ -10,7 +10,7 @@ const meta: Meta<typeof ProgressBar> = {
     docs: {
       description: {
         component:
-          'A thin capsule track with an ink bar. Determinate sets `aria-valuenow`; indeterminate is a static segment, never an animation. The bar grows with the `draw` curve when the value changes, and not at all under reduced motion.',
+          'A thin capsule track with an ink bar. The bar is always ink and always has a real value: there is no indeterminate bar. It grows with the `draw` curve when the value changes and jumps under reduced motion. `drain` is the undo window: it empties over four seconds after an approval.',
       },
     },
   },
@@ -30,11 +30,15 @@ function Grid() {
         { label: '0%', render: () => <div style={{ width: 'var(--size-popover)' }}><ProgressBar label="Uploading" value={0} /></div> },
         { label: '40%', render: () => <div style={{ width: 'var(--size-popover)' }}><ProgressBar label="Uploading" value={40} /></div> },
         { label: '100%', render: () => <div style={{ width: 'var(--size-popover)' }}><ProgressBar label="Uploading" value={100} /></div> },
-        { label: 'Indeterminate', render: () => <div style={{ width: 'var(--size-popover)' }}><ProgressBar label="Preparing" /></div> },
       ]}
     />
   );
 }
+
+export const UndoWindow: Story = {
+  args: { label: 'Undo approval', value: 100, drain: true },
+  decorators: [(Story: () => JSX.Element) => <div style={{ width: 'var(--size-popover)' }}><Story /></div>],
+};
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
 

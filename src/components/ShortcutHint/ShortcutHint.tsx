@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../_internal/refs';
 
 export interface ShortcutHintProps extends HTMLAttributes<HTMLSpanElement> {
-  /** The shortcut as plain text (for example "Cmd K"). No keycap: it reads as muted text. */
+  /** The shortcut as plain text (for example "Enter to send, Shift+Enter for a new line"). No keycap: it reads as muted text. */
   children: ReactNode;
 }
 

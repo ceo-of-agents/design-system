@@ -20,6 +20,7 @@
 @import "./components/Badge/Badge.css";
 @import "./components/Chip/Chip.css";
 @import "./components/Avatar/Avatar.css";
+@import "./components/Avatar/OrgTile.css";
 @import "./components/StatusMark/StatusMark.css";
 @import "./components/Spinner/Spinner.css";
 @import "./components/Skeleton/Skeleton.css";

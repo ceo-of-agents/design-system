@@ -15,12 +15,13 @@
   background: var(--color-text-primary);
   transition: width var(--motion-duration-panel) var(--motion-easing-draw);
 }
-/* Indeterminate: a static segment in the middle of the track, no movement. */
-.ds-progress--indeterminate .ds-progress__bar {
-  inset: 0 30% 0 30%;
-  width: auto;
+/* Undo window: drains over its own duration. Under reduced motion the bar stays at its value. */
+.ds-progress--drain .ds-progress__bar {
   transition: none;
+  animation: ds-progress-drain var(--motion-duration-undo) linear forwards;
 }
+@keyframes ds-progress-drain { to { width: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ds-progress__bar { transition: none; }
+  .ds-progress--drain .ds-progress__bar { animation: none; }
 }

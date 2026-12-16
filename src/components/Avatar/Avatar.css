@@ -1,6 +1,6 @@
 .ds-avatar {
   --_s: var(--size-avatar-24);
-  --_radius: 50%;
+  --_radius: var(--radius-capsule);
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -9,8 +9,8 @@
   width: var(--_s);
   height: var(--_s);
   border-radius: var(--_radius);
-  background: var(--color-bg-soft);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-person-bg);
+  color: var(--color-avatar-person-fg);
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
   user-select: none;
@@ -24,31 +24,54 @@
   overflow: hidden;
 }
 .ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+
+/* Sizes: initials in caption up to 28, ui-strong at 40, title-l at 96. */
 .ds-avatar--20 { --_s: var(--size-avatar-20); }
 .ds-avatar--28 { --_s: var(--size-avatar-28); }
 .ds-avatar--40 { --_s: var(--size-avatar-40); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
 .ds-avatar--96 { --_s: var(--size-avatar-96); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
-.ds-avatar--ink { background: var(--color-action-primary-bg); color: var(--color-action-primary-fg); }
 
-/* Department and org: rounded squares on the raised surface with one hairline. Radius follows size. */
+/* People are circles: the CEO soft neutral, the chief of staff ink. Never violet or teal. */
+.ds-avatar--cos { background: var(--color-avatar-cos-bg); color: var(--color-avatar-cos-fg); }
+
+/* Departments and org tiles are rounded squares, the radius following the size. */
 .ds-avatar--department,
+.ds-avatar--org { --_radius: var(--radius-avatar-24); }
+.ds-avatar--department.ds-avatar--20,
+.ds-avatar--org.ds-avatar--20 { --_radius: var(--radius-avatar-20); }
+.ds-avatar--department.ds-avatar--28,
+.ds-avatar--org.ds-avatar--28 { --_radius: var(--radius-avatar-28); }
+.ds-avatar--department.ds-avatar--40,
+.ds-avatar--org.ds-avatar--40 { --_radius: var(--radius-avatar-40); }
+.ds-avatar--department.ds-avatar--96,
+.ds-avatar--org.ds-avatar--96 { --_radius: var(--radius-avatar-96); }
+
+/* A department wears its look, always with the 1 px avatar border. Identity, not meaning. */
+.ds-avatar--department {
+  border: var(--border-width-hairline) solid var(--color-avatar-border);
+  background: var(--color-look-neutral-bg);
+  color: var(--color-look-neutral-glyph);
+}
+.ds-avatar--look-neutral { background: var(--color-look-neutral-bg); color: var(--color-look-neutral-glyph); }
+.ds-avatar--look-steel { background: var(--color-look-steel-bg); color: var(--color-look-steel-glyph); }
+.ds-avatar--look-silver { background: var(--color-look-silver-bg); color: var(--color-look-silver-glyph); }
+.ds-avatar--look-blue { background: var(--color-look-blue-bg); color: var(--color-look-blue-glyph); }
+.ds-avatar--look-navy { background: var(--color-look-navy-bg); color: var(--color-look-navy-glyph); }
+.ds-avatar--look-pink { background: var(--color-look-pink-bg); color: var(--color-look-pink-glyph); }
+.ds-avatar--look-fuchsia { background: var(--color-look-fuchsia-bg); color: var(--color-look-fuchsia-glyph); }
+.ds-avatar--look-plum { background: var(--color-look-plum-bg); color: var(--color-look-plum-glyph); }
+.ds-avatar--look-lime { background: var(--color-look-lime-bg); color: var(--color-look-lime-glyph); }
+.ds-avatar--look-moss { background: var(--color-look-moss-bg); color: var(--color-look-moss-glyph); }
+
+/* An organisation tile: raised, with the edge hairline, initials in ui-strong. */
 .ds-avatar--org {
-  --_radius: var(--radius-xs);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
   background: var(--color-bg-raised);
   color: var(--color-text-primary);
-  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
 }
-.ds-avatar--department.ds-avatar--28 { --_radius: var(--radius-sm); }
-.ds-avatar--department.ds-avatar--40 { --_radius: var(--radius-md); }
-.ds-avatar--department.ds-avatar--96 { --_radius: var(--radius-xl); }
-.ds-avatar--org { --_radius: var(--radius-md); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
-.ds-avatar--org.ds-avatar--96 { --_radius: var(--radius-xl); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
 .ds-avatar--org.ds-avatar--20,
 .ds-avatar--org.ds-avatar--24,
-.ds-avatar--org.ds-avatar--28 { --_radius: var(--radius-sm); font: var(--font-caption); letter-spacing: var(--tracking-caption); }
-
-.ds-avatar__busy {
-  position: absolute;
-  right: calc(var(--space-4) * -0.5);
-  bottom: calc(var(--space-4) * -0.5);
-}
+.ds-avatar--org.ds-avatar--28 { font: var(--font-caption); letter-spacing: var(--tracking-caption); }
+.ds-avatar--org.ds-avatar--96 { font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }

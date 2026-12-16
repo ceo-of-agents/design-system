@@ -12,13 +12,21 @@ function setup(props: Partial<React.ComponentProps<typeof Tooltip>> = {}) {
 }
 
 describe('Tooltip', () => {
-  it('describes the trigger with aria-describedby and starts hidden', () => {
+  it('starts hidden and is not linked to the trigger when it only repeats the name', () => {
     setup();
+    const button = screen.getByRole('button', { name: 'Archive' });
+    expect(button).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('links to the trigger with aria-describedby when it adds a shortcut, or when asked', () => {
+    const { unmount } = setup({ shortcut: 'Cmd+E' });
     const button = screen.getByRole('button', { name: 'Archive' });
     const id = button.getAttribute('aria-describedby')!;
     expect(document.getElementById(id)).toHaveAttribute('role', 'tooltip');
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    expect(button).toHaveAccessibleDescription('Archive this thread');
+    unmount();
+    setup({ describes: true, forceOpen: true });
+    expect(screen.getByRole('button')).toHaveAccessibleDescription('Archive this thread');
   });
 
   it('shows on hover only after the delay and hides on leave', async () => {
@@ -45,12 +53,22 @@ describe('Tooltip', () => {
     await user.tab();
     await screen.findByRole('tooltip');
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
     await user.tab();
     await user.tab({ shift: true });
     await screen.findByRole('tooltip');
     await user.tab();
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+  });
+
+  it('stays open while the pointer is over the tooltip itself', async () => {
+    const user = userEvent.setup({ delay: null });
+    setup();
+    await user.hover(screen.getByRole('button'));
+    const tip = await screen.findByRole('tooltip');
+    await user.hover(tip);
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
   });
 
   it('keeps an existing aria-describedby and supports placement and shortcut', () => {

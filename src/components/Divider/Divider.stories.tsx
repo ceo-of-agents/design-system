@@ -7,17 +7,16 @@ const meta: Meta<typeof Divider> = {
   component: Divider,
   parameters: {
     layout: 'padded',
-    docs: { description: { component: 'The one 1 px hairline between rows and sections, in the separator colour. Horizontal or vertical.' } },
+    docs: { description: { component: 'The one 1 px hairline between rows and sections, in the separator colour. Try space first. With `label` it is a day divider: a rule, a small muted label, a rule.' } },
   },
-  args: { orientation: 'horizontal' },
-  argTypes: { orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] } },
+  args: { label: undefined },
 };
 export default meta;
 type Story = StoryObj<typeof Divider>;
 
 export const Playground: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', width: 'var(--size-popover)', height: 'var(--space-40)', alignItems: 'center' }}>
+    <div style={{ width: 'var(--size-popover)' }}>
       <Divider {...args} />
     </div>
   ),
@@ -29,19 +28,16 @@ function Grid() {
       <span>Review pricing page</span>
       <Divider />
       <span>Update the report</span>
-      <div style={{ display: 'flex', gap: 'var(--space-12)', alignItems: 'center', height: 'var(--space-24)' }}>
-        <span>Design</span>
-        <Divider orientation="vertical" />
-        <span>Ada Park</span>
-      </div>
+      <Divider label="12 December" />
+      <span>Send the summary</span>
     </div>
   );
 }
 
-export const Both: Story = { render: () => <Grid /> };
+export const Both: Story = { name: 'Rule and day divider', render: () => <Grid /> };
 
 export const BothThemes: Story = {
-  name: 'Both orientations, light and dark',
+  name: 'Rule and day divider, light and dark',
   parameters: { layout: 'fullscreen' },
   render: () => (
     <ThemeSplit>

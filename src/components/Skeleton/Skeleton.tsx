@@ -29,3 +29,16 @@ export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skel
     />
   );
 });
+
+export interface SkeletonGroupProps extends HTMLAttributes<HTMLDivElement> {
+  /** Names what is loading (for example "Loading a waiting item"). */
+  label: string;
+}
+
+/** The container of a set of skeleton shapes: busy, and named. Remove it when the content arrives. */
+export const SkeletonGroup = forwardRef<HTMLDivElement, SkeletonGroupProps>(function SkeletonGroup(
+  { label, className, ...rest },
+  ref,
+) {
+  return <div {...rest} ref={ref} role="group" aria-busy="true" aria-label={label} className={cx('ds-skeleton-group', className)} />;
+});

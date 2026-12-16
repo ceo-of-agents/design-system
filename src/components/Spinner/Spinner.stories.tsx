@@ -10,12 +10,12 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'The only thing that moves on its own: a faint ring with a three-quarter arc, one turn in 900 ms. Under reduced motion it is a still ring with the arc. With `label` it is a status region; without, it is decorative.',
+          'The only thing that moves on its own: a faint ring with a three-quarter arc, one turn in 900 ms. Under reduced motion it is a still ring with the arc. With `label` it is an image with that name; without, it is decorative. It is never teal or violet, and it is not decoration: use it for work in place, and a skeleton for content that is coming.',
       },
     },
   },
-  args: { size: 16, label: 'Loading messages' },
-  argTypes: { size: { control: 'inline-radio', options: [12, 16, 20] } },
+  args: { size: 16, label: 'Working' },
+  argTypes: { size: { control: 'inline-radio', options: [12, 16] } },
 };
 export default meta;
 type Story = StoryObj<typeof Spinner>;
@@ -25,8 +25,8 @@ export const Playground: Story = {};
 function Grid() {
   return (
     <StateGrid
-      states={['12', '16', '20'] as const}
-      rows={[{ label: 'Spinner', render: (s: string) => <Spinner size={Number(s) as 12 | 16 | 20} label="Loading messages" /> }]}
+      states={['12', '16'] as const}
+      rows={[{ label: 'Spinner', render: (s: string) => <Spinner size={Number(s) as 12 | 16} label="Working" /> }]}
     />
   );
 }

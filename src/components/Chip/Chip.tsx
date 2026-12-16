@@ -5,27 +5,29 @@ import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
 import { cx } from '../_internal/refs';
 
-export type ChipTone = 'neutral' | 'outline' | 'info' | 'success' | 'warning' | 'danger';
+export type ChipTone = 'neutral' | 'outline' | 'success' | 'warning' | 'danger';
 
 export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /**
-   * `neutral` and `outline` label a kind or a tag. `warning` and `danger` mark urgency; `success`, `warning`, `danger` and `info` mark a status.
-   * Red, amber and green appear only here, inside status parts; info and neutral are grey.
+   * `neutral` labels a kind or a status; `outline` is a hint such as a recommendation. `warning` marks high urgency;
+   * `success`, `warning` and `danger` mark a status. Red, amber and green appear only here, inside status parts.
    */
   tone?: ChipTone;
   /** Optional 12 px icon before the text. Pair status tones with an icon or clear words: colour alone never says it. */
   icon?: IconName;
+  /** 20 px high with caption type, for worker names inside an org node. */
+  compact?: boolean;
   children: ReactNode;
 }
 
 /** A small capsule label in sentence case. Not interactive: see `FileChip` and `FilterChip`. */
 export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
-  { tone = 'neutral', icon, className, children, ...rest },
+  { tone = 'neutral', icon, compact = false, className, children, ...rest },
   ref,
 ) {
   return (
-    <span {...rest} ref={ref} className={cx('ds-chip', `ds-chip--${tone}`, className)}>
-      {icon ? <Icon name={icon} size={12} /> : null}
+    <span {...rest} ref={ref} className={cx('ds-chip', `ds-chip--${tone}`, compact && 'ds-chip--compact', className)}>
+      {icon ? <Icon name={icon} size={12} className="ds-chip__icon" /> : null}
       {children}
     </span>
   );
@@ -40,11 +42,13 @@ export interface FileChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'ch
   onRemove?: () => void;
   /** Icon before the name. Default `attach`. */
   icon?: IconName;
+  /** When set, the name is a button that opens the file. */
+  onOpen?: () => void;
 }
 
 /** An attached file. Focusable when removable, so Backspace or Delete removes it from the keyboard. */
 export const FileChip = forwardRef<HTMLSpanElement, FileChipProps>(function FileChip(
-  { name, removeLabel, onRemove, icon = 'attach', className, onKeyDown, ...rest },
+  { name, removeLabel, onRemove, onOpen, icon = 'attach', className, onKeyDown, ...rest },
   ref,
 ) {
   const removable = Boolean(onRemove);
@@ -67,7 +71,13 @@ export const FileChip = forwardRef<HTMLSpanElement, FileChipProps>(function File
       className={cx('ds-chip', 'ds-chip--file', removable && 'ds-chip--removable', className)}
     >
       <Icon name={icon} size={12} />
-      <span className="ds-chip__text">{name}</span>
+      {onOpen ? (
+        <button type="button" className="ds-chip__text ds-chip__open" onClick={onOpen}>
+          {name}
+        </button>
+      ) : (
+        <span className="ds-chip__text">{name}</span>
+      )}
       {removable ? (
         <IconButton label={removeLabel ?? name} size="xs" tabIndex={-1} className="ds-chip__remove" onClick={onRemove}>
           <Icon name="close" size={12} />

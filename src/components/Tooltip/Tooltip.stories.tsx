@@ -16,7 +16,7 @@ const meta: Meta<typeof Tooltip> = {
       },
     },
   },
-  args: { content: 'Archive this thread', placement: 'top', shortcut: 'E' },
+  args: { content: 'Archive this thread', placement: 'top', shortcut: 'Cmd+E' },
   argTypes: {
     placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] },
     children: { control: false },
@@ -45,7 +45,7 @@ function Grid() {
         label: placement,
         render: (s: string) => (
           <div style={{ padding: 'var(--space-56) var(--space-96)' }}>
-            <Tooltip forceOpen placement={placement} content="Archive this thread" shortcut={s === 'with shortcut' ? 'E' : undefined}>
+            <Tooltip forceOpen placement={placement} content="Archive this thread" shortcut={s === 'with shortcut' ? 'Cmd+E' : undefined}>
               <Button>Archive</Button>
             </Tooltip>
           </div>

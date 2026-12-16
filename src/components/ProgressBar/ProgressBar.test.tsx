@@ -19,11 +19,15 @@ describe('ProgressBar', () => {
     expect(bar).toHaveAttribute('aria-valuemax', '4');
   });
 
-  it('indeterminate has no valuenow and is a static segment', () => {
-    render(<ProgressBar label="Working" />);
-    const bar = screen.getByRole('progressbar');
-    expect(bar).not.toHaveAttribute('aria-valuenow');
-    expect(bar).toHaveClass('ds-progress--indeterminate');
+  it('has no indeterminate form: it always reports a value', () => {
+    render(<ProgressBar label="Working" value={0} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByRole('progressbar')).not.toHaveClass('ds-progress--indeterminate');
+  });
+
+  it('drain marks the undo window', () => {
+    render(<ProgressBar label="Undo" value={100} drain />);
+    expect(screen.getByRole('progressbar')).toHaveClass('ds-progress--drain');
   });
 
   it('has no detectable accessibility violations', async () => {

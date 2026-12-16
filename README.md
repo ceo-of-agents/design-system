@@ -69,19 +69,19 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 
 | Component | States covered |
 |---|---|
-| `Button` (primary, secondary, ghost, danger; sm, md; icon slots) | default, hover, pressed, focus-visible, disabled, loading |
-| `IconButton` (ghost, quiet; xs, sm, md; required `label`) | default, hover, pressed, focus-visible, disabled, toggled |
-| `Link` | default, hover, focus-visible; external |
-| `TextInput` (text, search with clear), `Textarea` (optional autosize) | default, hover, focus, filled, disabled, error |
-| `Select` (default, quiet) | default, hover, focus, disabled, error |
+| `Button` (primary, quiet, ghost, destructive, danger, option; sm, md; leading icon, block) | default, hover, pressed, focus-visible, disabled, loading (shared spinner before the label) |
+| `IconButton` (ghost, primary, overlay; xs, sm, md; required `label`) | default, hover, pressed, focus-visible, disabled, toggled |
+| `Link`, `LinkButton` | default, hover, focus-visible; external |
+| `TextInput` (text, code, search), `Textarea` (default, composer; optional autosize) | default, hover, focus, filled, disabled, error |
+| `Select` (default, quiet; settings width) | default, hover, focus, disabled, error |
 | `Checkbox`, `Radio` and `RadioGroup`, `Switch` | off, on, mixed (checkbox); default, hover, focus-visible, disabled |
 | `Icon` (12, 16, 20; decorative or labelled) | sizes |
-| `Badge`, `Counter` (99+), `Dot` (live, you, neutral, status) | tones, sizes, ring |
-| `Chip` (kind, urgency, status), `FileChip` (removable), `FilterChip` (toggle) | default, hover, pressed, focus-visible, selected, disabled |
-| `Avatar` (person, department, org; 20 to 96) | image, initials, busy dot |
-| `StatusMark` (success, warning, danger, info, neutral, working) | all tones |
-| `Spinner` (12, 16, 20) | still arc under reduced motion |
-| `Skeleton`, `ProgressBar` (determinate, indeterminate), `Divider` | variants |
+| `Badge`, `Counter` (99+, pops when the waiting count changes), `Dot` (live work only) | tones, sizes, ring |
+| `Chip` (kind, urgency, status, hint; compact), `FileChip` (removable, openable), `FilterChip` (toggle) | default, hover, pressed, focus-visible, selected, disabled |
+| `Avatar` (person, cos, department, org; 20 to 96; department looks, custom colour, icon), `OrgTile` | picture, icon, initials; org tile hover, active, count, working dot |
+| `StatusMark` (done, working, waiting, action, failed; health: fine, syncing) | all tones |
+| `Spinner` (12, 16) | still arc under reduced motion |
+| `Skeleton` (with `SkeletonGroup`), `ProgressBar` (always a value; undo-window drain), `Divider` (rule, day divider) | variants |
 | `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.

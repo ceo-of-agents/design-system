@@ -7,9 +7,9 @@ const meta: Meta<typeof ShortcutHint> = {
   component: ShortcutHint,
   parameters: {
     layout: 'padded',
-    docs: { description: { component: 'A shortcut as plain muted text, in `small`. No keycap and no border: the quiet identity does not box a key inside a box.' } },
+    docs: { description: { component: 'A shortcut as plain muted words, in `small`: no keycap, no arrows or dots between hints, keys named in words, a comma between hints. Tie it to its field with `aria-describedby` where it describes that field.' } },
   },
-  args: { children: 'Cmd K' },
+  args: { children: 'Enter to send, Shift+Enter for a new line' },
 };
 export default meta;
 type Story = StoryObj<typeof ShortcutHint>;
@@ -21,9 +21,9 @@ function Grid() {
     <StateGrid
       states={['default'] as const}
       rows={[
-        { label: 'Single key', render: () => <ShortcutHint>E</ShortcutHint> },
-        { label: 'Combination', render: () => <ShortcutHint>Cmd K</ShortcutHint> },
-        { label: 'Beside an action', render: () => <span style={{ display: 'inline-flex', gap: 'var(--space-12)' }}>Search <ShortcutHint>Cmd K</ShortcutHint></span> },
+        { label: 'Single key', render: () => <ShortcutHint>Esc to close</ShortcutHint> },
+        { label: 'Combination', render: () => <ShortcutHint>Cmd+J</ShortcutHint> },
+        { label: 'Two hints', render: () => <ShortcutHint>Left and right arrows to move, Esc to close</ShortcutHint> },
       ]}
     />
   );

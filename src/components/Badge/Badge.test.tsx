@@ -1,20 +1,23 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Badge, Counter, Dot } from './Badge';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 describe('Badge, Counter, Dot', () => {
-  it('Badge shows its text with the tone class', () => {
-    render(<Badge tone="neutral">New</Badge>);
-    expect(screen.getByText('New')).toHaveClass('ds-badge', 'ds-badge--neutral');
+  it('Badge shows its text with the tone class and is hidden from assistive technology', () => {
+    const { container } = render(<Badge tone="neutral">New</Badge>);
+    const badge = container.firstElementChild as HTMLElement;
+    expect(badge).toHaveClass('ds-badge', 'ds-badge--neutral');
+    expect(badge).toHaveAttribute('aria-hidden', 'true');
+    expect(badge).toHaveTextContent('New');
   });
 
   it('Counter shows the number and caps it at 99+', () => {
-    const { rerender } = render(<Counter count={7} />);
-    expect(screen.getByText('7')).toBeInTheDocument();
+    const { rerender, container } = render(<Counter count={7} />);
+    expect(container.textContent).toBe('7');
     rerender(<Counter count={120} />);
-    expect(screen.getByText('99+')).toBeInTheDocument();
+    expect(container.textContent).toBe('99+');
     rerender(<Counter count={12} max={9} />);
-    expect(screen.getByText('9+')).toBeInTheDocument();
+    expect(container.textContent).toBe('9+');
   });
 
   it('Counter draws nothing at zero', () => {
@@ -22,27 +25,35 @@ describe('Badge, Counter, Dot', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('Counter reads its hidden text after the number', () => {
-    render(<Counter count={3} hiddenText="waiting" />);
-    expect(screen.getByText('waiting')).toHaveClass('ds-visually-hidden');
-    expect(screen.getByText('3').parentElement).toHaveTextContent('3 waiting');
+  it('the violet counter pops when its count changes, not on first paint, and the neutral one never does', () => {
+    const { rerender, container } = render(<Counter count={1} />);
+    const badge = () => container.firstElementChild as HTMLElement;
+    expect(badge()).not.toHaveClass('is-popping');
+    rerender(<Counter count={2} />);
+    expect(badge()).toHaveClass('is-popping');
+    act(() => {
+      fireEvent(badge(), new Event('animationend', { bubbles: true }));
+    });
+    expect(badge()).not.toHaveClass('is-popping');
+    const neutral = render(<Counter count={1} tone="neutral" />);
+    neutral.rerender(<Counter count={2} tone="neutral" />);
+    expect(neutral.container.firstElementChild).not.toHaveClass('is-popping');
   });
 
-  it('Dot is decorative without text and named with it', () => {
+  it('Dot is hidden without a label and an image with one', () => {
     const { rerender, container } = render(<Dot />);
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
-    rerender(<Dot variant="status" status="danger" hiddenText="Failed" />);
+    rerender(<Dot label="Working" />);
     expect(container.firstElementChild).not.toHaveAttribute('aria-hidden');
-    expect(container.firstElementChild).toHaveClass('ds-dot--status', 'ds-dot--danger');
-    expect(screen.getByText('Failed')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Working' })).toHaveClass('ds-dot');
   });
 
   it('has no detectable accessibility violations', async () => {
     const { container } = render(
       <div>
         <Badge>2</Badge>
-        <Counter count={5} hiddenText="waiting" />
-        <Dot hiddenText="Working" />
+        <Counter count={5} />
+        <Dot label="Working" />
       </div>,
     );
     await expectNoA11yViolations(container);

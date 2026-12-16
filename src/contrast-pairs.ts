@@ -135,9 +135,6 @@ const build = (rows: readonly Row[]): readonly ContrastPair[] =>
 export const requiredPairs: readonly ContrastPair[] = build(required);
 export const disabledPairs: readonly ContrastPair[] = build(disabled);
 
-/** The glyph on a department look tile is a required pair for every look, in both themes. */
-export const lookNames = ['neutral', 'steel', 'silver', 'blue', 'navy', 'pink', 'fuchsia', 'plum', 'lime', 'moss'] as const;
-
 export function measure(p: ContrastPair, theme: Theme): number {
   return contrastRatio(p.fg[theme], p.bg[theme]);
 }

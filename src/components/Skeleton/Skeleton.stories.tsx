@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { ThemeSplit } from '../_internal/controls-story-kit';
-import { Skeleton } from './Skeleton';
+import { Skeleton, SkeletonGroup } from './Skeleton';
 
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/Skeleton',
@@ -23,7 +23,7 @@ export const Playground: Story = {};
 
 function Grid() {
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-12)', width: 'var(--size-popover)' }}>
+    <SkeletonGroup label="Loading a waiting item" style={{ display: 'grid', gap: 'var(--space-12)', width: 'var(--size-popover)' }}>
       <Skeleton variant="title" width="50%" />
       <Skeleton variant="line" />
       <Skeleton variant="line" width="80%" />
@@ -35,7 +35,7 @@ function Grid() {
           <Skeleton variant="line" width="40%" />
         </div>
       </div>
-    </div>
+    </SkeletonGroup>
   );
 }
 

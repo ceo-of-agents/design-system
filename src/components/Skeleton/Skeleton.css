@@ -1,0 +1,13 @@
+.ds-skeleton {
+  display: block;
+  background: var(--color-bg-soft);
+  border-radius: var(--radius-sm);
+}
+.ds-skeleton--line { height: var(--space-12); border-radius: var(--radius-capsule); }
+.ds-skeleton--title { height: var(--space-16); border-radius: var(--radius-capsule); }
+.ds-skeleton--block { height: var(--size-avatar-96); }
+.ds-skeleton--circle {
+  width: var(--size-avatar-40);
+  height: var(--size-avatar-40);
+  border-radius: 50%;
+}

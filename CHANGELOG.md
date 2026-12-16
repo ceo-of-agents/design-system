@@ -14,4 +14,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Contrast tests (WCAG 2.x) for the required pairs in both themes.
 - Storybook 8 with a Light / Dark / System toolbar and foundation stories: colours, typography, spacing, radii, elevation, motion, icons, contrast.
 - Action and form-control atoms: Button, IconButton, Link, TextInput (with search), Textarea, Select (with quiet variant), Checkbox, Radio and RadioGroup, Switch. Each has a state grid and a light and dark story, and tests for roles, keyboard, states and axe.
+- Display atoms: Icon, Badge, Counter, Dot, Chip, FileChip, FilterChip, Avatar, StatusMark, Spinner, Skeleton, ProgressBar, Divider, Tooltip, ShortcutHint. Each has a state grid, a playground, a light and dark story, and tests for roles, keyboard and axe.
 - CI workflow; a disabled GitHub Pages workflow for Storybook.

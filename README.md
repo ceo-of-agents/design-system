@@ -67,6 +67,14 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `TextInput` (text, search with clear), `Textarea` (optional autosize) | default, hover, focus, filled, disabled, error |
 | `Select` (default, quiet) | default, hover, focus, disabled, error |
 | `Checkbox`, `Radio` and `RadioGroup`, `Switch` | off, on, mixed (checkbox); default, hover, focus-visible, disabled |
+| `Icon` (12, 16, 20; decorative or labelled) | sizes |
+| `Badge`, `Counter` (99+), `Dot` (live, you, neutral, status) | tones, sizes, ring |
+| `Chip` (kind, urgency, status), `FileChip` (removable), `FilterChip` (toggle) | default, hover, pressed, focus-visible, selected, disabled |
+| `Avatar` (person, department, org; 20 to 96) | image, initials, busy dot |
+| `StatusMark` (success, warning, danger, info, neutral, working) | all tones |
+| `Spinner` (12, 16, 20) | still arc under reduced motion |
+| `Skeleton`, `ProgressBar` (determinate, indeterminate), `Divider` | variants |
+| `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 

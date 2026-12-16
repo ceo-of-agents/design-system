@@ -1,0 +1,36 @@
+.ds-status-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-secondary);
+}
+.ds-status-mark__mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-icon-12);
+  height: var(--size-icon-12);
+}
+.ds-status-mark__mark .ds-icon { stroke-width: calc(var(--stroke-icon) * 1.3); }
+.ds-status-mark--success { color: var(--color-status-success-fg); }
+.ds-status-mark--warning { color: var(--color-status-warning-fg); }
+.ds-status-mark--danger { color: var(--color-status-danger-fg); }
+.ds-status-mark--info { color: var(--color-status-info-fg); }
+.ds-status-mark--neutral .ds-status-mark__mark::before {
+  content: "";
+  box-sizing: border-box;
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control);
+}
+.ds-status-mark--working { color: var(--color-live-fg); }
+.ds-status-mark--working .ds-status-mark__mark::before {
+  content: "";
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  background: var(--color-live-fg);
+}

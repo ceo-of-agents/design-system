@@ -1,0 +1,6 @@
+.ds-shortcut-hint {
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}

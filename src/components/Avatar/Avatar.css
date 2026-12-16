@@ -1,0 +1,54 @@
+.ds-avatar {
+  --_s: var(--size-avatar-24);
+  --_radius: 50%;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--_s);
+  height: var(--_s);
+  border-radius: var(--_radius);
+  background: var(--color-bg-soft);
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  user-select: none;
+}
+.ds-avatar__face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+.ds-avatar--20 { --_s: var(--size-avatar-20); }
+.ds-avatar--28 { --_s: var(--size-avatar-28); }
+.ds-avatar--40 { --_s: var(--size-avatar-40); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-avatar--96 { --_s: var(--size-avatar-96); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
+.ds-avatar--ink { background: var(--color-action-primary-bg); color: var(--color-action-primary-fg); }
+
+/* Department and org: rounded squares on the raised surface with one hairline. Radius follows size. */
+.ds-avatar--department,
+.ds-avatar--org {
+  --_radius: var(--radius-xs);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
+}
+.ds-avatar--department.ds-avatar--28 { --_radius: var(--radius-sm); }
+.ds-avatar--department.ds-avatar--40 { --_radius: var(--radius-md); }
+.ds-avatar--department.ds-avatar--96 { --_radius: var(--radius-xl); }
+.ds-avatar--org { --_radius: var(--radius-md); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-avatar--org.ds-avatar--96 { --_radius: var(--radius-xl); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
+.ds-avatar--org.ds-avatar--20,
+.ds-avatar--org.ds-avatar--24,
+.ds-avatar--org.ds-avatar--28 { --_radius: var(--radius-sm); font: var(--font-caption); letter-spacing: var(--tracking-caption); }
+
+.ds-avatar__busy {
+  position: absolute;
+  right: calc(var(--space-4) * -0.5);
+  bottom: calc(var(--space-4) * -0.5);
+}

@@ -1,2 +1,14 @@
 /* One entry for all component CSS. Components add their file here. */
 @import "./base.css";
+
+/* Action and form-control atoms */
+@import "./components/_internal/glyphs.css";
+@import "./components/Button/Button.css";
+@import "./components/IconButton/IconButton.css";
+@import "./components/Link/Link.css";
+@import "./components/TextInput/TextInput.css";
+@import "./components/Textarea/Textarea.css";
+@import "./components/Select/Select.css";
+@import "./components/Checkbox/Checkbox.css";
+@import "./components/Radio/Radio.css";
+@import "./components/Switch/Switch.css";

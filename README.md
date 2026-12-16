@@ -57,6 +57,19 @@ Component CSS never contains a raw colour, a raw size or a raw duration. Every v
 
 Text colours are also checked: `npm test` measures WCAG 2.x contrast for the required pairs in both themes and fails below the threshold.
 
+## Components
+
+| Component | States covered |
+|---|---|
+| `Button` (primary, secondary, ghost, danger; sm, md; icon slots) | default, hover, pressed, focus-visible, disabled, loading |
+| `IconButton` (ghost, quiet; xs, sm, md; required `label`) | default, hover, pressed, focus-visible, disabled, toggled |
+| `Link` | default, hover, focus-visible; external |
+| `TextInput` (text, search with clear), `Textarea` (optional autosize) | default, hover, focus, filled, disabled, error |
+| `Select` (default, quiet) | default, hover, focus, disabled, error |
+| `Checkbox`, `Radio` and `RadioGroup`, `Switch` | off, on, mixed (checkbox); default, hover, focus-visible, disabled |
+
+`danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
+
 ## Adding a component
 
 1. Create `src/components/<Name>/<Name>.tsx` and `<Name>.css` (plain global CSS, class names prefixed `ds-`).

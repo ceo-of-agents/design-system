@@ -1,0 +1,64 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { Select } from './Select';
+
+const options = [
+  <option key="a" value="a">First option</option>,
+  <option key="b" value="b">Second option</option>,
+  <option key="c" value="c">Third option</option>,
+];
+
+const meta: Meta<typeof Select> = {
+  title: 'Components/Select',
+  component: Select,
+  parameters: { layout: 'padded', docs: { description: { component: 'A native `<select>`, styled, with a chevron. The `quiet` variant has no border and sits inline.' } } },
+  args: { 'aria-label': 'Sort order', variant: 'default', size: 'md', disabled: false, invalid: false, children: options },
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['default', 'quiet'] },
+    size: { control: 'inline-radio', options: ['sm', 'md'] },
+    children: { control: false },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof Select>;
+
+export const Playground: Story = {};
+
+const states = ['default', 'hover', 'focus', 'disabled', 'error'] as const;
+type State = (typeof states)[number];
+
+function sel(variant: 'default' | 'quiet', size: 'sm' | 'md', s: State) {
+  const cls = s === 'hover' ? 'is-hover' : s === 'focus' ? 'is-focus' : undefined;
+  return (
+    <div style={{ width: variant === 'quiet' ? 'auto' : 'var(--size-popover)' }}>
+      <Select aria-label="Sort order" variant={variant} size={size} disabled={s === 'disabled'} invalid={s === 'error'} defaultValue="b" className={cls}>
+        {options}
+      </Select>
+    </div>
+  );
+}
+
+function Grid() {
+  return (
+    <StateGrid
+      states={states}
+      rows={[
+        { label: 'default md', render: (s: State) => sel('default', 'md', s) },
+        { label: 'default sm', render: (s: State) => sel('default', 'sm', s) },
+        { label: 'quiet', render: (s: State) => sel('quiet', 'sm', s) },
+      ]}
+    />
+  );
+}
+
+export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const BothThemes: Story = {
+  name: 'State grid, light and dark',
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ThemeSplit>
+      <Grid />
+    </ThemeSplit>
+  ),
+};

@@ -1,0 +1,10 @@
+.ds-textarea {
+  display: block;
+  min-height: calc(var(--size-control-md) * 2.5);
+  padding: var(--space-8) var(--space-12);
+  resize: vertical;
+}
+.ds-textarea--autosize {
+  resize: none;
+  overflow: hidden;
+}

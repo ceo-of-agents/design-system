@@ -1,0 +1,45 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { Link } from './Link';
+
+const meta: Meta<typeof Link> = {
+  title: 'Components/Link',
+  component: Link,
+  parameters: {
+    layout: 'padded',
+    docs: { description: { component: 'The accent colour marks a link. There is no visited style. An external link opens in a new tab with `rel="noopener noreferrer"`.' } },
+  },
+  args: { href: '#', children: 'Read the guide', external: false },
+};
+export default meta;
+type Story = StoryObj<typeof Link>;
+
+export const Playground: Story = {};
+
+const states = ['default', 'hover', 'focus-visible'] as const;
+type State = (typeof states)[number];
+const cls = (s: State) => (s === 'hover' ? 'is-hover' : s === 'focus-visible' ? 'is-focus' : undefined);
+
+function Grid() {
+  return (
+    <StateGrid
+      states={states}
+      rows={[
+        { label: 'internal', render: (s: State) => <Link href="#" className={cls(s)}>Read the guide</Link> },
+        { label: 'external', render: (s: State) => <Link href="https://example.com" external className={cls(s)}>Read the guide</Link> },
+      ]}
+    />
+  );
+}
+
+export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const BothThemes: Story = {
+  name: 'State grid, light and dark',
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ThemeSplit>
+      <Grid />
+    </ThemeSplit>
+  ),
+};

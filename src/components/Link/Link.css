@@ -1,0 +1,16 @@
+.ds-link {
+  border-radius: var(--radius-xs);
+  color: var(--color-you-fg);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width-hairline);
+  text-underline-offset: var(--space-4);
+  cursor: pointer;
+}
+/* No visited style: a visited link looks like any other. */
+.ds-link:visited { color: var(--color-you-fg); }
+.ds-link:hover,
+.ds-link.is-hover { text-decoration-thickness: var(--border-width-ring); }
+.ds-link.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}

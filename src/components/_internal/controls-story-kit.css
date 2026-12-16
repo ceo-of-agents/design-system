@@ -1,0 +1,34 @@
+/* Story helpers only. Not part of the shipped stylesheet. */
+.ds-kit-grid {
+  border-collapse: separate;
+  border-spacing: var(--space-8) var(--space-12);
+  font: var(--font-small);
+  color: var(--color-text-secondary);
+}
+.ds-kit-grid th {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.ds-kit-grid tbody th { padding-right: var(--space-8); }
+.ds-kit-grid td { vertical-align: middle; padding: var(--space-4) var(--space-8); }
+
+.ds-kit-split {
+  display: flex;
+  flex-wrap: wrap;
+}
+.ds-kit-theme {
+  flex: 1 1 auto;
+  padding: var(--space-24);
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  overflow-x: auto;
+}
+.ds-kit-stack {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: start;
+}
+.ds-kit-page { padding: var(--space-24); }
+.ds-kit-narrow { width: var(--size-popover); }

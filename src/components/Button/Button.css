@@ -66,11 +66,27 @@
   --_fg: var(--color-action-destructive-solid-fg);
 }
 
+/* Disabled: the disabled tokens for every variant, never opacity. These rules (0,2,0) out-rank the variant
+   rules (0,1,0) above. The hover and pressed values are pinned too, so a forced state class cannot undo them. */
+.ds-button:disabled {
+  --_bg: var(--color-action-disabled-bg);
+  --_bg-hover: var(--color-action-disabled-bg);
+  --_bg-pressed: var(--color-action-disabled-bg);
+  --_fg: var(--color-action-disabled-fg);
+  --_fg-hover: var(--color-action-disabled-fg);
+  cursor: default;
+}
+/* Ghost keeps no fill when disabled. */
+.ds-button--ghost:disabled {
+  --_bg: var(--color-action-ghost-bg);
+  --_bg-hover: var(--color-action-ghost-bg);
+  --_bg-pressed: var(--color-action-ghost-bg);
+}
+
 .ds-button--sm {
   height: var(--size-control-sm);
   padding: 0 var(--space-12);
 }
-.ds-button--sm .ds-button--ghost:disabled { --_bg: var(--color-action-ghost-bg); }
 
 /* Option: a full-width decision row, letter in its own column. */
 .ds-button--option {

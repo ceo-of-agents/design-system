@@ -7,7 +7,7 @@ const meta: Meta<typeof Link> = {
   component: Link,
   parameters: {
     layout: 'padded',
-    docs: { description: { component: 'The accent colour marks a link. There is no visited style. `LinkButton` is the same look on a real button, for in-app text actions. An external link opens in a new tab with `rel="noopener noreferrer"`.' } },
+    docs: { description: { component: 'The accent colour marks a link. There is no visited style. `LinkButton` is the same look on a real button, for in-app text actions. Only `https:`, `mailto:`, relative and `#` hrefs make an anchor; any other scheme (`http:`, `javascript:`, `file:`, `data:`) shows the text without a link, with a warning in development. An `https:` link to another origin gets `rel="noopener noreferrer"`, and `external` also opens it in a new tab.' } },
   },
   args: { href: '#', children: 'Read the guide', external: false },
 };

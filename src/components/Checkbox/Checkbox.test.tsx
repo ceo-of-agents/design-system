@@ -23,11 +23,11 @@ describe('Checkbox', () => {
     expect(screen.getByRole('checkbox', { name: 'Notify me' })).toBeInTheDocument();
   });
 
-  it('mixed sets indeterminate and aria-checked="mixed"', () => {
+  it('mixed sets the indeterminate property, not aria-checked', () => {
     render(<Checkbox label="Notify me" indeterminate />);
     const box = screen.getByRole('checkbox') as HTMLInputElement;
     expect(box.indeterminate).toBe(true);
-    expect(box).toHaveAttribute('aria-checked', 'mixed');
+    expect(box).not.toHaveAttribute('aria-checked');
     expect(box).toBePartiallyChecked();
   });
 

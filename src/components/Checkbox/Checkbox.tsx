@@ -8,7 +8,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   label?: ReactNode;
   /** Secondary line under the label. */
   hint?: ReactNode;
-  /** The mixed state: some but not all of a group is on. Sets `aria-checked="mixed"`. */
+  /** The mixed state: some but not all of a group is on. Sets the native `indeterminate` property (not `aria-checked`). */
   indeterminate?: boolean;
 }
 
@@ -29,7 +29,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         {...rest}
         ref={mergeRefs(ref, inner)}
         type="checkbox"
-        aria-checked={indeterminate ? 'mixed' : undefined}
         className="ds-checkbox__input"
       />
       <span className="ds-checkbox__box" aria-hidden="true">

@@ -5,7 +5,7 @@ import { Checkbox } from './Checkbox';
 const meta: Meta<typeof Checkbox> = {
   title: 'Components/Checkbox',
   component: Checkbox,
-  parameters: { layout: 'padded', docs: { description: { component: 'A native checkbox drawn as an ink box. Checked and mixed are ink, never violet. Mixed sets `aria-checked="mixed"`.' } } },
+  parameters: { layout: 'padded', docs: { description: { component: 'A native checkbox drawn as an ink box. Checked and mixed are ink, never violet. Mixed is the native `indeterminate` property.' } } },
   args: { label: 'Notify me', disabled: false, indeterminate: false },
 };
 export default meta;

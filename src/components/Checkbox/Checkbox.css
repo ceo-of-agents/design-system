@@ -52,7 +52,6 @@
 
 .ds-checkbox__input:checked + .ds-checkbox__box,
 .ds-checkbox__input:indeterminate + .ds-checkbox__box,
-.ds-checkbox__input[aria-checked="mixed"] + .ds-checkbox__box,
 .ds-checkbox.is-on .ds-checkbox__box,
 .ds-checkbox.is-mixed .ds-checkbox__box {
   background: var(--color-control-on);
@@ -68,10 +67,8 @@
 .ds-checkbox__input:checked + .ds-checkbox__box .ds-checkbox__check,
 .ds-checkbox.is-on .ds-checkbox__check { opacity: var(--opacity-visible); }
 .ds-checkbox__input:indeterminate + .ds-checkbox__box .ds-checkbox__dash,
-.ds-checkbox__input[aria-checked="mixed"] + .ds-checkbox__box .ds-checkbox__dash,
 .ds-checkbox.is-mixed .ds-checkbox__dash { display: block; }
 .ds-checkbox__input:indeterminate + .ds-checkbox__box .ds-checkbox__check,
-.ds-checkbox__input[aria-checked="mixed"] + .ds-checkbox__box .ds-checkbox__check,
 .ds-checkbox.is-mixed .ds-checkbox__check { opacity: var(--opacity-hidden); }
 
 .ds-checkbox__input:focus-visible + .ds-checkbox__box,

@@ -6,6 +6,7 @@ import type { ChipTone } from './Chip';
 
 const meta: Meta<typeof Chip> = {
   title: 'Components/Chip',
+  tags: ['autodocs'],
   component: Chip,
   parameters: {
     layout: 'padded',
@@ -74,11 +75,21 @@ function Grid() {
           ),
         }))}
       />
-      <div style={{ display: 'flex', gap: 'var(--space-8)', padding: 'var(--space-8) 0' }}>
-        <Chip compact>Sonnet</Chip>
-        <Chip compact>+1</Chip>
-        <FileChip name="report.pdf" onOpen={() => {}} />
-      </div>
+      <StateGrid
+        states={['default'] as const}
+        rows={[
+          {
+            label: 'Compact, more, file',
+            render: () => (
+              <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
+                <Chip compact>Sonnet</Chip>
+                <Chip compact>+1</Chip>
+                <FileChip name="report.pdf" onOpen={() => {}} />
+              </div>
+            ),
+          },
+        ]}
+      />
       <StateGrid
         states={states}
         rows={[

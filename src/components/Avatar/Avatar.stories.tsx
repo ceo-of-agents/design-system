@@ -7,6 +7,7 @@ import { OrgTile } from './OrgTile';
 
 const meta: Meta<typeof Avatar> = {
   title: 'Components/Avatar',
+  tags: ['autodocs'],
   component: Avatar,
   parameters: {
     layout: 'padded',
@@ -34,10 +35,9 @@ const sizes: AvatarSize[] = [20, 24, 28, 40, 96];
 
 function Grid() {
   return (
-    <>
-      <StateGrid
-        states={sizes.map(String) as readonly string[]}
-        rows={[
+    <StateGrid
+      states={sizes.map(String) as readonly string[]}
+      rows={[
           { label: 'CEO', render: (s: string) => <Avatar name="Ada Park" size={Number(s) as AvatarSize} /> },
           { label: 'Chief of staff', render: (s: string) => <Avatar kind="cos" name="Sam Lee" size={Number(s) as AvatarSize} /> },
           { label: 'Org tile', render: (s: string) => <Avatar kind="org" name="Harbor Studio" size={Number(s) as AvatarSize} /> },
@@ -53,16 +53,12 @@ function Grid() {
             label: 'Custom colour, dark',
             render: (s: string) => <Avatar kind="department" color="#1F4D3A" name="Finance" size={Number(s) as AvatarSize} />,
           },
-        ]}
-      />
-      <StateGrid
-        states={sizes.map(String) as readonly string[]}
-        rows={lookNames.map((look) => ({
+        ...lookNames.map((look) => ({
           label: `Look ${look}`,
           render: (s: string) => <Avatar kind="department" look={look} name="Design" size={Number(s) as AvatarSize} />,
-        }))}
-      />
-    </>
+        })),
+      ]}
+    />
   );
 }
 

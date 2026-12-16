@@ -1,7 +1,8 @@
 /* Story helpers only. Not part of the shipped stylesheet. */
 .ds-kit-grid {
   border-collapse: separate;
-  border-spacing: var(--space-8) var(--space-12);
+  width: auto;
+  border-spacing: var(--space-24) var(--space-12);
   font: var(--font-small);
   color: var(--color-text-secondary);
 }
@@ -11,8 +12,8 @@
   text-align: left;
   white-space: nowrap;
 }
-.ds-kit-grid tbody th { padding-right: var(--space-8); }
-.ds-kit-grid td { vertical-align: middle; padding: var(--space-4) var(--space-8); }
+.ds-kit-grid tbody th { padding-right: 0; }
+.ds-kit-grid td { vertical-align: middle; padding: var(--space-4) 0; }
 
 .ds-kit-split {
   display: flex;

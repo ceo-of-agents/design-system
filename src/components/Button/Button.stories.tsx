@@ -6,6 +6,7 @@ import type { ButtonSize, ButtonVariant } from './Button';
 
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
+  tags: ['autodocs'],
   component: Button,
   parameters: {
     layout: 'padded',
@@ -52,15 +53,21 @@ function cell(variant: ButtonVariant, size: ButtonSize, state: State, withIcon: 
 
 function Grid() {
   return (
-    <StateGrid
-      states={states}
-      rows={[
-        ...variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s, false) }))),
-        { label: 'quiet, leading icon', render: (s: State) => cell('quiet', 'md', s, true) },
-        { label: 'option', render: (s: State) => <div style={{ width: '20rem' }}>{cell('option', 'md', s, false)}</div> },
-        { label: 'ghost sm, leading icon', render: (s: State) => cell('ghost', 'sm', s, true) },
-      ]}
-    />
+    <>
+      <StateGrid
+        states={states}
+        rows={[
+          ...variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s, false) }))),
+          { label: 'quiet, leading icon', render: (s: State) => cell('quiet', 'md', s, true) },
+          { label: 'ghost sm, leading icon', render: (s: State) => cell('ghost', 'sm', s, true) },
+        ]}
+      />
+      {/* Its own grid: the option row is full width, so it would stretch every column of the grid above. */}
+      <StateGrid
+        states={states}
+        rows={[{ label: 'option', render: (s: State) => <div style={{ width: '20rem' }}>{cell('option', 'md', s, false)}</div> }]}
+      />
+    </>
   );
 }
 

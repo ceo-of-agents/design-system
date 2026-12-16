@@ -4,11 +4,12 @@ import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
 import { Glyph } from '../_internal/glyphs';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
-import { Badge, Counter, Dot } from './Badge';
+import { Counter, Dot } from './Badge';
 import type { BadgeTone } from './Badge';
 
 const meta: Meta<typeof Counter> = {
   title: 'Components/Badge, Counter, Dot',
+  tags: ['autodocs'],
   component: Counter,
   parameters: {
     layout: 'padded',
@@ -48,7 +49,6 @@ function Grid() {
           },
         ]}
       />
-      <Badge tone="neutral">3</Badge>
     </>
   );
 }

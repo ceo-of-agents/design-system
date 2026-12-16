@@ -33,6 +33,14 @@ describe('token build', () => {
     expect(css).toMatch(/\[data-theme="dark"\] \{\n {2}color-scheme: dark;/);
   });
 
+  it('lets a theme apply on any element, not only <html>', () => {
+    // Bare attribute selectors: a nested wrapper can flip the theme for its subtree (side-by-side previews, popovers).
+    expect(css).toMatch(/\n\[data-theme="dark"\] \{/);
+    expect(css).toMatch(/\n:root,\n\[data-theme="light"\] \{/);
+    expect(css).not.toMatch(/(?:html|:root)\[data-theme="(?:light|dark)"\]/);
+    expect(css).not.toMatch(/(?:html|:root) \[data-theme/);
+  });
+
   it('follows the system theme unless light is forced', () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme="light"\]\) \{\n {4}color-scheme: dark;/);
     expect(Object.keys(media).sort()).toEqual(Object.keys(dark).sort());

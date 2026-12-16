@@ -13,8 +13,8 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /**
- * A small capsule holding a count. It is hidden from assistive technology: put the count in the name of the
- * parent control (for example "Harbor Studio, 4 waiting on you").
+ * A small capsule holding a count. It is hidden from assistive technology and is not a live region: put the
+ * count in the accessible name of the parent control (for example "Inbox, 3 new" or "Harbor Studio, 4 waiting on you").
  */
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   { tone = 'you', ring = false, className, children, ...rest },

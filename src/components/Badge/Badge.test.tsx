@@ -58,4 +58,18 @@ describe('Badge, Counter, Dot', () => {
     );
     await expectNoA11yViolations(container);
   });
+
+  it('stays silent: aria-hidden, no live region, and the parent name carries the count', () => {
+    const { container } = render(
+      <button type="button" aria-label="Inbox, 3 new">
+        <Counter count={3} />
+      </button>,
+    );
+    const badge = container.querySelector('.ds-badge') as HTMLElement;
+    expect(badge).toHaveAttribute('aria-hidden', 'true');
+    expect(badge).not.toHaveAttribute('aria-live');
+    expect(badge).not.toHaveAttribute('role');
+    expect(container.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Inbox, 3 new' })).toBeInTheDocument();
+  });
 });

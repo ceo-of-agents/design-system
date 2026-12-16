@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { Glyph } from '../_internal/glyphs';
 import { Button } from '../Button/Button';
+import { IconButton } from '../IconButton/IconButton';
 import { Badge, Counter, Dot } from './Badge';
 import type { BadgeTone } from './Badge';
 
@@ -13,7 +15,7 @@ const meta: Meta<typeof Counter> = {
     docs: {
       description: {
         component:
-          'Small signs for attention. The violet counter means something waits for you and scales in when the count changes; grey is neutral. A counter caps at 99+ and uses tabular figures; badges are hidden from assistive technology, so the parent control carries the count in its name. The teal dot means an agent is working, and nothing else: it is static and never pulses.',
+          'Small signs for attention. The violet counter means something waits for you and scales in when the count changes; grey is neutral. A counter caps at 99+ and uses tabular figures; badges are hidden from assistive technology and are not live regions, so the parent control carries the count in its accessible name (for example "Inbox, 3 new"). Announcing new arrivals belongs to a notification, not to the badge. The teal dot means an agent is working, and nothing else: it is static and never pulses.',
       },
     },
   },
@@ -74,3 +76,28 @@ function PopDemo() {
 }
 
 export const PopOnChange: Story = { name: 'Pop on change', render: () => <PopDemo /> };
+
+function OnControlDemo() {
+  const count = 3;
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex' }}>
+      <IconButton label={`Inbox, ${count} new`}>
+        <Glyph name="search" />
+      </IconButton>
+      <Counter count={count} ring style={{ position: 'absolute', top: 0, right: 0 }} />
+    </span>
+  );
+}
+
+export const OnAControl: Story = {
+  name: 'On a control (the name carries the count)',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The counter is `aria-hidden` and silent. The button it sits on is named "Inbox, 3 new", so a screen reader gets the count from the name.',
+      },
+    },
+  },
+  render: () => <OnControlDemo />,
+};

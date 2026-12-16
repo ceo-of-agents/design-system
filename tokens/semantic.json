@@ -1,0 +1,1119 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "page": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        },
+        "$description": "L0. Main column and thread."
+      },
+      "side": {
+        "$value": "{color.neutral.25}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.900}"
+          }
+        },
+        "$description": "L1. Rail, side panel, settings left column."
+      },
+      "raised": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.850}"
+          }
+        },
+        "$description": "L2. Cards and nodes; always with border.edge, never a shadow."
+      },
+      "soft": {
+        "default": {
+          "$value": "{color.neutral.50}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.825}"
+            }
+          },
+          "$description": "Quiet buttons, user message, selected tab, chips."
+        },
+        "hover": {
+          "$value": "{color.neutral.100}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.750}"
+            }
+          }
+        },
+        "pressed": {
+          "$value": "{color.neutral.150}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.710}"
+            }
+          }
+        }
+      },
+      "overlay": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.850}"
+          }
+        },
+        "$description": "L3 to L5. Menus, popovers, dialogs, toasts; the only surfaces with a shadow."
+      },
+      "scrim": {
+        "$value": "{color.alpha.ink-32}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.alpha.black-56}"
+          }
+        },
+        "$description": "Behind a dialog."
+      },
+      "transparent": {
+        "$value": "{color.transparent}"
+      }
+    },
+    "border": {
+      "edge": {
+        "$value": "{color.neutral.125}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.725}"
+          }
+        },
+        "$description": "The one hairline: cards, nodes, overlays, inputs at rest are control."
+      },
+      "separator": {
+        "$value": "{color.neutral.60}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.775}"
+          }
+        },
+        "$description": "Dividers between rows and sections."
+      },
+      "control": {
+        "default": {
+          "$value": "{color.neutral.450}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.500}"
+            }
+          },
+          "$description": "Inputs, checkbox, radio, switch off track. At least 3:1 on page, side and soft."
+        },
+        "hover": {
+          "$value": "{color.neutral.600}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.400}"
+            }
+          }
+        }
+      },
+      "disabled": {
+        "$value": "{color.neutral.200}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.725}"
+          }
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.925}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.75}"
+          }
+        }
+      },
+      "secondary": {
+        "$value": "{color.neutral.600}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.300}"
+          }
+        }
+      },
+      "muted": {
+        "$value": "{color.neutral.550}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.400}"
+          }
+        },
+        "$description": "4.5:1 on page, side and soft."
+      },
+      "disabled": {
+        "$value": "{color.neutral.450}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.560}"
+          }
+        },
+        "$description": "Exempt from 4.5; aims for 3:1 on page, side and soft."
+      },
+      "on-primary": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        }
+      },
+      "on-you": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.950}"
+          }
+        },
+        "$description": "Count inside the waiting badge."
+      }
+    },
+    "action": {
+      "primary": {
+        "bg": {
+          "default": {
+            "$value": "{color.neutral.925}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.neutral.75}"
+              }
+            },
+            "$description": "Ink capsule. One per view."
+          },
+          "hover": {
+            "$value": "{color.neutral.800}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.neutral.200}"
+              }
+            }
+          },
+          "pressed": {
+            "$value": "{color.neutral.700}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.neutral.250}"
+              }
+            }
+          }
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      },
+      "quiet": {
+        "bg": {
+          "default": {
+            "$value": "{color.bg.soft}"
+          },
+          "hover": {
+            "$value": "{color.bg.soft.hover}"
+          },
+          "pressed": {
+            "$value": "{color.bg.soft.pressed}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.primary}"
+        }
+      },
+      "ghost": {
+        "bg": {
+          "default": {
+            "$value": "{color.transparent}"
+          },
+          "hover": {
+            "$value": "{color.bg.soft}"
+          },
+          "pressed": {
+            "$value": "{color.bg.soft.hover}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.secondary}"
+        },
+        "fg-hover": {
+          "$value": "{color.text.primary}"
+        }
+      },
+      "destructive": {
+        "fg": {
+          "$value": "{color.status.danger.fg}"
+        },
+        "bg": {
+          "default": {
+            "$value": "{color.bg.soft}"
+          },
+          "hover": {
+            "$value": "{color.bg.soft.hover}"
+          },
+          "pressed": {
+            "$value": "{color.bg.soft.pressed}"
+          }
+        }
+      },
+      "destructive-solid": {
+        "bg": {
+          "default": {
+            "$value": "{color.red.600}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.red.300}"
+              }
+            },
+            "$description": "Only the primary of a destructive confirm dialog."
+          },
+          "hover": {
+            "$value": "{color.red.700}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.red.200}"
+              }
+            }
+          },
+          "pressed": {
+            "$value": "{color.red.800}",
+            "$extensions": {
+              "mode": {
+                "dark": "{color.red.400}"
+              }
+            }
+          }
+        },
+        "fg": {
+          "$value": "{color.neutral.0}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.neutral.950}"
+            }
+          }
+        }
+      },
+      "disabled": {
+        "bg": {
+          "$value": "{color.bg.soft}"
+        },
+        "fg": {
+          "$value": "{color.text.disabled}"
+        }
+      }
+    },
+    "control": {
+      "on": {
+        "$value": "{color.action.primary.bg}",
+        "$description": "Checked checkbox, selected radio dot, switch on track: ink, never violet."
+      },
+      "on-hover": {
+        "$value": "{color.action.primary.bg.hover}"
+      },
+      "mark": {
+        "$value": "{color.text.on-primary}",
+        "$description": "Check, dash and switch thumb on an on control."
+      },
+      "thumb": {
+        "$value": "{color.neutral.0}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.neutral.75}"
+          }
+        },
+        "$description": "Switch thumb when off."
+      },
+      "bg": {
+        "$value": "{color.bg.page}",
+        "$description": "Field fill."
+      }
+    },
+    "you": {
+      "fg": {
+        "$value": "{color.violet.600}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.violet.300}"
+          }
+        },
+        "$description": "Only: focus ring, links, waiting badge, 'Waiting on you' count, the waiting count on a node, active marker."
+      },
+      "bg": {
+        "$value": "{color.violet.50}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.violet.900}"
+          }
+        },
+        "$description": "Soft violet behind the section count."
+      }
+    },
+    "live": {
+      "fg": {
+        "$value": "{color.teal.600}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.teal.300}"
+          }
+        },
+        "$description": "Only: the working dot and the \"Working\" mark, the busy dot on a tab or workspace tile."
+      }
+    },
+    "status": {
+      "danger": {
+        "fg": {
+          "$value": "{color.red.600}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.red.300}"
+            }
+          }
+        },
+        "bg": {
+          "$value": "{color.red.50}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.red.900}"
+            }
+          }
+        },
+        "border": {
+          "$value": "{color.status.danger.fg}"
+        }
+      },
+      "warning": {
+        "fg": {
+          "$value": "{color.amber.700}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.amber.300}"
+            }
+          }
+        },
+        "bg": {
+          "$value": "{color.amber.50}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.amber.900}"
+            }
+          }
+        }
+      },
+      "success": {
+        "fg": {
+          "$value": "{color.green.700}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.green.300}"
+            }
+          }
+        },
+        "bg": {
+          "$value": "{color.green.50}",
+          "$extensions": {
+            "mode": {
+              "dark": "{color.green.900}"
+            }
+          }
+        }
+      },
+      "info": {
+        "fg": {
+          "$value": "{color.text.secondary}"
+        },
+        "bg": {
+          "$value": "{color.bg.soft}"
+        }
+      },
+      "neutral": {
+        "fg": {
+          "$value": "{color.text.secondary}"
+        },
+        "bg": {
+          "$value": "{color.bg.soft}"
+        }
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{color.you.fg}",
+        "$description": "3:1 against page, side, raised, soft and the primary fill."
+      }
+    },
+    "selection": {
+      "bg": {
+        "$value": "{color.violet.100}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.violet.800}"
+          }
+        },
+        "$description": "Text selection only."
+      }
+    },
+    "shadow": {
+      "near": {
+        "$value": "{color.alpha.ink-06}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.alpha.black-30}"
+          }
+        }
+      },
+      "mid": {
+        "$value": "{color.alpha.ink-08}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.alpha.black-40}"
+          }
+        }
+      },
+      "far": {
+        "$value": "{color.alpha.ink-14}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.alpha.black-60}"
+          }
+        }
+      }
+    },
+    "logo": {
+      "tile": {
+        "$value": "{color.neutral.925}",
+        "$extensions": {
+          "mode": {
+            "dark": "{color.transparent}"
+          }
+        },
+        "$description": "Light theme: the ink tile the flat mark sits on. Dark theme: none, the mark sits on the background."
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "{font.family.albert}"
+      },
+      "mono": {
+        "$value": "{font.family.jetbrains}"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": "{font.weight.400}"
+      },
+      "strong": {
+        "$value": "{font.weight.560}",
+        "$description": "Never heavier than 560."
+      },
+      "wordmark": {
+        "$value": "{font.weight.700}",
+        "$description": "The wordmark only (monospace bold)."
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "$description": "Roles. Emitted as --font-<role> (font shorthand) and --tracking-<role>.",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.44}",
+        "lineHeight": "{font.line.48}",
+        "fontWeight": "{font.weight.strong}",
+        "letterSpacing": "{font.tracking.neg-0025}"
+      },
+      "$description": "Showcase hero only."
+    },
+    "title-l": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.26}",
+        "lineHeight": "{font.line.32}",
+        "fontWeight": "{font.weight.strong}",
+        "letterSpacing": "{font.tracking.neg-002}"
+      },
+      "$description": "Screen titles, focus view dialog titles, showcase section titles."
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.18}",
+        "lineHeight": "{font.line.24}",
+        "fontWeight": "{font.weight.strong}",
+        "letterSpacing": "{font.tracking.neg-001}"
+      },
+      "$description": "Top bar workspace name, card titles, dialog titles."
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.15}",
+        "lineHeight": "{font.line.24}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Messages, composer."
+    },
+    "ui": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.14}",
+        "lineHeight": "{font.line.20}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Rows, inputs, tabs."
+    },
+    "ui-strong": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.14}",
+        "lineHeight": "{font.line.20}",
+        "fontWeight": "{font.weight.strong}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Buttons, names."
+    },
+    "small": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.13}",
+        "lineHeight": "{font.line.18}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Meta, hints, chip text."
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.12}",
+        "lineHeight": "{font.line.16}",
+        "fontWeight": "{font.weight.strong}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Badges, counts, timestamps. Tabular figures."
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": "{font.size.13}",
+        "lineHeight": "{font.line.20}",
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "Commands and code only."
+    },
+    "wordmark": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": "{font.size.16}",
+        "lineHeight": "{font.line.24}",
+        "fontWeight": "{font.weight.wordmark}",
+        "letterSpacing": "{font.tracking.0}"
+      },
+      "$description": "The name ceo-of-agents next to the mark (lowercase, monospace bold). 0.5 x the 32 px mark."
+    }
+  },
+  "space": {
+    "4": {
+      "$value": "{dimension.4}"
+    },
+    "8": {
+      "$value": "{dimension.8}"
+    },
+    "12": {
+      "$value": "{dimension.12}"
+    },
+    "16": {
+      "$value": "{dimension.16}"
+    },
+    "20": {
+      "$value": "{dimension.20}"
+    },
+    "24": {
+      "$value": "{dimension.24}"
+    },
+    "32": {
+      "$value": "{dimension.32}"
+    },
+    "40": {
+      "$value": "{dimension.40}"
+    },
+    "56": {
+      "$value": "{dimension.56}"
+    },
+    "72": {
+      "$value": "{dimension.72}"
+    },
+    "96": {
+      "$value": "{dimension.96}"
+    },
+    "$type": "dimension",
+    "$description": "4 px base. Be generous."
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "sm": {
+        "$value": "{dimension.28}"
+      },
+      "md": {
+        "$value": "{dimension.36}",
+        "$description": "Default buttons and inputs."
+      }
+    },
+    "hit": {
+      "min": {
+        "$value": "{dimension.24}",
+        "$description": "Never under 24."
+      }
+    },
+    "rail": {
+      "$value": "{dimension.72}"
+    },
+    "topbar": {
+      "$value": "{dimension.52}"
+    },
+    "tabstrip": {
+      "$value": "{dimension.40}"
+    },
+    "chat": {
+      "max": {
+        "$value": "{dimension.760}"
+      }
+    },
+    "panel": {
+      "side": {
+        "$value": "{dimension.300}"
+      }
+    },
+    "timeline": {
+      "rail": {
+        "$value": "{dimension.56}"
+      },
+      "panel": {
+        "$value": "{dimension.360}"
+      }
+    },
+    "settings": {
+      "column": {
+        "$value": "{dimension.220}"
+      },
+      "content": {
+        "$value": "{dimension.640}"
+      }
+    },
+    "modal": {
+      "sm": {
+        "$value": "{dimension.440}"
+      },
+      "lg": {
+        "$value": "{dimension.640}"
+      }
+    },
+    "focus-view": {
+      "$value": "{dimension.760}"
+    },
+    "window": {
+      "min": {
+        "$value": "{dimension.960}"
+      }
+    },
+    "avatar": {
+      "20": {
+        "$value": "{dimension.20}"
+      },
+      "24": {
+        "$value": "{dimension.24}"
+      },
+      "28": {
+        "$value": "{dimension.28}"
+      },
+      "40": {
+        "$value": "{dimension.40}"
+      },
+      "96": {
+        "$value": "{dimension.96}"
+      }
+    },
+    "icon": {
+      "12": {
+        "$value": "{dimension.12}"
+      },
+      "16": {
+        "$value": "{dimension.16}"
+      },
+      "20": {
+        "$value": "{dimension.20}"
+      }
+    },
+    "check": {
+      "$value": "{dimension.16}",
+      "$description": "Checkbox and radio box."
+    },
+    "switch": {
+      "width": {
+        "$value": "{dimension.28}"
+      },
+      "height": {
+        "$value": "{dimension.16}"
+      },
+      "thumb": {
+        "$value": "{dimension.12}"
+      }
+    },
+    "dot": {
+      "sm": {
+        "$value": "{dimension.6}"
+      },
+      "md": {
+        "$value": "{dimension.8}"
+      }
+    },
+    "badge": {
+      "$value": "{dimension.18}"
+    },
+    "chip": {
+      "$value": "{dimension.24}"
+    },
+    "spinner": {
+      "sm": {
+        "$value": "{dimension.12}"
+      },
+      "md": {
+        "$value": "{dimension.16}"
+      }
+    },
+    "progress": {
+      "$value": "{dimension.4}"
+    },
+    "marker": {
+      "width": {
+        "$value": "{dimension.4}"
+      },
+      "height": {
+        "$value": "{dimension.20}"
+      }
+    },
+    "tooltip": {
+      "max": {
+        "$value": "{dimension.280}"
+      }
+    },
+    "popover": {
+      "$value": "{dimension.300}"
+    },
+    "menu": {
+      "min": {
+        "$value": "{dimension.200}"
+      }
+    },
+    "toast": {
+      "$value": "{dimension.340}"
+    },
+    "node": {
+      "width": {
+        "$value": "{dimension.208}"
+      },
+      "min-height": {
+        "$value": "{dimension.72}"
+      }
+    },
+    "thumb": {
+      "$value": "{dimension.48}",
+      "$description": "Image thumbnail in the composer."
+    },
+    "tab": {
+      "max": {
+        "$value": "{dimension.200}"
+      }
+    },
+    "message": {
+      "max": {
+        "$value": "85%",
+        "$description": "User message width."
+      }
+    },
+    "composer": {
+      "min": {
+        "$value": "{dimension.44}"
+      }
+    },
+    "page": {
+      "contents": {
+        "$value": "{dimension.240}",
+        "$description": "Showcase page contents column."
+      },
+      "content": {
+        "$value": "{dimension.880}",
+        "$description": "Showcase page content column."
+      },
+      "frame": {
+        "$value": "{dimension.360}",
+        "$description": "Showcase specimen frame, minimum width before frames stack."
+      },
+      "wide": {
+        "$value": "{dimension.1200}"
+      },
+      "swatch": {
+        "$value": "{dimension.40}"
+      },
+      "curve": {
+        "$value": "{dimension.120}"
+      },
+      "measure": {
+        "$value": "{dimension.640}",
+        "$description": "Showcase line length for prose."
+      },
+      "swatch-col": {
+        "$value": "{dimension.72}",
+        "$description": "Showcase primitive swatch column."
+      }
+    },
+    "output": {
+      "max": {
+        "$value": "{dimension.320}",
+        "$description": "Command output box, scrolls past this."
+      }
+    },
+    "viewport": {
+      "$value": "100vh",
+      "$description": "Full viewport height, for sticky columns."
+    },
+    "logo": {
+      "mark": {
+        "$value": "{dimension.32}",
+        "$description": "Flat mark minimum height."
+      },
+      "clear": {
+        "$value": "{dimension.8}",
+        "$description": "Clear space at 32 px: at least 0.21 x 32 = 6.7, up to the grid."
+      },
+      "mark-lg": {
+        "$value": "{dimension.64}",
+        "$description": "Flat mark at display size."
+      },
+      "clear-lg": {
+        "$value": "{dimension.16}",
+        "$description": "Clear space at 64 px: at least 0.21 x 64 = 13.4, up to the grid."
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Concentric. Inner radius = outer radius minus padding.",
+    "none": {
+      "$value": "0px"
+    },
+    "xs": {
+      "$value": "{dimension.4}",
+      "$description": "Checkbox, inline code."
+    },
+    "sm": {
+      "$value": "{dimension.8}",
+      "$description": "Tooltip, menu item, thumbnail, small avatar."
+    },
+    "md": {
+      "$value": "{dimension.12}",
+      "$description": "Inputs, select, option rows, workspace tiles, logo tile."
+    },
+    "lg": {
+      "$value": "{dimension.16}",
+      "$description": "Cards, popovers, menus, chart nodes, composer inner."
+    },
+    "xl": {
+      "$value": "{dimension.22}",
+      "$description": "Dialogs, composer shell, user message."
+    },
+    "capsule": {
+      "$value": "{dimension.999}",
+      "$description": "Buttons, chips, badges, tabs, switch."
+    }
+  },
+  "border": {
+    "$type": "dimension",
+    "width": {
+      "hairline": {
+        "$value": "{dimension.1}",
+        "$description": "Every edge and separator."
+      },
+      "ring": {
+        "$value": "{dimension.2}",
+        "$description": "Focus and selection only."
+      }
+    }
+  },
+  "focus": {
+    "$type": "dimension",
+    "width": {
+      "$value": "{border.width.ring}"
+    },
+    "offset": {
+      "$value": "{dimension.2}"
+    }
+  },
+  "stroke": {
+    "$type": "dimension",
+    "icon": {
+      "$value": "1.5px",
+      "$description": "Icon stroke on the 20 px grid; scales with the icon."
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Three steps. Content never has a shadow.",
+    "none": {
+      "$value": "none"
+    },
+    "sm": {
+      "$value": [
+        {
+          "offsetX": "0px",
+          "offsetY": "{dimension.1}",
+          "blur": "{dimension.2}",
+          "spread": "0px",
+          "color": "{color.shadow.near}"
+        },
+        {
+          "offsetX": "0px",
+          "offsetY": "{dimension.4}",
+          "blur": "{dimension.16}",
+          "spread": "0px",
+          "color": "{color.shadow.mid}"
+        }
+      ],
+      "$description": "Tooltip, popover, menu."
+    },
+    "lg": {
+      "$value": [
+        {
+          "offsetX": "0px",
+          "offsetY": "{dimension.2}",
+          "blur": "{dimension.8}",
+          "spread": "0px",
+          "color": "{color.shadow.near}"
+        },
+        {
+          "offsetX": "0px",
+          "offsetY": "{dimension.24}",
+          "blur": "{dimension.56}",
+          "spread": "0px",
+          "color": "{color.shadow.far}"
+        }
+      ],
+      "$description": "Dialog, toast."
+    }
+  },
+  "z": {
+    "$type": "number",
+    "base": {
+      "$value": 0
+    },
+    "sticky": {
+      "$value": 10
+    },
+    "dropdown": {
+      "$value": 40
+    },
+    "modal": {
+      "$value": 60
+    },
+    "toast": {
+      "$value": 80
+    },
+    "tooltip": {
+      "$value": 90
+    }
+  },
+  "opacity": {
+    "$type": "number",
+    "hidden": {
+      "$value": 0
+    },
+    "visible": {
+      "$value": 1
+    },
+    "faint": {
+      "$value": 0.24,
+      "$description": "Spinner track only."
+    }
+  },
+  "motion": {
+    "easing": {
+      "$type": "cubicBezier",
+      "appear": {
+        "$value": "{easing.appear}",
+        "$description": "Things coming in."
+      },
+      "pop": {
+        "$value": "{easing.pop}",
+        "$description": "Only when the waiting count changes."
+      },
+      "move": {
+        "$value": "{easing.move}",
+        "$description": "Panels, position."
+      },
+      "whip": {
+        "$value": "{easing.whip}",
+        "$description": "Promotional video; not used in the UI."
+      },
+      "draw": {
+        "$value": "{easing.draw}",
+        "$description": "Progress."
+      },
+      "exit": {
+        "$value": "{easing.exit}",
+        "$description": "Going out."
+      }
+    },
+    "duration": {
+      "$type": "duration",
+      "press": {
+        "$value": "{duration.80}"
+      },
+      "fast": {
+        "$value": "{duration.140}"
+      },
+      "base": {
+        "$value": "{duration.200}"
+      },
+      "fold": {
+        "$value": "{duration.260}"
+      },
+      "panel": {
+        "$value": "{duration.320}"
+      },
+      "spin": {
+        "$value": "{duration.900}",
+        "$description": "One spinner turn."
+      },
+      "undo": {
+        "$value": "{duration.4000}",
+        "$description": "Undo window on an approval."
+      },
+      "frame": {
+        "$value": "{duration.16}",
+        "$description": "Reduced motion: one frame."
+      }
+    },
+    "distance": {
+      "$type": "dimension",
+      "sm": {
+        "$value": "{dimension.4}"
+      },
+      "md": {
+        "$value": "{dimension.8}"
+      }
+    }
+  }
+}

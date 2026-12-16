@@ -1,0 +1,9 @@
+/* Planted raw values: the coherence lint must reject every declaration below. */
+.bad-hex { color: #ff0000; }
+.bad-rgb { background: rgb(0 0 0 / 50%); }
+.bad-rgba { border-color: rgba(15, 23, 42, 0.32); }
+.bad-hsl { color: hsl(220 20% 10%); }
+.bad-named { color: red; }
+.bad-px { padding: 8px; }
+.bad-rem { margin: 1rem; }
+.bad-duration { transition: opacity 200ms; }

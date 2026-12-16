@@ -1,0 +1,551 @@
+{
+  "color": {
+    "$type": "color",
+    "transparent": {
+      "$value": "transparent",
+      "$description": "Keyword, no colour."
+    },
+    "neutral": {
+      "0": {
+        "$value": "#FFFFFF"
+      },
+      "25": {
+        "$value": "#F7F8FA"
+      },
+      "50": {
+        "$value": "#F1F3F6"
+      },
+      "60": {
+        "$value": "#EEF0F3"
+      },
+      "75": {
+        "$value": "#EDF0F5"
+      },
+      "100": {
+        "$value": "#E9ECF1"
+      },
+      "125": {
+        "$value": "#E3E6EB"
+      },
+      "150": {
+        "$value": "#E1E5EB"
+      },
+      "200": {
+        "$value": "#D9DEE7"
+      },
+      "250": {
+        "$value": "#C7CDD8"
+      },
+      "300": {
+        "$value": "#B3BAC7"
+      },
+      "400": {
+        "$value": "#8D96A6"
+      },
+      "450": {
+        "$value": "#848B99"
+      },
+      "500": {
+        "$value": "#6F798B"
+      },
+      "550": {
+        "$value": "#646F81"
+      },
+      "560": {
+        "$value": "#687184"
+      },
+      "600": {
+        "$value": "#475063"
+      },
+      "700": {
+        "$value": "#2A3447"
+      },
+      "710": {
+        "$value": "#2A3343"
+      },
+      "725": {
+        "$value": "#262E3C"
+      },
+      "750": {
+        "$value": "#232B3A"
+      },
+      "775": {
+        "$value": "#1F2633"
+      },
+      "800": {
+        "$value": "#1E2738"
+      },
+      "825": {
+        "$value": "#1C2330"
+      },
+      "850": {
+        "$value": "#171D28"
+      },
+      "900": {
+        "$value": "#131822"
+      },
+      "925": {
+        "$value": "#0F172A",
+        "$description": "Ink. The darkest brand neutral: the light-theme primary action and the logo tile."
+      },
+      "950": {
+        "$value": "#0E121A"
+      },
+      "$description": "Cool neutral, hue about 220, very low chroma. 0 is paper, 950 is the darkest ink. Steps are named by lightness; only the steps the system uses exist."
+    },
+    "violet": {
+      "50": {
+        "$value": "#F1EEFF"
+      },
+      "100": {
+        "$value": "#E4DEFF"
+      },
+      "200": {
+        "$value": "#CBBFFF"
+      },
+      "300": {
+        "$value": "#B3A3FF",
+        "$description": "You in dark mode (the designed anchor)."
+      },
+      "400": {
+        "$value": "#8C77F4"
+      },
+      "500": {
+        "$value": "#7762EC"
+      },
+      "600": {
+        "$value": "#5B41DB",
+        "$description": "You in light mode (the designed anchor)."
+      },
+      "700": {
+        "$value": "#4B37B8"
+      },
+      "800": {
+        "$value": "#352870"
+      },
+      "900": {
+        "$value": "#241F3D"
+      },
+      "$description": "You. The only accent."
+    },
+    "teal": {
+      "50": {
+        "$value": "#E6F7F4"
+      },
+      "100": {
+        "$value": "#C2EDE6"
+      },
+      "200": {
+        "$value": "#8FDDD0"
+      },
+      "300": {
+        "$value": "#43D1BE",
+        "$description": "Live in dark mode."
+      },
+      "400": {
+        "$value": "#22B3A1"
+      },
+      "500": {
+        "$value": "#13998A"
+      },
+      "600": {
+        "$value": "#0E7C70",
+        "$description": "Live in light mode."
+      },
+      "700": {
+        "$value": "#0B6359"
+      },
+      "800": {
+        "$value": "#0A4A43"
+      },
+      "900": {
+        "$value": "#0A302C"
+      },
+      "$description": "Live: an agent at work."
+    },
+    "red": {
+      "50": {
+        "$value": "#FDF1F0"
+      },
+      "200": {
+        "$value": "#F5A9A3"
+      },
+      "300": {
+        "$value": "#F08A82"
+      },
+      "400": {
+        "$value": "#E66F66"
+      },
+      "600": {
+        "$value": "#B4322B"
+      },
+      "700": {
+        "$value": "#982A24"
+      },
+      "800": {
+        "$value": "#7E231E"
+      },
+      "900": {
+        "$value": "#2E1A1C"
+      }
+    },
+    "amber": {
+      "50": {
+        "$value": "#FEF6E7"
+      },
+      "300": {
+        "$value": "#E5B357"
+      },
+      "700": {
+        "$value": "#8A5300"
+      },
+      "900": {
+        "$value": "#2C2415"
+      }
+    },
+    "green": {
+      "50": {
+        "$value": "#EEF8F1"
+      },
+      "300": {
+        "$value": "#6FCB93"
+      },
+      "700": {
+        "$value": "#1D7140"
+      },
+      "900": {
+        "$value": "#16271E"
+      }
+    },
+    "alpha": {
+      "$description": "Translucent ink and black, for scrims and shadows only.",
+      "ink-32": {
+        "$value": "rgba(15, 23, 42, 0.32)"
+      },
+      "ink-06": {
+        "$value": "rgba(15, 23, 42, 0.06)"
+      },
+      "ink-08": {
+        "$value": "rgba(15, 23, 42, 0.08)"
+      },
+      "ink-14": {
+        "$value": "rgba(15, 23, 42, 0.14)"
+      },
+      "black-56": {
+        "$value": "rgba(0, 0, 0, 0.56)"
+      },
+      "black-40": {
+        "$value": "rgba(0, 0, 0, 0.40)"
+      },
+      "black-30": {
+        "$value": "rgba(0, 0, 0, 0.30)"
+      },
+      "black-60": {
+        "$value": "rgba(0, 0, 0, 0.60)"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "albert": {
+        "$value": [
+          "Albert Sans",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$description": "Albert Sans, SIL OFL 1.1, variable wght, shipped as fonts/AlbertSans-VF.woff2."
+      },
+      "jetbrains": {
+        "$value": [
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace"
+        ],
+        "$description": "JetBrains Mono, SIL OFL 1.1, shipped as fonts/JetBrainsMono-VF.woff2. Commands and code only."
+      }
+    },
+    "weight": {
+      "400": {
+        "$value": 400
+      },
+      "560": {
+        "$value": 560
+      },
+      "700": {
+        "$value": 700
+      },
+      "$type": "fontWeight"
+    },
+    "size": {
+      "12": {
+        "$value": "12px"
+      },
+      "13": {
+        "$value": "13px"
+      },
+      "14": {
+        "$value": "14px"
+      },
+      "15": {
+        "$value": "15px"
+      },
+      "16": {
+        "$value": "16px"
+      },
+      "18": {
+        "$value": "18px"
+      },
+      "26": {
+        "$value": "26px"
+      },
+      "44": {
+        "$value": "44px"
+      },
+      "$type": "dimension"
+    },
+    "line": {
+      "16": {
+        "$value": "16px"
+      },
+      "18": {
+        "$value": "18px"
+      },
+      "20": {
+        "$value": "20px"
+      },
+      "24": {
+        "$value": "24px"
+      },
+      "32": {
+        "$value": "32px"
+      },
+      "48": {
+        "$value": "48px"
+      },
+      "$type": "dimension"
+    },
+    "tracking": {
+      "0": {
+        "$value": "0em"
+      },
+      "$type": "dimension",
+      "neg-001": {
+        "$value": "-0.01em"
+      },
+      "neg-002": {
+        "$value": "-0.02em"
+      },
+      "neg-0025": {
+        "$value": "-0.025em"
+      }
+    }
+  },
+  "dimension": {
+    "1": {
+      "$value": "1px"
+    },
+    "2": {
+      "$value": "2px"
+    },
+    "4": {
+      "$value": "4px"
+    },
+    "6": {
+      "$value": "6px"
+    },
+    "8": {
+      "$value": "8px"
+    },
+    "12": {
+      "$value": "12px"
+    },
+    "16": {
+      "$value": "16px"
+    },
+    "18": {
+      "$value": "18px"
+    },
+    "20": {
+      "$value": "20px"
+    },
+    "22": {
+      "$value": "22px"
+    },
+    "24": {
+      "$value": "24px"
+    },
+    "28": {
+      "$value": "28px"
+    },
+    "32": {
+      "$value": "32px"
+    },
+    "36": {
+      "$value": "36px"
+    },
+    "40": {
+      "$value": "40px"
+    },
+    "44": {
+      "$value": "44px"
+    },
+    "48": {
+      "$value": "48px"
+    },
+    "52": {
+      "$value": "52px"
+    },
+    "56": {
+      "$value": "56px"
+    },
+    "64": {
+      "$value": "64px"
+    },
+    "72": {
+      "$value": "72px"
+    },
+    "96": {
+      "$value": "96px"
+    },
+    "120": {
+      "$value": "120px"
+    },
+    "160": {
+      "$value": "160px"
+    },
+    "200": {
+      "$value": "200px"
+    },
+    "208": {
+      "$value": "208px"
+    },
+    "220": {
+      "$value": "220px"
+    },
+    "240": {
+      "$value": "240px"
+    },
+    "280": {
+      "$value": "280px"
+    },
+    "300": {
+      "$value": "300px"
+    },
+    "320": {
+      "$value": "320px"
+    },
+    "340": {
+      "$value": "340px"
+    },
+    "360": {
+      "$value": "360px"
+    },
+    "440": {
+      "$value": "440px"
+    },
+    "640": {
+      "$value": "640px"
+    },
+    "760": {
+      "$value": "760px"
+    },
+    "880": {
+      "$value": "880px"
+    },
+    "960": {
+      "$value": "960px"
+    },
+    "999": {
+      "$value": "999px"
+    },
+    "1200": {
+      "$value": "1200px"
+    },
+    "$type": "dimension",
+    "$description": "The 4 px grid, plus the fixed sizes of the interface."
+  },
+  "duration": {
+    "16": {
+      "$value": "16ms"
+    },
+    "80": {
+      "$value": "80ms"
+    },
+    "140": {
+      "$value": "140ms"
+    },
+    "200": {
+      "$value": "200ms"
+    },
+    "260": {
+      "$value": "260ms"
+    },
+    "320": {
+      "$value": "320ms"
+    },
+    "900": {
+      "$value": "900ms"
+    },
+    "4000": {
+      "$value": "4000ms"
+    },
+    "$type": "duration"
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "$description": "The six motion curves, exact values.",
+    "appear": {
+      "$value": [
+        0.22,
+        1,
+        0.36,
+        1
+      ]
+    },
+    "pop": {
+      "$value": [
+        0.34,
+        1.4,
+        0.64,
+        1
+      ]
+    },
+    "move": {
+      "$value": [
+        0.65,
+        0,
+        0.35,
+        1
+      ]
+    },
+    "whip": {
+      "$value": [
+        0.83,
+        0,
+        0.17,
+        1
+      ]
+    },
+    "draw": {
+      "$value": [
+        0.4,
+        0,
+        0.2,
+        1
+      ]
+    },
+    "exit": {
+      "$value": [
+        0.64,
+        0,
+        0.78,
+        0
+      ]
+    }
+  }
+}

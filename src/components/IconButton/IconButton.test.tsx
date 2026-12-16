@@ -53,6 +53,21 @@ describe('IconButton', () => {
     expect(button).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('takes the primary and overlay variants', () => {
+    const { rerender } = render(
+      <IconButton label="Send answer" variant="primary">
+        {icon}
+      </IconButton>,
+    );
+    expect(screen.getByRole('button')).toHaveClass('ds-icon-button--primary');
+    rerender(
+      <IconButton label="Open image" variant="overlay">
+        {icon}
+      </IconButton>,
+    );
+    expect(screen.getByRole('button')).toHaveClass('ds-icon-button--overlay');
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = render(
       <IconButton label="Close" toggled>

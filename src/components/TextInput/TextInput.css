@@ -23,6 +23,10 @@
   padding: 0 var(--space-8);
   font: var(--font-small);
 }
+.ds-input--code {
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+}
 .ds-input::placeholder,
 .ds-textarea::placeholder { color: var(--color-text-muted); }
 
@@ -68,7 +72,6 @@
   display: block;
 }
 .ds-search .ds-input { padding-left: var(--space-40); }
-.ds-search .ds-input--search { padding-right: var(--space-40); }
 .ds-search__icon {
   position: absolute;
   left: var(--space-12);
@@ -78,15 +81,7 @@
   color: var(--color-text-muted);
   pointer-events: none;
 }
-.ds-search__clear {
-  position: absolute;
-  right: var(--space-4);
-  top: 0;
-  bottom: 0;
-  margin: auto 0;
-}
-.ds-search--sm .ds-input { padding-left: var(--space-32); padding-right: var(--space-32); }
+.ds-search--sm .ds-input { padding-left: var(--space-32); }
 .ds-search--sm .ds-search__icon { left: var(--space-8); }
 .ds-input--search::-webkit-search-cancel-button,
 .ds-input--search::-webkit-search-decoration { appearance: none; }
-.ds-input:disabled ~ .ds-search__clear { display: none; }

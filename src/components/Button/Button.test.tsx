@@ -54,11 +54,38 @@ describe('Button', () => {
     );
     const button = screen.getByRole('button', { name: 'Save changes' });
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(container.querySelector('.ds-button-spinner')).not.toBeNull();
+    expect(container.querySelector('.ds-spinner')).not.toBeNull();
     await user.click(button);
     button.focus();
     await user.keyboard('{Enter}');
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('loading replaces the leading icon with the shared spinner and keeps the label visible', () => {
+    const { container } = render(
+      <Button loading leadingIcon={<svg data-testid="icon" aria-hidden="true" />}>
+        Save changes
+      </Button>,
+    );
+    expect(screen.queryByTestId('icon')).toBeNull();
+    expect(container.querySelectorAll('.ds-spinner')).toHaveLength(1);
+    expect(screen.getByRole('button')).toHaveClass('ds-button--icon-start');
+  });
+
+  it('option variant shows its letter and can fill the width', () => {
+    render(
+      <Button variant="option" letter="A" block>
+        Flat price per month
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'A Flat price per month' });
+    expect(button).toHaveClass('ds-button--option', 'ds-button--block');
+    expect(button.querySelector('.ds-button__letter')).toHaveTextContent('A');
+  });
+
+  it('takes the destructive variant', () => {
+    render(<Button variant="destructive">Delete</Button>);
+    expect(screen.getByRole('button')).toHaveClass('ds-button--destructive');
   });
 
   it('has no aria-busy when not loading', () => {

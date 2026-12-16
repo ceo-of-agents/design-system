@@ -20,6 +20,9 @@
 .ds-select--sm .ds-select__chevron { right: var(--space-8); }
 .ds-select:has(.ds-select__control:disabled) .ds-select__chevron { color: var(--color-text-disabled); }
 
+/* A select in a settings row has a fixed width. */
+.ds-select--setting { width: var(--size-select-setting); }
+
 /* Quiet: no border, capsule, soft hover. */
 .ds-select--quiet { display: inline-flex; align-items: center; }
 .ds-select--quiet .ds-select__control {

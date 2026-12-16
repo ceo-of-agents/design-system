@@ -12,16 +12,15 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component:
-          'One filled ink button (`primary`) per view; every other action is `secondary` (quiet) or `ghost`. `danger` is a red solid fill and is only the primary of a destructive confirm dialog. Hover and pressed step one shade; disabled uses the disabled tokens, never opacity.',
+          'One filled ink button (`primary`) per view; every other action is `quiet` (default) or `ghost`. `destructive` is quiet with a danger label. `danger` is a red solid fill and is only the primary of a destructive confirm dialog. `option` is a full-width decision row with a letter. Loading puts the shared spinner before the label. Hover and pressed step one shade; disabled uses the disabled tokens, never opacity.',
       },
     },
   },
   args: { children: 'Save changes', variant: 'primary', size: 'md', loading: false, disabled: false },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost', 'danger'] },
+    variant: { control: 'inline-radio', options: ['primary', 'quiet', 'ghost', 'destructive', 'danger', 'option'] },
     size: { control: 'inline-radio', options: ['sm', 'md'] },
     leadingIcon: { control: false },
-    trailingIcon: { control: false },
   },
 };
 export default meta;
@@ -29,7 +28,7 @@ type Story = StoryObj<typeof Button>;
 
 export const Playground: Story = {};
 
-const variants: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'danger'];
+const variants: ButtonVariant[] = ['primary', 'quiet', 'ghost', 'destructive', 'danger'];
 const sizes: ButtonSize[] = ['md', 'sm'];
 const states = ['default', 'hover', 'pressed', 'focus-visible', 'disabled', 'loading'] as const;
 type State = (typeof states)[number];
@@ -44,8 +43,9 @@ function cell(variant: ButtonVariant, size: ButtonSize, state: State, withIcon: 
       disabled={state === 'disabled'}
       loading={state === 'loading'}
       leadingIcon={withIcon ? <Glyph name="check" /> : undefined}
+      letter={variant === 'option' ? 'A' : undefined}
     >
-      Save changes
+      {variant === 'option' ? 'Flat price per month' : 'Save changes'}
     </Button>
   );
 }
@@ -56,7 +56,8 @@ function Grid() {
       states={states}
       rows={[
         ...variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s, false) }))),
-        { label: 'secondary, leading icon', render: (s: State) => cell('secondary', 'md', s, true) },
+        { label: 'quiet, leading icon', render: (s: State) => cell('quiet', 'md', s, true) },
+        { label: 'option', render: (s: State) => <div style={{ width: '20rem' }}>{cell('option', 'md', s, false)}</div> },
         { label: 'ghost sm, leading icon', render: (s: State) => cell('ghost', 'sm', s, true) },
       ]}
     />
@@ -81,8 +82,21 @@ export const WithIcons: Story = {
       <Button {...args} leadingIcon={<Glyph name="check" />}>
         Save changes
       </Button>
-      <Button {...args} variant="secondary" trailingIcon={<Glyph name="chevron-down" />}>
-        More options
+      <Button {...args} variant="quiet" leadingIcon={<Glyph name="search" />}>
+        Find files
+      </Button>
+    </div>
+  ),
+};
+
+export const Options: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-4)', width: '22rem' }}>
+      <Button variant="option" letter="A">
+        Flat price per month
+      </Button>
+      <Button variant="option" letter="B">
+        Pay per use
       </Button>
     </div>
   ),

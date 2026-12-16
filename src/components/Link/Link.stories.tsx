@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
-import { Link } from './Link';
+import { Link, LinkButton } from './Link';
 
 const meta: Meta<typeof Link> = {
   title: 'Components/Link',
   component: Link,
   parameters: {
     layout: 'padded',
-    docs: { description: { component: 'The accent colour marks a link. There is no visited style. An external link opens in a new tab with `rel="noopener noreferrer"`.' } },
+    docs: { description: { component: 'The accent colour marks a link. There is no visited style. `LinkButton` is the same look on a real button, for in-app text actions. An external link opens in a new tab with `rel="noopener noreferrer"`.' } },
   },
   args: { href: '#', children: 'Read the guide', external: false },
 };
@@ -27,6 +27,7 @@ function Grid() {
       rows={[
         { label: 'internal', render: (s: State) => <Link href="#" className={cls(s)}>Read the guide</Link> },
         { label: 'external', render: (s: State) => <Link href="https://example.com" external className={cls(s)}>Read the guide</Link> },
+        { label: 'button', render: (s: State) => <LinkButton className={cls(s)}>Show more</LinkButton> },
       ]}
     />
   );

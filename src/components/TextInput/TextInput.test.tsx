@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TextInput } from './TextInput';
@@ -32,47 +31,24 @@ describe('TextInput', () => {
     expect(screen.getByRole('textbox')).toHaveValue('');
   });
 
+  it('code variant is a mono textbox', () => {
+    render(<TextInput variant="code" aria-label="Permission rule" />);
+    expect(screen.getByRole('textbox', { name: 'Permission rule' })).toHaveClass('ds-input--code');
+  });
+
   describe('search', () => {
-    it('is type="search" and shows a clear button only with text', async () => {
+    it('is type="search", named by its label, with no clear button', async () => {
       const user = userEvent.setup();
-      render(<TextInput variant="search" aria-label="Search" clearLabel="Clear search" />);
-      const input = screen.getByRole('searchbox', { name: 'Search' });
-      expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+      render(<TextInput variant="search" aria-label="Search files" placeholder="Search files" />);
+      const input = screen.getByRole('searchbox', { name: 'Search files' });
       await user.type(input, 'abc');
-      expect(screen.getByRole('button', { name: 'Clear search' })).toBeVisible();
-    });
-
-    it('clears an uncontrolled field, calls onClear and returns focus', async () => {
-      const user = userEvent.setup();
-      const onClear = vi.fn();
-      render(<TextInput variant="search" aria-label="Search" clearLabel="Clear search" defaultValue="abc" onClear={onClear} />);
-      await user.click(screen.getByRole('button', { name: 'Clear search' }));
-      const input = screen.getByRole('searchbox');
-      expect(input).toHaveValue('');
-      expect(input).toHaveFocus();
-      expect(onClear).toHaveBeenCalledTimes(1);
-      expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
-    });
-
-    it('clears a controlled field through onChange', async () => {
-      const user = userEvent.setup();
-      function Controlled() {
-        const [v, setV] = useState('abc');
-        return <TextInput variant="search" aria-label="Search" clearLabel="Clear search" value={v} onChange={(e) => setV(e.target.value)} />;
-      }
-      render(<Controlled />);
-      await user.click(screen.getByRole('button', { name: 'Clear search' }));
-      expect(screen.getByRole('searchbox')).toHaveValue('');
-    });
-
-    it('shows no clear button without clearLabel', () => {
-      render(<TextInput variant="search" aria-label="Search" defaultValue="abc" />);
+      expect(input).toHaveValue('abc');
       expect(screen.queryByRole('button')).toBeNull();
     });
   });
 
   it('has no detectable accessibility violations', async () => {
-    const { container } = render(<TextInput variant="search" aria-label="Search" clearLabel="Clear search" defaultValue="abc" />);
+    const { container } = render(<TextInput variant="search" aria-label="Search files" defaultValue="abc" />);
     await expectNoA11yViolations(container);
   });
 });

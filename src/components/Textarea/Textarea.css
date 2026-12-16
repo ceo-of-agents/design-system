@@ -8,3 +8,22 @@
   resize: none;
   overflow: hidden;
 }
+/* Composer: no box of its own, the shell around it shows the border and the focus. Five lines, then scroll. */
+.ds-textarea.ds-textarea--composer {
+  min-height: var(--size-composer-min);
+  max-height: calc(5lh + var(--space-16));
+  padding: var(--space-8) 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg-transparent);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  resize: none;
+}
+.ds-textarea.ds-textarea--composer:hover:not(:disabled),
+.ds-textarea.ds-textarea--composer:focus-visible,
+.ds-textarea.ds-textarea--composer.is-focus {
+  border: 0;
+  outline: none;
+}

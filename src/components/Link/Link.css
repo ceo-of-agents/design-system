@@ -14,3 +14,12 @@
   outline: var(--focus-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-offset);
 }
+
+/* A link-styled button: same look, button semantics. */
+.ds-link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+}

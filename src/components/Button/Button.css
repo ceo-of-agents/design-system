@@ -4,7 +4,6 @@
   --_bg-pressed: var(--color-action-quiet-bg-pressed);
   --_fg: var(--color-action-quiet-fg);
   --_fg-hover: var(--_fg);
-  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -18,17 +17,12 @@
   color: var(--_fg);
   font: var(--font-ui-strong);
   letter-spacing: var(--tracking-ui-strong);
+  gap: var(--space-8);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
               color var(--motion-duration-fast) var(--motion-easing-move);
-}
-.ds-button__content {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
 }
 .ds-button:hover:not(:disabled):not([aria-busy="true"]),
 .ds-button.is-hover {
@@ -59,6 +53,12 @@
   --_fg: var(--color-action-ghost-fg);
   --_fg-hover: var(--color-action-ghost-fg-hover);
 }
+.ds-button--destructive {
+  --_bg: var(--color-action-destructive-bg);
+  --_bg-hover: var(--color-action-destructive-bg-hover);
+  --_bg-pressed: var(--color-action-destructive-bg-pressed);
+  --_fg: var(--color-action-destructive-fg);
+}
 .ds-button--danger {
   --_bg: var(--color-action-destructive-solid-bg);
   --_bg-hover: var(--color-action-destructive-solid-bg-hover);
@@ -70,25 +70,21 @@
   height: var(--size-control-sm);
   padding: 0 var(--space-12);
 }
-.ds-button--sm .ds-button__content { gap: var(--space-4); }
-.ds-button--icon-start { padding-left: var(--space-12); }
-.ds-button--icon-end { padding-right: var(--space-12); }
-.ds-button--sm.ds-button--icon-start { padding-left: var(--space-8); }
-.ds-button--sm.ds-button--icon-end { padding-right: var(--space-8); }
+.ds-button--sm .ds-button--ghost:disabled { --_bg: var(--color-action-ghost-bg); }
 
-.ds-button:disabled {
-  --_bg: var(--color-action-disabled-bg);
-  --_fg: var(--color-action-disabled-fg);
-  cursor: not-allowed;
+/* Option: a full-width decision row, letter in its own column. */
+.ds-button--option {
+  justify-content: flex-start;
+  width: 100%;
+  padding-left: var(--space-12);
+  font-weight: var(--font-weight-regular);
 }
-.ds-button--ghost:disabled { --_bg: var(--color-action-ghost-bg); }
+.ds-button__letter {
+  min-width: var(--size-icon-12);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-strong);
+}
+.ds-button--block { width: 100%; }
 
-/* Loading: the label stays in the box (width kept) and is hidden by colour so the name remains available. */
+/* Loading: the spinner takes the icon's place; hover is frozen. */
 .ds-button[aria-busy="true"] { cursor: progress; }
-.ds-button[aria-busy="true"] .ds-button__content { color: var(--color-bg-transparent); }
-.ds-button__spinner {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  color: var(--_fg);
-}

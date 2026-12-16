@@ -7,12 +7,18 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   invalid?: boolean;
   /** Grows with its content instead of scrolling. Turns manual resizing off. */
   autosize?: boolean;
+  /**
+   * `composer` is the borderless, auto-growing field inside a composer shell: body type, grows up to five lines, then scrolls.
+   * It draws no focus ring of its own; the shell shows focus (`:focus-within`).
+   */
+  variant?: 'default' | 'composer';
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { invalid, autosize = false, className, onChange, value, ...rest },
+  { invalid, autosize: autosizeProp, variant = 'default', className, onChange, value, ...rest },
   ref,
 ) {
+  const autosize = autosizeProp ?? variant === 'composer';
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
 
   const fit = useCallback(() => {
@@ -36,7 +42,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       value={value}
       onChange={handleChange}
       aria-invalid={invalid || undefined}
-      className={cx('ds-textarea', autosize && 'ds-textarea--autosize', className)}
+      className={cx('ds-textarea', autosize && 'ds-textarea--autosize', variant === 'composer' && 'ds-textarea--composer', className)}
     />
   );
 });

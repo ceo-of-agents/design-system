@@ -27,6 +27,11 @@ describe('Textarea', () => {
     expect(area.style.height).not.toBe('');
   });
 
+  it('composer variant autosizes by default and carries its own class', () => {
+    render(<Textarea aria-label="Message" variant="composer" />);
+    expect(screen.getByRole('textbox')).toHaveClass('ds-textarea--composer', 'ds-textarea--autosize');
+  });
+
   it('disabled blocks typing', async () => {
     const user = userEvent.setup();
     render(<Textarea aria-label="Message" disabled />);

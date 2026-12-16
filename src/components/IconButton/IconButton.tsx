@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '../_internal/refs';
 
-export type IconButtonVariant = 'ghost' | 'quiet';
+export type IconButtonVariant = 'ghost' | 'primary' | 'overlay';
 export type IconButtonSize = 'xs' | 'sm' | 'md';
 
 export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label' | 'aria-pressed'> {
@@ -10,7 +10,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   label: string;
   /** The icon. Decorative; `label` names the button. */
   children: ReactNode;
-  /** `ghost` (default) has no fill at rest; `quiet` sits on the soft fill. */
+  /** `ghost` (default) has no fill at rest; `primary` is the one ink send button of a view; `overlay` is raised with an edge and a shadow, over images and the chat. */
   variant?: IconButtonVariant;
   /** 24 px (`xs`), 28 px (`sm`) or 36 px (`md`, default). */
   size?: IconButtonSize;

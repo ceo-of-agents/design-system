@@ -36,19 +36,3 @@ export function Glyph({ name, size = 16, className, ...rest }: GlyphProps) {
     </svg>
   );
 }
-
-/** Spinner: a faint ring with a three-quarter arc. Still under reduced motion. */
-export function ButtonSpinner({ className, ...rest }: Omit<SVGProps<SVGSVGElement>, 'children'>) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-      focusable="false"
-      className={cx('ds-button-spinner', className)}
-      {...rest}
-    >
-      <circle className="ds-button-spinner__track" cx="10" cy="10" r="7" />
-      <circle cx="10" cy="10" r="7" pathLength="100" strokeDasharray="75 25" />
-    </svg>
-  );
-}

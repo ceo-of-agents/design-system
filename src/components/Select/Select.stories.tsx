@@ -11,7 +11,7 @@ const options = [
 const meta: Meta<typeof Select> = {
   title: 'Components/Select',
   component: Select,
-  parameters: { layout: 'padded', docs: { description: { component: 'A native `<select>`, styled, with a chevron. The `quiet` variant has no border and sits inline.' } } },
+  parameters: { layout: 'padded', docs: { description: { component: 'A native `<select>`, styled, with a chevron. The `quiet` variant has no border and sits inline (model, effort). `width="setting"` fixes the width for a settings row.' } } },
   args: { 'aria-label': 'Sort order', variant: 'default', size: 'md', disabled: false, invalid: false, children: options },
   argTypes: {
     variant: { control: 'inline-radio', options: ['default', 'quiet'] },

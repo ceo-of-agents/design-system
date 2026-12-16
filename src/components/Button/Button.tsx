@@ -1,35 +1,39 @@
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from 'react';
-import { ButtonSpinner } from '../_internal/glyphs';
+import { SpinnerGlyph } from '../_internal/spinner';
 import { cx } from '../_internal/refs';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'quiet' | 'ghost' | 'destructive' | 'danger' | 'option';
 export type ButtonSize = 'sm' | 'md';
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /**
-   * `primary` is the one filled ink button of a view. `secondary` (quiet) and `ghost` are for every other action.
-   * `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog.
+   * `primary` is the one filled ink button of a view. `quiet` (default) and `ghost` are for every other action.
+   * `destructive` is quiet with a danger label. `danger` is a red solid fill: use it only as the primary of a
+   * destructive confirm dialog. `option` is a full-width decision row with a letter and a label.
    */
   variant?: ButtonVariant;
   /** `sm` is 28 px high, `md` (default) is 36 px. */
   size?: ButtonSize;
-  /** Shows a spinner, keeps the width, sets `aria-busy` and ignores clicks. */
+  /** Shows the spinner before the label (in place of the icon), sets `aria-busy` and ignores clicks. */
   loading?: boolean;
   /** Icon before the label. Pass a decorative icon; it is hidden from assistive technology by the icon itself. */
   leadingIcon?: ReactNode;
-  /** Icon after the label. */
-  trailingIcon?: ReactNode;
+  /** Option letter (`option` variant only), shown in its own muted column before the label. */
+  letter?: string;
+  /** Fills the width of its slot. */
+  block?: boolean;
   children?: ReactNode;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    variant = 'secondary',
+    variant = 'quiet',
     size = 'md',
     loading = false,
     leadingIcon,
-    trailingIcon,
+    letter,
+    block = false,
     type = 'button',
     className,
     onClick,
@@ -57,17 +61,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'ds-button',
         `ds-button--${variant}`,
         `ds-button--${size}`,
-        Boolean(leadingIcon && children) && 'ds-button--icon-start',
-        Boolean(trailingIcon && children) && 'ds-button--icon-end',
+        Boolean((leadingIcon || loading) && children) && 'ds-button--icon-start',
+        block && 'ds-button--block',
         className,
       )}
     >
-      <span className="ds-button__content">
-        {leadingIcon}
-        {children}
-        {trailingIcon}
-      </span>
-      {loading ? <ButtonSpinner className="ds-button__spinner" /> : null}
+      {loading ? <SpinnerGlyph /> : leadingIcon}
+      {variant === 'option' && letter ? <><span className="ds-button__letter">{letter}</span>{' '}</> : null}
+      {children}
     </button>
   );
 });

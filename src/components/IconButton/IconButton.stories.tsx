@@ -12,13 +12,13 @@ const meta: Meta<typeof IconButton> = {
     docs: {
       description: {
         component:
-          'An icon alone, named by the required `label`. `toggled` makes it a toggle: on is a soft shape behind the icon, never a filled twin of the icon.',
+          'An icon alone, named by the required `label`. `toggled` makes it a toggle: on is a soft shape behind the icon, never a filled twin of the icon. `primary` is the send button of a view; `overlay` floats over images and the chat.',
       },
     },
   },
   args: { label: 'Close', variant: 'ghost', size: 'md', disabled: false, children: <Glyph name="close" /> },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['ghost', 'quiet'] },
+    variant: { control: 'inline-radio', options: ['ghost', 'primary', 'overlay'] },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md'] },
     toggled: { control: 'inline-radio', options: [undefined, true, false] },
     children: { control: false },
@@ -29,7 +29,7 @@ type Story = StoryObj<typeof IconButton>;
 
 export const Playground: Story = {};
 
-const variants: IconButtonVariant[] = ['ghost', 'quiet'];
+const variants: IconButtonVariant[] = ['ghost', 'primary', 'overlay'];
 const sizes: IconButtonSize[] = ['md', 'sm', 'xs'];
 const states = ['default', 'hover', 'pressed', 'focus-visible', 'disabled', 'toggled', 'toggled hover'] as const;
 type State = (typeof states)[number];

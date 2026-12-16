@@ -31,6 +31,16 @@ describe('Select', () => {
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-describedby', 'why');
   });
 
+  it('quiet uses the 12 px chevron and setting width is a class', () => {
+    const { container } = render(
+      <Select aria-label="Model" variant="quiet" width="setting">
+        {options}
+      </Select>,
+    );
+    expect(container.querySelector('.ds-select__chevron')).toHaveClass('ds-glyph--12');
+    expect(container.querySelector('.ds-select')).toHaveClass('ds-select--setting');
+  });
+
   it('disabled blocks changing', async () => {
     const user = userEvent.setup();
     render(<Select aria-label="Sort order" disabled>{options}</Select>);

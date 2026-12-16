@@ -4,6 +4,7 @@ import { Switch } from './Switch';
 
 const meta: Meta<typeof Switch> = {
   title: 'Components/Switch',
+  tags: ['autodocs'],
   component: Switch,
   parameters: { layout: 'padded', docs: { description: { component: 'A `role="switch"` button. Space and Enter toggle it. On is an ink track, never violet.' } } },
   args: { label: 'Notify me', disabled: false },

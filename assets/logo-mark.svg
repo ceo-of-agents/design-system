@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="584" viewBox="220 223 584 584">
+  <g id="tree" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g id="connectors" stroke="#64748B" stroke-width="24">
+      <path d="M512 362 L512 434"/>
+      <path d="M512 558 C512 636 312 612 312 688"/>
+      <path d="M512 558 L512 688"/>
+      <path d="M512 558 C512 636 712 612 712 688"/>
+    </g>
+    <g id="hq-line" stroke="#2DD4BF" stroke-width="24">
+      <path d="M232 736 L266 736"/>
+      <path d="M358 736 L466 736"/>
+      <path d="M558 736 L666 736"/>
+      <path d="M758 736 L792 736"/>
+    </g>
+    <g id="commits" stroke="#2DD4BF" stroke-width="24">
+      <circle cx="312" cy="736" r="44"/>
+      <circle cx="512" cy="736" r="44"/>
+      <circle cx="712" cy="736" r="44"/>
+    </g>
+    <circle id="cos" cx="512" cy="496" r="62" fill="#2DD4BF" stroke="none"/>
+    <circle id="you" cx="512" cy="300" r="62" fill="#A78BFA" stroke="none"/>
+  </g>
+</svg>

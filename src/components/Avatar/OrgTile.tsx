@@ -15,6 +15,7 @@ export interface OrgTileProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   label?: string;
   /** Picture URL. Initials are drawn when it is missing or fails. */
   src?: string;
+  /** Overrides the initials drawn from `name`: one or two letters, as typed. */
   initials?: string;
   /** The organisation that is open: soft selected fill and the violet marker bar, never a ring (a ring means keyboard focus). */
   active?: boolean;

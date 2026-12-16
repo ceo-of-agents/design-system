@@ -5,6 +5,7 @@ import type { StatusTone } from './StatusMark';
 
 const meta: Meta<typeof StatusMark> = {
   title: 'Components/StatusMark',
+  tags: ['autodocs'],
   component: StatusMark,
   parameters: {
     layout: 'padded',

@@ -15,14 +15,19 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   name: string;
   /** Controlled value. */
   value?: string;
+  /** Initial value when the group is not controlled. */
   defaultValue?: string;
+  /** Called with the value of the radio that was selected. */
   onValueChange?: (value: string) => void;
+  /** Disables every radio in the group. */
   disabled?: boolean;
+  /** Direction of the radios and of the arrow keys. Default `vertical`. */
   orientation?: 'vertical' | 'horizontal';
   /** Name the group with `aria-label` or `aria-labelledby`. */
   children: ReactNode;
 }
 
+/** A group of radios that share one `name`. Arrow keys move and select; Tab enters and leaves the group once. */
 export function RadioGroup({
   name,
   value,
@@ -60,7 +65,9 @@ export function RadioGroup({
 export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'value'> {
   /** Required inside a group and also used when the radio stands alone. */
   value: string;
+  /** Visible label. Without one, pass `aria-label`. */
   label?: ReactNode;
+  /** Helper text under the label, linked with `aria-describedby`. */
   hint?: ReactNode;
 }
 

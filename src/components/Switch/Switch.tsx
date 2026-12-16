@@ -5,10 +5,13 @@ import { cx } from '../_internal/refs';
 export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role' | 'aria-checked' | 'onChange' | 'children'> {
   /** Controlled state. */
   checked?: boolean;
+  /** Initial state when the switch is not controlled. */
   defaultChecked?: boolean;
+  /** Called with the next state when the switch is toggled. */
   onCheckedChange?: (checked: boolean) => void;
   /** Visible label. `children` works too. Without either, pass `aria-label`. */
   label?: ReactNode;
+  /** Visible label, as an alternative to `label`. */
   children?: ReactNode;
 }
 

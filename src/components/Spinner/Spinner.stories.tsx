@@ -4,6 +4,7 @@ import { Spinner } from './Spinner';
 
 const meta: Meta<typeof Spinner> = {
   title: 'Components/Spinner',
+  tags: ['autodocs'],
   component: Spinner,
   parameters: {
     layout: 'padded',

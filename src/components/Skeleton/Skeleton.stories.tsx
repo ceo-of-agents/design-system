@@ -4,6 +4,7 @@ import { Skeleton, SkeletonGroup } from './Skeleton';
 
 const meta: Meta<typeof Skeleton> = {
   title: 'Components/Skeleton',
+  tags: ['autodocs'],
   component: Skeleton,
   parameters: {
     layout: 'padded',

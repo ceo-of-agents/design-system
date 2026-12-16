@@ -22,6 +22,6 @@ function Icons() {
   );
 }
 
-const meta: Meta<typeof Icons> = { title: 'Foundations/Icons', component: Icons };
+const meta: Meta<typeof Icons> = { title: 'Foundations/Icons', component: Icons, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Set: StoryObj<typeof Icons> = {};

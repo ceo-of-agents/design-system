@@ -14,6 +14,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   variant?: 'default' | 'composer';
 }
 
+/** A multi-line field. The `composer` variant sits inside a message box and grows with its text. */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   { invalid, autosize: autosizeProp, variant = 'default', className, onChange, value, ...rest },
   ref,

@@ -38,6 +38,6 @@ function Contrast() {
   );
 }
 
-const meta: Meta<typeof Contrast> = { title: 'Foundations/Contrast', component: Contrast };
+const meta: Meta<typeof Contrast> = { title: 'Foundations/Contrast', component: Contrast, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Pairs: StoryObj<typeof Contrast> = {};

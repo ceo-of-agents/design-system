@@ -13,6 +13,7 @@ import { cx } from '../_internal/refs';
 export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing';
 
 export interface StatusMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+  /** Which mark to draw: a status or a health mark. */
   tone: StatusTone;
   /** Makes the label a polite live region (`role="status"`), so a change is announced. Use it for health. */
   announce?: boolean;

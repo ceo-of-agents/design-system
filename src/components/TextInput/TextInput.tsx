@@ -17,6 +17,7 @@ export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   invalid?: boolean;
 }
 
+/** A single-line field: plain text, code in the mono face, or search. */
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
   { size = 'md', variant = 'text', invalid, className, type, ...rest },
   ref,

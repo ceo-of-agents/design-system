@@ -12,7 +12,7 @@ Status: pre-release (0.x). The package is `private` until the first stable tag.
 | Fonts (Albert Sans, JetBrains Mono, woff2) | `fonts/`, `fonts.css` | copied as is |
 | Base layer and component CSS | `src/base.css`, `src/styles.css` | `dist/styles.css` |
 | React components | `src/` | `dist/index.js` + types |
-| Storybook | `stories/`, `.storybook/` | `storybook-static/` |
+| Storybook (opens on an Overview page, then Foundations and Components) | `stories/`, `.storybook/`, `assets/` | `storybook-static/` |
 
 ## Local development
 
@@ -20,7 +20,7 @@ Requires Node 20 or newer (`.nvmrc` pins 22).
 
 ```sh
 npm ci
-npm run storybook        # http://localhost:6006
+npm run storybook        # http://localhost:6006, opens on the Overview page
 ```
 
 | Script | What it does |

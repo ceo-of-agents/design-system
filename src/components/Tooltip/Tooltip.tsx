@@ -28,6 +28,7 @@ export interface TooltipProps {
   children: ReactElement;
   /** Keeps the tooltip open regardless of hover and focus. For documentation grids and tests only. */
   forceOpen?: boolean;
+  /** Extra class on the element that wraps the trigger. */
   className?: string;
 }
 

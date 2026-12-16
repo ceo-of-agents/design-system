@@ -17,6 +17,7 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'childr
   icon?: IconName;
   /** 20 px high with caption type, for worker names inside an org node. */
   compact?: boolean;
+  /** The chip text, in sentence case. */
   children: ReactNode;
 }
 
@@ -92,6 +93,7 @@ export interface FilterChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed: boolean;
   /** Called with the next value when the chip is activated. */
   onPressedChange?: (pressed: boolean) => void;
+  /** The filter name, in sentence case. */
   children: ReactNode;
 }
 

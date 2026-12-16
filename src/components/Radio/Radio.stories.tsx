@@ -4,6 +4,7 @@ import { Radio, RadioGroup } from './Radio';
 
 const meta: Meta<typeof RadioGroup> = {
   title: 'Components/Radio',
+  tags: ['autodocs'],
   component: RadioGroup,
   subcomponents: { Radio } as Record<string, React.ComponentType<unknown>>,
   parameters: { layout: 'padded', docs: { description: { component: 'Native radios with a shared name, so arrow keys move between them and select. Selected is an ink dot, never violet.' } } },

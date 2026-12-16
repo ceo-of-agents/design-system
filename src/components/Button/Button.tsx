@@ -23,9 +23,11 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   letter?: string;
   /** Fills the width of its slot. */
   block?: boolean;
+  /** The label. Use a verb that says what happens, such as "Save changes". */
   children?: ReactNode;
 }
 
+/** A native button for one action. `primary` is the one ink button of a view; every other action is `quiet` or `ghost`. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = 'quiet',

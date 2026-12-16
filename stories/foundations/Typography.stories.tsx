@@ -38,6 +38,6 @@ function Typography() {
   );
 }
 
-const meta: Meta<typeof Typography> = { title: 'Foundations/Typography', component: Typography };
+const meta: Meta<typeof Typography> = { title: 'Foundations/Typography', component: Typography, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Roles: StoryObj<typeof Typography> = {};

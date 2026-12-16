@@ -18,6 +18,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   toggled?: boolean;
 }
 
+/** A button that shows only an icon. It needs a `label`, which is its accessible name and its tooltip text. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { label, children, variant = 'ghost', size = 'md', toggled, type = 'button', className, ...rest },
   ref,

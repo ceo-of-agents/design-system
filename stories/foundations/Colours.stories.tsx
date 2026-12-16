@@ -94,6 +94,6 @@ function Colours() {
   );
 }
 
-const meta: Meta<typeof Colours> = { title: 'Foundations/Colours', component: Colours };
+const meta: Meta<typeof Colours> = { title: 'Foundations/Colours', component: Colours, parameters: { controls: { disable: true }, options: { showPanel: false } } };
 export default meta;
 export const Semantic: StoryObj<typeof Colours> = {};

@@ -4,6 +4,7 @@ import { ShortcutHint } from './ShortcutHint';
 
 const meta: Meta<typeof ShortcutHint> = {
   title: 'Components/ShortcutHint',
+  tags: ['autodocs'],
   component: ShortcutHint,
   parameters: {
     layout: 'padded',

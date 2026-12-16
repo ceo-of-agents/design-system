@@ -5,6 +5,7 @@ import { iconNames } from './icons';
 
 const meta: Meta<typeof Icon> = {
   title: 'Components/Icon',
+  tags: ['autodocs'],
   component: Icon,
   parameters: {
     layout: 'padded',

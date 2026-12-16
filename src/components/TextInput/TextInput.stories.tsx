@@ -5,6 +5,7 @@ import type { TextInputSize } from './TextInput';
 
 const meta: Meta<typeof TextInput> = {
   title: 'Components/TextInput',
+  tags: ['autodocs'],
   component: TextInput,
   parameters: {
     layout: 'padded',

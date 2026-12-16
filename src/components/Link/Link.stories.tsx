@@ -4,6 +4,7 @@ import { Link, LinkButton } from './Link';
 
 const meta: Meta<typeof Link> = {
   title: 'Components/Link',
+  tags: ['autodocs'],
   component: Link,
   parameters: {
     layout: 'padded',

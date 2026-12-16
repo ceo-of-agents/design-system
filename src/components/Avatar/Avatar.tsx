@@ -15,6 +15,7 @@ export type AvatarKind = 'person' | 'cos' | 'department' | 'org';
 export type AvatarSize = 20 | 24 | 28 | 40 | 96;
 
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'color'> {
+  /** Which avatar to draw. Default `person`. */
   kind?: AvatarKind;
   /** Side in px: 20, 24, 28, 40 or 96. Default 24. */
   size?: AvatarSize;

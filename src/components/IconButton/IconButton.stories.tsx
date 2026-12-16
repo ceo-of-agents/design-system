@@ -6,6 +6,7 @@ import type { IconButtonSize, IconButtonVariant } from './IconButton';
 
 const meta: Meta<typeof IconButton> = {
   title: 'Components/IconButton',
+  tags: ['autodocs'],
   component: IconButton,
   parameters: {
     layout: 'padded',

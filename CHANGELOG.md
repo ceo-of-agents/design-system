@@ -12,6 +12,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Link: the development-only warning no longer reads `process` unguarded, so it works in a browser or Electron renderer bundle where `process` is undefined.
+- Button: the small size gaps by `space.4`, and a leading icon or spinner trims the left padding (`space.12`, `space.8` at the small size).
+- Chip: a selected filter chip keeps its selected fill on hover and press.
+- Avatar: every avatar carries the 1 px `color.avatar.border` (people circles too); the department icon is 40 px at size 96; initials derived from the name keep the case as typed.
+- Storybook: state grids size to their content (the Button option row has its own grid), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
 - Button: disabled uses the disabled tokens for every variant (ghost keeps no fill), never opacity; the dead descendant selector is gone.
 - IconButton: `aria-pressed` styles only the ghost variant; primary and overlay keep their look.
 - StatusMark: the health "fine" story and tests use the label "hq OK".
@@ -19,6 +24,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Storybook identity: a manager theme (light, ink selection, Albert Sans, token colours), a logo tile for the sidebar, sentence-case section headers, light as the default theme, and no empty Controls panel on foundation pages.
+- Storybook Overview page as the first entry, and a generated Docs page for every component (`autodocs`), with a description on every main prop.
 - Spinner: `delay` prop (default 300 ms); hidden, with its space kept, until it elapses. Button loading shows its spinner at once.
 - StatusMark fades in on mount and on a change of tone (opacity only, `motion.duration.fast`, `motion.easing.appear`; none under reduced motion).
 - Link renders an anchor only for `https:`, `mailto:`, relative and `#` hrefs; other schemes render plain text with a development-only warning. `https:` links to another origin get `rel="noopener noreferrer"`.

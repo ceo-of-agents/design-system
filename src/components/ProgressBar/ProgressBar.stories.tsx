@@ -4,6 +4,7 @@ import { ProgressBar } from './ProgressBar';
 
 const meta: Meta<typeof ProgressBar> = {
   title: 'Components/ProgressBar',
+  tags: ['autodocs'],
   component: ProgressBar,
   parameters: {
     layout: 'padded',

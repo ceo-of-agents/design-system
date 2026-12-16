@@ -6,6 +6,7 @@ import type { TooltipPlacement } from './Tooltip';
 
 const meta: Meta<typeof Tooltip> = {
   title: 'Components/Tooltip',
+  tags: ['autodocs'],
   component: Tooltip,
   parameters: {
     layout: 'padded',

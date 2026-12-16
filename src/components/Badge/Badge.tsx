@@ -9,6 +9,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
   /** Draws a 2 px ring in the side colour, for a badge that overlaps a tile or an avatar. */
   ring?: boolean;
+  /** The badge text. Keep it to a word or a short number. */
   children: ReactNode;
 }
 

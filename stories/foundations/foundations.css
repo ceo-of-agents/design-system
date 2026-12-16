@@ -22,7 +22,7 @@
 }
 
 .fd-lede {
-  max-width: var(--size-page-measure);
+  max-width: var(--size-measure);
   margin: 0;
   color: var(--color-text-secondary);
   font: var(--font-body);
@@ -69,7 +69,7 @@
 }
 
 .fd-swatch {
-  height: var(--size-page-swatch);
+  height: var(--space-40);
   border: var(--border-width-hairline) solid var(--color-border-edge);
   border-radius: var(--radius-sm);
 }
@@ -126,7 +126,7 @@
 .fd-surface {
   display: grid;
   place-items: center;
-  width: var(--size-page-curve);
+  width: calc(var(--space-40) * 3);
   height: var(--size-avatar-96);
   border-radius: var(--radius-lg);
   background: var(--color-bg-overlay);
@@ -229,4 +229,18 @@
   width: var(--size-icon-20);
   height: var(--size-icon-20);
   stroke-width: var(--stroke-icon);
+}
+
+.fd-look-tile {
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar-40);
+  height: var(--size-avatar-40);
+  border: var(--border-width-hairline) solid var(--color-avatar-border);
+  border-radius: var(--radius-avatar-40);
+  font: var(--font-ui-strong);
+}
+
+.fd-look-circle {
+  border-radius: var(--radius-capsule);
 }

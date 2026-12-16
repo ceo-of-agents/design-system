@@ -3,7 +3,6 @@ import { tokens } from '../../src/tokens';
 import { Page } from './helpers';
 
 const roles = [
-  ['display', 'Showcase hero only'],
   ['title-l', 'Screen titles'],
   ['title', 'Card and dialog titles'],
   ['body', 'Messages and composer'],

@@ -94,7 +94,10 @@ async function resolvePrimitives() {
   });
   const flat = [];
   flatten(await sd.exportPlatform('raw'), [], undefined, flat);
-  return flat.filter((t) => t.path[0] === 'color' && t.type === 'color' && t.path[1] in primitive.color && t.path[1] !== 'transparent');
+  // Only leaves that exist in the primitive file: a group (color.look) can hold both layers.
+  const own = new Set();
+  collect(primitive, [], own);
+  return flat.filter((t) => t.path[0] === 'color' && t.type === 'color' && own.has(t.path.join('.')) && t.path[1] !== 'transparent');
 }
 
 const family = (arr) => arr.map((f) => (/\s/.test(f) && !f.startsWith('-') ? `"${f}"` : f)).join(', ');

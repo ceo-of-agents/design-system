@@ -43,6 +43,14 @@ Names follow `<category>.<role>.<variant>.<state>` (`color.text.on-primary`, `si
 
 Light is the reference and lives in `$value`. A token that differs in dark keeps the dark value in `$extensions.mode.dark`. A token without it is the same in both themes.
 
+### Breakpoints
+
+Regions adapt by their own width, not by the window. CSS `@container` conditions cannot read custom properties, so the three breakpoints (`size.breakpoint.centre-compact` 720, `composer-compact` 600, `settings-compact` 760) are exported in the typed `tokens` object (`tokens.size.breakpoint.*`) and any component CSS that needs one inlines the same value in its `@container` rule (atoms do not use them).
+
+### Department looks and avatars
+
+`color.look.<name>.bg` and `.glyph` (ten looks, tuned per theme) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds. `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
+
 ## Theming
 
 `tokens.css` supports three modes:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, measure, requiredPairs } from '../src';
+import { contrastRatio, disabledPairs, lookNames, measure, requiredPairs } from '../src';
 import type { Theme } from '../src';
 
 describe('contrast maths', () => {
@@ -11,11 +11,33 @@ describe('contrast maths', () => {
 });
 
 describe.each<Theme>(['light', 'dark'])('required contrast pairs, %s theme', (theme) => {
-  it('covers text, control borders, focus ring and the filled button', () => {
-    expect(requiredPairs.length).toBe(12 + 3 + 5 + 1);
+  it('covers text, control borders, focus ring, buttons, status, avatars and looks', () => {
+    const names = new Set(requiredPairs.map((p) => `${p.foreground}|${p.background}`));
+    for (const key of [
+      'text.on-primary|action.primary.bg',
+      'border.control|bg.soft',
+      'focus.ring|bg.overlay',
+      'status.danger.fg|status.danger.bg',
+      'status.success.icon|status.success.bg',
+      'avatar.person.fg|avatar.person.bg',
+      'avatar.cos.fg|avatar.cos.bg',
+    ]) {
+      expect(names.has(key), key).toBe(true);
+    }
+    expect(requiredPairs.length).toBeGreaterThanOrEqual(80);
   });
 
   it.each(requiredPairs.map((p) => [`${p.foreground} on ${p.background} (min ${p.min})`, p] as const))('%s', (_label, p) => {
     expect(measure(p, theme)).toBeGreaterThanOrEqual(p.min);
+  });
+
+  it.each(lookNames.map((n) => [n] as const))('look %s: glyph on tile', (name) => {
+    const pair = requiredPairs.find((p) => p.foreground === `look.${name}.glyph` && p.background === `look.${name}.bg`);
+    expect(pair, name).toBeDefined();
+    expect(measure(pair!, theme)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(disabledPairs.map((p) => [`${p.foreground} on ${p.background}`, p] as const))('disabled %s aims for 3:1', (_label, p) => {
+    expect(measure(p, theme)).toBeGreaterThanOrEqual(3);
   });
 });

@@ -22,3 +22,7 @@ export { Radio, RadioGroup } from './components/Radio/Radio';
 export type { RadioProps, RadioGroupProps } from './components/Radio/Radio';
 export { Switch } from './components/Switch/Switch';
 export type { SwitchProps } from './components/Switch/Switch';
+export { Icon } from './components/Icon/Icon';
+export type { IconProps } from './components/Icon/Icon';
+export { iconNames } from './components/Icon/icons';
+export type { IconName } from './components/Icon/icons';

@@ -12,3 +12,7 @@
 @import "./components/Checkbox/Checkbox.css";
 @import "./components/Radio/Radio.css";
 @import "./components/Switch/Switch.css";
+
+/* Display atoms */
+@import "./components/Icon/Icon.css";
+@import "./components/_internal/spinner.css";

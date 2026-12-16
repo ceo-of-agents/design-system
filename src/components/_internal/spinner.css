@@ -1,0 +1,19 @@
+.ds-spinner {
+  width: var(--size-spinner-md);
+  height: var(--size-spinner-md);
+  flex: none;
+  animation: ds-spin var(--motion-duration-spin) linear infinite;
+}
+.ds-spinner circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--border-width-ring);
+  stroke-linecap: round;
+}
+.ds-spinner .ds-spinner__track { opacity: var(--opacity-faint); }
+@keyframes ds-spin { to { transform: rotate(1turn); } }
+
+/* Reduced motion: a still ring with a three-quarter arc. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-spinner { animation: none; }
+}

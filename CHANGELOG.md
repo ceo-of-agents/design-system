@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/) and versions follow [semver](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Package scaffold: TypeScript strict, tsup build, ESLint 9, Vitest.
+- W3C design tokens (`tokens/primitive.json`, `tokens/semantic.json`) with light and dark values, built with Style Dictionary 4 to `tokens.css` and a typed `tokens` object.
+- Albert Sans and JetBrains Mono as woff2 with `fonts.css` (SIL OFL 1.1).
+- Base layer: font, selection colour, focus ring, reduced motion.
+- Coherence lint (Stylelint) that rejects raw colours, sizes and durations.
+- Contrast tests (WCAG 2.x) for the required pairs in both themes.
+- Storybook 8 with a Light / Dark / System toolbar and foundation stories: colours, typography, spacing, radii, elevation, motion, icons, contrast.
+- CI workflow; a disabled GitHub Pages workflow for Storybook.

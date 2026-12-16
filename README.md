@@ -1,2 +1,82 @@
-# design-system
-Design system for ceo-of-agents: tokens, components and guidelines shared by the desktop app and the website.
+# ceo-of-agents design system
+
+Design tokens, base styles and React components shared by the ceo-of-agents desktop app and website. The visual identity is called Quiet: ink on paper, with colour only where you are needed (violet) or an agent is working (teal).
+
+Status: pre-release (0.x). The package is `private` until the first stable tag.
+
+## What is in the box
+
+| Part | Where | Output |
+|---|---|---|
+| Tokens (W3C design tokens JSON) | `tokens/primitive.json`, `tokens/semantic.json` | `dist/tokens.css`, typed `tokens` object |
+| Fonts (Albert Sans, JetBrains Mono, woff2) | `fonts/`, `fonts.css` | copied as is |
+| Base layer and component CSS | `src/base.css`, `src/styles.css` | `dist/styles.css` |
+| React components | `src/` | `dist/index.js` + types |
+| Storybook | `stories/`, `.storybook/` | `storybook-static/` |
+
+## Local development
+
+Requires Node 20 or newer (`.nvmrc` pins 22).
+
+```sh
+npm ci
+npm run storybook        # http://localhost:6006
+```
+
+| Script | What it does |
+|---|---|
+| `npm run tokens` | Build `dist/tokens.css` and `src/generated/tokens.ts` from `tokens/` |
+| `npm run lint` | ESLint and the Stylelint coherence rule |
+| `npm run typecheck` | TypeScript, strict |
+| `npm test` | Vitest: token build, contrast, coherence lint |
+| `npm run build` | Tokens, JS and types (tsup), bundled CSS (esbuild) into `dist/` |
+| `npm run build-storybook` | Static Storybook |
+
+## Tokens
+
+Two layers:
+
+- **Primitive** (`tokens/primitive.json`): raw scales such as `color.neutral.925` or `dimension.16`. They have no meaning. Components never use them.
+- **Semantic** (`tokens/semantic.json`): a name for a job, such as `color.bg.raised` or `color.action.primary.bg.hover`. Semantic tokens alias primitives with `{path}`.
+
+Names follow `<category>.<role>.<variant>.<state>` (`color.text.on-primary`, `size.control.sm`). A segment named `default` is dropped from the CSS name: `color.bg.soft.default` becomes `--color-bg-soft`. Composite typography tokens become `--font-<role>` and `--tracking-<role>`.
+
+Light is the reference and lives in `$value`. A token that differs in dark keeps the dark value in `$extensions.mode.dark`. A token without it is the same in both themes.
+
+## Theming
+
+`tokens.css` supports three modes:
+
+- `data-theme="light"` or `data-theme="dark"` on `<html>` (or any element) forces a theme.
+- With no `data-theme`, the theme follows the operating system (`prefers-color-scheme`).
+- `color-scheme` is set to match, so native controls follow.
+
+## The coherence rule
+
+Component CSS never contains a raw colour, a raw size or a raw duration. Every value is a token reference such as `var(--space-8)`. `npm run lint:css` fails on hex colours, `rgb()`/`hsl()` and other colour functions, named colours, and `px`, `rem`, `em`, `ms` and `s` units under `src/` and `stories/`. `0` is allowed. A test plants raw values and checks the lint rejects them. Components may use semantic tokens only, never `--p-*` primitives.
+
+Text colours are also checked: `npm test` measures WCAG 2.x contrast for the required pairs in both themes and fails below the threshold.
+
+## Adding a component
+
+1. Create `src/components/<Name>/<Name>.tsx` and `<Name>.css` (plain global CSS, class names prefixed `ds-`).
+2. Take every visible string and every `aria-label` as a prop. Components never hardcode text.
+3. Use semantic tokens only. Cover default, hover, pressed, focus-visible, disabled, and the states that apply (loading, selected, error, on/off/mixed).
+4. Add `@import "./components/<Name>/<Name>.css";` to `src/styles.css` and export the component from `src/index.ts`.
+5. Add `<Name>.stories.tsx` showing every state; check it in light, dark and system.
+6. Add a test with Testing Library for keyboard operation and states.
+
+## Using the package
+
+See [docs/consumption.md](docs/consumption.md). In short:
+
+```ts
+import '@ceo-of-agents/design-system/fonts.css';
+import '@ceo-of-agents/design-system/tokens.css';
+import '@ceo-of-agents/design-system/styles.css';
+import { tokens } from '@ceo-of-agents/design-system/tokens';
+```
+
+## Licence
+
+Code: MIT, see [LICENSE](LICENSE). Fonts: SIL Open Font License 1.1, with the licence files next to them in `fonts/`.

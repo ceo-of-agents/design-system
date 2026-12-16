@@ -41,4 +41,4 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Display atoms: Icon, Badge, Counter, Dot, Chip, FileChip, FilterChip, Avatar, StatusMark, Spinner, Skeleton, ProgressBar, Divider, Tooltip, ShortcutHint. Each has a state grid, a playground, a light and dark story, and tests for roles, keyboard and axe.
 - Tokens v1: look tokens (ten department looks, bg and glyph per theme), avatar tokens, status border and icon tokens, selection tokens, layout and breakpoint tokens, avatar radius, select width and measure tokens. Required contrast pairs now cover looks, status icons and avatars.
 - `LinkButton`, `OrgTile`, `SkeletonGroup`; exported `lookNames` and `disabledPairs`.
-- CI workflow; a disabled GitHub Pages workflow for Storybook.
+- CI workflow; a GitHub Pages workflow that publishes Storybook at https://ceo-of-agents.github.io/design-system/.

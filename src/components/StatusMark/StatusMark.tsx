@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
@@ -32,9 +32,13 @@ export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function 
   { tone, announce = false, className, children, ...rest },
   ref,
 ) {
+  // The fade runs on mount and restarts when the tone changes. The element is not re-created (a live label must
+  // keep its node to be announced), so the animation name alternates between two copies of the same keyframes.
+  const [fade, setFade] = useState({ tone, count: 0 });
+  if (fade.tone !== tone) setFade({ tone, count: fade.count + 1 });
   const icon = icons[tone];
   return (
-    <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, className)}>
+    <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, `ds-status-mark--fade-${fade.count % 2}`, className)}>
       <span className="ds-status-mark__mark" aria-hidden="true">
         {icon ? <Icon name={icon} size={12} /> : tone === 'syncing' ? <SpinnerGlyph /> : null}
       </span>

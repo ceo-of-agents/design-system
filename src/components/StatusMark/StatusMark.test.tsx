@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { StatusMark } from './StatusMark';
 import type { StatusTone } from './StatusMark';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { readSrc, rule } from '../../../test/css-helpers';
 
 const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing'];
 
@@ -56,5 +57,29 @@ describe('StatusMark', () => {
       </div>,
     );
     await expectNoA11yViolations(container);
+  });
+
+  it('restarts its fade on a tone change without re-creating the element', () => {
+    const { container, rerender } = render(<StatusMark tone="working" announce>Working</StatusMark>);
+    const root = container.firstElementChild as HTMLElement;
+    const label = screen.getByRole('status');
+    expect(root).toHaveClass('ds-status-mark--fade-0');
+    rerender(<StatusMark tone="done" announce>Done</StatusMark>);
+    expect(container.firstElementChild).toBe(root);
+    expect(screen.getByRole('status')).toBe(label);
+    expect(root).toHaveClass('ds-status-mark--fade-1');
+    rerender(<StatusMark tone="done" announce>Done</StatusMark>);
+    expect(root).toHaveClass('ds-status-mark--fade-1');
+    rerender(<StatusMark tone="failed" announce>Failed</StatusMark>);
+    expect(root).toHaveClass('ds-status-mark--fade-0');
+  });
+
+  it('fades opacity only, with the fast duration and appear easing, and none under reduced motion (stylesheet contract)', () => {
+    const css = readSrc('components/StatusMark/StatusMark.css');
+    expect(rule(css, '.ds-status-mark--fade-0')).toContain('var(--motion-duration-fast) var(--motion-easing-appear)');
+    expect(rule(css, '@keyframes ds-status-mark-appear-0')).toContain('opacity');
+    expect(rule(css, '@keyframes ds-status-mark-appear-0')).not.toContain('transform');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.ds-status-mark--fade-0,\s*\.ds-status-mark--fade-1 \{ animation: none; \}/);
   });
 });

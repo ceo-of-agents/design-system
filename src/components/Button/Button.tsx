@@ -66,6 +66,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         className,
       )}
     >
+      {/* The glyph has no delay: the spinner answers the user's own click, so it shows at once. */}
       {loading ? <SpinnerGlyph /> : leadingIcon}
       {variant === 'option' && letter ? <><span className="ds-button__letter">{letter}</span>{' '}</> : null}
       {children}

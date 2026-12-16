@@ -75,6 +75,28 @@ describe('Avatar', () => {
     expect(container.querySelector('svg')).toHaveClass('ds-icon--16');
   });
 
+  it('icons are 40 px at size 96', () => {
+    const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" size={96} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-avatar__icon--40');
+    for (const size of [20, 24, 28, 40] as const) {
+      rerender(<Avatar kind="department" name="Support" icon="chat" size={size} />);
+      expect(container.querySelector('svg')).not.toHaveClass('ds-avatar__icon--40');
+    }
+    rerender(<Avatar kind="department" name="Support" icon="chat" size={40} />);
+    expect(container.querySelector('svg')).toHaveClass('ds-icon--16');
+  });
+
+  it('derived initials keep the case typed', () => {
+    const { rerender } = render(<Avatar name="ada park" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^ap$/);
+    rerender(<Avatar name="Ada de Vries" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^AV$/);
+    rerender(<Avatar name="ada" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^a$/);
+    rerender(<Avatar name="ada park" initials="Xy" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^Xy$/);
+  });
+
   it('decorative hides it beside a visible name', () => {
     const { container } = render(<Avatar name="Ada Park" decorative />);
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');

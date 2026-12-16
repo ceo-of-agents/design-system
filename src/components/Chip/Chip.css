@@ -75,13 +75,13 @@
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
               color var(--motion-duration-fast) var(--motion-easing-move);
 }
-.ds-chip--filter:hover:not(:disabled),
-.ds-chip--filter.is-hover {
+.ds-chip--filter:hover:not(:disabled):not([aria-pressed="true"]),
+.ds-chip--filter.is-hover:not([aria-pressed="true"]) {
   background: var(--color-bg-soft);
   color: var(--color-text-primary);
 }
-.ds-chip--filter:active:not(:disabled),
-.ds-chip--filter.is-pressed {
+.ds-chip--filter:active:not(:disabled):not([aria-pressed="true"]),
+.ds-chip--filter.is-pressed:not([aria-pressed="true"]) {
   background: var(--color-bg-soft-pressed);
   color: var(--color-text-primary);
   transition-duration: var(--motion-duration-press);

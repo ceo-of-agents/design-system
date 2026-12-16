@@ -8,6 +8,7 @@
   box-sizing: border-box;
   width: var(--_s);
   height: var(--_s);
+  border: var(--border-width-hairline) solid var(--color-avatar-border);
   border-radius: var(--_radius);
   background: var(--color-avatar-person-bg);
   color: var(--color-avatar-person-fg);
@@ -24,6 +25,8 @@
   overflow: hidden;
 }
 .ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+/* The department icon is 40 px in the 96 px tile; the 20 px grid scales, stroke included. */
+.ds-avatar__icon--40 { width: var(--size-avatar-40); height: var(--size-avatar-40); }
 
 /* Sizes: initials in caption up to 28, ui-strong at 40, title-l at 96. */
 .ds-avatar--20 { --_s: var(--size-avatar-20); }
@@ -31,7 +34,7 @@
 .ds-avatar--40 { --_s: var(--size-avatar-40); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
 .ds-avatar--96 { --_s: var(--size-avatar-96); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
 
-/* People are circles: the CEO soft neutral, the chief of staff ink. Never violet or teal. */
+/* People are circles, each with the avatar border: the CEO soft neutral, the chief of staff ink. Never violet or teal. */
 .ds-avatar--cos { background: var(--color-avatar-cos-bg); color: var(--color-avatar-cos-fg); }
 
 /* Departments and org tiles are rounded squares, the radius following the size. */
@@ -46,9 +49,8 @@
 .ds-avatar--department.ds-avatar--96,
 .ds-avatar--org.ds-avatar--96 { --_radius: var(--radius-avatar-96); }
 
-/* A department wears its look, always with the 1 px avatar border. Identity, not meaning. */
+/* A department wears its look. Every avatar carries the 1 px avatar border (set on `.ds-avatar`). Identity, not meaning. */
 .ds-avatar--department {
-  border: var(--border-width-hairline) solid var(--color-avatar-border);
   background: var(--color-look-neutral-bg);
   color: var(--color-look-neutral-glyph);
 }

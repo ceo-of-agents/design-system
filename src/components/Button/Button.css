@@ -86,7 +86,11 @@
 .ds-button--sm {
   height: var(--size-control-sm);
   padding: 0 var(--space-12);
+  gap: var(--space-4);
 }
+/* A leading icon or spinner trims the left padding, so the glyph sits optically in the capsule's curve. */
+.ds-button--icon-start { padding-left: var(--space-12); }
+.ds-button--sm.ds-button--icon-start { padding-left: var(--space-8); }
 
 /* Option: a full-width decision row, letter in its own column. */
 .ds-button--option {

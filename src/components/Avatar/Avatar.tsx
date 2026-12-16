@@ -22,13 +22,13 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   name: string;
   /** Picture URL. A picture wins over an icon, and an icon over initials. When it fails to load, the next one is drawn. */
   src?: string;
-  /** Overrides the initials drawn from `name`: one or two letters, as typed. */
+  /** Overrides the initials drawn from `name`: one or two letters, as typed. Initials taken from `name` keep its case. */
   initials?: string;
   /** Department only: one of the ten looks. Default `neutral`. Violet and teal never fill an avatar. */
   look?: LookName;
   /** Department only: a custom colour (#RGB or #RRGGBB) drawn as given. The glyph is ink or paper, whichever contrasts more. Overrides `look`. */
   color?: string;
-  /** Department only: an icon instead of initials, 12 px up to size 24 and 16 above. */
+  /** Department only: an icon instead of initials: 12 px up to size 24, 16 at 28 and 40, 40 at 96. */
   icon?: IconName;
   /** Hides the avatar from assistive technology, for use beside a visible name. */
   decorative?: boolean;
@@ -39,7 +39,7 @@ function deriveInitials(name: string): string {
   if (words.length === 0) return '';
   const first = words[0]![0] ?? '';
   const last = words.length > 1 ? (words[words.length - 1]![0] ?? '') : '';
-  return (first + last).toUpperCase();
+  return first + last;
 }
 
 const hexColour = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -88,7 +88,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         {showImage ? (
           <img className="ds-avatar__image" src={src} alt="" onError={() => setFailed(src ?? null)} />
         ) : showIcon ? (
-          <Icon name={icon} size={size <= 24 ? 12 : 16} />
+          size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--40" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
         ) : (
           (initials ?? deriveInitials(name))
         )}

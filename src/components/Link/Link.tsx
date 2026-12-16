@@ -32,8 +32,13 @@ function isCrossOrigin(href: string): boolean {
   }
 }
 
+/** `process` does not exist in a browser or an Electron renderer bundle, so read it defensively. */
+function isDevelopment(): boolean {
+  return typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production';
+}
+
 function warnUnsafe(href: string) {
-  if (process.env.NODE_ENV === 'production' || warned.has(href)) return;
+  if (!isDevelopment() || warned.has(href)) return;
   warned.add(href);
   console.warn(`Link: "${href}" is not an https:, mailto:, relative or # link, so it is shown as plain text.`);
 }

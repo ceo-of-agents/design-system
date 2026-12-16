@@ -62,6 +62,21 @@ describe('Link href safety', () => {
     expect(warn).not.toHaveBeenCalled();
     expect(screen.queryByRole('link')).toBeNull();
   });
+
+  it('renders when `process` does not exist (browser or Electron renderer bundle)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal('process', undefined);
+    try {
+      expect(typeof process).toBe('undefined');
+      render(<Link href="/guide">Guide</Link>);
+      render(<Link href="javascript:void(1)">Unsafe</Link>);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(screen.getByRole('link', { name: 'Guide' })).toBeInTheDocument();
+    expect(screen.getByText('Unsafe').tagName).toBe('SPAN');
+    expect(warn).not.toHaveBeenCalled();
+  });
 });
 
 describe('Link', () => {

@@ -1,0 +1,33 @@
+/* Base layer. Semantic tokens only: no raw colours, sizes or durations. */
+
+html {
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+}
+
+::selection {
+  background: var(--color-selection-bg);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--motion-duration-frame);
+    transition-duration: var(--motion-duration-frame);
+    scroll-behavior: auto;
+  }
+}

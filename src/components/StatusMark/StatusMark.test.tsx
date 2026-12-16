@@ -35,14 +35,14 @@ describe('StatusMark', () => {
   });
 
   it('can announce its label politely', () => {
-    const { rerender } = render(<StatusMark tone="fine">Synced</StatusMark>);
+    const { rerender } = render(<StatusMark tone="fine">hq OK</StatusMark>);
     expect(screen.queryByRole('status')).toBeNull();
     rerender(
       <StatusMark tone="fine" announce>
-        Synced
+        hq OK
       </StatusMark>,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Synced');
+    expect(screen.getByRole('status')).toHaveTextContent('hq OK');
   });
 
   it('has no detectable accessibility violations', async () => {

@@ -29,7 +29,7 @@ const rows: Array<[string, StatusTone, string]> = [
   ['Waiting', 'waiting', 'Waiting'],
   ['Needs action', 'action', 'Needs action'],
   ['Failed', 'failed', 'Failed'],
-  ['Health, fine', 'fine', 'Synced'],
+  ['Health, fine', 'fine', 'hq OK'],
   ['Health, syncing', 'syncing', 'Syncing'],
   ['Health, warning', 'action', 'Needs sync'],
   ['Health, danger', 'failed', 'Problem'],

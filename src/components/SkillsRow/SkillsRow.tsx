@@ -1,0 +1,231 @@
+import { createContext, forwardRef, useCallback, useContext, useId, useState } from 'react';
+import type { FocusEvent, HTMLAttributes, KeyboardEvent } from 'react';
+import { Avatar } from '../Avatar/Avatar';
+import { Button } from '../Button/Button';
+import { Chip } from '../Chip/Chip';
+import type { ChipTone } from '../Chip/Chip';
+import type { IconName } from '../Icon/icons';
+import { Skeleton } from '../Skeleton/Skeleton';
+import { cx } from '../_internal/refs';
+
+/** `select`: the list selects a skill (listbox, options). `open`: each row only opens something (a list of button rows). */
+export type SkillsListMode = 'select' | 'open';
+
+interface SkillsListState {
+  mode: SkillsListMode;
+  activeId: string | null;
+  setActiveId: (id: string) => void;
+}
+const SkillsListContext = createContext<SkillsListState>({ mode: 'open', activeId: null, setActiveId: () => {} });
+
+export interface SkillsListProps extends Omit<HTMLAttributes<HTMLUListElement>, 'onSelect'> {
+  /** Names the list (for example "Skills"). */
+  label: string;
+  /**
+   * `select` (default) is a listbox: one tab stop, Up and Down, Home and End move, Enter (or Space) opens the detail.
+   * `open` is a plain list of button rows, each one tab stop.
+   */
+  mode?: SkillsListMode;
+  /** Loading: sets `aria-busy` and the list is a plain list, not a listbox (it has no options yet). Fill it with `SkillsRowSkeleton` rows. */
+  loading?: boolean;
+}
+
+/** The list of skills rows, in either mode. */
+export const SkillsList = forwardRef<HTMLUListElement, SkillsListProps>(function SkillsList(
+  { label, mode = 'select', loading = false, className, onKeyDown, onFocus, children, ...rest },
+  ref,
+) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const listbox = mode === 'select' && !loading;
+  const options = (list: HTMLElement) => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+
+  const handleFocus = useCallback(
+    (event: FocusEvent<HTMLUListElement>) => {
+      onFocus?.(event);
+      if (mode !== 'select' || event.target !== event.currentTarget) return;
+      const all = options(event.currentTarget);
+      const current = all.find((o) => o.id === activeId) ?? all.find((o) => o.getAttribute('aria-selected') === 'true') ?? all[0];
+      if (current) setActiveId(current.id);
+    },
+    [activeId, mode, onFocus],
+  );
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || mode !== 'select') return;
+    const all = options(event.currentTarget);
+    if (all.length === 0) return;
+    const index = all.findIndex((o) => o.id === activeId);
+    let next = -1;
+    if (event.key === 'ArrowDown') next = Math.min(all.length - 1, index + 1);
+    else if (event.key === 'ArrowUp') next = Math.max(0, index < 0 ? 0 : index - 1);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = all.length - 1;
+    else if ((event.key === 'Enter' || event.key === ' ') && index >= 0) {
+      event.preventDefault();
+      all[index]?.click();
+      return;
+    }
+    if (next < 0) return;
+    event.preventDefault();
+    const target = all[next];
+    if (target) {
+      setActiveId(target.id);
+      target.scrollIntoView?.({ block: 'nearest' });
+    }
+  };
+
+  return (
+    <SkillsListContext.Provider value={{ mode, activeId, setActiveId }}>
+      <ul
+        {...rest}
+        ref={ref}
+        role={listbox ? 'listbox' : undefined}
+        tabIndex={listbox ? 0 : undefined}
+        aria-label={label}
+        aria-activedescendant={listbox && activeId ? activeId : undefined}
+        aria-busy={loading || undefined}
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+        className={cx('ds-skills-list', className)}
+      >
+        {children}
+      </ul>
+    </SkillsListContext.Provider>
+  );
+});
+
+export interface SkillsRowChip {
+  /** The chip text: a status ("Ready", "Needs attention", "Error"), "Fork" or "Script". Words, never colour alone. */
+  label: string;
+  /** `success` (ok), `warning` (attention), `danger` (error) or `neutral` (text). Default `neutral`. */
+  tone?: ChipTone;
+  /** Optional 12 px icon before the text. */
+  icon?: IconName;
+}
+
+export interface SkillsRowOrg {
+  /** The organisation's name. */
+  name: string;
+  /** Picture URL; initials are drawn without it. */
+  src?: string;
+}
+
+export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onSelect' | 'children'> {
+  /** The skill name, in `ui-strong`. */
+  name: string;
+  /** One line about what the skill does. Truncated with an ellipsis. */
+  description: string;
+  /** Status, fork and script chips. */
+  chips?: SkillsRowChip[];
+  /** Organisations that use the skill, drawn as stacked 20 px tiles. */
+  orgs?: SkillsRowOrg[];
+  /** Text for assistive technology that names the stacked tiles (for example "Used in Harbor Studio and Northwind"). The tiles themselves are decorative. */
+  orgsLabel?: string;
+  /**
+   * Text of the quiet "Connect…" button. Without it there is no button. Only drawn in `open` mode: a listbox may
+   * only hold options, so in `select` mode the button belongs to the detail that Enter opens.
+   */
+  connectLabel?: string;
+  /** Called by the connect button. */
+  onConnect?: () => void;
+  /** The skill whose detail is open: `bg.selected` plus a heavier name. */
+  selected?: boolean;
+  /** Called when the row is clicked, or when Enter is pressed on it in `select` mode. */
+  onSelect?: () => void;
+  /** The id of the option or button row. Default is generated. */
+  rowId?: string;
+}
+
+/** One skill: name over a one-line description, chips, stacked org tiles and a connect button. Used inside `SkillsList`. */
+export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function SkillsRow(
+  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, selected = false, onSelect, rowId, className, ...rest },
+  ref,
+) {
+  const generated = useId();
+  const id = rowId ?? generated;
+  const { mode, activeId, setActiveId } = useContext(SkillsListContext);
+  const text = (
+    <>
+      <span className="ds-skills-row__text">
+        <span className="ds-skills-row__name">{name}</span>
+        <span className="ds-skills-row__desc">{description}</span>
+      </span>
+      {chips && chips.length > 0 ? (
+        <span className="ds-skills-row__chips">
+          {chips.map((chip) => (
+            <Chip key={chip.label} tone={chip.tone} icon={chip.icon}>
+              {chip.label}
+            </Chip>
+          ))}
+        </span>
+      ) : null}
+      {orgs && orgs.length > 0 ? (
+        <>
+          <span aria-hidden="true" className="ds-skills-row__orgs">
+            {orgs.map((org) => (
+              <Avatar key={org.name} kind="org" size={20} name={org.name} src={org.src} decorative className="ds-skills-row__org" />
+            ))}
+          </span>
+          {orgsLabel ? <span className="ds-visually-hidden">{orgsLabel}</span> : null}
+        </>
+      ) : null}
+    </>
+  );
+  const choose = () => {
+    setActiveId(id);
+    onSelect?.();
+  };
+
+  return (
+    <li
+      {...rest}
+      ref={ref}
+      role={mode === 'select' ? 'presentation' : undefined}
+      className={cx(
+        'ds-skills-row',
+        selected && 'ds-skills-row--selected',
+        mode === 'select' && activeId === id && 'ds-skills-row--active',
+        className,
+      )}
+    >
+      {mode === 'select' ? (
+        <div id={id} role="option" aria-selected={selected} onClick={choose} className="ds-skills-row__main">
+          {text}
+        </div>
+      ) : (
+        <button id={id} type="button" aria-current={selected ? 'true' : undefined} onClick={choose} className="ds-skills-row__main">
+          {text}
+        </button>
+      )}
+      {connectLabel && mode === 'open' ? (
+        <span className="ds-skills-row__aside">
+          <Button size="sm" onClick={onConnect}>
+            {connectLabel}
+          </Button>
+        </span>
+      ) : null}
+    </li>
+  );
+});
+
+/** A placeholder row with the same height as a skills row. Static. Put it in a `SkillsList` with `loading`. */
+export const SkillsRowSkeleton = forwardRef<HTMLLIElement, HTMLAttributes<HTMLLIElement>>(function SkillsRowSkeleton(
+  { className, ...rest },
+  ref,
+) {
+  return (
+    <li {...rest} ref={ref} role="presentation" aria-hidden="true" className={cx('ds-skills-row', 'ds-skills-row--skeleton', className)}>
+      <div className="ds-skills-row__main">
+        <span className="ds-skills-row__text">
+          <span className="ds-skills-row__name ds-skills-row__ph">
+            <Skeleton variant="title" width="30%" />
+          </span>
+          <span className="ds-skills-row__desc ds-skills-row__ph">
+            <Skeleton variant="line" width="70%" />
+          </span>
+        </span>
+      </div>
+    </li>
+  );
+});

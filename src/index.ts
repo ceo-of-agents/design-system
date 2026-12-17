@@ -60,3 +60,11 @@ export type {
 } from './components/Card/Card';
 export { DepartmentList, DepartmentRow } from './components/DepartmentRow/DepartmentRow';
 export type { DepartmentListProps, DepartmentRowProps } from './components/DepartmentRow/DepartmentRow';
+export { SkillsList, SkillsRow, SkillsRowSkeleton } from './components/SkillsRow/SkillsRow';
+export type {
+  SkillsListProps,
+  SkillsListMode,
+  SkillsRowProps,
+  SkillsRowChip,
+  SkillsRowOrg,
+} from './components/SkillsRow/SkillsRow';

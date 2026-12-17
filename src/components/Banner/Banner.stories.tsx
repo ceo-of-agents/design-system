@@ -6,7 +6,7 @@ import { Banner } from './Banner';
 import type { BannerTone } from './Banner';
 
 const meta: Meta<typeof Banner> = {
-  title: 'Components/Banner',
+  title: 'Molecules/Banner',
   tags: ['autodocs'],
   component: Banner,
   parameters: {

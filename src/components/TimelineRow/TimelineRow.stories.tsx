@@ -6,7 +6,7 @@ import { TextInput } from '../TextInput/TextInput';
 import { Timeline, TimelinePeriod, TimelineTopic } from './TimelineRow';
 
 const meta: Meta<typeof Timeline> = {
-  title: 'Components/Timeline row',
+  title: 'Molecules/Timeline row',
   tags: ['autodocs'],
   component: Timeline,
   parameters: {

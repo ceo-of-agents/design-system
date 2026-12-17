@@ -8,7 +8,7 @@ import { Toast, ToastStack } from './Toast';
 import type { ToastData, ToastTone } from './Toast';
 
 const meta: Meta<typeof Toast> = {
-  title: 'Components/Toast',
+  title: 'Molecules/Toast',
   tags: ['autodocs'],
   component: Toast,
   parameters: {

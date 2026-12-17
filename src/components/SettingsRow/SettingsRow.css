@@ -44,7 +44,7 @@
   row-gap: var(--space-12);
 }
 .ds-setting--stacked > .ds-setting__controls { justify-content: flex-start; }
-.ds-setting--stacked > .ds-setting__controls > * { flex: 1; min-width: 0; }
+.ds-setting--stacked > .ds-setting__controls > :not(.ds-setting__spinner) { flex: 1; min-width: 0; }
 
 /* Pending: the control is busy, the row keeps its height. */
 .ds-setting.is-pending .ds-setting__controls > :not(.ds-setting__spinner) { cursor: progress; }

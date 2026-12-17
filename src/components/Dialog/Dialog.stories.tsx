@@ -7,7 +7,7 @@ import { ConfirmDialog, Dialog } from './Dialog';
 import type { ConfirmVariant } from './Dialog';
 
 const meta: Meta<typeof Dialog> = {
-  title: 'Components/Dialog',
+  title: 'Molecules/Dialog',
   tags: ['autodocs'],
   component: Dialog,
   parameters: {

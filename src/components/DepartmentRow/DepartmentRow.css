@@ -8,7 +8,7 @@
 }
 
 .ds-dept-row {
-  --_end: 0;
+  --_end: calc(var(--space-4) * 0);
   position: relative;
   display: flex;
   align-items: center;

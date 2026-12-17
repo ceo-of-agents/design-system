@@ -8,7 +8,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { PanelSection } from './PanelSection';
 
 const meta: Meta<typeof PanelSection> = {
-  title: 'Components/Panel section',
+  title: 'Molecules/Panel section',
   tags: ['autodocs'],
   component: PanelSection,
   parameters: {

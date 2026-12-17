@@ -14,7 +14,7 @@ const chart = picture('#7DA2C8', '#2F4B6B');
 const photo = picture('#C8A27D', '#6B4B2F');
 
 const meta: Meta<typeof FileAttachment> = {
-  title: 'Molecules/File and image attachments',
+  title: 'Molecules/Attachment',
   tags: ['autodocs'],
   component: FileAttachment,
   parameters: {
@@ -79,13 +79,13 @@ function Grid() {
             render: (s: State) =>
               one(
                 <FileAttachment
-                  name="quarterly-report-final.pdf"
+                  name="report-q3.pdf"
                   status={status(s)}
                   className={cls(s)}
-                  removeLabel="Remove quarterly-report-final.pdf"
+                  removeLabel="Remove report-q3.pdf"
                   onRemove={() => {}}
-                  uploadingLabel="Uploading quarterly-report-final.pdf"
-                  errorLabel="Could not attach report.pdf"
+                  uploadingLabel="Uploading report-q3.pdf"
+                  errorLabel="Could not attach report-q3.pdf"
                 />,
               ),
           },

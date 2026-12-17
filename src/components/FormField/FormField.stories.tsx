@@ -8,7 +8,7 @@ import { Textarea } from '../Textarea/Textarea';
 import { FormField } from './FormField';
 
 const meta: Meta<typeof FormField> = {
-  title: 'Components/Form field',
+  title: 'Molecules/Form field',
   tags: ['autodocs'],
   component: FormField,
   parameters: {

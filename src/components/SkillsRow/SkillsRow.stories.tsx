@@ -53,50 +53,45 @@ function Playground() {
 export const Playground_: Story = { name: 'Playground (select mode)', render: () => <Playground /> };
 
 const states = ['default', 'hover', 'focus-visible', 'selected'] as const;
-type State = (typeof states)[number];
 
 function Grid() {
-  const width = 'calc(var(--size-popover) * 1.25)';
+  const width = 'calc(var(--size-popover) * 2)';
   return (
     <>
       <StateGrid
-        states={states}
-        rows={[
-          {
-            label: 'Row',
-            render: (s: State) => (
-              <div style={{ width }}>
-                <SkillsList label={`Skills, ${s}`} mode="open">
-                  <SkillsRow {...sample} selected={s === 'selected'} className={s === 'hover' ? 'is-hover' : s === 'focus-visible' ? 'is-focus' : undefined} />
-                </SkillsList>
-              </div>
-            ),
-          },
-        ]}
+        states={['row'] as const}
+        rows={states.map((s) => ({
+          label: s,
+          render: () => (
+            <div style={{ width }}>
+              <SkillsList label={`Skills, ${s}`} mode="open">
+                <SkillsRow {...sample} selected={s === 'selected'} className={s === 'hover' ? 'is-hover' : s === 'focus-visible' ? 'is-focus' : undefined} />
+              </SkillsList>
+            </div>
+          ),
+        }))}
       />
       <StateGrid
-        states={['select mode', 'open mode', 'skeleton'] as const}
-        rows={[
-          {
-            label: 'List',
-            render: (s: string) => (
-              <div style={{ width }}>
-                {s === 'skeleton' ? (
-                  <SkillsList label="Loading skills" loading>
-                    <SkillsRowSkeleton />
-                    <SkillsRowSkeleton />
-                  </SkillsList>
-                ) : (
-                  <SkillsList label={`Skills, ${s}`} mode={s === 'open mode' ? 'open' : 'select'}>
-                    <SkillsRow {...sample} />
-                    <SkillsRow name="Draft a reply" description="Writes a first answer for you to edit." chips={[{ label: 'Fork' }]} selected />
-                    <SkillsRow name="Export a report" description="Sends the weekly report to a folder." chips={[{ label: 'Error', tone: 'danger', icon: 'alert' }]} />
-                  </SkillsList>
-                )}
-              </div>
-            ),
-          },
-        ]}
+        states={['list'] as const}
+        rows={(['select mode', 'open mode', 'skeleton'] as const).map((s) => ({
+          label: s,
+          render: () => (
+            <div style={{ width }}>
+              {s === 'skeleton' ? (
+                <SkillsList label="Loading skills" loading>
+                  <SkillsRowSkeleton />
+                  <SkillsRowSkeleton />
+                </SkillsList>
+              ) : (
+                <SkillsList label={`Skills, ${s}`} mode={s === 'open mode' ? 'open' : 'select'}>
+                  <SkillsRow {...sample} />
+                  <SkillsRow name="Draft a reply" description="Writes a first answer for you to edit." chips={[{ label: 'Fork' }]} selected />
+                  <SkillsRow name="Export a report" description="Sends the weekly report to a folder." chips={[{ label: 'Error', tone: 'danger', icon: 'alert' }]} />
+                </SkillsList>
+              )}
+            </div>
+          ),
+        }))}
       />
     </>
   );

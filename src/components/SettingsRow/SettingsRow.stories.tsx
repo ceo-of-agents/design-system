@@ -9,7 +9,7 @@ import { Switch } from '../Switch/Switch';
 import { SettingsGroup, SettingsRow } from './SettingsRow';
 
 const meta: Meta<typeof SettingsRow> = {
-  title: 'Components/Settings row',
+  title: 'Molecules/Settings row',
   tags: ['autodocs'],
   component: SettingsRow,
   parameters: {

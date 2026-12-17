@@ -4,7 +4,7 @@ import { Tab, TabList, TabPanel, Tabs } from './Tabs';
 import type { TabsVariant } from './Tabs';
 
 const meta: Meta<typeof Tabs> = {
-  title: 'Components/Tabs',
+  title: 'Molecules/Tabs',
   tags: ['autodocs'],
   component: Tabs,
   parameters: {
@@ -87,7 +87,10 @@ function Cell({ variant, state }: { variant: TabsVariant; state: State }) {
             {variant === 'conversation' ? 'Nora (Engineering)' : variant === 'underline' ? 'Discover' : 'Permissions'}
           </Tab>
         </TabList>
-        <TabPanel value="x">Panel</TabPanel>
+        {/* Present for valid aria-controls, but not drawn: the grid shows the tab only. */}
+        <TabPanel value="x" style={{ display: 'none' }}>
+          Panel
+        </TabPanel>
       </Tabs>
     </div>
   );

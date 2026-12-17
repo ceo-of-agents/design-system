@@ -3,7 +3,7 @@ import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
 import { OptionGroup, OptionRow } from './OptionRow';
 
 const meta: Meta<typeof OptionGroup> = {
-  title: 'Components/Option row',
+  title: 'Molecules/Option row',
   tags: ['autodocs'],
   component: OptionGroup,
   parameters: {

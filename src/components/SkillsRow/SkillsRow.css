@@ -77,7 +77,7 @@
 /* Stacked org tiles: each overlaps the one before and is ringed in the row's own fill. */
 .ds-skills-row__orgs { display: inline-flex; flex: none; }
 .ds-skills-row__orgs .ds-skills-row__org { box-shadow: 0 0 0 var(--border-width-ring) var(--_row-bg); }
-.ds-skills-row__orgs .ds-skills-row__org + .ds-skills-row__org { margin-left: calc(var(--space-4) * -1); }
+.ds-skills-row__orgs .ds-skills-row__org + .ds-skills-row__org { margin-left: calc(var(--border-width-ring) * -1); }
 
 /* Skeleton: the same two text lines, so the height does not jump when content arrives. */
 .ds-skills-row__ph { display: flex; align-items: center; min-height: 1lh; }

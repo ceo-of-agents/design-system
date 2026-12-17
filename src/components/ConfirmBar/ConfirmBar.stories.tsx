@@ -7,7 +7,7 @@ import type { ForcedState } from '../_internal/overlay-story-kit';
 import { ConfirmBar } from './ConfirmBar';
 
 const meta: Meta<typeof ConfirmBar> = {
-  title: 'Components/ConfirmBar',
+  title: 'Molecules/ConfirmBar',
   tags: ['autodocs'],
   component: ConfirmBar,
   parameters: {

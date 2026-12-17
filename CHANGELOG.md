@@ -4,6 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Molecule stories: all molecules sit under "Molecules" in the sidebar; the Skills row, Attachment and Tabs state grids fit a 1280 px page.
+- Skills row: stacked org tiles show one legible letter each, ringed in the row fill.
+- Department row: hover actions sit at the right end of the row when the row is not working.
+- Settings row: the pending spinner no longer pushes a stacked control to the right.
+- Underline tabs: the focus ring has room around the label.
+
 ### Added
 
 - Tabs molecule: conversation, underline and list tabs with tablist, tab and tabpanel ARIA, roving tabindex, a busy dot and a close button.

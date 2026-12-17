@@ -109,6 +109,8 @@ export interface SkillsRowOrg {
   name: string;
   /** Picture URL; initials are drawn without it. */
   src?: string;
+  /** Overrides the letter on the 20 px tile. Default is the first letter of `name`: two letters do not fit a 20 px tile that is partly covered by the next one. */
+  initials?: string;
 }
 
 export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onSelect' | 'children'> {
@@ -164,7 +166,7 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
         <>
           <span aria-hidden="true" className="ds-skills-row__orgs">
             {orgs.map((org) => (
-              <Avatar key={org.name} kind="org" size={20} name={org.name} src={org.src} decorative className="ds-skills-row__org" />
+              <Avatar key={org.name} kind="org" size={20} name={org.name} src={org.src} initials={org.initials ?? Array.from(org.name.trim())[0]} decorative className="ds-skills-row__org" />
             ))}
           </span>
           {orgsLabel ? <span className="ds-visually-hidden">{orgsLabel}</span> : null}

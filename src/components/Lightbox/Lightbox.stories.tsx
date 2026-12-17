@@ -20,7 +20,7 @@ const labels = {
 };
 
 const meta: Meta<typeof Lightbox> = {
-  title: 'Components/Lightbox',
+  title: 'Molecules/Lightbox',
   tags: ['autodocs'],
   component: Lightbox,
   parameters: {

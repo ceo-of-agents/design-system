@@ -5,7 +5,7 @@ import { ForceState } from '../_internal/overlay-story-kit';
 import { Popover } from './Popover';
 
 const meta: Meta<typeof Popover> = {
-  title: 'Components/Popover',
+  title: 'Molecules/Popover',
   tags: ['autodocs'],
   component: Popover,
   parameters: {

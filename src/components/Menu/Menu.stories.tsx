@@ -9,7 +9,7 @@ import { Menu } from './Menu';
 import type { MenuEntry } from './Menu';
 
 const meta: Meta<typeof Menu> = {
-  title: 'Components/Menu',
+  title: 'Molecules/Menu',
   tags: ['autodocs'],
   component: Menu,
   parameters: {

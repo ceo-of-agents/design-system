@@ -89,6 +89,7 @@
 /* Underline tab: label only; the selected one carries an ink bar over the list's hairline. */
 .ds-tab--underline {
   height: var(--size-control-md);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-xs);
 }
 .ds-tab--underline::after {

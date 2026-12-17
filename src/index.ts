@@ -70,3 +70,11 @@ export type {
 } from './components/SkillsRow/SkillsRow';
 export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps, EmptyStateVariant } from './components/EmptyState/EmptyState';
+export { AttachmentList, FileAttachment, ImageAttachment, ReplyChip } from './components/Attachment/Attachment';
+export type {
+  AttachmentListProps,
+  AttachmentStatus,
+  FileAttachmentProps,
+  ImageAttachmentProps,
+  ReplyChipProps,
+} from './components/Attachment/Attachment';

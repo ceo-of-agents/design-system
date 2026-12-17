@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Tabs molecule: conversation, underline and list tabs with tablist, tab and tabpanel ARIA, roving tabindex, a busy dot and a close button.
+- Form field molecule: stacked, inline and read-only fields with label, hint and error wiring and a polite error region.
+- Settings row and settings group molecules: select, checkbox, switch, button group, read-only value and stacked rows, with a pending state.
+- Option row molecule: single choice (radio group, roving), multiple choice, "Other" with a text input, letter or control mark, and a "Recommended" chip.
+- Panel section molecule: toggle header with chevron, soft badge or plain count, trailing actions, and an animated fold that is inert and hidden when collapsed.
+- Timeline row molecules: period row, topic row, here and found (search hit) states.
+
 ### Changed
 
 - Tokens v1 replace the first seed: no existing colour changed; `type.display` and `size.page.*` are removed (brand page only). The primitives documentation block no longer repeats semantic look tokens.

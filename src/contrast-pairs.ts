@@ -103,6 +103,13 @@ const required: readonly Row[] = [
   ['status.success.icon', 'bg.page', 3, 'Status success icon'],
   ['status.neutral.icon', 'status.neutral.bg', 3, 'Neutral status icon'],
   ['status.info.icon', 'status.info.bg', 3, 'Info status icon'],
+  // Molecules A: tabs, option rows, panel section, timeline rows (text on the pressed and selected soft fills).
+  // Muted text on bg.soft.hover is 4.29 in light, so a pressed row steps its muted text to secondary.
+  ['text.primary', 'bg.soft.hover', 4.5, 'Pressed row, tab, option'],
+  ['text.secondary', 'bg.soft.hover', 4.5, 'Pressed row, tab, option'],
+  ['text.primary', 'bg.selected', 4.5, 'Selected row, tab'],
+  ['text.secondary', 'bg.selected', 4.5, 'Selected row, tab'],
+  ['text.muted', 'bg.selected', 4.5, 'Selected row, tab'],
 ];
 
 /** Disabled labels are exempt from WCAG; the system aims for 3:1 and reports it separately. */

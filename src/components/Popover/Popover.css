@@ -1,0 +1,73 @@
+/* Popover: facts and actions on the overlay surface (see _internal/overlay.css). */
+.ds-popover {
+  --_dy: calc(var(--motion-distance-sm) * -1);
+  position: fixed;
+  z-index: var(--z-dropdown);
+  width: var(--size-popover);
+  max-width: calc(100% - var(--space-16));
+  padding: var(--space-16);
+  animation: ds-popover-in var(--motion-duration-fast) var(--motion-easing-appear);
+}
+.ds-popover[data-side="top"] { --_dy: var(--motion-distance-sm); }
+.ds-popover:focus { outline: none; }
+.ds-popover--inline {
+  position: relative;
+  z-index: auto;
+  animation: none;
+}
+.ds-popover.is-leaving {
+  opacity: var(--opacity-hidden);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: none;
+}
+@keyframes ds-popover-in {
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
+  to { opacity: var(--opacity-visible); translate: 0 0; }
+}
+
+.ds-popover__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+}
+.ds-popover__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: var(--space-12) 0 0;
+}
+.ds-popover__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.ds-popover__key {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-popover__value {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: right;
+}
+.ds-popover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-popover { animation: ds-popover-fade var(--motion-duration-frame) linear; }
+  .ds-popover.is-leaving { transition-duration: var(--motion-duration-frame); }
+}
+@keyframes ds-popover-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}

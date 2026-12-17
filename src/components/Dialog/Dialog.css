@@ -1,0 +1,115 @@
+/* Scrim and dialog surface. Both sit on z.modal; the surface is an overlay, so it carries the large shadow. */
+.ds-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: var(--space-56) var(--space-40);
+  background: var(--color-bg-scrim);
+  animation: ds-scrim-in var(--motion-duration-base) var(--motion-easing-appear);
+}
+.ds-scrim--inline {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  animation: none;
+}
+.ds-scrim.is-leaving {
+  opacity: var(--opacity-hidden);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: none;
+}
+@keyframes ds-scrim-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+
+.ds-dialog {
+  --_dy: var(--motion-distance-sm);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--size-modal-sm);
+  max-width: 100%;
+  max-height: 100%;
+  padding: var(--space-24);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  animation: ds-dialog-in var(--motion-duration-base) var(--motion-easing-appear);
+}
+.ds-dialog:focus { outline: none; }
+.ds-dialog--lg { width: var(--size-modal-lg); }
+.ds-scrim--inline .ds-dialog { animation: none; }
+.is-leaving .ds-dialog {
+  translate: 0 var(--_dy);
+  transition: translate var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: none;
+}
+@keyframes ds-dialog-in {
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
+  to { opacity: var(--opacity-visible); translate: 0 0; }
+}
+
+.ds-dialog__head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.ds-dialog__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+}
+.ds-dialog__close { flex: none; }
+.ds-dialog__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: var(--space-8);
+  overflow: auto;
+  color: var(--color-text-secondary);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+.ds-dialog__body > :first-child { margin-top: 0; }
+.ds-dialog__body > :last-child { margin-bottom: 0; }
+
+/* The command: code type on the soft background. */
+.ds-dialog__command {
+  margin: var(--space-16) 0 0;
+  padding: var(--space-12);
+  overflow: auto;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ds-dialog__error { flex: none; margin-top: var(--space-16); }
+.ds-dialog__actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+.ds-dialog__actions--row {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-scrim { animation: ds-scrim-in var(--motion-duration-frame) linear; }
+  .ds-dialog { --_dy: 0; animation: ds-scrim-in var(--motion-duration-frame) linear; }
+  .ds-scrim.is-leaving { transition-duration: var(--motion-duration-frame); }
+}

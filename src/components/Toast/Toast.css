@@ -1,0 +1,78 @@
+/* Toast: always the overlay surface. The body is never coloured; only the mark carries a status hue. */
+.ds-toast {
+  --_dy: var(--motion-distance-md);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: var(--size-toast);
+  max-width: 100%;
+  min-height: calc(var(--size-control-sm) + var(--space-16));
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  animation: ds-toast-in var(--motion-duration-base) var(--motion-easing-appear);
+}
+.ds-toast__text { flex: 1; min-width: 0; padding: var(--space-4) 0; }
+.ds-toast__mark { flex: none; }
+.ds-toast--success .ds-toast__mark { color: var(--color-status-success-icon); }
+.ds-toast--error .ds-toast__mark { color: var(--color-status-danger-icon); }
+.ds-toast.is-leaving {
+  opacity: var(--opacity-hidden);
+  translate: 0 var(--_dy);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit),
+              translate var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: none;
+}
+@keyframes ds-toast-in {
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
+  to { opacity: var(--opacity-visible); translate: 0 0; }
+}
+
+/* The region: bottom right, space.24 from the window edges, space.8 between toasts, newest nearest the edge. */
+.ds-toast-stack {
+  position: fixed;
+  right: var(--space-24);
+  bottom: var(--space-24);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: calc(100% - var(--space-24) * 2);
+}
+.ds-toast-stack--inline {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  align-items: flex-start;
+}
+.ds-toast-stack__slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  max-width: 100%;
+  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-toast-stack__fold { min-height: 0; padding-top: var(--space-8); }
+.ds-toast-stack__slot:first-child > .ds-toast-stack__fold { padding-top: 0; }
+/* After the exit fade the slot folds shut, so the stack closes the gap. */
+.ds-toast-stack__slot.is-leaving {
+  grid-template-rows: 0fr;
+  transition-delay: var(--motion-duration-fast);
+}
+.ds-toast-stack__slot.is-leaving > .ds-toast-stack__fold { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-toast { --_dy: 0; animation: ds-toast-fade var(--motion-duration-frame) linear; }
+  .ds-toast.is-leaving { transition-duration: var(--motion-duration-frame); }
+  .ds-toast-stack__slot { transition: none; }
+}
+@keyframes ds-toast-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}

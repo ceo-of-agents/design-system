@@ -1,0 +1,6 @@
+/* The anchor Tooltip draws around a truncating label keeps the label's flex behaviour. */
+.ds-truncate-anchor {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ds-truncate-anchor > :first-child { min-width: 0; }

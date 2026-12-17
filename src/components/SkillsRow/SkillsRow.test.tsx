@@ -1,0 +1,146 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { SkillsList, SkillsRow, SkillsRowSkeleton } from './SkillsRow';
+import { expectNoA11yViolations } from '../_internal/axe';
+
+function Rows({ onSelect = () => {}, onConnect = () => {} }: { onSelect?: (id: string) => void; onConnect?: () => void }) {
+  return (
+    <>
+      <SkillsRow
+        name="Summarise a thread"
+        description="Turns a long conversation into five lines."
+        chips={[{ label: 'Ready', tone: 'success', icon: 'check' }, { label: 'Script' }]}
+        orgs={[{ name: 'Acme' }, { name: 'Harbor Studio' }]}
+        orgsLabel="Used in Acme and Harbor Studio"
+        connectLabel="Connect…"
+        onConnect={onConnect}
+        onSelect={() => onSelect('a')}
+      />
+      <SkillsRow name="Draft a reply" description="Writes a first answer." chips={[{ label: 'Fork' }]} selected onSelect={() => onSelect('b')} />
+      <SkillsRow name="Check a claim" description="Looks for a source." onSelect={() => onSelect('c')} />
+    </>
+  );
+}
+
+describe('SkillsList, select mode', () => {
+  it('is a listbox of options with aria-selected', () => {
+    render(
+      <SkillsList label="Skills">
+        <Rows />
+      </SkillsList>,
+    );
+    const list = screen.getByRole('listbox', { name: 'Skills' });
+    const options = within(list).getAllByRole('option');
+    expect(options).toHaveLength(3);
+    expect(options[0]).toHaveAttribute('aria-selected', 'false');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('is one tab stop; Up, Down, Home and End move the active option; Enter opens it', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <SkillsList label="Skills">
+        <Rows onSelect={onSelect} />
+      </SkillsList>,
+    );
+    const list = screen.getByRole('listbox');
+    const [first, second, third] = screen.getAllByRole('option');
+    await user.tab();
+    expect(list).toHaveFocus();
+    expect(list).toHaveAttribute('aria-activedescendant', second!.id);
+    await user.keyboard('{ArrowDown}');
+    expect(list).toHaveAttribute('aria-activedescendant', third!.id);
+    await user.keyboard('{ArrowDown}');
+    expect(list).toHaveAttribute('aria-activedescendant', third!.id);
+    await user.keyboard('{Home}');
+    expect(list).toHaveAttribute('aria-activedescendant', first!.id);
+    await user.keyboard('{End}');
+    expect(list).toHaveAttribute('aria-activedescendant', third!.id);
+    await user.keyboard('{ArrowUp}');
+    expect(list).toHaveAttribute('aria-activedescendant', second!.id);
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('b');
+  });
+
+  it('selects on click and leaves the connect button to the open mode, since a listbox holds only options', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <SkillsList label="Skills">
+        <Rows onSelect={onSelect} />
+      </SkillsList>,
+    );
+    await user.click(screen.getAllByRole('option')[0]!);
+    expect(onSelect).toHaveBeenCalledWith('a');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('chips carry text, and the stacked tiles are named once', () => {
+    render(
+      <SkillsList label="Skills">
+        <Rows />
+      </SkillsList>,
+    );
+    expect(screen.getByText('Ready')).toBeInTheDocument();
+    expect(screen.getByText('Used in Acme and Harbor Studio')).toHaveClass('ds-visually-hidden');
+  });
+
+  it('has no detectable accessibility violations, with skeleton rows while loading', async () => {
+    const { container } = render(
+      <div>
+        <SkillsList label="Skills">
+          <Rows />
+        </SkillsList>
+        <SkillsList label="Loading skills" loading>
+          <SkillsRowSkeleton />
+          <SkillsRowSkeleton />
+        </SkillsList>
+      </div>,
+    );
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('SkillsList, open mode', () => {
+  it('is a plain list of button rows, each its own tab stop, with aria-current when selected', async () => {
+    const onSelect = vi.fn();
+    const onConnect = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <SkillsList label="Skills" mode="open">
+        <Rows onSelect={onSelect} onConnect={onConnect} />
+      </SkillsList>,
+    );
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Skills' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    const open = screen.getByRole('button', { name: /Draft a reply/ });
+    expect(open).toHaveAttribute('aria-current', 'true');
+    await user.tab();
+    expect(screen.getByRole('button', { name: /Summarise a thread/ })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('a');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Connect…' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onConnect).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('SkillsRowSkeleton', () => {
+  it('is hidden from assistive technology and shares the row class', () => {
+    const { container } = render(
+      <SkillsList label="Loading" loading>
+        <SkillsRowSkeleton />
+      </SkillsList>,
+    );
+    const li = container.querySelector('li')!;
+    expect(li).toHaveAttribute('aria-hidden', 'true');
+    expect(li).toHaveClass('ds-skills-row', 'ds-skills-row--skeleton');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(container.querySelector('ul')).toHaveAttribute('aria-busy', 'true');
+  });
+});

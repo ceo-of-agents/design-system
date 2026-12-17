@@ -18,6 +18,13 @@
 }
 .ds-select--sm .ds-select__control { padding-right: var(--space-32); }
 .ds-select--sm .ds-select__chevron { right: var(--space-8); }
+/* The browser dims a disabled select; the disabled tokens already carry the dimming. */
+.ds-select__control:disabled {
+  opacity: 1;
+  background: var(--color-bg-soft);
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+}
 .ds-select:has(.ds-select__control:disabled) .ds-select__chevron { color: var(--color-text-disabled); }
 
 /* A select in a settings row has a fixed width. */

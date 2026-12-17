@@ -1,0 +1,63 @@
+.ds-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-20);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
+  color: var(--color-text-secondary);
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  text-align: start;
+  text-decoration: none;
+}
+.ds-card--compact { padding: var(--space-16); }
+/* Soft: the tip box. A surface step, no edge. */
+.ds-card--soft { background: var(--color-bg-soft); box-shadow: none; }
+
+.ds-card__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+}
+.ds-card__body { display: block; margin: 0; }
+.ds-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); }
+
+/* Interactive: the whole card is one control. */
+.ds-card--interactive {
+  width: 100%;
+  cursor: pointer;
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-card--interactive:hover:not(:disabled):not([aria-disabled="true"]),
+.ds-card--interactive.is-hover:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control);
+}
+.ds-card--soft.ds-card--interactive:hover:not(:disabled):not([aria-disabled="true"]),
+.ds-card--soft.ds-card--interactive.is-hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--color-bg-soft-hover);
+  box-shadow: none;
+}
+.ds-card--interactive.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-card--interactive.is-selected,
+.ds-card--interactive.is-selected:hover,
+.ds-card--interactive.is-selected.is-hover {
+  box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected);
+}
+.ds-card--interactive:disabled,
+.ds-card--interactive[aria-disabled="true"] {
+  background: var(--color-bg-soft);
+  box-shadow: none;
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-card--interactive:disabled .ds-card__title,
+.ds-card--interactive[aria-disabled="true"] .ds-card__title { color: var(--color-text-disabled); }

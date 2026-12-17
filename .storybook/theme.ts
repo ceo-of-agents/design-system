@@ -6,10 +6,10 @@ const c = tokens.color;
 
 export const theme = create({
   base: 'light',
-  brandTitle: 'CEO of Agents design system',
+  // The tile (assets/logo-tile.svg) beside the name, set in the brand font. brandImage would hide the name,
+  // so the image sits inside brandTitle. The wordmark colour is color.text.primary (light).
+  brandTitle: `<span style="display:inline-flex;align-items:center;gap:8px;font-family:${tokens.font.family.sans.light};font-weight:600;font-size:14px;line-height:20px;color:${c.text.primary.light}"><img src="./logo-tile.svg" width="24" height="24" alt="" />CEO of Agents design system</span>`,
   brandUrl: 'https://github.com/ceo-of-agents/design-system',
-  // The flat mark is for dark backgrounds only, so it sits on an ink tile (see assets/logo-tile.svg).
-  brandImage: './logo-tile.svg',
   brandTarget: '_blank',
 
   fontBase: tokens.font.family.sans.light,

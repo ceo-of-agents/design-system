@@ -85,6 +85,24 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Spinner` (12, 16) | still arc under reduced motion |
 | `Skeleton` (with `SkeletonGroup`), `ProgressBar` (always a value; undo-window drain), `Divider` (rule, day divider) | variants |
 | `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
+| `Tabs`, `TabList`, `Tab`, `TabPanel` (conversation, underline, list; busy dot, close button) | default, hover, pressed, selected, focus-visible, busy, disabled |
+| `FormField` (stacked, inline, read-only; label, hint, error) | default, focus, filled, error, disabled |
+| `SettingsRow`, `SettingsGroup` (select, checkbox, switch, button group, read-only value, stacked) | default, hover, focus, disabled, pending |
+| `OptionGroup`, `OptionRow` (single, multiple, other; letter or control mark; recommended) | default, hover, pressed, selected, focus-visible, disabled |
+| `PanelSection` (soft badge or plain count, trailing actions, compact) | expanded, collapsed, hover, pressed, focus-visible, count changing |
+| `Timeline`, `TimelinePeriod`, `TimelineTopic` (period, topic, here, found) | default, hover, pressed, focus-visible, here, found, expanded |
+| `Menu` (plain, rich, danger item, separators; button or context trigger; start or end aligned, flips) | default, hover and keyboard focus, pressed, disabled (skipped by Up and Down), danger |
+| `Popover` (title, key-value rows, actions; non-modal dialog) | default, first control focus-visible |
+| `Toast` (plain, success with Undo, error with Try again, notice), `ToastStack` (region, newest three, pause on hover and focus) | default, control hover, focus-visible; errors stay until dismissed |
+| `Banner` (warning, danger, neutral; alert or status) | default, action hover, pressed, focus-visible, loading |
+| `ConfirmBar` (confirm primary in Settings, quiet in the composer) | default, cancel focus on open, confirm hover and pressed |
+| `Dialog` (sm, lg; head close, body, actions), `ConfirmDialog` (choice, destructive, command) | open, busy, error; focus trap, inert page, focus return |
+| `Lightbox` (image, previous, next, counter, close) | first, middle, last image; control hover, focus-visible, pressed |
+| `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
+| `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |
+| `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton |
+| `EmptyState` (panel, icon, full, error, thread start) | each form |
+| `FileAttachment` (removable, openable), `ImageAttachment` (thumbnail, message tile), `ReplyChip`, `AttachmentList` (focus after removal) | default, hover, pressed, focus-visible, uploading, error |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 

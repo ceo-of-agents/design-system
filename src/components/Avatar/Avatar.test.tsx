@@ -77,10 +77,10 @@ describe('Avatar', () => {
 
   it('icons are 40 px at size 96', () => {
     const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" size={96} />);
-    expect(container.querySelector('svg')).toHaveClass('ds-avatar__icon--40');
+    expect(container.querySelector('svg')).toHaveClass('ds-avatar__icon--96');
     for (const size of [20, 24, 28, 40] as const) {
       rerender(<Avatar kind="department" name="Support" icon="chat" size={size} />);
-      expect(container.querySelector('svg')).not.toHaveClass('ds-avatar__icon--40');
+      expect(container.querySelector('svg')).not.toHaveClass('ds-avatar__icon--96');
     }
     rerender(<Avatar kind="department" name="Support" icon="chat" size={40} />);
     expect(container.querySelector('svg')).toHaveClass('ds-icon--16');

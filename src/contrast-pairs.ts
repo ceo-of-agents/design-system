@@ -29,6 +29,9 @@ const required: readonly Row[] = [
   ['text.muted', 'bg.side', 4.5, 'Meta, hints, ages'],
   ['text.muted', 'bg.raised', 4.5, 'Meta, hints, ages'],
   ['text.muted', 'bg.soft', 4.5, 'Meta, hints, ages'],
+  ['text.primary', 'bg.soft.hover', 4.5, 'Hovered rows and chips'],
+  ['text.primary', 'bg.selected', 4.5, 'Selected rows'],
+  ['text.secondary', 'bg.selected', 4.5, 'Selected rows'],
   ['text.on-primary', 'action.primary.bg', 4.5, 'Primary button label'],
   ['text.on-primary', 'action.primary.bg.hover', 4.5, 'Primary button label'],
   ['text.on-primary', 'action.primary.bg.pressed', 4.5, 'Primary button label'],
@@ -97,12 +100,31 @@ const required: readonly Row[] = [
   ['avatar.cos.fg', 'avatar.cos.bg', 4.5, 'Chief of staff circle initial'],
   ['status.danger.icon', 'status.danger.bg', 3, 'Status danger icon'],
   ['status.danger.icon', 'bg.page', 3, 'Status danger icon'],
+  ['status.danger.icon', 'bg.soft', 3, 'Empty state error icon on its soft disc'],
   ['status.warning.icon', 'status.warning.bg', 3, 'Status warning icon'],
   ['status.warning.icon', 'bg.page', 3, 'Status warning icon'],
   ['status.success.icon', 'status.success.bg', 3, 'Status success icon'],
   ['status.success.icon', 'bg.page', 3, 'Status success icon'],
   ['status.neutral.icon', 'status.neutral.bg', 3, 'Neutral status icon'],
   ['status.info.icon', 'status.info.bg', 3, 'Info status icon'],
+  // Molecules A: tabs, option rows, panel section, timeline rows (text on the pressed and selected soft fills).
+  // Muted text on bg.soft.hover is 4.29 in light, so a pressed row steps its muted text to secondary.
+  ['text.secondary', 'bg.soft.hover', 4.5, 'Pressed row, tab, option'],
+  ['text.muted', 'bg.selected', 4.5, 'Selected row, tab'],
+  // Molecules (group B): menu, popover, toast, dialog and lightbox sit on the overlay surface; banners on status tints.
+  ['text.primary', 'bg.overlay', 4.5, 'Menu, popover, toast, dialog title'],
+  ['text.secondary', 'bg.overlay', 4.5, 'Menu icon, dialog body'],
+  ['text.muted', 'bg.overlay', 4.5, 'Menu description, popover key'],
+  ['status.danger.fg', 'bg.soft', 4.5, 'Danger menu item on hover'],
+  ['status.danger.fg', 'bg.overlay', 4.5, 'Danger menu item'],
+  ['status.danger.fg', 'bg.soft.hover', 4.5, 'Danger menu item pressed'],
+  ['status.danger.icon', 'bg.overlay', 3, 'Danger menu icon, error toast mark'],
+  ['status.success.icon', 'bg.overlay', 3, 'Success toast mark'],
+  ['action.ghost.fg', 'bg.overlay', 4.5, 'Ghost button on an overlay'],
+  ['action.ghost.fg', 'bg.soft', 4.5, 'Cancel in the confirm bar'],
+  ['action.quiet.fg', 'status.warning.bg', 4.5, 'Banner button'],
+  ['text.primary', 'status.warning.bg', 4.5, 'Warning banner text'],
+  ['text.primary', 'status.danger.bg', 4.5, 'Danger banner text'],
 ];
 
 /** Disabled labels are exempt from WCAG; the system aims for 3:1 and reports it separately. */
@@ -110,6 +132,7 @@ const disabled: readonly Row[] = [
   ['text.disabled', 'bg.page', 3, 'Disabled label'],
   ['text.disabled', 'bg.side', 3, 'Disabled label'],
   ['text.disabled', 'bg.soft', 3, 'Disabled label'],
+  ['text.disabled', 'bg.overlay', 3, 'Disabled menu item'],
 ];
 
 /** Resolves a token path such as action.primary.bg to its leaf, using the default segment for a group. */

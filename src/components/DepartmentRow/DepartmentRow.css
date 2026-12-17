@@ -1,0 +1,70 @@
+.ds-dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-dept-row {
+  --_end: calc(var(--space-4) * 0);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-height: calc(var(--size-control-md) + var(--space-8));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-dept-row--working { --_end: calc(var(--size-dot-md) + var(--space-12)); }
+.ds-dept-row:hover,
+.ds-dept-row:focus-within,
+.ds-dept-row.is-hover,
+.ds-dept-row.is-focus { background: var(--color-bg-soft); }
+
+.ds-dept-row__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-dept-row__name { font-weight: var(--font-weight-strong); }
+.ds-dept-row__role { color: var(--color-text-muted); }
+.ds-dept-row__state { margin-inline-start: auto; }
+
+/* Revealed actions: over the end of the row, on a soft plate, left of the working Dot. They stay in the tab order. */
+.ds-dept-row__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--space-8) + var(--_end));
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  height: fit-content;
+  margin-block: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  opacity: var(--opacity-hidden);
+  pointer-events: none;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-dept-row:hover .ds-dept-row__actions,
+.ds-dept-row:focus-within .ds-dept-row__actions,
+.ds-dept-row.is-hover .ds-dept-row__actions,
+.ds-dept-row.is-focus .ds-dept-row__actions {
+  opacity: var(--opacity-visible);
+  pointer-events: auto;
+}
+
+.ds-dept-row--disabled { color: var(--color-text-disabled); }
+.ds-dept-row--disabled .ds-dept-row__role { color: var(--color-text-disabled); }
+.ds-dept-row--disabled:hover { background: var(--color-bg-transparent); }

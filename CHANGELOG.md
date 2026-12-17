@@ -4,6 +4,35 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Molecule stories: all molecules sit under "Molecules" in the sidebar; the Skills row, Attachment and Tabs state grids fit a 1280 px page.
+- Skills row: stacked org tiles show one legible letter each, ringed in the row fill.
+- Department row: hover actions sit at the right end of the row when the row is not working.
+- Settings row: the pending spinner no longer pushes a stacked control to the right.
+- Underline tabs: the focus ring has room around the label.
+
+### Added
+
+- Tabs molecule: conversation, underline and list tabs with tablist, tab and tabpanel ARIA, roving tabindex, a busy dot and a close button.
+- Form field molecule: stacked, inline and read-only fields with label, hint and error wiring and a polite error region.
+- Settings row and settings group molecules: select, checkbox, switch, button group, read-only value and stacked rows, with a pending state.
+- Option row molecule: single choice (radio group, roving), multiple choice, "Other" with a text input, letter or control mark, and a "Recommended" chip.
+- Panel section molecule: toggle header with chevron, soft badge or plain count, trailing actions, and an animated fold that is inert and hidden when collapsed.
+- Timeline row molecules: period row, topic row, here and found (search hit) states.
+- Menu: plain, rich, danger and disabled items, separators, button or context-menu trigger with full keyboard support, type-ahead, start or end alignment and flip.
+- Popover: a non-modal dialog with a title, key-value rows and actions.
+- Toast and ToastStack: plain, success with Undo, error with Try again and notice toasts in a labelled region (newest three, pause on hover and focus, undo duration minimum).
+- Banner: warning, danger and neutral inline messages with one quiet action (alert or status).
+- ConfirmBar: an in-place confirmation whose confirm button is `primary` or `quiet`.
+- Dialog and ConfirmDialog: sm and lg dialogs plus the choice, destructive and command confirmations, with focus trap, inert page, focus return, busy and error states (shared helper in `_internal/focus-trap.ts`).
+- Lightbox: an image viewer with previous, next, counter and close, labelled "Image n of count".
+- Card molecule: `Card` (static, soft, compact) and `InteractiveCard` (whole card is one button or link, hover edge, selected ring, disabled).
+- Department row molecule: `DepartmentList` and `DepartmentRow` (28 px avatar, "Name (Role)", skills icon button and quiet Chat button revealed on hover and focus-within, static working Dot, full-name tooltip while truncated). Adds an internal `TruncationTooltip` helper.
+- Skills row molecule: `SkillsList`, `SkillsRow`, `SkillsRowSkeleton` (name over a one-line description, status, fork and script chips, stacked org tiles, quiet Connect button; listbox or button-row mode; skeleton of the same height). Adds contrast pairs for rows on `bg.soft.hover` and `bg.selected`.
+- Empty state molecule: `EmptyState` in five forms (panel, neutral icon, full view, error, thread start with suggestions).
+- File and image attachment molecules: `FileAttachment` (middle-truncated name, remove button, openable form, uploading and error states), `ImageAttachment` (48 px thumbnail with a corner remove button, message grid tile), `ReplyChip`, and `AttachmentList`, which moves focus to the next attachment or a fallback element after a removal. Adds the `reply` icon.
+
 ### Changed
 
 - Tokens v1 replace the first seed: no existing colour changed; `type.display` and `size.page.*` are removed (brand page only). The primitives documentation block no longer repeats semantic look tokens.
@@ -12,11 +41,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Storybook: sidebar item icons use the muted text colour (no orange or teal), and the brand shows the logo tile with the design system name.
+- Avatar: the class of the 40 px department icon at size 96 is `ds-avatar__icon--96` (was `--40`).
 - Link: the development-only warning no longer reads `process` unguarded, so it works in a browser or Electron renderer bundle where `process` is undefined.
 - Button: the small size gaps by `space.4`, and a leading icon or spinner trims the left padding (`space.12`, `space.8` at the small size).
 - Chip: a selected filter chip keeps its selected fill on hover and press.
 - Avatar: every avatar carries the 1 px `color.avatar.border` (people circles too); the department icon is 40 px at size 96; initials derived from the name keep the case as typed.
-- Storybook: state grids size to their content (the Button option row has its own grid), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
+- Storybook: state grids size to their content (the Button option row has its own stories, so the Button grid fits a 1280 px window), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
 - Button: disabled uses the disabled tokens for every variant (ghost keeps no fill), never opacity; the dead descendant selector is gone.
 - IconButton: `aria-pressed` styles only the ghost variant; primary and overlay keep their look.
 - StatusMark: the health "fine" story and tests use the label "hq OK".

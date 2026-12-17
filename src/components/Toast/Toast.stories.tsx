@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
+import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { ForceState } from '../_internal/overlay-story-kit';
+import type { ForcedState } from '../_internal/overlay-story-kit';
+import { Toast, ToastStack } from './Toast';
+import type { ToastData, ToastTone } from './Toast';
+
+const meta: Meta<typeof Toast> = {
+  title: 'Molecules/Toast',
+  tags: ['autodocs'],
+  component: Toast,
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          'A short answer to an action, always on the overlay surface (`bg.overlay`, `shadow.lg`): the body is never coloured, only the success check and the error alert mark carry a status hue. Plain and success toasts are `role="status"`; errors are `role="alert"` and stay until dismissed. A toast with an action stays at least the undo duration (4 s), and every toast pauses while hovered or focused. `ToastStack` is the region: bottom right, newest nearest the edge, at most three at a time. Place it last in the page so Tab reaches Undo after the rest.',
+      },
+    },
+  },
+  args: { tone: 'success', children: 'Approved', actionLabel: 'Undo', dismissLabel: 'Dismiss' },
+  argTypes: { tone: { control: 'inline-radio', options: ['plain', 'success', 'error', 'notice'] } },
+};
+export default meta;
+type Story = StoryObj<typeof Toast>;
+
+export const Playground: Story = {};
+
+let counter = 0;
+const samples: Record<ToastTone, Omit<ToastData, 'id'>> = {
+  plain: { tone: 'plain', text: 'Saved' },
+  success: { tone: 'success', text: 'Approved', actionLabel: 'Undo', duration: 6000 },
+  error: { tone: 'error', text: 'Sync failed: no connection', actionLabel: 'Try again' },
+  notice: { tone: 'notice', text: 'Acme: Nora handed over', duration: 6000 },
+};
+
+export const StackPlayground: Story = {
+  name: 'Stack (fixed, bottom right)',
+  parameters: { docs: { story: { inline: false, iframeHeight: 360 } } },
+  render: function Render() {
+    const [toasts, setToasts] = useState<ToastData[]>([]);
+    const add = (tone: ToastTone) => {
+      counter += 1;
+      setToasts((list) => [...list, { ...samples[tone], id: `t${counter}` }]);
+    };
+    return (
+      <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
+        {(['plain', 'success', 'error', 'notice'] as const).map((tone) => (
+          <Button key={tone} onClick={() => add(tone)}>
+            Add {tone}
+          </Button>
+        ))}
+        <ToastStack toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((toast) => toast.id !== id))} label="Notifications" dismissLabel="Dismiss" />
+      </div>
+    );
+  },
+};
+
+const states = ['default', 'control hover', 'control focus-visible'] as const;
+type State = (typeof states)[number];
+const forced: Record<State, ForcedState | undefined> = { default: undefined, 'control hover': 'hover', 'control focus-visible': 'focus' };
+
+const rows: Array<{ label: string; tone: ToastTone; text: string; actionLabel?: string }> = [
+  { label: 'plain, dismiss', tone: 'plain', text: 'Saved' },
+  { label: 'success, Undo', tone: 'success', text: 'Approved', actionLabel: 'Undo' },
+  { label: 'error, Try again', tone: 'error', text: 'Sync failed: no connection', actionLabel: 'Try again' },
+  { label: 'error, dismiss', tone: 'error', text: 'Could not send the file' },
+  { label: 'notice, dismiss', tone: 'notice', text: 'Acme: Nora handed over' },
+];
+
+function cell(row: (typeof rows)[number], state: State) {
+  const toast = (
+    <Toast tone={row.tone} actionLabel={row.actionLabel} dismissLabel={row.actionLabel && row.tone !== 'error' ? undefined : 'Dismiss'}>
+      {row.text}
+    </Toast>
+  );
+  const target = row.actionLabel ? '.ds-button' : '.ds-icon-button';
+  const force = forced[state];
+  return force ? <ForceState state={force} target={target}>{toast}</ForceState> : toast;
+}
+
+function Grid() {
+  return <StateGrid states={states} rows={rows.map((row) => ({ label: row.label, render: (s: State) => cell(row, s) }))} />;
+}
+
+export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+function Column() {
+  return (
+    <div style={{ display: 'grid', gap: 'var(--space-8)', justifyItems: 'start' }}>
+      {rows.map((row) => (
+        <Toast key={row.label} tone={row.tone} actionLabel={row.actionLabel} dismissLabel={row.actionLabel && row.tone !== 'error' ? undefined : 'Dismiss'}>
+          {row.text}
+        </Toast>
+      ))}
+    </div>
+  );
+}
+
+export const BothThemes: Story = {
+  name: 'State grid, light and dark',
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ThemeSplit>
+      <Column />
+    </ThemeSplit>
+  ),
+};
+
+function StackSpecimen() {
+  const toasts: ToastData[] = [
+    { id: 'a', tone: 'notice', text: 'Acme: Nora handed over' },
+    { id: 'b', tone: 'success', text: 'Approved', actionLabel: 'Undo' },
+    { id: 'c', tone: 'error', text: 'Sync failed: no connection', actionLabel: 'Try again' },
+    { id: 'd', tone: 'plain', text: 'Saved' },
+  ];
+  return <ToastStack inline toasts={toasts} onDismiss={() => undefined} label="Notifications" dismissLabel="Dismiss" />;
+}
+
+export const StackStory: Story = {
+  name: 'Stack: four sent, the newest three show',
+  render: () => <StackSpecimen />,
+};
+
+export const StackBothThemes: Story = {
+  name: 'Stack, light and dark',
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ThemeSplit>
+      <StackSpecimen />
+    </ThemeSplit>
+  ),
+};

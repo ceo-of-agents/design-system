@@ -53,21 +53,14 @@ function cell(variant: ButtonVariant, size: ButtonSize, state: State, withIcon: 
 
 function Grid() {
   return (
-    <>
-      <StateGrid
-        states={states}
-        rows={[
-          ...variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s, false) }))),
-          { label: 'quiet, leading icon', render: (s: State) => cell('quiet', 'md', s, true) },
-          { label: 'ghost sm, leading icon', render: (s: State) => cell('ghost', 'sm', s, true) },
-        ]}
-      />
-      {/* Its own grid: the option row is full width, so it would stretch every column of the grid above. */}
-      <StateGrid
-        states={states}
-        rows={[{ label: 'option', render: (s: State) => <div style={{ width: '20rem' }}>{cell('option', 'md', s, false)}</div> }]}
-      />
-    </>
+    <StateGrid
+      states={states}
+      rows={[
+        ...variants.flatMap((variant) => sizes.map((size) => ({ label: `${variant} ${size}`, render: (s: State) => cell(variant, size, s, false) }))),
+        { label: 'quiet, leading icon', render: (s: State) => cell('quiet', 'md', s, true) },
+        { label: 'ghost sm, leading icon', render: (s: State) => cell('ghost', 'sm', s, true) },
+      ]}
+    />
   );
 }
 
@@ -106,5 +99,31 @@ export const Options: Story = {
         Pay per use
       </Button>
     </div>
+  ),
+};
+
+/** One column of states: the option row is full width, so it keeps its own story instead of stretching the state grid. */
+function OptionStates() {
+  return (
+    <div style={{ display: 'grid', gap: 'var(--space-12)', width: '20rem' }}>
+      {states.map((state) => (
+        <div key={state} style={{ display: 'grid', gap: 'var(--space-4)' }}>
+          <span style={{ font: 'var(--font-caption)', color: 'var(--color-text-muted)' }}>{state}</span>
+          {cell('option', 'md', state, false)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const OptionStatesStory: Story = { name: 'Option states', render: () => <OptionStates /> };
+
+export const OptionStatesBothThemes: Story = {
+  name: 'Option states, light and dark',
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ThemeSplit>
+      <OptionStates />
+    </ThemeSplit>
   ),
 };

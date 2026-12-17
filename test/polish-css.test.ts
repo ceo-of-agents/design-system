@@ -13,7 +13,7 @@ describe('Avatar edge and department icon (stylesheet contract)', () => {
   });
 
   it('the 96 px department icon is 40 px', () => {
-    const body = rule(css, '.ds-avatar__icon--40');
+    const body = rule(css, '.ds-avatar__icon--96');
     expect(body).toContain('width: var(--size-avatar-40)');
     expect(body).toContain('height: var(--size-avatar-40)');
   });

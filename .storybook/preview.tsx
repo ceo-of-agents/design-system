@@ -48,7 +48,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     controls: { expanded: true },
     docs: { theme },
-    options: { storySort: { order: ['Overview', 'Foundations', 'Components'] } },
+    options: { storySort: { order: ['Overview', 'Foundations', 'Components', 'Molecules'] } },
   },
 };
 

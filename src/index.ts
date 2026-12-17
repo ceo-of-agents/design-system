@@ -58,15 +58,5 @@ export type {
   InteractiveCardButtonProps,
   InteractiveCardLinkProps,
 } from './components/Card/Card';
-
-// Molecules: group C
-export { Card, InteractiveCard, CardGroup } from './components/Card/Card';
-export type { CardProps, InteractiveCardProps, CardGroupProps } from './components/Card/Card';
-export { DepartmentRow, DepartmentList } from './components/DepartmentRow/DepartmentRow';
-export type { DepartmentRowProps, DepartmentListProps } from './components/DepartmentRow/DepartmentRow';
-export { SkillsList, SkillsRow, SkillsRowSkeleton } from './components/SkillsRow/SkillsRow';
-export type { SkillsListProps, SkillsListMode, SkillsRowProps, SkillsRowChip, SkillsRowOrg } from './components/SkillsRow/SkillsRow';
-export { EmptyState } from './components/EmptyState/EmptyState';
-export type { EmptyStateProps, EmptyStateVariant } from './components/EmptyState/EmptyState';
-export { AttachmentList, FileAttachment, ImageAttachment, ReplyChip, splitFileName } from './components/Attachment/Attachment';
-export type { AttachmentListProps, AttachmentStatus, FileAttachmentProps, ImageAttachmentProps, ReplyChipProps } from './components/Attachment/Attachment';
+export { DepartmentList, DepartmentRow } from './components/DepartmentRow/DepartmentRow';
+export type { DepartmentListProps, DepartmentRowProps } from './components/DepartmentRow/DepartmentRow';

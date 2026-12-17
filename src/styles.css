@@ -38,3 +38,5 @@
 @import "./components/SkillsRow/SkillsRow.css";
 @import "./components/EmptyState/EmptyState.css";
 @import "./components/Attachment/Attachment.css";
+@import "./components/_internal/truncation.css";
+@import "./components/DepartmentRow/DepartmentRow.css";

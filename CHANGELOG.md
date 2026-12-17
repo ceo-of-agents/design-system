@@ -7,6 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 
 - Card molecule: `Card` (static, soft, compact) and `InteractiveCard` (whole card is one button or link, hover edge, selected ring, disabled).
+- Department row molecule: `DepartmentList` and `DepartmentRow` (28 px avatar, "Name (Role)", skills icon button and quiet Chat button revealed on hover and focus-within, static working Dot, full-name tooltip while truncated). Adds an internal `TruncationTooltip` helper.
 
 ### Changed
 

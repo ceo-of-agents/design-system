@@ -1,0 +1,104 @@
+import { forwardRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { Avatar } from '../Avatar/Avatar';
+import type { AvatarProps } from '../Avatar/Avatar';
+import { Dot } from '../Badge/Badge';
+import { Button } from '../Button/Button';
+import { Icon } from '../Icon/Icon';
+import { IconButton } from '../IconButton/IconButton';
+import { cx } from '../_internal/refs';
+import { TruncationTooltip } from '../_internal/truncation';
+
+export interface DepartmentListProps extends HTMLAttributes<HTMLUListElement> {
+  /** Names the list (for example "Departments"). Required: the list has no visible heading of its own. */
+  label: string;
+  /** `DepartmentRow` items. */
+  children: ReactNode;
+}
+
+/** A plain `<ul>` of department rows. */
+export const DepartmentList = forwardRef<HTMLUListElement, DepartmentListProps>(function DepartmentList(
+  { label, className, ...rest },
+  ref,
+) {
+  return <ul {...rest} ref={ref} aria-label={label} className={cx('ds-dept-list', className)} />;
+});
+
+export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
+  /** The department's name. Shown strong, before the role. */
+  name: string;
+  /** The role, shown muted in parentheses after the name: "Name (Role)". */
+  role: string;
+  /** Avatar look, icon and picture for the 28 px department avatar. */
+  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials'>;
+  /** An agent is working in this department: a static teal Dot at the right edge. */
+  working?: boolean;
+  /** Accessible name of the working Dot (for example "Working"). The Dot is hidden from assistive technology without it. */
+  workingLabel?: string;
+  /** Accessible name of the skills button (for example "Sam's skills"). With `onSkills`, shows the skills button. */
+  skillsLabel?: string;
+  /** Called when the skills button is activated. */
+  onSkills?: () => void;
+  /** Visible label of the chat button (a verb, for example "Chat"). With `onChat`, shows the chat button. */
+  chatLabel?: string;
+  /** Called when the chat button is activated. */
+  onChat?: () => void;
+  /** Disabled: no actions, muted text. */
+  disabled?: boolean;
+}
+
+/**
+ * One department in a list: avatar, "Name (Role)" and a working Dot. The actions appear on hover and while focus is
+ * inside the row, over a soft plate, so the name never truncates at rest. The row is not a tab stop; its buttons are.
+ * The full "Name (Role)" shows in a tooltip while the text is truncated.
+ */
+export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(function DepartmentRow(
+  {
+    name,
+    role,
+    avatar,
+    working = false,
+    workingLabel,
+    skillsLabel,
+    onSkills,
+    chatLabel,
+    onChat,
+    disabled = false,
+    className,
+    ...rest
+  },
+  ref,
+) {
+  const showSkills = !disabled && Boolean(onSkills && skillsLabel);
+  const showChat = !disabled && Boolean(onChat && chatLabel);
+  return (
+    <li
+      {...rest}
+      ref={ref}
+      aria-disabled={disabled || undefined}
+      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', className)}
+    >
+      <Avatar kind="department" size={28} name={name} decorative {...avatar} />
+      <TruncationTooltip content={`${name} (${role})`} watch={`${name}${role}`}>
+        <span className="ds-dept-row__label">
+          <span className="ds-dept-row__name">{name}</span> <span className="ds-dept-row__role">({role})</span>
+        </span>
+      </TruncationTooltip>
+      {working ? <Dot label={workingLabel} className="ds-dept-row__state" /> : null}
+      {showSkills || showChat ? (
+        <span className="ds-dept-row__actions">
+          {showSkills ? (
+            <IconButton size="sm" label={skillsLabel!} onClick={onSkills}>
+              <Icon name="skills" />
+            </IconButton>
+          ) : null}
+          {showChat ? (
+            <Button variant="quiet" size="sm" onClick={onChat}>
+              {chatLabel}
+            </Button>
+          ) : null}
+        </span>
+      ) : null}
+    </li>
+  );
+});

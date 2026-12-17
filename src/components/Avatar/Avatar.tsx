@@ -89,7 +89,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         {showImage ? (
           <img className="ds-avatar__image" src={src} alt="" onError={() => setFailed(src ?? null)} />
         ) : showIcon ? (
-          size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--40" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
+          size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
         ) : (
           (initials ?? deriveInitials(name))
         )}

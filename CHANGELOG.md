@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Card molecule: `Card` (static, soft, compact) and `InteractiveCard` (whole card is one button or link, hover edge, selected ring, disabled).
+
 ### Changed
 
 - Tokens v1 replace the first seed: no existing colour changed; `type.display` and `size.page.*` are removed (brand page only). The primitives documentation block no longer repeats semantic look tokens.

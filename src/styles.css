@@ -28,3 +28,13 @@
 @import "./components/Divider/Divider.css";
 @import "./components/Tooltip/Tooltip.css";
 @import "./components/ShortcutHint/ShortcutHint.css";
+
+/* Molecules */
+@import "./components/Card/Card.css";
+
+/* Molecules: group C (card, department row, skills row, empty state, attachments) */
+@import "./components/Card/Card.css";
+@import "./components/DepartmentRow/DepartmentRow.css";
+@import "./components/SkillsRow/SkillsRow.css";
+@import "./components/EmptyState/EmptyState.css";
+@import "./components/Attachment/Attachment.css";

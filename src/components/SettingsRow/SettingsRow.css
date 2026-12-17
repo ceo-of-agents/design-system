@@ -1,0 +1,58 @@
+.ds-setting {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-24);
+  min-height: calc(var(--size-control-md) + var(--space-40));
+  padding: var(--space-16) 0;
+  color: var(--color-text-primary);
+}
+.ds-setting + .ds-setting { border-top: var(--border-width-hairline) solid var(--color-border-separator); }
+
+.ds-setting__text { display: grid; gap: var(--border-width-ring); min-width: 0; }
+.ds-setting__label {
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+  color: var(--color-text-primary);
+}
+.ds-setting__note {
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+}
+
+/* The control stays on the right edge, at every width. */
+.ds-setting__controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+.ds-setting__value {
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  color: var(--color-text-secondary);
+}
+.ds-setting__spinner { flex: none; }
+
+/* Stacked: the one exception, the control moves under the label at full width. */
+.ds-setting--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: var(--space-12);
+}
+.ds-setting--stacked > .ds-setting__controls { justify-content: flex-start; }
+.ds-setting--stacked > .ds-setting__controls > * { flex: 1; min-width: 0; }
+
+/* Pending: the control is busy, the row keeps its height. */
+.ds-setting.is-pending .ds-setting__controls > :not(.ds-setting__spinner) { cursor: progress; }
+
+.ds-settings-group { min-width: 0; }
+.ds-settings-group__title {
+  margin: 0 0 var(--space-8);
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text-primary);
+}

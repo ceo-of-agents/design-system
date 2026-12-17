@@ -85,6 +85,12 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Spinner` (12, 16) | still arc under reduced motion |
 | `Skeleton` (with `SkeletonGroup`), `ProgressBar` (always a value; undo-window drain), `Divider` (rule, day divider) | variants |
 | `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
+| `Tabs`, `TabList`, `Tab`, `TabPanel` (conversation, underline, list; busy dot, close button) | default, hover, pressed, selected, focus-visible, busy, disabled |
+| `FormField` (stacked, inline, read-only; label, hint, error) | default, focus, filled, error, disabled |
+| `SettingsRow`, `SettingsGroup` (select, checkbox, switch, button group, read-only value, stacked) | default, hover, focus, disabled, pending |
+| `OptionGroup`, `OptionRow` (single, multiple, other; letter or control mark; recommended) | default, hover, pressed, selected, focus-visible, disabled |
+| `PanelSection` (soft badge or plain count, trailing actions, compact) | expanded, collapsed, hover, pressed, focus-visible, count changing |
+| `Timeline`, `TimelinePeriod`, `TimelineTopic` (period, topic, here, found) | default, hover, pressed, focus-visible, here, found, expanded |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 

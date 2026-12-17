@@ -1,0 +1,132 @@
+/* Tab list */
+.ds-tabs { display: flex; align-items: center; }
+.ds-tabs--conversation { gap: var(--space-4); }
+.ds-tabs--underline {
+  gap: var(--space-24);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
+}
+.ds-tabs--list {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--border-width-ring);
+}
+
+/* Tab */
+.ds-tab {
+  --_bg: var(--color-bg-transparent);
+  --_bg-hover: var(--color-bg-soft);
+  --_bg-pressed: var(--color-bg-soft-hover);
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--_bg);
+  color: var(--color-text-secondary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
+              color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-tab__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ds-tab[aria-selected="true"] {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-strong);
+}
+.ds-tab:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+/* Conversation tab: a capsule; the wrap carries the fill so the close button sits inside it. */
+.ds-tab-wrap {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-tab-min);
+  max-width: var(--size-tab-max);
+  height: var(--size-control-sm);
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-transparent);
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-tab-wrap > .ds-tooltip-anchor { flex: 1; min-width: 0; }
+.ds-tab--conversation {
+  flex: 1;
+  width: 100%;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-transparent);
+}
+.ds-tab--conversation.ds-tab--closable { padding-right: calc(var(--size-hit-min) + var(--space-4)); }
+.ds-tab-wrap:has(.ds-tab:hover:not(:disabled)),
+.ds-tab-wrap:has(.ds-tab.is-hover),
+.ds-tab-wrap:has(.ds-tab__close:hover),
+.ds-tab-wrap.is-selected { background: var(--color-bg-soft); }
+.ds-tab-wrap:has(.ds-tab:hover:not(:disabled)) .ds-tab,
+.ds-tab-wrap:has(.ds-tab.is-hover) .ds-tab,
+.ds-tab-wrap:has(.ds-tab__close:hover) .ds-tab { color: var(--color-text-primary); }
+.ds-tab-wrap:has(.ds-tab:active:not(:disabled)),
+.ds-tab-wrap:has(.ds-tab.is-pressed) { background: var(--color-bg-soft-hover); }
+.ds-tab__close {
+  --_fg: var(--color-text-muted);
+  --_fg-hover: var(--color-text-primary);
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
+}
+.ds-tab-wrap:has(.ds-tab:disabled) .ds-tab__close { --_fg: var(--color-text-disabled); }
+
+/* Underline tab: label only; the selected one carries an ink bar over the list's hairline. */
+.ds-tab--underline {
+  height: var(--size-control-md);
+  border-radius: var(--radius-xs);
+}
+.ds-tab--underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--border-width-hairline) * -1);
+  height: var(--border-width-ring);
+  background: var(--color-text-primary);
+  transform: scaleX(0);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-tab--underline[aria-selected="true"]::after { transform: scaleX(1); }
+.ds-tab--underline:hover:not(:disabled),
+.ds-tab--underline.is-hover { color: var(--color-text-primary); }
+.ds-tab--underline:focus-visible,
+.ds-tab--underline.is-focus {
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+/* List tab (vertical) */
+.ds-tab--list {
+  width: 100%;
+  height: var(--size-control-md);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.ds-tab--list[aria-selected="true"] { --_bg: var(--color-bg-soft); }
+.ds-tab--list:hover:not(:disabled),
+.ds-tab--list.is-hover { background: var(--_bg-hover); color: var(--color-text-primary); }
+.ds-tab--list:active:not(:disabled),
+.ds-tab--list.is-pressed { background: var(--_bg-pressed); }
+
+/* Forced states for documentation */
+.ds-tab.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-tab--underline.is-focus { outline-offset: calc(var(--focus-width) * -1); }
+
+.ds-tab-panel { min-width: 0; }
+.ds-tab-panel[hidden] { display: none; }

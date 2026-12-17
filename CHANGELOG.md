@@ -12,11 +12,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Storybook: sidebar item icons use the muted text colour (no orange or teal), and the brand shows the logo tile with the design system name.
+- Avatar: the class of the 40 px department icon at size 96 is `ds-avatar__icon--96` (was `--40`).
 - Link: the development-only warning no longer reads `process` unguarded, so it works in a browser or Electron renderer bundle where `process` is undefined.
 - Button: the small size gaps by `space.4`, and a leading icon or spinner trims the left padding (`space.12`, `space.8` at the small size).
 - Chip: a selected filter chip keeps its selected fill on hover and press.
 - Avatar: every avatar carries the 1 px `color.avatar.border` (people circles too); the department icon is 40 px at size 96; initials derived from the name keep the case as typed.
-- Storybook: state grids size to their content (the Button option row has its own grid), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
+- Storybook: state grids size to their content (the Button option row has its own stories, so the Button grid fits a 1280 px window), the Avatar grid is one table, the Chip compact row is labelled and the lone Badge is gone.
 - Button: disabled uses the disabled tokens for every variant (ghost keeps no fill), never opacity; the dead descendant selector is gone.
 - IconButton: `aria-pressed` styles only the ghost variant; primary and overlay keep their look.
 - StatusMark: the health "fine" story and tests use the label "hq OK".

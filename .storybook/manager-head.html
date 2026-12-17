@@ -21,4 +21,11 @@
     text-transform: none !important;
     letter-spacing: 0 !important;
   }
+
+  /* Sidebar item icons: Storybook paints docs orange and stories teal. Both take color.text.muted instead
+     (light theme value, #646F81: the manager cannot load tokens.css). Teal never appears in the sidebar. */
+  #storybook-explorer-tree [data-nodetype="document"] svg,
+  #storybook-explorer-tree [data-nodetype="story"] svg {
+    color: #646F81 !important;
+  }
 </style>

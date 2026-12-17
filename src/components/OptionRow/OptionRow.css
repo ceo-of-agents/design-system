@@ -1,0 +1,121 @@
+.ds-option-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.ds-option-item { display: grid; gap: var(--space-8); }
+
+.ds-option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  width: 100%;
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
+              border-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-option:hover:not(:disabled),
+.ds-option.is-hover {
+  background: var(--color-bg-soft);
+  border-color: var(--color-border-control);
+}
+.ds-option:active:not(:disabled),
+.ds-option.is-pressed {
+  background: var(--color-bg-soft-hover);
+  transition-duration: var(--motion-duration-press);
+}
+.ds-option.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Selected: a 2 px ink ring (the hairline plus an inset step) and a heavier label. Never a tint. */
+.ds-option[aria-checked="true"] {
+  border-color: var(--color-border-selected);
+  box-shadow: inset 0 0 0 calc(var(--border-width-ring) - var(--border-width-hairline)) var(--color-border-selected);
+}
+.ds-option[aria-checked="true"] .ds-option__label { font-weight: var(--font-weight-strong); }
+
+.ds-option__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-20);
+  min-height: var(--size-icon-20);
+}
+.ds-option__letter {
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+}
+.ds-option[aria-checked="true"] .ds-option__letter { color: var(--color-text-primary); }
+/* Pressed: muted text on the pressed fill is below 4.5:1, so the letter steps up to secondary. */
+.ds-option:active:not(:disabled) .ds-option__letter,
+.ds-option.is-pressed .ds-option__letter { color: var(--color-text-secondary); }
+
+/* The Radio and Checkbox marks are the atoms' own parts, drawn without their label wrapper. */
+.ds-option__mark > .ds-radio,
+.ds-option__mark > .ds-checkbox {
+  min-height: 0;
+  padding: 0;
+  cursor: inherit;
+}
+.ds-option__mark .ds-radio__dot,
+.ds-option__mark .ds-checkbox__box { margin-top: 0; }
+.ds-option:hover:not(:disabled) .ds-radio__dot,
+.ds-option.is-hover .ds-radio__dot,
+.ds-option:hover:not(:disabled) .ds-checkbox__box,
+.ds-option.is-hover .ds-checkbox__box { border-color: var(--color-border-control-hover); }
+.ds-option:hover:not(:disabled) .is-on .ds-radio__dot,
+.ds-option.is-hover .is-on .ds-radio__dot,
+.ds-option:hover:not(:disabled) .is-on .ds-checkbox__box,
+.ds-option.is-hover .is-on .ds-checkbox__box {
+  background: var(--color-control-on-hover);
+  border-color: var(--color-control-on-hover);
+}
+
+.ds-option__body { display: grid; gap: var(--border-width-ring); min-width: 0; flex: 1; }
+.ds-option__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.ds-option__label { font-weight: var(--font-weight-strong); }
+.ds-option__desc {
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-secondary);
+}
+.ds-option__other { padding-left: calc(var(--size-icon-20) + var(--space-12) + var(--space-16)); }
+
+/* Disabled: disabled tokens, no hover. */
+.ds-option:disabled {
+  background: var(--color-bg-soft);
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.ds-option:disabled .ds-option__letter,
+.ds-option:disabled .ds-option__desc { color: var(--color-text-disabled); }
+.ds-option:disabled .ds-radio__dot,
+.ds-option:disabled .ds-checkbox__box {
+  border-color: var(--color-border-disabled);
+  background: var(--color-bg-soft);
+}
+.ds-option:disabled .is-on .ds-radio__dot,
+.ds-option:disabled .is-on .ds-checkbox__box {
+  background: var(--color-border-disabled);
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+}
+.ds-option:disabled .ds-radio__dot::after { background: var(--color-text-disabled); }
+.ds-option:disabled[aria-checked="true"] {
+  box-shadow: inset 0 0 0 calc(var(--border-width-ring) - var(--border-width-hairline)) var(--color-border-disabled);
+}

@@ -63,3 +63,8 @@
 .ds-fold.is-open { grid-template-rows: 1fr; }
 .ds-fold__inner { min-height: 0; overflow: hidden; }
 .ds-fold__inner[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-fold,
+  .ds-section-head__chevron { transition-duration: var(--motion-duration-frame); }
+}

@@ -10,6 +10,7 @@
 
 .ds-timeline-topic {
   box-sizing: border-box;
+  font: inherit;
   display: grid;
   gap: var(--border-width-ring);
   width: 100%;

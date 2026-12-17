@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useCallback, useContext, useId, useState } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
@@ -63,6 +63,20 @@ export type TabListProps = Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'childr
  */
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList({ className, onKeyDown, children, ...rest }, ref) {
   const { variant, select } = useTabs('TabList');
+  const list = useRef<HTMLDivElement | null>(null);
+  const fallback = useRef<HTMLElement | null>(null);
+  // With nothing selected no tab would be a tab stop: the first enabled tab takes it until a selection exists.
+  useLayoutEffect(() => {
+    if (fallback.current?.isConnected && fallback.current.getAttribute('aria-selected') !== 'true') fallback.current.tabIndex = -1;
+    fallback.current = null;
+    const tabs = [...(list.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
+    if (tabs.some((tab) => tab.tabIndex === 0)) return;
+    const first = tabs.find((tab) => !(tab as HTMLButtonElement).disabled);
+    if (first) {
+      first.tabIndex = 0;
+      fallback.current = first;
+    }
+  });
   const vertical = variant === 'list';
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -86,7 +100,11 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={(node) => {
+        list.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+      }}
       role="tablist"
       aria-orientation={vertical ? 'vertical' : undefined}
       onKeyDown={handleKeyDown}

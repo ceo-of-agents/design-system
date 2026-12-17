@@ -75,7 +75,7 @@ describe('SettingsRow', () => {
     expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
   });
 
-  it('pending: aria-busy, a spinner, the control is inert, and the row stays in the layout', () => {
+  it('pending: aria-busy, a spinner, the control is aria-disabled and not inert, and the row stays in the layout', () => {
     const { container, rerender } = render(
       <SettingsRow label="Language" pending>
         {(c) => (
@@ -89,7 +89,8 @@ describe('SettingsRow', () => {
     expect(row).toHaveAttribute('aria-busy', 'true');
     expect(row).toHaveClass('is-pending');
     expect(row.querySelector('.ds-spinner')).not.toBeNull();
-    expect(row.querySelector('.ds-setting__controls')).toHaveAttribute('inert');
+    expect(row.querySelector('.ds-setting__controls')).not.toHaveAttribute('inert');
+    expect(row.querySelector('select')).toHaveAttribute('aria-disabled', 'true');
     rerender(
       <SettingsRow label="Language">
         {(c) => (
@@ -100,8 +101,25 @@ describe('SettingsRow', () => {
       </SettingsRow>,
     );
     expect(row).not.toHaveAttribute('aria-busy');
-    expect(row.querySelector('.ds-setting__controls')).not.toHaveAttribute('inert');
+    expect(row.querySelector('select')).not.toHaveAttribute('aria-disabled');
     expect(row.querySelector('.ds-spinner')).toBeNull();
+  });
+
+  it('pending: focus stays on the control and activation is ignored', async () => {
+    const onChange = vi.fn();
+    render(
+      <SettingsRow label="Show tips" pending>
+        {(c) => <Switch {...c} onCheckedChange={onChange} />}
+      </SettingsRow>,
+    );
+    const control = screen.getByRole('switch');
+    control.focus();
+    expect(control).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await userEvent.click(control);
+    expect(control).toHaveFocus();
+    expect(control).toHaveAttribute('aria-disabled', 'true');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('keeps a polite status region that announces the saved change', () => {

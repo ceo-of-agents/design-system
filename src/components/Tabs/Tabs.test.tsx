@@ -179,4 +179,21 @@ describe('Tabs', () => {
     const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(results.violations.map((v) => v.id)).toEqual(['aria-required-children']);
   });
+
+  it('with nothing selected the first enabled tab is the one tab stop', () => {
+    render(
+      <Tabs variant="underline">
+        <TabList aria-label="Views">
+          <Tab value="x" disabled>
+            One
+          </Tab>
+          <Tab value="y">Two</Tab>
+          <Tab value="z">Three</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    expect(screen.getByRole('tab', { name: 'One' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('tab', { name: 'Two' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('tabindex', '-1');
+  });
 });

@@ -184,4 +184,10 @@ describe('colour meaning (brand rule 7)', () => {
       expect(sheet, name).not.toMatch(/--color-status-(success|warning|danger)/);
     }
   });
+
+  it('a menu item keeps an inset focus ring on keyboard focus', () => {
+    const body = rule(css.menu, '.ds-menu__item:focus-visible,\n.ds-menu__item.is-focus');
+    expect(body).toContain('outline: var(--focus-width) solid var(--color-focus-ring)');
+    expect(body).toContain('outline-offset: calc(var(--focus-width) * -1)');
+  });
 });

@@ -1,8 +1,7 @@
-import { forwardRef, useId, useRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { Spinner } from '../Spinner/Spinner';
 import { cx } from '../_internal/refs';
-import { useInert } from '../_internal/inert';
 
 /** What the row hands to its control: the label names it and the note describes it. */
 export interface SettingsRowControlProps {
@@ -19,7 +18,7 @@ export interface SettingsRowProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   layout?: 'inline' | 'stacked';
   /** A read-only value in place of a control (for example the app version). */
   value?: ReactNode;
-  /** A save is in flight: a spinner shows beside the control, the control ignores input and the row keeps its height. */
+  /** A save is in flight: a spinner shows beside the control, the control is marked aria-disabled, keeps focus and ignores input, and the row keeps its height. */
   pending?: boolean;
   /** A polite status announced when it is set (for example "Saved"), only for a change that takes effect later. Not drawn on screen. */
   status?: string;
@@ -39,7 +38,24 @@ export const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(function
   const labelId = `${base}-label`;
   const noteId = `${base}-note`;
   const controls = useRef<HTMLDivElement | null>(null);
-  useInert(controls, pending);
+  // While a save is in flight the controls stay in the tab order (focus is never lost); they are marked aria-disabled and ignore input.
+  useLayoutEffect(() => {
+    const root = controls.current;
+    if (!root || !pending) return undefined;
+    const marked = [...root.querySelectorAll<HTMLElement>('button, input, select, textarea, [role="switch"], [role="checkbox"], [role="radio"]')].filter(
+      (el) => !el.hasAttribute('aria-disabled'),
+    );
+    for (const el of marked) el.setAttribute('aria-disabled', 'true');
+    return () => {
+      for (const el of marked) el.removeAttribute('aria-disabled');
+    };
+  }, [pending, children]);
+  const block = (event: MouseEvent | KeyboardEvent) => {
+    if (!pending) return;
+    if ('key' in event && (event.key === 'Tab' || event.key === 'Escape' || event.key === 'Shift')) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
   const control: SettingsRowControlProps = { 'aria-labelledby': labelId, 'aria-describedby': note ? noteId : undefined };
   return (
     <div {...rest} ref={ref} aria-busy={pending || undefined} className={cx('ds-setting', `ds-setting--${layout}`, pending && 'is-pending', className)}>
@@ -53,7 +69,14 @@ export const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(function
           </span>
         ) : null}
       </div>
-      <div ref={controls} className="ds-setting__controls">
+      <div
+        ref={controls}
+        className="ds-setting__controls"
+        onClickCapture={block}
+        onMouseDownCapture={block}
+        onKeyDownCapture={block}
+        onKeyUpCapture={block}
+      >
         {pending ? <Spinner size={16} delay={0} className="ds-setting__spinner" /> : null}
         {value !== undefined ? <span className="ds-setting__value">{value}</span> : null}
         {typeof children === 'function' ? children(control) : children}

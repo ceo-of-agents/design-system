@@ -55,14 +55,19 @@
   letter-spacing: var(--tracking-small);
 }
 
-/* Hover and keyboard focus share one fill. Inside a menu this replaces the focus ring, the one exception to the
-   ring rule, because the item has no room for an offset ring. */
+/* Hover and keyboard focus share one fill; focus-visible adds an inset ring below. */
 .ds-menu__item:hover:not([aria-disabled="true"]),
 .ds-menu__item:focus,
 .ds-menu__item.is-hover,
 .ds-menu__item.is-focus {
   background: var(--color-bg-soft);
   outline: none;
+}
+/* Keyboard focus keeps the fill and adds an inset ring, so the ring is not clipped by the menu edge. */
+.ds-menu__item:focus-visible,
+.ds-menu__item.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
 }
 .ds-menu__item:active:not([aria-disabled="true"]),
 .ds-menu__item.is-pressed { background: var(--color-bg-soft-hover); }

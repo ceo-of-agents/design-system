@@ -156,4 +156,13 @@ describe('Timeline row (stylesheet contract)', () => {
   it('has no coloured edge on any row', () => {
     expect(files.timeline).not.toMatch(/border-left|border-inline|border-color/);
   });
+
+  it('review fixes: topic font reset, fold reduced motion, disabled select without opacity', () => {
+    expect(rule(files.timeline, '.ds-timeline-topic')).toContain('font: inherit');
+    expect(files.panel).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ds-fold[\s\S]*\.ds-section-head__chevron[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
+    const select = rule(readSrc('components/Select/Select.css'), '.ds-select__control:disabled');
+    expect(select).toContain('opacity: 1');
+    expect(select).toContain('color: var(--color-text-disabled)');
+    expect(select).toContain('border-color: var(--color-border-disabled)');
+  });
 });

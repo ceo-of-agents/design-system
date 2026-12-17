@@ -1,0 +1,84 @@
+.ds-skills-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The listbox is the one tab stop; the focus ring is drawn on the active row. */
+.ds-skills-list:focus { outline: none; }
+
+.ds-skills-row {
+  --_row-bg: var(--color-bg-page);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8);
+  background: var(--_row-bg);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-skills-row + .ds-skills-row { border-top: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-skills-row:not(.ds-skills-row--skeleton):hover,
+.ds-skills-row.is-hover { --_row-bg: var(--color-bg-soft); }
+.ds-skills-row--selected,
+.ds-skills-row--selected:not(.ds-skills-row--skeleton):hover { --_row-bg: var(--color-bg-selected); }
+
+.ds-skills-list:focus-visible .ds-skills-row--active,
+.ds-skills-row.is-focus,
+.ds-skills-row:has(.ds-skills-row__main:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+/* The main part: an option or a button row. Text, chips and tiles; the connect button is its sibling. */
+.ds-skills-row__main {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-skills-row__main:focus { outline: none; }
+.ds-skills-row__text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.ds-skills-row__name {
+  overflow: hidden;
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-skills-row--selected .ds-skills-row__name { font-weight: var(--font-weight-strong); }
+.ds-skills-row__desc {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-skills-row__chips { display: flex; flex: none; flex-wrap: nowrap; gap: var(--space-4); }
+.ds-skills-row__aside { display: flex; flex: none; align-items: center; gap: var(--space-12); }
+
+/* Stacked org tiles: each overlaps the one before and is ringed in the row's own fill. */
+.ds-skills-row__orgs { display: inline-flex; flex: none; }
+.ds-skills-row__orgs .ds-skills-row__org { box-shadow: 0 0 0 var(--border-width-ring) var(--_row-bg); }
+.ds-skills-row__orgs .ds-skills-row__org + .ds-skills-row__org { margin-left: calc(var(--space-4) * -1); }
+
+/* Skeleton: the same two text lines, so the height does not jump when content arrives. */
+.ds-skills-row__ph { display: flex; align-items: center; min-height: 1lh; }
+.ds-skills-row--skeleton .ds-skills-row__main { cursor: default; }

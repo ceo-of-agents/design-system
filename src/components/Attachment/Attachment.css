@@ -1,0 +1,121 @@
+.ds-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The image grid of a message: up to the message width, space.8 apart. */
+.ds-attachment-list--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-avatar-96), 1fr));
+  max-width: 100%;
+}
+.ds-attachment-item { display: flex; min-width: 0; max-width: 100%; }
+
+/* Chips: the file chip classes, plus a name that is cut in the middle (the head gets the ellipsis, the tail stays). */
+.ds-attachment { min-width: 0; max-width: 100%; }
+.ds-attachment > svg,
+.ds-attachment > .ds-spinner-root { flex: none; }
+.ds-attachment__name { display: inline-flex; min-width: 0; overflow: hidden; }
+.ds-attachment__head { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.ds-attachment__tail { flex: none; white-space: pre; }
+
+/* Openable (message): the whole chip is a button. */
+.ds-attachment--open {
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-attachment--open:hover,
+.ds-attachment--open.is-hover { background: var(--color-bg-soft-hover); }
+.ds-attachment--open:active,
+.ds-attachment--open.is-pressed {
+  background: var(--color-bg-soft-pressed);
+  transition-duration: var(--motion-duration-press);
+}
+.ds-attachment--open:focus-visible,
+.ds-attachment--open.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Error: the danger chip and a way to dismiss it. */
+.ds-attachment--error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.ds-attachment__error { display: inline-flex; min-width: 0; overflow: hidden; }
+
+/* Reply chip */
+.ds-reply-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Image thumbnail: 48 px, the remove button on its corner. */
+.ds-image-attachment {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--size-thumb);
+  height: var(--size-thumb);
+}
+.ds-image-attachment__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-soft);
+  object-fit: cover;
+}
+.ds-image-attachment .ds-image-attachment__remove {
+  position: absolute;
+  top: calc(var(--space-8) * -1);
+  right: calc(var(--space-8) * -1);
+  box-shadow: none;
+}
+.ds-image-attachment__busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ds-image-attachment__busy .ds-spinner-root {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--size-hit-min);
+  height: var(--size-hit-min);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: 50%;
+  background: var(--color-bg-overlay);
+}
+
+/* Message grid tile: fills its column, square, one button that opens the image. */
+.ds-image-attachment--message { width: auto; height: auto; aspect-ratio: 1; }
+.ds-image-attachment__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.ds-image-attachment__open:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Forced states for Storybook: the item carries the class, the control inside draws the state. */
+.ds-attachment-item.is-hover > .ds-attachment--open { background: var(--color-bg-soft-hover); }
+.ds-attachment-item.is-pressed > .ds-attachment--open { background: var(--color-bg-soft-pressed); }
+.ds-attachment-item.is-focus > .ds-attachment--open,
+.ds-attachment-item.is-focus > .ds-chip--removable,
+.ds-attachment-item.is-focus .ds-image-attachment__open,
+.ds-attachment-item.is-focus .ds-image-attachment__remove {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}

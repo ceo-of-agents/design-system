@@ -44,3 +44,11 @@
 @import "./components/ConfirmBar/ConfirmBar.css";
 @import "./components/Dialog/Dialog.css";
 @import "./components/Lightbox/Lightbox.css";
+@import "./components/Card/Card.css";
+
+/* Molecules: group C (card, department row, skills row, empty state, attachments) */
+@import "./components/DepartmentRow/DepartmentRow.css";
+@import "./components/SkillsRow/SkillsRow.css";
+@import "./components/EmptyState/EmptyState.css";
+@import "./components/Attachment/Attachment.css";
+@import "./components/_internal/truncation.css";

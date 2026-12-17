@@ -85,6 +85,13 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Spinner` (12, 16) | still arc under reduced motion |
 | `Skeleton` (with `SkeletonGroup`), `ProgressBar` (always a value; undo-window drain), `Divider` (rule, day divider) | variants |
 | `Tooltip` (top, bottom, left, right), `ShortcutHint` | hover and focus after a delay, Escape to hide |
+| `Menu` (plain, rich, danger item, separators; button or context trigger; start or end aligned, flips) | default, hover and keyboard focus, pressed, disabled (skipped by Up and Down), danger |
+| `Popover` (title, key-value rows, actions; non-modal dialog) | default, first control focus-visible |
+| `Toast` (plain, success with Undo, error with Try again, notice), `ToastStack` (region, newest three, pause on hover and focus) | default, control hover, focus-visible; errors stay until dismissed |
+| `Banner` (warning, danger, neutral; alert or status) | default, action hover, pressed, focus-visible, loading |
+| `ConfirmBar` (confirm primary in Settings, quiet in the composer) | default, cancel focus on open, confirm hover and pressed |
+| `Dialog` (sm, lg; head close, body, actions), `ConfirmDialog` (choice, destructive, command) | open, busy, error; focus trap, inert page, focus return |
+| `Lightbox` (image, previous, next, counter, close) | first, middle, last image; control hover, focus-visible, pressed |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 

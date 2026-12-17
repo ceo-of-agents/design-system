@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Menu: plain, rich, danger and disabled items, separators, button or context-menu trigger with full keyboard support, type-ahead, start or end alignment and flip.
+- Popover: a non-modal dialog with a title, key-value rows and actions.
+- Toast and ToastStack: plain, success with Undo, error with Try again and notice toasts in a labelled region (newest three, pause on hover and focus, undo duration minimum).
+- Banner: warning, danger and neutral inline messages with one quiet action (alert or status).
+- ConfirmBar: an in-place confirmation whose confirm button is `primary` or `quiet`.
+- Dialog and ConfirmDialog: sm and lg dialogs plus the choice, destructive and command confirmations, with focus trap, inert page, focus return, busy and error states (shared helper in `_internal/focus-trap.ts`).
+- Lightbox: an image viewer with previous, next, counter and close, labelled "Image n of count".
+
 ### Changed
 
 - Tokens v1 replace the first seed: no existing colour changed; `type.display` and `size.page.*` are removed (brand page only). The primitives documentation block no longer repeats semantic look tokens.

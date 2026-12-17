@@ -9,6 +9,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Card molecule: `Card` (static, soft, compact) and `InteractiveCard` (whole card is one button or link, hover edge, selected ring, disabled).
 - Department row molecule: `DepartmentList` and `DepartmentRow` (28 px avatar, "Name (Role)", skills icon button and quiet Chat button revealed on hover and focus-within, static working Dot, full-name tooltip while truncated). Adds an internal `TruncationTooltip` helper.
 - Skills row molecule: `SkillsList`, `SkillsRow`, `SkillsRowSkeleton` (name over a one-line description, status, fork and script chips, stacked org tiles, quiet Connect button; listbox or button-row mode; skeleton of the same height). Adds contrast pairs for rows on `bg.soft.hover` and `bg.selected`.
+- Empty state molecule: `EmptyState` in five forms (panel, neutral icon, full view, error, thread start with suggestions).
 
 ### Changed
 

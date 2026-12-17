@@ -88,6 +88,7 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
 | `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |
 | `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton |
+| `EmptyState` (panel, icon, full, error, thread start) | each form |
 
 `danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
 

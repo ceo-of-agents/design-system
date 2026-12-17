@@ -41,3 +41,4 @@
 @import "./components/_internal/truncation.css";
 @import "./components/DepartmentRow/DepartmentRow.css";
 @import "./components/SkillsRow/SkillsRow.css";
+@import "./components/EmptyState/EmptyState.css";

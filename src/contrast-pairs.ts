@@ -110,6 +110,22 @@ const required: readonly Row[] = [
   ['text.primary', 'bg.selected', 4.5, 'Selected row, tab'],
   ['text.secondary', 'bg.selected', 4.5, 'Selected row, tab'],
   ['text.muted', 'bg.selected', 4.5, 'Selected row, tab'],
+  // Molecules (group B): menu, popover, toast, dialog and lightbox sit on the overlay surface; banners on status tints.
+  ['text.primary', 'bg.overlay', 4.5, 'Menu, popover, toast, dialog title'],
+  ['text.secondary', 'bg.overlay', 4.5, 'Menu icon, dialog body'],
+  ['text.muted', 'bg.overlay', 4.5, 'Menu description, popover key'],
+  ['status.danger.fg', 'bg.soft', 4.5, 'Danger menu item on hover'],
+  ['status.danger.fg', 'bg.overlay', 4.5, 'Danger menu item'],
+  ['status.danger.fg', 'bg.soft.hover', 4.5, 'Danger menu item pressed'],
+  ['status.danger.icon', 'bg.overlay', 3, 'Danger menu icon, error toast mark'],
+  ['status.danger.icon', 'bg.soft', 3, 'Danger menu icon on hover'],
+  ['status.success.icon', 'bg.overlay', 3, 'Success toast mark'],
+  ['action.ghost.fg', 'bg.overlay', 4.5, 'Ghost button on an overlay'],
+  ['action.ghost.fg', 'bg.soft', 4.5, 'Cancel in the confirm bar'],
+  ['action.quiet.fg', 'status.warning.bg', 4.5, 'Banner button'],
+  ['text.primary', 'status.warning.bg', 4.5, 'Warning banner text'],
+  ['text.primary', 'status.danger.bg', 4.5, 'Danger banner text'],
+  ['text.secondary', 'bg.soft', 4.5, 'Neutral banner icon'],
 ];
 
 /** Disabled labels are exempt from WCAG; the system aims for 3:1 and reports it separately. */
@@ -117,6 +133,7 @@ const disabled: readonly Row[] = [
   ['text.disabled', 'bg.page', 3, 'Disabled label'],
   ['text.disabled', 'bg.side', 3, 'Disabled label'],
   ['text.disabled', 'bg.soft', 3, 'Disabled label'],
+  ['text.disabled', 'bg.overlay', 3, 'Disabled menu item'],
 ];
 
 /** Resolves a token path such as action.primary.bg to its leaf, using the default segment for a group. */

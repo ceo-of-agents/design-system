@@ -1,0 +1,95 @@
+/* Menu: items on the overlay surface (see _internal/overlay.css). */
+.ds-menu {
+  --_dy: calc(var(--motion-distance-sm) * -1);
+  position: fixed;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  min-width: var(--size-menu-min);
+  max-width: calc(100% - var(--space-16));
+  padding: var(--space-8);
+  animation: ds-menu-in var(--motion-duration-fast) var(--motion-easing-appear);
+}
+.ds-menu[data-side="top"] { --_dy: var(--motion-distance-sm); }
+.ds-menu--inline {
+  position: relative;
+  z-index: auto;
+  width: max-content;
+  animation: none;
+}
+.ds-menu.is-leaving {
+  opacity: var(--opacity-hidden);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: none;
+}
+@keyframes ds-menu-in {
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
+  to { opacity: var(--opacity-visible); translate: 0 0; }
+}
+
+.ds-menu__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--size-control-md);
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-transparent);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.ds-menu__item--rich { align-items: flex-start; padding-top: var(--space-8); padding-bottom: var(--space-8); }
+.ds-menu__icon { flex: none; color: var(--color-text-secondary); }
+.ds-menu__item--rich .ds-menu__icon { margin-top: var(--space-4); }
+.ds-menu__text { display: flex; flex-direction: column; min-width: 0; }
+.ds-menu__desc {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+
+/* Hover and keyboard focus share one fill. Inside a menu this replaces the focus ring, the one exception to the
+   ring rule, because the item has no room for an offset ring. */
+.ds-menu__item:hover:not([aria-disabled="true"]),
+.ds-menu__item:focus,
+.ds-menu__item.is-hover,
+.ds-menu__item.is-focus {
+  background: var(--color-bg-soft);
+  outline: none;
+}
+.ds-menu__item:active:not([aria-disabled="true"]),
+.ds-menu__item.is-pressed { background: var(--color-bg-soft-hover); }
+/* Muted text on the pressed step is under 4.5:1, so the description steps up to secondary while pressed. */
+.ds-menu__item:active:not([aria-disabled="true"]) .ds-menu__desc,
+.ds-menu__item.is-pressed .ds-menu__desc { color: var(--color-text-secondary); }
+
+.ds-menu__item--danger { color: var(--color-status-danger-fg); }
+.ds-menu__item--danger .ds-menu__icon { color: var(--color-status-danger-icon); }
+
+.ds-menu__item[aria-disabled="true"],
+.ds-menu__item[aria-disabled="true"] .ds-menu__icon,
+.ds-menu__item[aria-disabled="true"] .ds-menu__desc { color: var(--color-text-disabled); }
+.ds-menu__item[aria-disabled="true"] { cursor: default; }
+
+.ds-menu__sep {
+  flex: none;
+  height: var(--border-width-hairline);
+  margin: var(--space-4) 0;
+  background: var(--color-border-separator);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-menu { animation: ds-menu-fade var(--motion-duration-frame) linear; }
+  .ds-menu.is-leaving { transition-duration: var(--motion-duration-frame); }
+}
+@keyframes ds-menu-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}

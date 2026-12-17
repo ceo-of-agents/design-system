@@ -1,0 +1,15 @@
+.ds-confirm-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: calc(var(--size-control-sm) + var(--space-16));
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+}
+.ds-confirm-bar__text { flex: 1; min-width: 0; }

@@ -1,0 +1,35 @@
+/* The lightbox reuses the scrim from Dialog.css. Controls are Icon buttons (overlay) and a chip on the overlay surface. */
+.ds-lightbox {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: var(--space-56) var(--space-72);
+}
+.ds-lightbox:focus { outline: none; }
+.ds-lightbox__image {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+.ds-lightbox__close {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+}
+.ds-lightbox__previous,
+.ds-lightbox__next {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+.ds-lightbox__previous { left: var(--space-16); }
+.ds-lightbox__next { right: var(--space-16); }
+.ds-lightbox .ds-lightbox__counter {
+  position: absolute;
+  bottom: var(--space-16);
+  left: 50%;
+  translate: -50% 0;
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+}

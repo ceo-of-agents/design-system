@@ -86,7 +86,7 @@
       },
       "925": {
         "$value": "#0F172A",
-        "$description": "Ink. The darkest brand neutral: the light-theme primary action and the logo tile."
+        "$description": "Ink. The darkest brand neutral: the logo tile."
       },
       "950": {
         "$value": "#0E121A"
@@ -105,7 +105,7 @@
       },
       "300": {
         "$value": "#B3A3FF",
-        "$description": "You in dark mode (the designed anchor)."
+        "$description": "You (the designed anchor)."
       },
       "400": {
         "$value": "#8C77F4"
@@ -114,8 +114,7 @@
         "$value": "#7762EC"
       },
       "600": {
-        "$value": "#5B41DB",
-        "$description": "You in light mode (the designed anchor)."
+        "$value": "#5B41DB"
       },
       "700": {
         "$value": "#4B37B8"
@@ -140,7 +139,7 @@
       },
       "300": {
         "$value": "#43D1BE",
-        "$description": "Live in dark mode."
+        "$description": "Live (the designed anchor)."
       },
       "400": {
         "$value": "#22B3A1"
@@ -149,8 +148,7 @@
         "$value": "#13998A"
       },
       "600": {
-        "$value": "#0E7C70",
-        "$description": "Live in light mode."
+        "$value": "#0E7C70"
       },
       "700": {
         "$value": "#0B6359"
@@ -246,142 +244,82 @@
     },
     "look": {
       "neutral": {
-        "bg-light": {
+        "bg-base": {
           "$value": "#1E293B"
         },
-        "glyph-light": {
-          "$value": "#F0F6FF"
-        },
-        "bg-dark": {
-          "$value": "#1E293B"
-        },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#E9EFF9"
         }
       },
       "steel": {
-        "bg-light": {
-          "$value": "#404E62"
-        },
-        "glyph-light": {
-          "$value": "#EFF6FF"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#3B495C"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#E8EFF9"
         }
       },
       "silver": {
-        "bg-light": {
-          "$value": "#D5DFEB"
-        },
-        "glyph-light": {
-          "$value": "#363E48"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#AFB8C4"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#192029"
         }
       },
       "blue": {
-        "bg-light": {
-          "$value": "#C8E0FF"
-        },
-        "glyph-light": {
-          "$value": "#103D70"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#95BAEA"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#081F3B"
         }
       },
       "navy": {
-        "bg-light": {
-          "$value": "#2A4D7D"
-        },
-        "glyph-light": {
-          "$value": "#EFF6FF"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#254877"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#E8EFF9"
         }
       },
       "pink": {
-        "bg-light": {
-          "$value": "#FFCEE4"
-        },
-        "glyph-light": {
-          "$value": "#622345"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#DFA3BF"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#331123"
         }
       },
       "fuchsia": {
-        "bg-light": {
-          "$value": "#F8CDFE"
-        },
-        "glyph-light": {
-          "$value": "#55285C"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#D0A7D6"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#2C1430"
         }
       },
       "plum": {
-        "bg-light": {
-          "$value": "#73364C"
-        },
-        "glyph-light": {
-          "$value": "#FEF1F5"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#6D3046"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#F8EBEE"
         }
       },
       "lime": {
-        "bg-light": {
-          "$value": "#CFE9B0"
-        },
-        "glyph-light": {
-          "$value": "#2F4500"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#A9C18A"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#172401"
         }
       },
       "moss": {
-        "bg-light": {
-          "$value": "#405619"
-        },
-        "glyph-light": {
-          "$value": "#F2F7EC"
-        },
-        "bg-dark": {
+        "bg-base": {
           "$value": "#3A5012"
         },
-        "glyph-dark": {
+        "glyph-base": {
           "$value": "#ECF0E6"
         }
       }

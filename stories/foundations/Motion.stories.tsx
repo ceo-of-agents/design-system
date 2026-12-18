@@ -17,7 +17,7 @@ function Motion() {
         {durations.map(({ name, leaf }) => (
           <div key={name} className="fd-row">
             <div className="fd-code">{name}</div>
-            <div className="fd-meta">{leaf.light}</div>
+            <div className="fd-meta">{leaf.value}</div>
           </div>
         ))}
       </div>
@@ -39,7 +39,7 @@ function Motion() {
         <div key={name} className="fd-row">
           <div>
             <div className="fd-code">{name}</div>
-            <div className="fd-meta">{leaf.light}</div>
+            <div className="fd-meta">{leaf.value}</div>
           </div>
           <div className="fd-track" data-on={on}>
             <div className="fd-dot" style={{ transitionDuration: base?.leaf.var, transitionTimingFunction: leaf.var }} />
@@ -50,7 +50,7 @@ function Motion() {
       {flat(tokens.motion.distance, ['motion', 'distance']).map(({ name, leaf }) => (
         <div key={name} className="fd-row">
           <div className="fd-code">{name}</div>
-          <div className="fd-meta">{leaf.light}</div>
+          <div className="fd-meta">{leaf.value}</div>
         </div>
       ))}
     </Page>

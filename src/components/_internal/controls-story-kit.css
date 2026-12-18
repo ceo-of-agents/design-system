@@ -15,17 +15,6 @@
 .ds-kit-grid tbody th { padding-right: 0; }
 .ds-kit-grid td { vertical-align: middle; padding: var(--space-4) 0; }
 
-.ds-kit-split {
-  display: flex;
-  flex-wrap: wrap;
-}
-.ds-kit-theme {
-  flex: 1 1 auto;
-  padding: var(--space-24);
-  background: var(--color-bg-page);
-  color: var(--color-text-primary);
-  overflow-x: auto;
-}
 .ds-kit-stack {
   display: grid;
   gap: var(--space-16);

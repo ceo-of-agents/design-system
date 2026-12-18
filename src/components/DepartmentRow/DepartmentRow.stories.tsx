@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { DepartmentList, DepartmentRow } from './DepartmentRow';
 import type { DepartmentRowProps } from './DepartmentRow';
 
@@ -74,16 +74,6 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};
 
 export const ListStory: Story = {
   name: 'List',

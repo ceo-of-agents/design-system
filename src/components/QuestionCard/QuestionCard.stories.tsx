@@ -5,7 +5,6 @@ const meta: Meta<typeof QuestionCard> = {
   title: 'Organisms/QuestionCard',
   tags: ['autodocs'],
   component: QuestionCard,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

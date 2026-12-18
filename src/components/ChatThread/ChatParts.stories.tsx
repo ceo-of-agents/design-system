@@ -6,7 +6,6 @@ import type { BackfillState } from './ChatParts';
 const meta: Meta = {
   title: 'Organisms/ChatThread parts',
   tags: ['autodocs'],
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

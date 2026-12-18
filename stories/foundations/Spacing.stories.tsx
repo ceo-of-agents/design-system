@@ -9,7 +9,7 @@ function Spacing() {
         <div key={name} className="fd-row">
           <div>
             <div className="fd-code">{name}</div>
-            <div className="fd-meta">{leaf.light}</div>
+            <div className="fd-meta">{leaf.value}</div>
           </div>
           <div className="fd-bar" style={{ width: leaf.var }} />
         </div>

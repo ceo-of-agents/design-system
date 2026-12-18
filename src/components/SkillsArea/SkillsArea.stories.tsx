@@ -9,7 +9,6 @@ const meta: Meta<typeof SkillsArea> = {
   title: 'Organisms/SkillsArea',
   tags: ['autodocs'],
   component: SkillsArea,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

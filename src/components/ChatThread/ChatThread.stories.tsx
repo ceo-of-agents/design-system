@@ -7,7 +7,6 @@ const meta: Meta<typeof ChatThread> = {
   title: 'Organisms/ChatThread',
   tags: ['autodocs'],
   component: ChatThread,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

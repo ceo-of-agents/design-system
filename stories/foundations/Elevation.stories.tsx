@@ -11,14 +11,6 @@ function Elevation() {
             <div className="fd-surface" style={{ boxShadow: leaf.var }}>
               {name}
             </div>
-            <div className="fd-swatch-label fd-meta">light and dark values differ</div>
-          </div>
-        ))}
-      </div>
-      <div className="fd-flex" data-theme="dark" style={{ marginTop: tokens.space['24'].var, padding: tokens.space['24'].var, background: tokens.color.bg.page.var }}>
-        {flat(tokens.shadow, ['shadow']).map(({ name, leaf }) => (
-          <div key={name} className="fd-surface" style={{ boxShadow: leaf.var, color: tokens.color.text.primary.var }}>
-            {name} (dark)
           </div>
         ))}
       </div>

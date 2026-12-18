@@ -4,7 +4,7 @@ import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
 import { Icon } from '../Icon/Icon';
 import { Avatar } from '../Avatar/Avatar';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { Menu } from './Menu';
 import type { MenuEntry } from './Menu';
 
@@ -131,16 +131,6 @@ function ItemGrid() {
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <ItemGrid /> };
 
-export const BothThemes: Story = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <ItemGrid />
-    </ThemeSplit>
-  ),
-};
-
 function Variants() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-24)', alignItems: 'flex-start' }}>
@@ -152,13 +142,3 @@ function Variants() {
 }
 
 export const VariantsStory: Story = { name: 'Variants: plain, rich, danger last after a separator', render: () => <Variants /> };
-
-export const VariantsBothThemes: Story = {
-  name: 'Variants, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Variants />
-    </ThemeSplit>
-  ),
-};

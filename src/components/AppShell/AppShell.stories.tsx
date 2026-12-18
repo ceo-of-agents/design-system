@@ -7,7 +7,6 @@ const meta: Meta<typeof AppShell> = {
   title: 'Organisms/AppShell',
   tags: ['autodocs'],
   component: AppShell,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { ShortcutHint } from './ShortcutHint';
 
 const meta: Meta<typeof ShortcutHint> = {
@@ -31,13 +31,3 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'Examples', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'Examples, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

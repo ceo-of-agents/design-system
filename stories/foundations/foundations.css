@@ -43,23 +43,10 @@
   gap: var(--space-16);
 }
 
-.fd-themes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
 .fd-pane {
   padding: var(--space-12);
   background: var(--color-bg-page);
   color: var(--color-text-primary);
-}
-
-.fd-pane:first-child {
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-}
-
-.fd-pane:last-child {
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .fd-swatch-card {

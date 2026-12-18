@@ -8,7 +8,6 @@ const meta: Meta<typeof FocusView> = {
   title: 'Organisms/FocusView',
   tags: ['autodocs'],
   component: FocusView,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

@@ -8,7 +8,6 @@ const meta: Meta<typeof TabStrip> = {
   title: 'Organisms/TabStrip',
   tags: ['autodocs'],
   component: TabStrip,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

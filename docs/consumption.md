@@ -45,7 +45,7 @@ Or `@import` the same three files from the app's `styles.css`.
 
   If the CSS is bundled separately, point `outdir` at the folder the HTML loads it from so the `url()` paths stay valid.
 - **CSP.** With `default-src 'self'` the fonts load fine as long as they are bundled files (no `data:` URLs, no remote fonts). `loader: { '.woff2': 'file' }` gives exactly that; do not use `dataurl`.
-- **Theme.** Set `data-theme="light"` or `"dark"` on `<html>` for the app's Light and Dark settings; remove the attribute for Follow system.
+- **Theme.** The system is dark only. `tokens.css` sets everything on `:root`, so there is nothing to switch.
 - **Text.** Components take all visible text and `aria-label` values as props, so the app supplies its own strings.
 
 ## Wiring the website

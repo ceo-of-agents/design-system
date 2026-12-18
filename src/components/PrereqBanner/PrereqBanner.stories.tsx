@@ -5,7 +5,6 @@ const meta: Meta<typeof PrereqBanner> = {
   title: 'Organisms/PrereqBanner',
   tags: ['autodocs'],
   component: PrereqBanner,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

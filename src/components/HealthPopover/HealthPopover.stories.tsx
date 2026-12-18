@@ -7,7 +7,6 @@ const meta: Meta<typeof HealthPopover> = {
   title: 'Organisms/HealthPopover',
   tags: ['autodocs'],
   component: HealthPopover,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

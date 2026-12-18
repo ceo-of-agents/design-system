@@ -6,7 +6,6 @@ const meta: Meta<typeof GetReadyScreen> = {
   title: 'Organisms/GetReadyScreen',
   tags: ['autodocs'],
   component: GetReadyScreen,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

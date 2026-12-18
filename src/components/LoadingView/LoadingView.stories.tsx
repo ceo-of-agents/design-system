@@ -6,7 +6,6 @@ const meta: Meta<typeof LoadingView> = {
   title: 'Organisms/LoadingView',
   tags: ['autodocs'],
   component: LoadingView,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

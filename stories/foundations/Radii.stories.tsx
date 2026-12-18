@@ -9,7 +9,7 @@ function Radii() {
         {flat(tokens.radius, ['radius']).map(({ name, leaf }) => (
           <div key={name}>
             <div className="fd-tile" style={{ borderRadius: leaf.var }}>
-              {leaf.light}
+              {leaf.value}
             </div>
             <div className="fd-swatch-label fd-code">{name}</div>
           </div>

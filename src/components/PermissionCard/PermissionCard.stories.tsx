@@ -5,7 +5,6 @@ const meta: Meta<typeof PermissionCard> = {
   title: 'Organisms/PermissionCard',
   tags: ['autodocs'],
   component: PermissionCard,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

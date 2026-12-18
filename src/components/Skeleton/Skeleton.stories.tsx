@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ThemeSplit } from '../_internal/controls-story-kit';
 import { Skeleton, SkeletonGroup } from './Skeleton';
 
 const meta: Meta<typeof Skeleton> = {
@@ -41,13 +40,3 @@ function Grid() {
 }
 
 export const Variants: Story = { render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'Variants, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

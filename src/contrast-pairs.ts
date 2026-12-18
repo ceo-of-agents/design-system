@@ -1,8 +1,7 @@
 import { tokens } from './generated/tokens';
-import type { Theme } from './generated/tokens';
 import { contrastRatio } from './utils/contrast';
 
-type Leaf = { readonly light: string; readonly dark: string };
+type Leaf = { readonly value: string };
 
 export interface ContrastPair {
   readonly role: string;
@@ -108,7 +107,7 @@ const required: readonly Row[] = [
   ['status.neutral.icon', 'status.neutral.bg', 3, 'Neutral status icon'],
   ['status.info.icon', 'status.info.bg', 3, 'Info status icon'],
   // Molecules A: tabs, option rows, panel section, timeline rows (text on the pressed and selected soft fills).
-  // Muted text on bg.soft.hover is 4.29 in light, so a pressed row steps its muted text to secondary.
+  // A pressed row steps its muted text to secondary.
   ['text.secondary', 'bg.soft.hover', 4.5, 'Pressed row, tab, option'],
   ['text.muted', 'bg.selected', 4.5, 'Selected row, tab'],
   // Molecules (group B): menu, popover, toast, dialog and lightbox sit on the overlay surface; banners on status tints.
@@ -140,8 +139,8 @@ function leaf(path: string): Leaf {
   let node: unknown = tokens.color;
   for (const seg of path.split('.')) node = (node as Record<string, unknown>)[seg];
   const n = node as Record<string, unknown>;
-  const resolved = 'light' in n ? n : (n['default'] as Record<string, unknown> | undefined);
-  if (!resolved || !('light' in resolved)) throw new Error(`Unknown colour token: ${path}`);
+  const resolved = 'value' in n ? n : (n['default'] as Record<string, unknown> | undefined);
+  if (!resolved || !('value' in resolved)) throw new Error(`Unknown colour token: ${path}`);
   return resolved as unknown as Leaf;
 }
 
@@ -158,6 +157,6 @@ const build = (rows: readonly Row[]): readonly ContrastPair[] =>
 export const requiredPairs: readonly ContrastPair[] = build(required);
 export const disabledPairs: readonly ContrastPair[] = build(disabled);
 
-export function measure(p: ContrastPair, theme: Theme): number {
-  return contrastRatio(p.fg[theme], p.bg[theme]);
+export function measure(p: ContrastPair): number {
+  return contrastRatio(p.fg.value, p.bg.value);
 }

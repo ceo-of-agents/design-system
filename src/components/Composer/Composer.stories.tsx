@@ -15,7 +15,7 @@ const meta: Meta<typeof Composer> = {
     docs: {
       description: {
         component:
-          'The message box. A raised shell holds chips, attachments and the input row (Attach, a text area that grows to eight lines, Send); the footer holds the hint on the left and, on the right, the handoff chip, three quiet selects and a note. Enter sends, Shift+Enter adds a line, Enter during IME composition does not send. Esc clears the reply chip. Focus-within darkens the hairline; it never tints the shell. Wrap the thread and the composer in `ComposerDropZone` so a drag of files anywhere over the thread gives the shell the focus look.',
+          'The message box. A raised shell holds chips, attachments and the input row (Attach, a text area that grows to eight lines, Send); the footer holds the hint on the left and, on the right, the handoff chip, three quiet selects and a note. Enter sends, Shift+Enter adds a line, Enter during IME composition does not send. Esc clears the reply chip. Focus-within darkens the hairline; a drag of files over the thread darkens it too and tints the shell, and both colour changes run in the fast time on the move curve. The text area grows by a fold (move), not by a jump. Wrap the thread and the composer in `ComposerDropZone` so a drag of files anywhere over the thread gives the shell the dragover look. Reduced motion: the colours change in one frame and the field grows at once.',
       },
     },
   },
@@ -119,6 +119,7 @@ export const WithConfirmBar: Story = {
 
 export const DragOver: Story = {
   name: 'Drag and drop (drag files here)',
+  parameters: { docs: { description: { story: 'Drag a file over the area: the shell colours change (fast, move) and change back when the drag leaves.' } } },
   render: () => (
     <ComposerDropZone onDropFiles={() => undefined}>
       <div style={{ minHeight: 'var(--size-popover)', display: 'grid', alignContent: 'end' }}>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
+import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { OrgChart, OrgCosBadge, OrgDashedPillSample, OrgLineSample, orgSkillCount } from './OrgChart';
 import type { OrgLegendItem, OrgNodeData } from './OrgChart';
@@ -167,10 +168,30 @@ const fullLegend: OrgLegendItem[] = [
   { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
   { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A department chat ends with a handoff: a note in the hq inbox that Robin picks up.' },
   { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers each agent can hand tasks to, and the model they run on.' },
-  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} name={cos.name} />, text: 'Also used by Robin' },
+  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} name={cos.name} />, text: 'Used by Robin' },
   { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
 ];
 export const Legend: Story = {
   name: 'Legend, all rows',
   args: { ...skillsArgs, legend: fullLegend, highlight: undefined },
+};
+
+function AddNodeChart(args: ComponentProps<typeof OrgChart>) {
+  const [count, setCount] = useState(departments.length - 1);
+  const shown = departments.slice(0, count);
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 'var(--space-8)', padding: 'var(--space-16)' }}>
+        <Button size="sm" disabled={count >= departments.length} onClick={() => setCount(count + 1)}>Add a department</Button>
+        <Button size="sm" disabled={count <= 0} onClick={() => setCount(count - 1)}>Remove a department</Button>
+      </div>
+      <OrgChart {...args} departments={shown} />
+    </div>
+  );
+}
+
+export const NodeMotion: Story = {
+  name: 'New and removed nodes',
+  parameters: { docs: { description: { story: 'A new node pops in (base) and its edge draws on after it (fold); a removed node fades out (fast). A working node breathes; hover only changes the border (fast); nodes never scale when pressed. Reduced motion: a one-frame fade, no pop, no draw.' } } },
+  render: (args) => <AddNodeChart {...args} />,
 };

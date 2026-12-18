@@ -1,5 +1,6 @@
 .ds-waiting-list__items { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
 .ds-waiting-list__item { min-width: 0; }
+/* The last card has left: the still empty state fades in once (the shared ds-fade-in: base, appear). */
 .ds-waiting-list__empty {
   display: flex;
   align-items: center;
@@ -8,13 +9,5 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-muted);
-  animation: ds-waiting-list-in var(--motion-duration-base) var(--motion-easing-appear);
 }
 .ds-waiting-list__hint { margin: var(--space-12) 0 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
-@keyframes ds-waiting-list-in {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ds-waiting-list__empty { animation: none; }
-}

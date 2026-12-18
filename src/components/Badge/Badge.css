@@ -17,18 +17,13 @@
 .ds-badge--neutral { background: var(--color-bg-soft); color: var(--color-text-secondary); }
 .ds-badge--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }
 
-/* A change of the waiting count scales in. This is the only use of the pop curve. */
-.ds-badge.is-popping { animation: ds-badge-pop var(--motion-duration-base) var(--motion-easing-pop); }
-@keyframes ds-badge-pop {
-  from { transform: scale(0.6); }
-  to { transform: scale(1); }
-}
-@keyframes ds-badge-fade {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
+/* A count that rises (or a badge that appears) pops once; a count that falls crossfades. Never a loop.
+   The keyframes are the shared ds-pop and ds-fade-in (base.css). */
+.ds-badge.is-popping { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop); }
+.ds-badge.is-fading { animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear); }
 @media (prefers-reduced-motion: reduce) {
-  .ds-badge.is-popping { animation: ds-badge-fade var(--motion-duration-frame) linear; }
+  /* One frame, opacity only: nothing scales. */
+  .ds-badge.is-popping { animation-name: ds-fade-in; }
 }
 
 .ds-dot {
@@ -40,6 +35,8 @@
   height: var(--size-dot-md);
   border-radius: 50%;
   background: var(--color-live-fg);
+  /* The halo of a live dot (ds-live-halo, base.css) is drawn in currentColor: teal. A dot that is not live never pulses. */
+  color: var(--color-live-fg);
 }
 .ds-dot--sm { width: var(--size-dot-sm); height: var(--size-dot-sm); }
 .ds-dot--ring { box-shadow: 0 0 0 var(--border-width-ring) var(--_ring, var(--color-bg-side)); }

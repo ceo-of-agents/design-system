@@ -8,7 +8,7 @@
   box-sizing: border-box;
   padding: var(--space-56) var(--space-40);
   background: var(--color-bg-scrim);
-  animation: ds-focus-fade var(--motion-duration-base) var(--motion-easing-appear);
+  animation: ds-fade-in var(--motion-duration-base) var(--motion-easing-appear) both;
 }
 .ds-focus-view-layer--inline { position: relative; inset: auto; z-index: auto; min-height: 100%; animation: none; }
 .ds-focus-view-layer.is-leaving { opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
@@ -29,10 +29,6 @@
   animation: ds-focus-in var(--motion-duration-base) var(--motion-easing-appear);
 }
 .ds-focus-view:focus { outline: none; }
-@keyframes ds-focus-fade {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
 @keyframes ds-focus-in {
   from { opacity: var(--opacity-hidden); translate: 0 var(--motion-distance-sm); }
   to { opacity: var(--opacity-visible); translate: 0 0; }
@@ -52,6 +48,7 @@
 .ds-focus-view__count { font: var(--font-ui); letter-spacing: var(--tracking-ui); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 
 .ds-focus-view__body {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -60,6 +57,23 @@
 .ds-focus-view__slide { display: grid; gap: var(--space-16); max-width: var(--size-measure); animation: ds-focus-slide-next var(--motion-duration-base) var(--motion-easing-appear); }
 .ds-focus-view__slide--previous { animation-name: ds-focus-slide-previous; }
 .ds-focus-view__slide:focus { outline: none; }
+/* The slide that goes: a copy over the slide area (the area keeps its size), sliding out and fading (fast, exit, distance md). */
+.ds-focus-view__slide[class*="--out-"] {
+  position: absolute;
+  inset-block-start: var(--space-32);
+  inset-inline: var(--space-40);
+  pointer-events: none;
+  animation: ds-focus-slide-out-next var(--motion-duration-fast) var(--motion-easing-exit) both;
+}
+.ds-focus-view__slide--out-previous { animation-name: ds-focus-slide-out-previous; }
+@keyframes ds-focus-slide-out-next {
+  from { opacity: var(--opacity-visible); translate: 0 0; }
+  to { opacity: var(--opacity-hidden); translate: calc(var(--motion-distance-md) * -1) 0; }
+}
+@keyframes ds-focus-slide-out-previous {
+  from { opacity: var(--opacity-visible); translate: 0 0; }
+  to { opacity: var(--opacity-hidden); translate: var(--motion-distance-md) 0; }
+}
 @keyframes ds-focus-slide-next {
   from { opacity: var(--opacity-hidden); translate: var(--motion-distance-md) 0; }
   to { opacity: var(--opacity-visible); translate: 0 0; }
@@ -101,7 +115,9 @@
 .ds-focus-view__recommended { margin-inline-start: auto; }
 
 .ds-focus-view__empty { display: grid; justify-items: start; gap: var(--space-16); }
-.ds-focus-view__empty-line { display: flex; align-items: center; gap: var(--space-8); margin: 0; font: var(--font-body); color: var(--color-text-muted); animation: ds-focus-fade var(--motion-duration-fast) var(--motion-easing-draw); }
+.ds-focus-view__empty-line { display: flex; align-items: center; gap: var(--space-8); margin: 0; font: var(--font-body); color: var(--color-text-muted); animation: ds-fade-in var(--motion-duration-base) var(--motion-easing-appear) both; }
+/* The empty state's check draws on once (fast, draw) with the shared ds-draw keyframes. */
+.ds-focus-view__empty-check { stroke-dasharray: 1; animation: ds-draw var(--motion-duration-fast) var(--motion-easing-draw) both; }
 
 /* Footer: the actions, then the hint or the undo strip. The undo bar runs along its top edge. */
 .ds-focus-view__foot {
@@ -119,16 +135,18 @@
 .ds-focus-view__strip { grid-area: cell; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .ds-focus-view__actions { transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
 .ds-focus-view__actions.is-away { opacity: var(--opacity-hidden); }
-.ds-focus-view__strip { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); animation: ds-focus-fade var(--motion-duration-fast) var(--motion-easing-appear); }
+.ds-focus-view__strip { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
 .ds-focus-view__hint { grid-column: 2; margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
 .ds-focus-view .ds-focus-view__undo-bar { position: absolute; inset-inline: 0; top: 0; border-radius: var(--radius-none); }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-focus-view-layer,
   .ds-focus-view,
-  .ds-focus-view__slide { animation: ds-focus-fade var(--motion-duration-frame) linear; }
+  .ds-focus-view__slide { animation: ds-fade-in var(--motion-duration-frame) linear both; }
+  .ds-focus-view__slide[class*="--out-"] { display: none; }
   .ds-focus-view__strip,
   .ds-focus-view__empty-line { animation: none; }
+  .ds-focus-view__empty-check { animation: none; stroke-dashoffset: 0; }
   .ds-focus-view__actions,
   .ds-focus-view-layer.is-leaving { transition: none; }
 }

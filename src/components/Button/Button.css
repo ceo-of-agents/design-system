@@ -21,8 +21,10 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
+  /* The press scale (ds-pressable, base.css) returns in fast; this list replaces the class's own, so it carries scale too. */
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
-              color var(--motion-duration-fast) var(--motion-easing-move);
+              color var(--motion-duration-fast) var(--motion-easing-move),
+              scale var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-button:hover:not(:disabled):not([aria-busy="true"]),
 .ds-button.is-hover {
@@ -108,8 +110,17 @@
 
 /* Loading: the spinner takes the icon's place; hover is frozen. */
 .ds-button[aria-busy="true"] { cursor: progress; }
-/* The spinner is 12 px in a button, so it fits the 24 and 28 px heights. */
-.ds-button .ds-spinner { width: var(--size-spinner-sm); height: var(--size-spinner-sm); }
+/* The spinner is 12 px in a button, so it fits the 24 and 28 px heights. It fades in (fast, appear) as it starts to turn. */
+.ds-button .ds-spinner {
+  width: var(--size-spinner-sm);
+  height: var(--size-spinner-sm);
+  animation: ds-spin var(--motion-duration-spin) linear infinite,
+             ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* A still three-quarter arc, no fade. */
+  .ds-button .ds-spinner { animation: none; }
+}
 
 /* Loading without a leading icon: the label keeps its place (so the width does not change) and is drawn transparent;
    the spinner is centred over it. The label stays in the accessibility tree as the button's name. */

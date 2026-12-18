@@ -1,4 +1,4 @@
-import { Children, forwardRef } from 'react';
+import { Children, forwardRef, isValidElement } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
@@ -59,13 +59,14 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       {items.length > 0 ? (
         <ul className="ds-waiting-list__items">
           {items.map((item, index) => (
-            <li key={index} className="ds-waiting-list__item">
+            // Children.toArray keys each card, so a card that leaves closes its own slot and the others only move.
+            <li key={isValidElement(item) && item.key != null ? item.key : index} className="ds-waiting-list__item">
               {item}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="ds-waiting-list__empty">
+        <p className="ds-waiting-list__empty ds-fade-in">
           <Icon name="check" size={12} />
           <span>{emptyLabel}</span>
         </p>

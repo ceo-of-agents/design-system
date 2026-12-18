@@ -29,6 +29,11 @@
   color: var(--color-status-danger-fg);
 }
 .ds-field__error-icon { flex: none; color: var(--color-status-danger-icon); }
+/* Error text enters (fast, appear, a few pixels up); it never shakes. One-frame fade under reduced motion. */
+.ds-field__error { animation: ds-enter var(--motion-duration-fast) var(--motion-easing-appear) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-field__error { animation-name: ds-fade-in; }
+}
 .ds-field__feedback > .ds-field__error { margin-top: 0; }
 
 /* Inline: the control carries its own text; the hint lines up under that text. */

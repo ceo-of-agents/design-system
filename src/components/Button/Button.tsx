@@ -65,6 +65,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={handleClick}
       className={cx(
         'ds-button',
+        'ds-pressable',
         `ds-button--${variant}`,
         `ds-button--${size}`,
         Boolean((leadingIcon || loading) && children && !overlay) && 'ds-button--icon-start',

@@ -114,7 +114,7 @@ export function SettingsPanel({
             </TabList>
           </aside>
           <main className="ds-settings__main">
-            <TabPanel value={tab} className="ds-settings__content">
+            <TabPanel key={tab} value={tab} className="ds-settings__content">
               <h3 className="ds-settings__content-title">{current?.label}</h3>
               {error ? (
                 <Banner tone="danger" role="alert" actionLabel={error.retryLabel} onAction={error.onRetry}>

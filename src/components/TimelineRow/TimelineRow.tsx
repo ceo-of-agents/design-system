@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { PanelSection } from '../PanelSection/PanelSection';
 import type { PanelSectionProps } from '../PanelSection/PanelSection';
 import { cx } from '../_internal/refs';
+import { useListMotion } from '../DepartmentRow/useListMotion';
 
 export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
   /** A polite status read after a search, for example "3 topics found". Not drawn on screen. Leave it empty when there is nothing to announce. */
@@ -32,6 +33,7 @@ export interface TimelinePeriodProps extends Omit<PanelSectionProps, 'compact' |
 
 /** A period row: a compact Panel section header (chevron, label, count) with its topics in a list. */
 export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, title, count, className, children, ...rest }, ref) {
+  const motion = useListMotion<HTMLUListElement>(children);
   return (
     <PanelSection
       {...rest}
@@ -49,7 +51,9 @@ export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(funct
       count={meta ? undefined : count}
       className={cx('ds-timeline-period', className)}
     >
-      <ul className="ds-timeline-topics">{children}</ul>
+      <ul ref={motion.ref} className="ds-timeline-topics">
+        {motion.children}
+      </ul>
     </PanelSection>
   );
 });
@@ -93,7 +97,7 @@ export const TimelineTopic = forwardRef<HTMLButtonElement, TimelineTopicProps>(f
 ) {
   const found = Boolean(highlight) && `${title} ${summary ?? ''}`.toLowerCase().includes((highlight as string).toLowerCase());
   return (
-    <li className="ds-timeline-topics__item">
+    <li className="ds-timeline-topics__item ds-enter">
       <button
         {...rest}
         ref={ref}

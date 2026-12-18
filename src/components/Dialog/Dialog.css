@@ -47,12 +47,14 @@
 .ds-scrim--inline .ds-dialog { animation: none; }
 .is-leaving .ds-dialog {
   translate: 0 var(--_dy);
-  transition: translate var(--motion-duration-fast) var(--motion-easing-exit);
+  scale: var(--motion-scale-enter);
+  transition: translate var(--motion-duration-fast) var(--motion-easing-exit),
+              scale var(--motion-duration-fast) var(--motion-easing-exit);
   animation: none;
 }
 @keyframes ds-dialog-in {
-  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
-  to { opacity: var(--opacity-visible); translate: 0 0; }
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); scale: var(--motion-scale-enter); }
+  to { opacity: var(--opacity-visible); translate: 0 0; scale: 1; }
 }
 
 .ds-dialog__head {
@@ -111,5 +113,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-scrim { animation: ds-scrim-in var(--motion-duration-frame) linear; }
   .ds-dialog { --_dy: 0; animation: ds-scrim-in var(--motion-duration-frame) linear; }
+  /* The exit is a one-frame fade too: nothing scales or slides. */
+  .is-leaving .ds-dialog { scale: none; translate: none; }
   .ds-scrim.is-leaving { transition-duration: var(--motion-duration-frame); }
 }

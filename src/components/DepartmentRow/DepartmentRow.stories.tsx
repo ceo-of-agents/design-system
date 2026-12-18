@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { DepartmentList, DepartmentRow } from './DepartmentRow';
 import type { DepartmentRowProps } from './DepartmentRow';
@@ -12,7 +14,7 @@ const meta: Meta<typeof DepartmentRow> = {
     docs: {
       description: {
         component:
-          'One department in a `DepartmentList` (`ul` of `li`): a 28 px department avatar, "Name (Role)" with the role muted, and a static teal Dot at the right edge while an agent works. On hover, and while focus is inside the row, a skills icon button and a quiet "Chat" button appear on a soft plate over the end of the row, so the name never truncates at rest. The row is not a tab stop; its buttons are. The full "Name (Role)" appears in a tooltip only while the text is truncated.',
+          'One department in a `DepartmentList` (`ul` of `li`): a 28 px department avatar, "Name (Role)" with the role muted, and a breathing teal Dot at the right edge while an agent works. On hover, and while focus is inside the row, a skills icon button and a quiet "Chat" button appear on a soft plate over the end of the row, so the name never truncates at rest. The row is not a tab stop; its buttons are. The full "Name (Role)" appears in a tooltip only while the text is truncated.',
       },
     },
   },
@@ -85,4 +87,32 @@ export const ListStory: Story = {
       <DepartmentRow name="Jordan" role="Finance" {...base} avatar={{ look: 'moss' }} skillsLabel="Jordan's skills" />
     </DepartmentList>
   ),
+};
+
+const motionNames = ['Sam', 'Riley', 'Jordan', 'Casey'];
+function MotionList() {
+  const [names, setNames] = useState(motionNames.slice(0, 3));
+  const [working, setWorking] = useState('Sam');
+  const missing = motionNames.find((n) => !names.includes(n));
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)', width: 'var(--size-popover)' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
+        <Button size="sm" disabled={!missing} onClick={() => missing && setNames([...names, missing])}>Add a row</Button>
+        <Button size="sm" disabled={names.length === 0} onClick={() => setNames(names.slice(0, -1))}>Remove the last</Button>
+        <Button size="sm" onClick={() => setNames([...names].reverse())}>Reorder</Button>
+        <Button size="sm" onClick={() => setWorking(working === 'Sam' ? '' : 'Sam')}>Toggle working</Button>
+      </div>
+      <DepartmentList label="Departments">
+        {names.map((name) => (
+          <DepartmentRow key={name} name={name} role="Role" {...base} working={name === working} />
+        ))}
+      </DepartmentList>
+    </div>
+  );
+}
+
+export const ListMotion: Story = {
+  name: 'List motion',
+  parameters: { docs: { description: { story: 'Rows enter one after the other (at most 6 steps), a removed row fades out (fast) and then its gap closes (fold), a reordered row glides to its place (base), and the working Dot breathes on the shared 1600 ms rhythm. Under reduced motion rows appear and go at once and the Dot is steady.' } } },
+  render: () => <MotionList />,
 };

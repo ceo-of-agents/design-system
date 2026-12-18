@@ -7,3 +7,17 @@
   box-shadow: var(--shadow-sm);
   color: var(--color-text-primary);
 }
+
+/* A menu or popover grows from the trigger side: it starts at motion.scale.enter and its transform origin is the
+   corner nearest the trigger (data-side and data-align are set by the component). Under reduced motion the enter is
+   a one-frame fade, so the scale never shows. */
+.ds-menu,
+.ds-popover { transform-origin: top left; }
+.ds-menu[data-align="end"],
+.ds-popover[data-align="end"] { transform-origin: top right; }
+.ds-menu[data-side="top"],
+.ds-popover[data-side="top"] { transform-origin: bottom left; }
+.ds-menu[data-side="top"][data-align="end"],
+.ds-popover[data-side="top"][data-align="end"] { transform-origin: bottom right; }
+.ds-menu[data-side="right"],
+.ds-popover[data-side="right"] { transform-origin: left top; }

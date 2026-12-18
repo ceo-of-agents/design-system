@@ -13,7 +13,7 @@ const meta: Meta<typeof FocusView> = {
     docs: {
       description: {
         component:
-          'The "Waiting on you" focus view: a modal sheet with one slide per item. Left, Right, Home and End move between items (only from the slide, never while an option has focus); a polite status reads the open item. The footer holds the item\'s actions, then the hint or, after an action starts, the undo strip with a bar draining along the top edge. "Answer" and "Reply" do not take text: they hand the item to the chat. The sheet has one primary button. Opening and closing use the dialog motion; under reduced motion every move is a one-frame fade.',
+          'The "Waiting on you" focus view: a modal sheet with one slide per item. Left, Right, Home and End move between items (only from the slide, never while an option has focus); a polite status reads the open item. The footer holds the item\'s actions, then the hint or, after an action starts, the undo strip with a bar draining along the top edge. "Answer" and "Reply" do not take text: they hand the item to the chat. The sheet has one primary button. Opening and closing use the dialog motion. Moving to another item slides the old slide out towards the side it came from while it fades (fast) and the new one in (base); an approve leaves the footer strip fading in over the actions, and the last item leaves an empty line whose check draws once, then a Close button that fades in. Under reduced motion every move is a one-frame fade, no slide, and the undo bar is not animated.',
       },
     },
   },
@@ -45,3 +45,46 @@ export const Approve: Story = { render: () => <Inline /> };
 export const DecideWithOptions: Story = { render: () => <Inline start={1} /> };
 export const Task: Story = { render: () => <Inline start={2} /> };
 export const Empty: Story = { render: () => <Inline items={[]} /> };
+
+export const ApproveAllSequence: Story = {
+  name: 'Approve sequence, last item',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Approve an item: the footer strip with Undo and the draining bar replace the actions, and the slide moves on (the item has left the deck). Approve the last one and the empty line appears, its check draws. "Replay" restores the deck.',
+      },
+    },
+  },
+  render: function Render() {
+    const [items, setItems] = useState(sampleItems);
+    const [index, setIndex] = useState(0);
+    return (
+      <div>
+        <div style={{ padding: 'var(--space-8) var(--space-16)' }}>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => {
+              setItems(sampleItems);
+              setIndex(0);
+            }}
+          >
+            Replay
+          </Button>
+        </div>
+        <FocusView
+          inline
+          open
+          items={items}
+          labels={sampleLabels}
+          index={index}
+          onIndexChange={setIndex}
+          onClose={() => undefined}
+          onAction={(item) => setItems((all) => all.filter((x) => x.id !== item.id))}
+          onUndo={(item) => setItems((current) => sampleItems.filter((x) => x.id === item.id || current.some((y) => y.id === x.id)))}
+        />
+      </div>
+    );
+  },
+};

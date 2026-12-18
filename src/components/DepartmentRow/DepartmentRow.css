@@ -81,3 +81,24 @@
 .ds-dept-row--disabled { color: var(--color-text-disabled); }
 .ds-dept-row--disabled .ds-dept-row__role { color: var(--color-text-disabled); }
 .ds-dept-row--disabled:hover { background: var(--color-bg-transparent); }
+
+/* A row that is removed (useListMotion adds .ds-list-leave, still in the tree and inert): it fades (fast, exit), then its gap
+   closes (fold, move). Shared by every list that uses the hook. */
+.ds-list-leave {
+  overflow: hidden;
+  pointer-events: none;
+  animation:
+    ds-fade-out var(--motion-duration-fast) var(--motion-easing-exit) both,
+    ds-list-fold var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast) both;
+}
+@keyframes ds-fade-out {
+  from { opacity: var(--opacity-visible); }
+  to { opacity: var(--opacity-hidden); }
+}
+@keyframes ds-list-fold {
+  from { max-height: var(--ds-leave-height, none); }
+  to { max-height: 0; min-height: 0; padding-block: 0; margin-block: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-list-leave { display: none; }
+}

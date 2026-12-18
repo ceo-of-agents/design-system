@@ -1,10 +1,12 @@
-import { forwardRef, useId, useState } from 'react';
+import { forwardRef, useEffect, useId, useState } from 'react';
 import type { HTMLAttributes } from 'react';
 import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { Chip } from '../Chip/Chip';
 import { OptionGroup, OptionRow } from '../OptionRow/OptionRow';
+import { Spinner } from '../Spinner/Spinner';
 import { TextInput } from '../TextInput/TextInput';
+import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 export interface QuestionOption {
@@ -48,11 +50,22 @@ export interface QuestionCardProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
   otherPlaceholder: string;
   sendLabel: string;
   skipLabel: string;
-  /** Disables Send while the answer goes out. */
+  /**
+   * Disables Send while the answer goes out (a colour step, the label does not change). A Spinner fades in beside it
+   * only if the answer takes longer than `motion.delay.spinner`.
+   */
   sending?: boolean;
+  /** Accessible name of that Spinner ("Sending"). */
+  sendingLabel?: string;
+  /** The answer was refused: the text enters (fast, appear) under the buttons and Send works again. No shake. */
+  error?: string;
   onSend?: (answers: QuestionAnswer[]) => void;
   /** Denies the call. */
   onSkip?: () => void;
+  /** The request was resolved: the card fades out (fast, exit), then its slot closes (fold, move). */
+  leaving?: boolean;
+  /** Called after the slot has closed. */
+  onLeft?: () => void;
 }
 
 function Block({ block, answer, onChange, recommendedLabel, previewLabel, otherPlaceholder }: {
@@ -114,12 +127,19 @@ function Block({ block, answer, onChange, recommendedLabel, previewLabel, otherP
 
 /** The agent asks one or more questions in the thread. Send is the thread's primary until sent; Skip denies the call. */
 export const QuestionCard = forwardRef<HTMLElement, QuestionCardProps>(function QuestionCard(
-  { title, questions, recommendedLabel, previewLabel, otherPlaceholder, sendLabel, skipLabel, sending = false, onSend, onSkip, className, ...rest },
+  { title, questions, recommendedLabel, previewLabel, otherPlaceholder, sendLabel, skipLabel, sending = false, sendingLabel, error, onSend, onSkip, leaving = false, onLeft, className, ...rest },
   ref,
 ) {
+  const reduced = usePrefersReducedMotion();
+  useEffect(() => {
+    if (!leaving || !onLeft) return undefined;
+    const timer = setTimeout(onLeft, reduced ? durationMs('frame') : durationMs('fast') + durationMs('fold'));
+    return () => clearTimeout(timer);
+  }, [leaving, onLeft, reduced]);
   const [answers, setAnswers] = useState<QuestionAnswer[]>(() => questions.map((q) => ({ id: q.id, values: [], other: '' })));
   const answered = answers.every((a) => a.values.length > 0 || a.other.trim() !== '');
   return (
+    <div className={cx('ds-question-slot', leaving && 'is-leaving')} {...(leaving ? { inert: '' } : {})}>
     <Card {...rest} ref={ref} title={title} className={cx('ds-question-card', className)}>
       {questions.map((block, index) => (
         <Block
@@ -133,13 +153,20 @@ export const QuestionCard = forwardRef<HTMLElement, QuestionCardProps>(function 
         />
       ))}
       <div className="ds-question-card__footer">
-        <Button size="sm" variant="primary" loading={sending} disabled={!answered || sending} onClick={() => onSend?.(answers)}>
+        <Button size="sm" variant="primary" disabled={!answered || sending} onClick={() => onSend?.(answers)}>
           {sendLabel}
         </Button>
         <Button size="sm" variant="quiet" disabled={sending} onClick={onSkip}>
           {skipLabel}
         </Button>
+        {sending ? <Spinner size={12} label={sendingLabel} className="ds-question-card__spinner" /> : null}
       </div>
+      {error && !sending ? (
+        <p role="alert" className="ds-question-card__error">
+          {error}
+        </p>
+      ) : null}
     </Card>
+    </div>
   );
 });

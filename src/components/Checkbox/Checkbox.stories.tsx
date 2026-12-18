@@ -6,7 +6,7 @@ const meta: Meta<typeof Checkbox> = {
   title: 'Components/Checkbox',
   tags: ['autodocs'],
   component: Checkbox,
-  parameters: { layout: 'padded', docs: { description: { component: 'A native checkbox drawn as an ink box. Checked and mixed are ink, never violet. Mixed is the native `indeterminate` property.' } } },
+  parameters: { layout: 'padded', docs: { description: { component: 'A native checkbox drawn as an ink box. Checked and mixed are ink, never violet. Mixed is the native `indeterminate` property. The box fills and the check mark draws on when it turns on (140 ms, draw curve); with reduced motion it is instant. Click the box to replay.' } } },
   args: { label: 'Notify me', disabled: false, indeterminate: false },
 };
 export default meta;

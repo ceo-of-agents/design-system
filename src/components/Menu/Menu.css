@@ -23,8 +23,8 @@
   animation: none;
 }
 @keyframes ds-menu-in {
-  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); }
-  to { opacity: var(--opacity-visible); translate: 0 0; }
+  from { opacity: var(--opacity-hidden); translate: 0 var(--_dy); scale: var(--motion-scale-enter); }
+  to { opacity: var(--opacity-visible); translate: 0 0; scale: 1; }
 }
 
 .ds-menu__item {

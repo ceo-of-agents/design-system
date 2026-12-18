@@ -22,6 +22,105 @@ body {
   outline-offset: var(--focus-offset);
 }
 
+/* Shared motion layer (motion v2). Every live loop shares one phase (--ds-live-phase, set by useLivePhase or
+   livePhaseStyle in _internal/motion.ts). Live work is teal and runs on one 1600 ms rhythm; violet never loops. */
+
+/* Live halo: the element stays steady at full colour; a halo of the same colour grows and fades around it. */
+.ds-live-halo { position: relative; }
+.ds-live-halo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: var(--opacity-halo);
+  pointer-events: none;
+  animation: ds-live-halo var(--motion-duration-loop) var(--motion-easing-move) infinite;
+  animation-delay: var(--ds-live-phase, calc(var(--motion-duration-frame) * 0));
+}
+@keyframes ds-live-halo {
+  from { transform: scale(1); opacity: var(--opacity-halo); }
+  to { transform: scale(var(--motion-scale-halo)); opacity: var(--opacity-hidden); }
+}
+
+/* Shimmer: a text.primary band sweeps through text.secondary letters. The floor is never below text.secondary. */
+.ds-shimmer-text {
+  color: var(--color-text-secondary);
+  background-image: linear-gradient(90deg,
+    var(--color-text-secondary) 40%, var(--color-text-primary) 50%, var(--color-text-secondary) 60%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ds-live-shimmer var(--motion-duration-loop) var(--motion-easing-move) infinite;
+  animation-delay: var(--ds-live-phase, calc(var(--motion-duration-frame) * 0));
+}
+/* Skeleton: a band in bg.soft-hover sweeps across bg.soft (the colour of the shape stays on the component). */
+.ds-skeleton-shimmer {
+  background-image: linear-gradient(90deg,
+    var(--color-bg-soft) 40%, var(--color-bg-soft-hover) 50%, var(--color-bg-soft) 60%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: ds-live-shimmer var(--motion-duration-loop) var(--motion-easing-move) infinite;
+  animation-delay: var(--ds-live-phase, calc(var(--motion-duration-frame) * 0));
+}
+@keyframes ds-live-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* Answers: arrivals, pops, draws, fades. */
+@keyframes ds-enter {
+  from { opacity: var(--opacity-hidden); transform: translateY(var(--motion-distance-sm)); }
+  to { opacity: var(--opacity-visible); transform: none; }
+}
+@keyframes ds-enter-scale {
+  from { opacity: var(--opacity-hidden); transform: scale(var(--motion-scale-enter)); }
+  to { opacity: var(--opacity-visible); transform: none; }
+}
+@keyframes ds-pop {
+  from { transform: scale(var(--motion-scale-pop)); }
+  to { transform: scale(1); }
+}
+@keyframes ds-fade-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+/* For an SVG path with pathLength="1": the stroke draws on. */
+@keyframes ds-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* An item enters; --ds-stagger-index (staggerStyle in motion.ts) delays it by one stagger step per slot. */
+.ds-enter {
+  animation: ds-enter var(--motion-duration-base) var(--motion-easing-appear) both;
+  animation-delay: calc(var(--motion-duration-stagger) * var(--ds-stagger-index, 0));
+}
+.ds-pop { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
+.ds-fade-in { animation: ds-fade-in var(--motion-duration-base) var(--motion-easing-appear) both; }
+.ds-draw {
+  stroke-dasharray: 1;
+  animation: ds-draw var(--motion-duration-fold) var(--motion-easing-draw) both;
+}
+/* A pressable control answers the press: it scales down while pressed and returns in fast. It uses the `scale`
+   property, not `transform`, so a control placed with transform or translate (a close button centred on its tab)
+   keeps its place. Components that set their own `transition` list add `scale var(--motion-duration-fast) var(--motion-easing-move)`. */
+.ds-pressable { transition: scale var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-pressable:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
+.ds-pressable.is-pressed {
+  scale: var(--motion-scale-press);
+  transition-duration: var(--motion-duration-press);
+}
+
+/* Loops pause while the window is hidden (data-ds-hidden is set on the root by _internal/motion.ts). */
+:root[data-ds-hidden] .ds-live-halo::after,
+:root[data-ds-hidden] .ds-shimmer-text,
+:root[data-ds-hidden] .ds-skeleton-shimmer {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: every motion is instant or a one-frame fade; nothing scales, slides, pops or staggers; no loop runs. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -30,6 +129,24 @@ body {
     transition-duration: var(--motion-duration-frame);
     scroll-behavior: auto;
   }
+  .ds-live-halo::after,
+  .ds-skeleton-shimmer { animation: none; }
+  .ds-live-halo::after { display: none; }
+  .ds-skeleton-shimmer { background-image: none; }
+  .ds-shimmer-text {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .ds-enter,
+  .ds-pop {
+    --ds-stagger-index: 0;
+    animation-name: ds-fade-in;
+    animation-delay: calc(var(--motion-duration-frame) * 0);
+  }
+  .ds-draw { animation: none; stroke-dashoffset: 0; }
+  .ds-pressable:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]),
+  .ds-pressable.is-pressed { scale: none; }
 }
 
 /* Code surfaces: no ligatures, so "=>" and "!=" stay as typed. Component code styles repeat this where they set type.code. */

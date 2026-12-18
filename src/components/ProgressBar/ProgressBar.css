@@ -15,13 +15,12 @@
   background: var(--color-text-primary);
   transition: width var(--motion-duration-panel) var(--motion-easing-draw);
 }
-/* Undo window: drains over its own duration. Under reduced motion the bar stays at its value. */
+/* Undo window: drains linearly over --_drain (the window the component sets) or motion.duration.undo. It is progress, so it drains under reduced motion too. */
 .ds-progress--drain .ds-progress__bar {
   transition: none;
-  animation: ds-progress-drain var(--motion-duration-undo) linear forwards;
+  animation: ds-progress-drain var(--_drain, var(--motion-duration-undo)) linear forwards;
 }
 @keyframes ds-progress-drain { to { width: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ds-progress__bar { transition: none; }
-  .ds-progress--drain .ds-progress__bar { animation: none; }
 }

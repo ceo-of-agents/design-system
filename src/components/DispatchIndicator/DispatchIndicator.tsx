@@ -5,7 +5,8 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useListMotion } from '../DepartmentRow/useListMotion';
 import { trapTab, useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { usePresence } from '../_internal/motion';
 
@@ -38,23 +39,25 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
   { label, items, onOpen, className, ...rest },
   ref,
 ) {
+  const rows = items.map((item) => {
+    const button = (
+      <button type="button" className="ds-dispatch-row__button" onClick={() => onOpen?.(item)}>
+        <span className="ds-dispatch-row__text">{`${item.stateLabel}: ${item.description}`}</span>
+        <span className="ds-dispatch-row__time">{`, ${item.time}`}</span>
+      </button>
+    );
+    return (
+      <li key={item.id} className={cx('ds-dispatch-row', 'ds-enter', `ds-dispatch-row--${item.state}`)}>
+        <StatusMark tone={item.state} />
+        {item.tooltip ? <Tooltip content={item.tooltip}>{button}</Tooltip> : button}
+      </li>
+    );
+  });
+  const motion = useListMotion<HTMLUListElement>(rows);
   if (items.length === 0) return null;
   return (
-    <ul {...rest} ref={ref} aria-label={label} className={cx('ds-dispatch-list', className)}>
-      {items.map((item) => {
-        const button = (
-          <button type="button" className="ds-dispatch-row__button" onClick={() => onOpen?.(item)}>
-            <span className="ds-dispatch-row__text">{`${item.stateLabel}: ${item.description}`}</span>
-            <span className="ds-dispatch-row__time">{`, ${item.time}`}</span>
-          </button>
-        );
-        return (
-          <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`)}>
-            <StatusMark tone={item.state} />
-            {item.tooltip ? <Tooltip content={item.tooltip}>{button}</Tooltip> : button}
-          </li>
-        );
-      })}
+    <ul {...rest} ref={mergeRefs(ref, motion.ref)} aria-label={label} className={cx('ds-dispatch-list', className)}>
+      {motion.children}
     </ul>
   );
 });

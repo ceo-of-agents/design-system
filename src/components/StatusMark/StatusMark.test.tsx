@@ -98,12 +98,33 @@ describe('StatusMark', () => {
     expect(root).toHaveClass('ds-status-mark--fade-0');
   });
 
-  it('fades opacity only, with the fast duration and appear easing, and none under reduced motion (stylesheet contract)', () => {
+  it('fades opacity only, with the fast duration and appear easing; the global reduced rule makes it one frame (stylesheet contract)', () => {
     const css = readSrc('components/StatusMark/StatusMark.css');
     expect(rule(css, '.ds-status-mark--fade-0')).toContain('var(--motion-duration-fast) var(--motion-easing-appear)');
     expect(rule(css, '@keyframes ds-status-mark-appear-0')).toContain('opacity');
     expect(rule(css, '@keyframes ds-status-mark-appear-0')).not.toContain('transform');
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduced).toMatch(/\.ds-status-mark--fade-0,\s*\.ds-status-mark--fade-1 \{ animation: none; \}/);
+    // No component rule turns the fade off: under reduced motion base.css shortens it to one frame.
+    expect(css).not.toMatch(/\.ds-status-mark--fade-1 \{ animation: none; \}/);
+    expect(rule(readSrc('base.css'), '@media (prefers-reduced-motion: reduce) {\n  *,\n  *::before,\n  *::after')).toContain('animation-duration: var(--motion-duration-frame)');
+  });
+
+  it('breathes only while working (halo on the mark), pops once on done, and only fades on failed', () => {
+    const mark = (tone: StatusTone) => {
+      const { container, unmount } = render(<StatusMark tone={tone}>Label</StatusMark>);
+      const cls = container.querySelector('.ds-status-mark__mark')?.className ?? '';
+      unmount();
+      return cls;
+    };
+    expect(mark('working')).toContain('ds-live-halo');
+    expect(mark('working')).not.toContain('ds-pop');
+    expect(mark('done')).toContain('ds-pop');
+    for (const tone of ['failed', 'action', 'waiting', 'fine', 'stopped', 'unknown', 'syncing'] as const) {
+      expect(mark(tone)).not.toMatch(/ds-live-halo|ds-pop/);
+    }
+  });
+
+  it('puts the live mark and the working dot on the shared phase', () => {
+    const { container } = render(<StatusMark tone="working">Working</StatusMark>);
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--ds-live-phase')).toMatch(/^-?\d+ms$/);
   });
 });

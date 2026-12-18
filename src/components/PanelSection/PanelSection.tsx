@@ -1,6 +1,6 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode, TransitionEvent } from 'react';
-import { Badge } from '../Badge/Badge';
+import { Badge, useCountMotion } from '../Badge/Badge';
 import { Icon } from '../Icon/Icon';
 import { cx } from '../_internal/refs';
 import { useInert } from '../_internal/inert';
@@ -18,7 +18,7 @@ export interface PanelSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
   count?: number;
   /**
    * `plain` (default) is a muted caption number. `badge` is the soft violet badge and means "waiting on you": use it only
-   * for that count. The badge scales in once when the count changes, never on first paint.
+   * for that count. The badge pops once when the count rises and crossfades when it falls, never on first paint and never as a loop.
    */
   countKind?: 'plain' | 'badge';
   /** Accessible name of the badge, with the number in it (for example "3 waiting on you"). Pass it with `countKind="badge"`. */
@@ -52,20 +52,8 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
     if (expanded) setHiddenNow(false);
   }, [expanded]);
 
-  const previous = useRef(count);
-  const badge = useRef<HTMLSpanElement | null>(null);
-  const [popping, setPopping] = useState(false);
-  useEffect(() => {
-    if (previous.current !== count && countKind === 'badge') setPopping(true);
-    previous.current = count;
-  }, [count, countKind]);
-  useEffect(() => {
-    const el = badge.current;
-    if (!popping || !el) return undefined;
-    const done = () => setPopping(false);
-    el.addEventListener('animationend', done, { once: true });
-    return () => el.removeEventListener('animationend', done);
-  }, [popping]);
+  // The badge answers any change of the waiting count: a pop when it rises, a crossfade when it falls (Badge rule).
+  const countMotion = useCountMotion(count, countKind === 'badge');
 
   const toggle = () => {
     const next = !expanded;
@@ -84,7 +72,7 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
           </span>
         </button>
         {showCount && countKind === 'badge' ? (
-          <Badge ref={badge} tone="soft" role="img" aria-hidden={undefined} aria-label={countLabel} className={cx('ds-section-head__badge', popping && 'is-popping')}>
+          <Badge ref={countMotion.ref} tone="soft" role="img" aria-hidden={undefined} aria-label={countLabel} className={cx('ds-section-head__badge', countMotion.className)}>
             {count}
           </Badge>
         ) : null}

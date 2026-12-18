@@ -50,3 +50,35 @@
 .ds-banner--danger .ds-banner__icon { color: var(--color-status-danger-icon); }
 .ds-banner--neutral { background: var(--color-bg-soft); }
 .ds-banner--neutral .ds-banner__icon { color: var(--color-text-secondary); }
+
+/* Enter: the height opens (fold, move) while the banner fades in (appear). The animation does not hold its end state, so a banner that grows later is not capped. */
+.ds-banner {
+  animation:
+    ds-banner-open var(--motion-duration-fold) var(--motion-easing-move) backwards,
+    ds-fade-in var(--motion-duration-base) var(--motion-easing-appear) backwards;
+}
+@keyframes ds-banner-open {
+  from { max-height: 0; min-height: 0; padding-block: 0; overflow: hidden; }
+  to { max-height: var(--ds-banner-height, none); overflow: hidden; }
+}
+/* Leave: it fades out (fast, exit), then the height closes (fold, move). */
+.ds-banner.is-leaving {
+  overflow: hidden;
+  pointer-events: none;
+  animation:
+    ds-banner-out var(--motion-duration-fast) var(--motion-easing-exit) both,
+    ds-banner-close var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast) both;
+}
+@keyframes ds-banner-out {
+  from { opacity: var(--opacity-visible); }
+  to { opacity: var(--opacity-hidden); }
+}
+@keyframes ds-banner-close {
+  from { max-height: var(--ds-banner-height, none); }
+  to { max-height: 0; min-height: 0; padding-block: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No height movement: a one-frame fade. */
+  .ds-banner { animation: ds-fade-in var(--motion-duration-frame) linear backwards; }
+  .ds-banner.is-leaving { animation: none; opacity: var(--opacity-hidden); }
+}

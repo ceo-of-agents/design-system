@@ -66,6 +66,7 @@
 .ds-waiting-card__actions,
 .ds-waiting-card__pending { grid-area: cell; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); min-height: var(--size-control-sm); }
 .ds-waiting-card__foot > .ds-waiting-card__note { grid-area: auto; }
+/* Out, then in, in the same slot: the actions fade out (fast, exit), and only then the pending row fades in (fast, appear) with the check drawing. Never both at once. */
 .ds-waiting-card__actions { transition: opacity var(--motion-duration-fast) var(--motion-easing-appear); }
 .ds-waiting-card__actions.is-away { opacity: var(--opacity-hidden); transition-timing-function: var(--motion-easing-exit); }
 .ds-waiting-card__pending {
@@ -73,13 +74,24 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-secondary);
-  animation: ds-waiting-fade var(--motion-duration-fast) var(--motion-easing-appear);
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) var(--motion-duration-fast) both;
 }
-.ds-waiting-card__check { animation: ds-waiting-fade var(--motion-duration-fast) var(--motion-easing-draw); }
+/* The check draws on (fast, draw) with the shared ds-draw keyframes, starting with the row; the stroke is one unit long (pathLength 1). */
+.ds-waiting-card__check { stroke-dasharray: 1; animation: ds-draw var(--motion-duration-fast) var(--motion-easing-draw) var(--motion-duration-fast) both; }
 .ds-waiting-card__letter { color: var(--color-text-muted); }
-@keyframes ds-waiting-fade {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
+
+/* The violet active marker draws down the leading edge once (fold, draw). It never loops. */
+.ds-waiting-card__marker {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--border-width-ring);
+  background: var(--color-you-fg);
+  animation: ds-waiting-marker var(--motion-duration-fold) var(--motion-easing-draw) both;
+}
+@keyframes ds-waiting-marker {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
 }
 
 /* The undo bar runs along the bottom edge: the one linear element. */
@@ -112,9 +124,10 @@
 .ds-waiting-card__children[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-waiting-card { animation: ds-waiting-fade var(--motion-duration-frame) linear; }
+  .ds-waiting-card { animation: ds-fade-in var(--motion-duration-frame) linear; }
   .ds-waiting-card.is-leaving { transition: none; }
-  .ds-waiting-card__pending,
-  .ds-waiting-card__check { animation: none; }
+  .ds-waiting-card__pending { animation: none; }
+  .ds-waiting-card__check { animation: none; stroke-dashoffset: 0; }
+  .ds-waiting-card__marker { animation: none; }
   .ds-waiting-card__actions { transition: none; }
 }

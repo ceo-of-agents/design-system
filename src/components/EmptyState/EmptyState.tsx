@@ -39,7 +39,10 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   announce?: boolean;
 }
 
-/** What a view says when it has nothing to show. Offers one next step; never apologises, never draws an illustration. */
+/**
+ * What a view says when it has nothing to show. Offers one next step; never apologises, never draws an illustration.
+ * It fades in once (base, appear; one frame under reduced motion): mount it after the last row has left.
+ */
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
   { variant = 'panel', title, headingLevel, body, icon, actionLabel, actionVariant = 'quiet', onAction, suggestions, suggestionsLabel, onSuggest, announce = false, className, ...rest },
   ref,
@@ -52,7 +55,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       {...rest}
       ref={ref}
       role={announce ? 'status' : undefined}
-      className={cx('ds-empty', `ds-empty--${variant}`, className)}
+      className={cx('ds-empty', 'ds-fade-in', `ds-empty--${variant}`, className)}
     >
       {iconName && (variant === 'icon' || variant === 'error') ? (
         <span className="ds-empty__icon">

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { ForceState } from '../_internal/overlay-story-kit';
 import type { ForcedState } from '../_internal/overlay-story-kit';
@@ -140,4 +142,21 @@ export const TitledTitleWraps: Story = {
       </Banner>
     </div>
   ),
+};
+
+function PresenceDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
+      <Button size="sm" onClick={() => setOpen(!open)}>{open ? 'Hide the banner' : 'Show the banner'}</Button>
+      <Banner open={open} actionLabel="Check again">Work is paused until this is fixed.</Banner>
+      <p style={{ margin: 0 }}>The text below follows the banner as its height opens and closes.</p>
+    </div>
+  );
+}
+
+export const Presence: Story = {
+  name: 'Opens and closes',
+  parameters: { docs: { description: { story: 'It enters by opening its height (fold) while it fades in; on leaving it fades out (fast) and then its height closes (fold). Reduced motion: it appears and goes at once.' } } },
+  render: () => <PresenceDemo />,
 };

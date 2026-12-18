@@ -1,5 +1,10 @@
 .ds-look__layout { display: flex; gap: var(--space-24); }
 .ds-look__preview { display: flex; flex: none; flex-direction: column; gap: var(--space-12); width: calc(var(--size-avatar-96) + var(--space-72)); }
+/* A different look crossfades in the preview (fast); reduced motion: instant. */
+.ds-look__preview .ds-avatar { transition: background-color var(--motion-duration-fast) var(--motion-easing-move), color var(--motion-duration-fast) var(--motion-easing-move); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-look__preview .ds-avatar { transition: none; }
+}
 .ds-look__sizes { display: flex; align-items: center; gap: var(--space-8); }
 .ds-look__sample { display: flex; align-items: flex-end; gap: var(--space-8); color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-look__sample strong { color: var(--color-text-primary); font-weight: var(--font-weight-strong); }

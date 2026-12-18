@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Badge, Counter, Dot } from './Badge';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 describe('Badge, Counter, Dot', () => {
@@ -38,6 +39,49 @@ describe('Badge, Counter, Dot', () => {
     const neutral = render(<Counter count={1} tone="neutral" />);
     neutral.rerender(<Counter count={2} tone="neutral" />);
     expect(neutral.container.firstElementChild).not.toHaveClass('is-popping');
+  });
+
+  it('pops when a count rises or a badge appears, crossfades when it falls, and never loops', () => {
+    const { rerender, container } = render(<Counter count={2} />);
+    const badge = () => container.firstElementChild as HTMLElement;
+    const settle = () => act(() => { fireEvent(badge(), new Event('animationend', { bubbles: true })); });
+    rerender(<Counter count={3} />);
+    expect(badge()).toHaveClass('is-popping');
+    expect(badge()).not.toHaveClass('is-fading');
+    settle();
+    expect(badge()).not.toHaveClass('is-popping');
+    rerender(<Counter count={1} />);
+    expect(badge()).toHaveClass('is-fading');
+    expect(badge()).not.toHaveClass('is-popping');
+    settle();
+    expect(badge()).not.toHaveClass('is-fading');
+    // A badge that appears (0 to n) pops.
+    rerender(<Counter count={0} />);
+    rerender(<Counter count={1} />);
+    expect(badge()).toHaveClass('is-popping');
+    // Re-rendering with the same count does nothing more.
+    settle();
+    rerender(<Counter count={1} />);
+    expect(badge()).not.toHaveClass('is-popping');
+  });
+
+  it('the pop is a one-frame fade under reduced motion and never a loop (stylesheet contract)', () => {
+    const css = readSrc('components/Badge/Badge.css');
+    expect(rule(css, '.ds-badge.is-popping')).toContain('ds-pop var(--motion-duration-base) var(--motion-easing-pop)');
+    expect(rule(css, '.ds-badge.is-popping')).not.toContain('infinite');
+    expect(rule(css, '.ds-badge.is-fading')).toContain('var(--motion-duration-fast) var(--motion-easing-appear)');
+    expect(css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain('animation-name: ds-fade-in');
+  });
+
+  it('a Dot breathes only while live: the halo class is on a live dot and on no other', () => {
+    const { container, rerender } = render(<Dot label="Working" />);
+    const dot = () => container.firstElementChild as HTMLElement;
+    expect(dot()).not.toHaveClass('ds-live-halo');
+    rerender(<Dot label="Working" live />);
+    expect(dot()).toHaveClass('ds-live-halo');
+    expect(dot().style.getPropertyValue('--ds-live-phase')).toMatch(/^-?\d+ms$/);
+    rerender(<Dot label="Working" live={false} />);
+    expect(dot()).not.toHaveClass('ds-live-halo');
   });
 
   it('Dot is hidden without a label and an image with one', () => {

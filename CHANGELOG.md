@@ -6,10 +6,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Motion v2: motion answers every action and live work moves on one shared rhythm.
+  - Shared live phase, halo, shimmer, enter, pop and draw layer (`usePrefersReducedMotion`, `useLivePhase`, `livePhaseStyle`, `staggerIndex`, `staggerStyle` are exported).
+  - Press scale on buttons, icon buttons and openable cards; the live `Dot` breathes.
+  - Tabs fill slides; folds; checkbox and waiting-card check draw; skeleton shimmer.
+  - Chat: thread enter, status shimmer, streamed pieces fade, done check pop.
+  - Waiting card approve sequence: press, check draw, undo bar, undo restores, leave, gap closes, count update, empty state fades in.
+  - List rows enter (stagger at most 6), leave and reorder; org chart node pop and edge draw; `Banner` `open`.
+  - New props: `WaitingCard` `active`, `TurnActivity` `justDone`, `QuestionCard` `sendingLabel`, `error`, `leaving` and `onLeft`, `Dot` `live`.
+  - Reduced motion stops every loop and turns transitions into instant or one-frame fades.
 - Org chart skills layer with several rows of departments: each row gets its own pill band space.24 below its lowest count label, links run only down to their own row's band, a skill used in several rows has one pill per row (hover or focus on a copy lights all copies and their roles; the tooltip lists every role), the chief of staff pills sit in the first band, the trunk keeps a clear lane through each band and "+n more skills" ends the last band only. The pills are one keyboard group with one tab stop (Left/Right, Up/Down between pill rows across bands, Home/End). New helper `orgSkillCount` counts distinct skills for the "Skills shown" announcement. One row of departments looks as before.
 
 ### Fixed
 
+- Waiting card approve sequence: the action row fades out (`motion.duration.fast`, `motion.easing.exit`), then the "Approving…" row fades in (`motion.duration.fast`, `motion.easing.appear`) with the check drawing, so the two rows never show at once. The undo bar drains over `undoWindowMs` (new `ProgressBar` `drainMs`, falling back to `motion.duration.undo`) and also drains, linearly, under reduced motion.
 - Org chart skills layer: the tooltip of a shared pill lists each role once on one line, the chief of staff last ("Used by Sam, Lee and Robin"), after the plugin line and the marker words; the separate "Also used by" text is gone.
 - Org chart skills layer: skill links are drawn only for the lit set (hover or focus on a pill, a node or a count label), in every layout and never at rest; they fade in with `motion.duration.fast` and `motion.easing.appear` (instant under reduced motion), every pill lights on hover, and the dimmed-link state is gone. The chief of staff has no links: its badge ends every pill it uses, its own included. A band splits its two halves by width, not by count (`orgSplitByWidth`), so it centres on the trunk. A plugin skill's tooltip starts with `pluginLine` ("{skill} from {plugin}").
 - `TopicLine` side padding is the thread's gutter (`space.gutter`, `space.gutter.compact` under an `is-compact` thread or line), so the hairline and the ellipsis line up with the message column. A single-problem `PrereqBanner` puts its fix and "Check again" together on the title line (fix first); several problems keep each fix in its row. `Banner` takes `secondaryBusy`. The titled banner stacking threshold is read from `size.chat.min`. Icons story: `space.24` between the intro and the first row.

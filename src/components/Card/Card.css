@@ -32,7 +32,9 @@
 .ds-card--interactive {
   width: 100%;
   cursor: pointer;
-  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-move);
+  /* An openable card answers the press with ds-pressable (base.css); a static card does nothing and stays still. */
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-move),
+              scale var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-card--interactive:hover:not(:disabled):not([aria-disabled="true"]),
 .ds-card--interactive.is-hover:not(:disabled):not([aria-disabled="true"]) {

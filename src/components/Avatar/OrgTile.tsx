@@ -50,7 +50,7 @@ export const OrgTile = forwardRef<HTMLButtonElement, OrgTileProps>(function OrgT
           <Avatar kind="org" size={40} name={name} src={src} initials={initials} decorative />
         )}
         {count > 0 ? <Counter count={count} ring className="ds-org-tile__badge" /> : null}
-        {busy ? <Dot ring className="ds-org-tile__busy" /> : null}
+        {busy ? <Dot ring live className="ds-org-tile__busy" /> : null}
       </span>
     </button>
   );

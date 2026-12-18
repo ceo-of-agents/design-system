@@ -12,7 +12,7 @@ const meta: Meta<typeof Disclosure> = {
     docs: {
       description: {
         component:
-          'A quiet show and hide on the native details and summary. A 16 px chevron points right when closed and down when open, turning over the fold duration (one frame with reduced motion). The summary has the focus ring; Enter and Space open it. Use it for detail the person does not need at first, such as logs or the command behind a step.',
+          'A quiet show and hide on the native details and summary. A 16 px chevron points right when closed and down when open, turning over the fold duration, while the content opens and closes by its height (fold, move); with reduced motion both are instant. The summary has the focus ring; Enter and Space open it. Use it for detail the person does not need at first, such as logs or the command behind a step.',
       },
     },
   },

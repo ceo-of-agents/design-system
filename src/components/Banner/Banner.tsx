@@ -3,6 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { tokens } from '../../generated/tokens';
+import { durationMs, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 export type BannerTone = 'warning' | 'danger' | 'neutral';
@@ -47,6 +48,12 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
    * It sets the ARIA role.
    */
   role?: 'alert' | 'status';
+  /**
+   * Whether the banner is shown. It enters by opening its height (fold, move) while it fades in (appear); when `open`
+   * turns false it fades out (fast, exit) and then its height closes (fold, move), so the content below follows without a jump.
+   * Default true. Under reduced motion it appears and goes at once (one-frame fade).
+   */
+  open?: boolean;
 }
 
 /** The width below which a titled banner puts its actions on their own row: `size.chat.min`. */
@@ -101,11 +108,14 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     onPrimary,
     primaryBusy = false,
     role = 'status',
+    open = true,
     className,
     ...rest
   },
   ref,
 ) {
+  const reduced = usePrefersReducedMotion();
+  const { mounted, leaving } = usePresence(open, reduced ? 0 : durationMs('fast') + durationMs('fold'));
   const hasActions = Boolean(actionLabel || secondaryLabel || primaryLabel);
   const titled = Boolean(heading);
   const root = useStackedActions(titled && hasActions, `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`);
@@ -133,12 +143,19 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       ) : null}
     </span>
   ) : null;
+  // The height the open and close animations run to, measured once the banner is in the page (and again as it starts to leave).
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (el && mounted) el.style.setProperty('--ds-banner-height', `${el.scrollHeight}px`);
+  }, [mounted, leaving, root]);
+  if (!mounted) return null;
   return (
     <div
       {...rest}
       ref={setRef}
       role={role}
-      className={cx('ds-banner', `ds-banner--${tone}`, titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, className)}
+      {...(leaving ? { inert: '' } : {})}
+      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, className)}
     >
       <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
       {titled ? (

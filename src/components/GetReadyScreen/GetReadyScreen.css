@@ -43,8 +43,8 @@
 .ds-ready__mark--optional { border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-capsule); }
 .ds-ready__mark--action { color: var(--color-status-warning-icon); }
 .ds-ready__mark--failed { color: var(--color-status-danger-icon); }
-.ds-ready__mark--done { animation: ds-ready-pop var(--motion-duration-base) var(--motion-easing-pop); }
-@keyframes ds-ready-pop { from { scale: 0.6; } to { scale: 1; } }
+/* A completed check pops once (the shared ds-pop, base.css). */
+.ds-ready__mark--done { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
 
 .ds-ready__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
 .ds-ready__status { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }

@@ -33,7 +33,8 @@
   justify-content: center;
   z-index: var(--z-sticky);
   pointer-events: none;
-  animation: ds-chat-jump-in var(--motion-duration-fast) var(--motion-easing-appear);
+  /* Jump to latest enters (fast, appear, distance sm) with the shared ds-enter keyframes. */
+  animation: ds-enter var(--motion-duration-fast) var(--motion-easing-appear) both;
 }
 .ds-chat-thread__jump > * { pointer-events: auto; }
 .ds-chat-thread__jump .ds-icon-button { box-shadow: var(--shadow-sm); border-radius: var(--radius-capsule); }
@@ -41,15 +42,6 @@
   position: relative;
   align-self: flex-start;
   margin-inline-start: calc(var(--space-12) * -1);
-  animation: ds-chat-pop var(--motion-duration-base) var(--motion-easing-pop);
-}
-@keyframes ds-chat-jump-in {
-  from { opacity: var(--opacity-hidden); translate: 0 var(--motion-distance-sm); }
-  to { opacity: var(--opacity-visible); translate: 0 0; }
-}
-@keyframes ds-chat-pop {
-  from { scale: 0; }
-  to { scale: 1; }
 }
 
 /* Messages */
@@ -60,11 +52,6 @@
   color: var(--color-text-primary);
   font: var(--font-body);
   letter-spacing: var(--tracking-body);
-  animation: ds-chat-in var(--motion-duration-base) var(--motion-easing-appear);
-}
-@keyframes ds-chat-in {
-  from { opacity: var(--opacity-hidden); translate: 0 var(--motion-distance-sm); }
-  to { opacity: var(--opacity-visible); translate: 0 0; }
 }
 .ds-chat-message__head {
   display: flex;
@@ -154,26 +141,8 @@
 .ds-turn-activity { display: grid; gap: var(--space-8); font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); }
 .ds-turn-activity--live { display: flex; align-items: center; gap: var(--space-8); }
 .ds-turn-activity--live .ds-status-mark { color: var(--color-text-secondary); }
-/* The phase text shimmers: `text.secondary` with a `text.primary` band over `motion.duration.loop`, never below
-   `text.secondary`. Plain under reduced motion. */
-.ds-turn-activity--live .ds-status-mark__label {
-  background: linear-gradient(90deg, var(--color-text-secondary) 0 35%, var(--color-text-primary) 50%, var(--color-text-secondary) 65% 100%) 100% 0 / 300% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: ds-turn-shimmer var(--motion-duration-loop) var(--motion-easing-move) infinite;
-}
-@keyframes ds-turn-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ds-turn-activity--live .ds-status-mark__label {
-    background: none;
-    -webkit-text-fill-color: currentColor;
-    animation: none;
-  }
-}
+/* The phase text shimmers with the shared .ds-shimmer-text (base.css): a text.primary band over text.secondary, never
+   below it, on the shared live phase; plain under reduced motion. The timer beside it never animates. */
 .ds-turn-activity__timer { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .ds-turn-activity__toggle {
   display: inline-flex;
@@ -189,6 +158,16 @@
   cursor: pointer;
 }
 .ds-turn-activity__toggle:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
+.ds-turn-activity__done { color: var(--color-text-secondary); }
+/* Opening the steps: the row grows from nothing (fold, move). Closing is a plain hide. */
+.ds-turn-activity__fold { display: grid; }
+.ds-turn-activity__fold:not(.is-open) { display: none; }
+.ds-turn-activity__fold.is-open { animation: ds-turn-fold var(--motion-duration-fold) var(--motion-easing-move); }
+.ds-turn-activity__fold > .ds-turn-activity__steps { min-height: 0; overflow: hidden; }
+@keyframes ds-turn-fold {
+  from { grid-template-rows: 0fr; opacity: var(--opacity-hidden); }
+  to { grid-template-rows: 1fr; opacity: var(--opacity-visible); }
+}
 .ds-turn-activity__steps { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
 .ds-turn-activity__steps[hidden] { display: none; }
 .ds-turn-activity__step { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
@@ -221,12 +200,8 @@
 .ds-chat-day__rule { flex: 1; border-top: var(--border-width-hairline) solid var(--color-border-separator); }
 .ds-chat-day__label:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
 
+/* Reduced motion: messages use the shared one-frame fade (base.css); the jump button and the steps fade in one frame. */
 @media (prefers-reduced-motion: reduce) {
-  .ds-chat-message,
-  .ds-chat-thread__jump { animation: ds-chat-fade var(--motion-duration-frame) linear; }
-  .ds-chat-thread__jump-dot { animation: none; }
-}
-@keyframes ds-chat-fade {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
+  .ds-chat-thread__jump { animation: ds-fade-in var(--motion-duration-frame) linear both; }
+  .ds-turn-activity__fold.is-open { animation: none; }
 }

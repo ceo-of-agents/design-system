@@ -13,7 +13,7 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          'The one content surface: raised, one hairline edge, no shadow, radius `lg`. `Card` is static (an `article` or `section` with a heading). `InteractiveCard` makes the whole card one `button` or `a`, with no interactive children: hover darkens the edge, focus draws the ring outside, selection is a 2 px ring plus a cue in the content. The soft variant is the tip box: `bg.soft`, no edge. Never nest a card in a card.',
+          'The one content surface: raised, one hairline edge, no shadow, radius `lg`. `Card` is static (an `article` or `section` with a heading). `InteractiveCard` makes the whole card one `button` or `a`, with no interactive children: hover darkens the edge, focus draws the ring outside, the card scales to 0.97 while pressed (no scale with reduced motion), selection is a 2 px ring plus a cue in the content. A static card does nothing and stays still. The soft variant is the tip box: `bg.soft`, no edge. Never nest a card in a card.',
       },
     },
   },

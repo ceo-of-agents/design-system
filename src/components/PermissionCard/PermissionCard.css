@@ -12,11 +12,7 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-muted);
-  animation: ds-permission-resolved-in var(--motion-duration-fast) var(--motion-easing-appear);
-}
-@keyframes ds-permission-resolved-in {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .ds-permission-resolved { animation: none; }

@@ -1,6 +1,8 @@
+/* The shape is bg.soft; a band in bg.soft-hover sweeps across it (ds-skeleton-shimmer, base.css) on the shared
+   1600 ms rhythm. Only the band moves, never the shape's opacity. Static under reduced motion. */
 .ds-skeleton {
   display: block;
-  background: var(--color-bg-soft);
+  background-color: var(--color-bg-soft);
   border-radius: var(--radius-sm);
 }
 .ds-skeleton--line { height: var(--space-12); border-radius: var(--radius-capsule); }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
@@ -12,7 +13,7 @@ const meta: Meta<typeof ChatThread> = {
     docs: {
       description: {
         component:
-          'The conversation: a polite log (`role="log"`) with messages, a handoff card, system lines, dividers, a command message, the turn activity line and a jump button. A user message is a soft plate flush right with a tail; an assistant message sits on the page. Rows from the same author are follow-on rows (no avatar or name; the time shows on hover and keyboard focus). New messages enter once with a short fade and slide; under reduced motion it is a one-frame fade.',
+          'The conversation: a polite log (`role="log"`) with messages, a handoff card, system lines, dividers, a command message, the turn activity line and a jump button. A user message is a soft plate flush right with a tail; an assistant message sits on the page. Rows from the same author are follow-on rows (no avatar or name; the time shows on hover and keyboard focus). New messages enter once (the shared enter: a short fade and a small slide); Jump to latest enters in the fast time; the live phase text shimmers and the done check pops once. Under reduced motion every one of these is a one-frame fade or plain.',
       },
     },
   },
@@ -58,6 +59,56 @@ export const WithJumpButton: Story = {
       </ChatThread>
     </div>
   ),
+};
+
+export const TurnMotion: Story = {
+  name: 'Turn: live, then done',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'While the agent works the phase text shimmers on the shared live phase and the timer stays plain. Press "Finish the turn": the done check pops once and the activity becomes the "N steps, m:ss" toggle; the steps open with a fold. "Send a message" shows a message entering; "Replay" starts again. Reduced motion: plain text, no pop, one-frame fades.',
+      },
+    },
+  },
+  render: function Render(args) {
+    const [done, setDone] = useState(false);
+    const [messages, setMessages] = useState(1);
+    return (
+      <div style={frame}>
+        <div style={{ display: 'flex', gap: 'var(--space-8)', padding: 'var(--space-8) var(--space-16)' }}>
+          <Button size="sm" onClick={() => setDone(true)} disabled={done}>
+            Finish the turn
+          </Button>
+          <Button size="sm" variant="quiet" onClick={() => setMessages((n) => n + 1)}>
+            Send a message
+          </Button>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => {
+              setDone(false);
+              setMessages(1);
+            }}
+          >
+            Replay
+          </Button>
+        </div>
+        <ChatThread {...args}>
+          {Array.from({ length: messages }, (_, i) => (
+            <ChatMessage key={i} author={i % 2 === 0 ? 'you' : 'assistant'} name={i % 2 === 0 ? 'You' : 'Sam'} time="09:41">
+              {i === 0 ? 'What is waiting on me today?' : `Another message (${i + 1})`}
+            </ChatMessage>
+          ))}
+          {done ? (
+            <TurnActivity state="done" justDone summary="2 steps, 0:14" stepsLabel="Steps" steps={[{ text: 'Reading', detail: 'notes.md', duration: '2 s' }, { text: 'Searching the folder' }]} />
+          ) : (
+            <TurnActivity state="live" phase="Reading notes.md" timer="0:14" />
+          )}
+        </ChatThread>
+      </div>
+    );
+  },
 };
 
 export const Empty: Story = {

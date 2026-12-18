@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import { Button } from '../Button/Button';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { TabStrip } from './TabStrip';
 import type { TabStripItem } from './TabStrip';
@@ -13,7 +14,7 @@ const meta: Meta<typeof TabStrip> = {
     docs: {
       description: {
         component:
-          'The open chats above the thread: one tab for the chief of staff (no close) and one per department chat. Only the busy dot is coloured. Tabs keep their width up to a maximum and the strip scrolls sideways when they outgrow it: there is no overflow menu, no new-tab button and no reordering. A new tab grows in; the others only shift.',
+          'The open chats above the thread: one tab for the chief of staff (no close) and one per department chat. Only the busy dot is coloured. Tabs keep their width up to a maximum and the strip scrolls sideways when they outgrow it: there is no overflow menu, no new-tab button and no reordering. A new tab grows its width (fold, move) and a closed tab collapses (fold); only the neighbouring tabs move to make room. Reduced motion: instant.',
       },
     },
   },
@@ -34,6 +35,41 @@ function Demo({ tabs }: { tabs: TabStripItem[] }) {
 }
 
 export const Default: Story = { render: () => <Demo tabs={base} /> };
+
+export const OpenAndClose: Story = {
+  name: 'Open and close tabs',
+  parameters: { docs: { description: { story: 'Open a chat: its tab grows its width (fold, move). Close it: the tab collapses (fold) and its neighbours close the gap.' } } },
+  render: function Render() {
+    const [value, setValue] = useState('cos');
+    const [count, setCount] = useState(0);
+    const [extra, setExtra] = useState<string[]>([]);
+    const tabs: TabStripItem[] = [
+      ...base,
+      ...extra.map((id, i) => ({
+        value: id,
+        label: `Mia (Research ${i + 1})`,
+        closeLabel: `Close Mia ${i + 1}’s chat`,
+        onClose: () => setExtra((all) => all.filter((x) => x !== id)),
+      })),
+    ];
+    return (
+      <div style={{ display: 'grid', gap: 'var(--space-12)' }}>
+        <div>
+          <Button
+            size="sm"
+            onClick={() => {
+              setCount((n) => n + 1);
+              setExtra((all) => [...all, `mia-${count}`]);
+            }}
+          >
+            Open a chat
+          </Button>
+        </div>
+        <TabStrip label="Open chats" tabs={tabs} value={value} onValueChange={setValue} />
+      </div>
+    );
+  },
+};
 
 export const States: Story = {
   render: () => (

@@ -10,6 +10,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { useLivePhase } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 /* ------------------------------------------------------------------ Thread */
@@ -70,7 +71,7 @@ export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function C
               <Icon name="chevron-down" size={20} />
             </IconButton>
           </Tooltip>
-          {hasNewMessages ? <Dot ring size="sm" className="ds-chat-thread__jump-dot" /> : null}
+          {hasNewMessages ? <Dot ring size="sm" className="ds-chat-thread__jump-dot ds-pop" /> : null}
         </div>
       ) : null}
     </div>
@@ -125,7 +126,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       {...rest}
       ref={ref}
       aria-labelledby={nameId}
-      className={cx('ds-chat-message', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
+      className={cx('ds-chat-message', 'ds-enter', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
     >
       <span id={nameId} className="ds-visually-hidden">
         {name}
@@ -214,7 +215,7 @@ export const CommandMessage = forwardRef<HTMLElement, CommandMessageProps>(funct
 ) {
   const nameId = useId();
   return (
-    <article {...rest} ref={ref} aria-labelledby={nameId} className={cx('ds-chat-message', 'ds-chat-message--command', className)}>
+    <article {...rest} ref={ref} aria-labelledby={nameId} className={cx('ds-chat-message', 'ds-enter', 'ds-chat-message--command', className)}>
       <div className="ds-chat-message__head">
         <Avatar size={24} name={name} decorative kind="person" />
         <span id={nameId} className="ds-chat-message__name">
@@ -279,11 +280,23 @@ export interface TurnActivityProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   failedLabel?: string;
   /** Opens the list at first. */
   defaultOpen?: boolean;
+  /** Done: the turn has just finished, so its check pops once before the summary. Leave it off for history. */
+  justDone?: boolean;
+}
+
+/** The phase text while live: it shimmers on the shared live phase (never below `text.secondary`); plain under reduced motion. The timer beside it never animates. */
+function LivePhase({ children }: { children?: ReactNode }) {
+  const ref = useLivePhase<HTMLSpanElement>();
+  return (
+    <span ref={ref} className="ds-shimmer-text">
+      {children}
+    </span>
+  );
 }
 
 /** The line under a reply that shows what the agent did: live while it works, a step toggle when done. */
 export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(function TurnActivity(
-  { state, phase, timer, summary, steps = [], stepsLabel, failedLabel, defaultOpen = false, className, ...rest },
+  { state, phase, timer, summary, steps = [], stepsLabel, failedLabel, defaultOpen = false, justDone = false, className, ...rest },
   ref,
 ) {
   const [open, setOpen] = useState(defaultOpen);
@@ -292,7 +305,7 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
     return (
       <div {...rest} ref={ref} className={cx('ds-turn-activity', 'ds-turn-activity--live', className)}>
         <StatusMark tone="live" announce className="ds-turn-activity__phase">
-          {phase}
+          <LivePhase>{phase}</LivePhase>
         </StatusMark>
         {timer ? (
           <span aria-hidden="true" className="ds-turn-activity__timer">
@@ -303,21 +316,25 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
     );
   }
   return (
-    <div {...rest} ref={ref} className={cx('ds-turn-activity', className)}>
+    <div {...rest} ref={ref} className={cx('ds-turn-activity', justDone && 'is-just-done', className)}>
       <button type="button" className="ds-turn-activity__toggle" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+        {justDone ? <Icon name="check" size={12} className="ds-pop ds-turn-activity__done" /> : null}
         <span>{summary}</span>
         <Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
       </button>
-      <ul id={listId} hidden={!open} aria-label={stepsLabel} className="ds-turn-activity__steps">
-        {steps.map((step, index) => (
-          <li key={index} className={cx('ds-turn-activity__step', step.failed && 'is-failed')}>
-            <Icon name={step.failed ? 'alert' : 'check'} size={12} label={step.failed ? failedLabel : undefined} />
-            <span>{step.text}</span>
-            {step.detail ? <code className="ds-turn-activity__detail">{step.detail}</code> : null}
-            {step.duration ? <span className="ds-turn-activity__duration">{step.duration}</span> : null}
-          </li>
-        ))}
-      </ul>
+      {/* The steps open by a fold (fold, move): the wrapper's row grows from nothing while the list is shown. */}
+      <div className={cx('ds-turn-activity__fold', open && 'is-open')}>
+        <ul id={listId} hidden={!open} aria-label={stepsLabel} className="ds-turn-activity__steps">
+          {steps.map((step, index) => (
+            <li key={index} className={cx('ds-turn-activity__step', step.failed && 'is-failed')}>
+              <Icon name={step.failed ? 'alert' : 'check'} size={12} label={step.failed ? failedLabel : undefined} />
+              <span>{step.text}</span>
+              {step.detail ? <code className="ds-turn-activity__detail">{step.detail}</code> : null}
+              {step.duration ? <span className="ds-turn-activity__duration">{step.duration}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 });

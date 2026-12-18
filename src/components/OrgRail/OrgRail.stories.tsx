@@ -48,6 +48,20 @@ export const Default: Story = { render: () => <Demo skillsAttention={2} /> };
 
 export const NothingOpen: Story = { render: () => <Demo list={[{ id: 'acme', name: 'Acme' }]} noOrgOpen /> };
 
+/** Four orgs fit: no fade at the bottom edge. */
+export const FewOrgs: Story = { render: () => <Demo list={orgs.slice(0, 4)} skillsAttention={1} /> };
+
+/** The foot at 2x: Skills, divider, app identity, Settings. */
+export const Foot: Story = {
+  parameters: { docs: { description: { story: 'The foot: space.16 between the app identity button and Settings.' } } },
+  render: () => (
+    <div style={{ zoom: 2 }}>
+      <Demo list={orgs.slice(0, 2)} skillsAttention={2} />
+    </div>
+  ),
+};
+
+/** Many orgs overflow the list: it scrolls under the bottom fade. */
 export const ManyOrgs: Story = {
   render: () => (
     <Demo

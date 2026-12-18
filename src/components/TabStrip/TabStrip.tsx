@@ -72,10 +72,10 @@ export function TabStrip({ label, tabs, value, onValueChange, className }: TabSt
               tooltip={tab.tooltip || undefined}
               onClose={tab.handingOver || leaving ? undefined : tab.onClose}
               closeLabel={tab.closeLabel}
+              leading={tab.handingOver ? <Spinner size={12} delay={0} label={tab.handingOverLabel} /> : undefined}
               disabled={leaving || undefined}
               className={cx(!initial.current.has(tab.value) && !leaving && 'ds-tabstrip__new', leaving && 'ds-tabstrip__leaving')}
             >
-              {tab.handingOver ? <Spinner size={12} delay={0} label={tab.handingOverLabel} /> : null}
               {tab.label}
             </Tab>
           ))}

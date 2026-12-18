@@ -93,4 +93,33 @@ describe('OrgRail app mark size (stylesheet contract)', () => {
   it('keeps the foot gap between the app mark and the settings button at space.4', () => {
     expect(css).toMatch(/\.ds-org-rail__foot\s*\{[^}]*gap:\s*var\(--space-4\)/);
   });
+
+  describe('bottom fade', () => {
+    const sizes = (scrollHeight: number, clientHeight: number) => {
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+    };
+    afterEach(() => vi.restoreAllMocks());
+
+    it('is off when the list fits', () => {
+      sizes(200, 400);
+      render(<OrgRail orgs={orgs} />);
+      expect(screen.getByRole('list', { name: 'My orgs' })).not.toHaveAttribute('data-overflowing');
+    });
+
+    it('is on when the list overflows its box', () => {
+      sizes(900, 400);
+      render(<OrgRail orgs={orgs} />);
+      expect(screen.getByRole('list', { name: 'My orgs' })).toHaveAttribute('data-overflowing', 'true');
+    });
+
+    it('follows the list when orgs are added', () => {
+      sizes(200, 400);
+      const { rerender } = render(<OrgRail orgs={orgs} />);
+      expect(screen.getByRole('list', { name: 'My orgs' })).not.toHaveAttribute('data-overflowing');
+      sizes(900, 400);
+      rerender(<OrgRail orgs={[...orgs, { id: 'x', name: 'Extra' }]} />);
+      expect(screen.getByRole('list', { name: 'My orgs' })).toHaveAttribute('data-overflowing', 'true');
+    });
+  });
 });

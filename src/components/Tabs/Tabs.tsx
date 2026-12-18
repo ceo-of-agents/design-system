@@ -158,6 +158,8 @@ export interface TabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   busy?: boolean;
   /** Accessible name of the busy Dot (for example "Working"). Pass it with `busy`. */
   busyLabel?: string;
+  /** Conversation tab only: replaces the busy Dot in the same slot (for example a Spinner), with the same gap to the label. */
+  leading?: ReactNode;
   /** Conversation tab only: draws the close Icon button xs after the label. It is a tab stop only on the selected tab. */
   onClose?: () => void;
   /** Accessible name of the close button (for example "Close Nora (Engineering)"). Pass it with `onClose`. */
@@ -168,7 +170,7 @@ export interface TabProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
 
 /** One tab. Selection shows as fill and weight (or bar and weight), never colour alone. */
 export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
-  { value, busy = false, busyLabel, onClose, closeLabel, tooltip, className, onClick, type = 'button', children, ...rest },
+  { value, busy = false, busyLabel, leading, onClose, closeLabel, tooltip, className, onClick, type = 'button', children, ...rest },
   ref,
 ) {
   const { variant, value: selectedValue, select, base } = useTabs('Tab');
@@ -191,7 +193,8 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
       }}
       className={cx('ds-tab', `ds-tab--${variant}`, conversation && onClose && 'ds-tab--closable', className)}
     >
-      {conversation && busy ? <Dot size="sm" live label={busyLabel} /> : null}
+      {conversation && leading ? leading : null}
+      {conversation && busy && !leading ? <Dot size="sm" live label={busyLabel} /> : null}
       <span className="ds-tab__label">{children}</span>
     </button>
   );

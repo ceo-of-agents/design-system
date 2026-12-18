@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { TabStrip } from './TabStrip';
@@ -52,5 +52,22 @@ describe('TabStrip', () => {
     render(<Demo items={tabs()} onClose={onClose} />);
     await userEvent.click(screen.getByRole('button', { name: "Close Ada's chat" }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('puts a handing-over spinner in the same slot as the busy dot, before the label', () => {
+    render(
+      <Demo
+        items={tabs({ des: { handingOver: true, handingOverLabel: 'Handing over', closeLabel: undefined, onClose: undefined } })}
+      />,
+    );
+    const busy = screen.getByRole('tab', { name: /Sam/ });
+    const handing = screen.getByRole('tab', { name: /Ada/ });
+    const dot = within(busy).getByRole('img', { name: 'Working' });
+    const spinner = within(handing).getByRole('img', { name: 'Handing over' });
+    // Same slot: each is a direct child of the tab, right before the label.
+    expect(dot.parentElement).toBe(busy);
+    expect(spinner.parentElement).toBe(handing);
+    expect(dot.nextElementSibling).toHaveClass('ds-tab__label');
+    expect(spinner.nextElementSibling).toHaveClass('ds-tab__label');
   });
 });

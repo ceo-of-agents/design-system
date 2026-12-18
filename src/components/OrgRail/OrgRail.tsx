@@ -193,6 +193,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
   const list = useRef<HTMLUListElement | null>(null);
   const [menuOf, setMenuOf] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
   const anyOpen = menuOf !== null || addOpen;
   const closeMenus = useCallback(() => {
     setMenuOf(null);
@@ -211,6 +212,20 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
       node?.removeEventListener('scroll', closeMenus);
     };
   }, [anyOpen, closeMenus]);
+
+  // The bottom fade is drawn only while the list overflows its box: measured on mount, on resize and on list changes.
+  const measure = useCallback(() => {
+    const node = list.current;
+    if (node) setOverflowing(node.scrollHeight > node.clientHeight);
+  }, []);
+  useEffect(() => {
+    measure();
+    const node = list.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [measure, orgs.length]);
 
   const rows = orgs.map((org) => (
     <li key={org.id} className="ds-org-rail__item ds-enter">
@@ -239,7 +254,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
       <h2 id={titleId} className="ds-org-rail__title">
         {copy.title}
       </h2>
-      <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs">
+      <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs" data-overflowing={overflowing || undefined}>
         {motion.children}
       </ul>
       <div className="ds-org-rail__add">

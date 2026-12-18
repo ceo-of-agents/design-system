@@ -19,6 +19,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Org rail: `space.16` between the app identity button and Settings; the bottom fade of the org list is drawn only while the list overflows (`data-overflowing`). Stories `FewOrgs` and `Foot` added.
+- Tab strip: the handing-over Spinner sits in the same slot as the busy Dot (new `Tab` prop `leading`), so it keeps the same gap from the label.
 - Waiting card approve sequence: the action row fades out (`motion.duration.fast`, `motion.easing.exit`), then the "Approving…" row fades in (`motion.duration.fast`, `motion.easing.appear`) with the check drawing, so the two rows never show at once. The undo bar drains over `undoWindowMs` (new `ProgressBar` `drainMs`, falling back to `motion.duration.undo`) and also drains, linearly, under reduced motion.
 - Org chart skills layer: the tooltip of a shared pill lists each role once on one line, the chief of staff last ("Used by Sam, Lee and Robin"), after the plugin line and the marker words; the separate "Also used by" text is gone.
 - Org chart skills layer: skill links are drawn only for the lit set (hover or focus on a pill, a node or a count label), in every layout and never at rest; they fade in with `motion.duration.fast` and `motion.easing.appear` (instant under reduced motion), every pill lights on hover, and the dimmed-link state is gone. The chief of staff has no links: its badge ends every pill it uses, its own included. A band splits its two halves by width, not by count (`orgSplitByWidth`), so it centres on the trunk. A plugin skill's tooltip starts with `pluginLine` ("{skill} from {plugin}").

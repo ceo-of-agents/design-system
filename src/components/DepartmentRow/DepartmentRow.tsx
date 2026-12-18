@@ -43,6 +43,8 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   chatLabel?: string;
   /** Called when the chat button is activated. */
   onChat?: () => void;
+  /** Always show the actions (not only on hover or focus), in the row's flow. Use it where every control must stay visible, such as the side panel list. Default false. */
+  actionsAlwaysVisible?: boolean;
   /** Disabled: no actions, muted text. */
   disabled?: boolean;
 }
@@ -63,6 +65,7 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
     onSkills,
     chatLabel,
     onChat,
+    actionsAlwaysVisible = false,
     disabled = false,
     className,
     ...rest
@@ -76,7 +79,7 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
       {...rest}
       ref={ref}
       aria-disabled={disabled || undefined}
-      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', className)}
+      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
     >
       <Avatar kind="department" size={28} name={name} decorative {...avatar} />
       <TruncationTooltip content={`${name} (${role})`} watch={`${name}${role}`}>

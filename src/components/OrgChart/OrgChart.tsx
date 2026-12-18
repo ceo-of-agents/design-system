@@ -172,7 +172,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       <div className="ds-org-node__text">
         <span className="ds-org-node__name">{node.name}</span>
         {node.role || node.model ? (
-          <span className="ds-org-node__role">{[node.role, node.model].filter(Boolean).join(' ')}</span>
+          <span className="ds-org-node__role">{[node.role, node.model].filter(Boolean).join(', ')}</span>
         ) : null}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
       </div>

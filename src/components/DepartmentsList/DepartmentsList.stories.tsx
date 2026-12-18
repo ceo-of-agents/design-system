@@ -37,6 +37,7 @@ const row = (name: string, role: string, look: 'blue' | 'pink' | 'moss', working
     onSkills={() => {}}
     chatLabel="Chat"
     onChat={() => {}}
+    actionsAlwaysVisible
   />
 );
 

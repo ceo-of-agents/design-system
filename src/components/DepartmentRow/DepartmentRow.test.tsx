@@ -78,6 +78,19 @@ describe('DepartmentRow', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps the actions in view at rest when actionsAlwaysVisible is set', () => {
+    render(list({ actionsAlwaysVisible: true }));
+    const row = screen.getByText('Sam').closest('li')!;
+    expect(row).toHaveClass('ds-dept-row--actions-visible');
+    expect(within(row).getByRole('button', { name: "Sam's skills" })).toBeVisible();
+    expect(within(row).getByRole('button', { name: 'Chat' })).toBeVisible();
+  });
+
+  it('reveals the actions only on hover or focus by default', () => {
+    render(list());
+    expect(screen.getByText('Sam').closest('li')).not.toHaveClass('ds-dept-row--actions-visible');
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = render(list({ working: true, workingLabel: 'Working' }));
     await expectNoA11yViolations(container);

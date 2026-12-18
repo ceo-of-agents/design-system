@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Radio, RadioGroup } from '../Radio/Radio';
 import { Select } from '../Select/Select';
@@ -194,13 +194,3 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

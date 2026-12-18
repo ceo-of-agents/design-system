@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Glyph } from '../_internal/glyphs';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { Button } from './Button';
 import type { ButtonSize, ButtonVariant } from './Button';
 
@@ -66,16 +66,6 @@ function Grid() {
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
 
-export const BothThemes: Story = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};
-
 export const WithIcons: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--space-12)' }}>
@@ -117,13 +107,3 @@ function OptionStates() {
 }
 
 export const OptionStatesStory: Story = { name: 'Option states', render: () => <OptionStates /> };
-
-export const OptionStatesBothThemes: Story = {
-  name: 'Option states, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <OptionStates />
-    </ThemeSplit>
-  ),
-};

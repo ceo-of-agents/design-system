@@ -49,7 +49,7 @@ const paper = tokens.color.look.custom['glyph-paper'];
 
 /** Ink or paper glyph for a custom tile: the higher WCAG contrast wins, ink wins ties. */
 export function customGlyph(background: string): 'ink' | 'paper' {
-  return contrastRatio(ink.light, background) >= contrastRatio(paper.light, background) ? 'ink' : 'paper';
+  return contrastRatio(ink.value, background) >= contrastRatio(paper.value, background) ? 'ink' : 'paper';
 }
 
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */

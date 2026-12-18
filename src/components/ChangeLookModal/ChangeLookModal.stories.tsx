@@ -40,7 +40,6 @@ const meta: Meta<typeof ChangeLookModal> = {
   title: 'Organisms/ChangeLookModal',
   tags: ['autodocs'],
   component: ChangeLookModal,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

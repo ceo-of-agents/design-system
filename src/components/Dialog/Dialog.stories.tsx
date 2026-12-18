@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { TextInput } from '../TextInput/TextInput';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { ConfirmDialog, Dialog } from './Dialog';
 import type { ConfirmVariant } from './Dialog';
 
@@ -140,26 +140,6 @@ export const ErrorStateGrid: StoryObj = {
   render: () => <Grid set="error" />,
 };
 
-export const BothThemes: StoryObj = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid set="open" />
-    </ThemeSplit>
-  ),
-};
-
-export const ErrorBothThemes: StoryObj = {
-  name: 'Error state, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid set="error" />
-    </ThemeSplit>
-  ),
-};
-
 function Content() {
   return (
     <div style={{ display: 'grid', gap: 'var(--space-24)', justifyItems: 'start', width: '100%' }}>
@@ -176,14 +156,4 @@ function Content() {
 export const FormAndContent: StoryObj = {
   name: 'Form and read-only content (lg, with close button)',
   render: () => <Content />,
-};
-
-export const FormAndContentBothThemes: StoryObj = {
-  name: 'Form and read-only content, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Content />
-    </ThemeSplit>
-  ),
 };

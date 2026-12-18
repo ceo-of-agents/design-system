@@ -3,75 +3,35 @@
     "$type": "color",
     "bg": {
       "page": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.950}"
-          }
-        },
+        "$value": "{color.neutral.950}",
         "$description": "L0. Main column and thread."
       },
       "side": {
-        "$value": "{color.neutral.25}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.900}"
-          }
-        },
+        "$value": "{color.neutral.900}",
         "$description": "L1. Rail, side panel, settings left column."
       },
       "raised": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.850}"
-          }
-        },
+        "$value": "{color.neutral.850}",
         "$description": "L2. Cards and nodes; always with border.edge, never a shadow."
       },
       "soft": {
         "default": {
-          "$value": "{color.neutral.50}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.825}"
-            }
-          },
+          "$value": "{color.neutral.825}",
           "$description": "Quiet buttons, user message, selected tab, chips."
         },
         "hover": {
-          "$value": "{color.neutral.100}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.750}"
-            }
-          }
+          "$value": "{color.neutral.750}"
         },
         "pressed": {
-          "$value": "{color.neutral.150}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.710}"
-            }
-          }
+          "$value": "{color.neutral.710}"
         }
       },
       "overlay": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.850}"
-          }
-        },
+        "$value": "{color.neutral.850}",
         "$description": "L3 to L5. Menus, popovers, dialogs, toasts; the only surfaces with a shadow."
       },
       "scrim": {
-        "$value": "{color.alpha.ink-32}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.alpha.black-56}"
-          }
-        },
+        "$value": "{color.alpha.black-56}",
         "$description": "Behind a dialog."
       },
       "transparent": {
@@ -84,49 +44,24 @@
     },
     "border": {
       "edge": {
-        "$value": "{color.neutral.125}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.725}"
-          }
-        },
+        "$value": "{color.neutral.725}",
         "$description": "The one hairline: cards, nodes, overlays, inputs at rest are control."
       },
       "separator": {
-        "$value": "{color.neutral.60}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.775}"
-          }
-        },
+        "$value": "{color.neutral.775}",
         "$description": "Dividers between rows and sections."
       },
       "control": {
         "default": {
-          "$value": "{color.neutral.450}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.500}"
-            }
-          },
+          "$value": "{color.neutral.500}",
           "$description": "Inputs, checkbox, radio, switch off track. At least 3:1 on page, side and soft."
         },
         "hover": {
-          "$value": "{color.neutral.600}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.400}"
-            }
-          }
+          "$value": "{color.neutral.400}"
         }
       },
       "disabled": {
-        "$value": "{color.neutral.200}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.725}"
-          }
-        }
+        "$value": "{color.neutral.725}"
       },
       "selected": {
         "$value": "{color.action.primary.bg}",
@@ -135,54 +70,24 @@
     },
     "text": {
       "primary": {
-        "$value": "{color.neutral.925}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.75}"
-          }
-        }
+        "$value": "{color.neutral.75}"
       },
       "secondary": {
-        "$value": "{color.neutral.600}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.300}"
-          }
-        }
+        "$value": "{color.neutral.300}"
       },
       "muted": {
-        "$value": "{color.neutral.550}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.400}"
-          }
-        },
+        "$value": "{color.neutral.400}",
         "$description": "4.5:1 on page, side and soft."
       },
       "disabled": {
-        "$value": "{color.neutral.450}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.560}"
-          }
-        },
+        "$value": "{color.neutral.560}",
         "$description": "Exempt from 4.5; aims for 3:1 on page, side and soft."
       },
       "on-primary": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.950}"
-          }
-        }
+        "$value": "{color.neutral.950}"
       },
       "on-you": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.950}"
-          }
-        },
+        "$value": "{color.neutral.950}",
         "$description": "Count inside the waiting badge."
       }
     },
@@ -190,29 +95,14 @@
       "primary": {
         "bg": {
           "default": {
-            "$value": "{color.neutral.925}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.neutral.75}"
-              }
-            },
+            "$value": "{color.neutral.75}",
             "$description": "Ink capsule. One per view."
           },
           "hover": {
-            "$value": "{color.neutral.800}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.neutral.200}"
-              }
-            }
+            "$value": "{color.neutral.200}"
           },
           "pressed": {
-            "$value": "{color.neutral.700}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.neutral.250}"
-              }
-            }
+            "$value": "{color.neutral.250}"
           }
         },
         "fg": {
@@ -273,38 +163,18 @@
       "destructive-solid": {
         "bg": {
           "default": {
-            "$value": "{color.red.600}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.red.300}"
-              }
-            },
+            "$value": "{color.red.300}",
             "$description": "Only the primary of a destructive confirm dialog."
           },
           "hover": {
-            "$value": "{color.red.700}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.red.200}"
-              }
-            }
+            "$value": "{color.red.200}"
           },
           "pressed": {
-            "$value": "{color.red.800}",
-            "$extensions": {
-              "mode": {
-                "dark": "{color.red.400}"
-              }
-            }
+            "$value": "{color.red.400}"
           }
         },
         "fg": {
-          "$value": "{color.neutral.0}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.neutral.950}"
-            }
-          }
+          "$value": "{color.neutral.950}"
         }
       },
       "disabled": {
@@ -329,12 +199,7 @@
         "$description": "Check, dash and switch thumb on an on control."
       },
       "thumb": {
-        "$value": "{color.neutral.0}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.neutral.75}"
-          }
-        },
+        "$value": "{color.neutral.75}",
         "$description": "Switch thumb when off."
       },
       "bg": {
@@ -344,52 +209,27 @@
     },
     "you": {
       "fg": {
-        "$value": "{color.violet.600}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.violet.300}"
-          }
-        },
+        "$value": "{color.violet.300}",
         "$description": "Only: focus ring, links, waiting badge, 'Waiting on you' count, the waiting count on a node, active marker."
       },
       "bg": {
-        "$value": "{color.violet.50}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.violet.900}"
-          }
-        },
+        "$value": "{color.violet.900}",
         "$description": "Soft violet behind the section count."
       }
     },
     "live": {
       "fg": {
-        "$value": "{color.teal.600}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.teal.300}"
-          }
-        },
+        "$value": "{color.teal.300}",
         "$description": "Only: the working dot and the \"Working\" mark, the busy dot on a tab or workspace tile."
       }
     },
     "status": {
       "danger": {
         "fg": {
-          "$value": "{color.red.600}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.red.300}"
-            }
-          }
+          "$value": "{color.red.300}"
         },
         "bg": {
-          "$value": "{color.red.50}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.red.900}"
-            }
-          }
+          "$value": "{color.red.900}"
         },
         "border": {
           "$value": "{color.status.danger.fg}"
@@ -400,20 +240,10 @@
       },
       "warning": {
         "fg": {
-          "$value": "{color.amber.700}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.amber.300}"
-            }
-          }
+          "$value": "{color.amber.300}"
         },
         "bg": {
-          "$value": "{color.amber.50}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.amber.900}"
-            }
-          }
+          "$value": "{color.amber.900}"
         },
         "border": {
           "$value": "{color.status.warning.fg}"
@@ -424,20 +254,10 @@
       },
       "success": {
         "fg": {
-          "$value": "{color.green.700}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.green.300}"
-            }
-          }
+          "$value": "{color.green.300}"
         },
         "bg": {
-          "$value": "{color.green.50}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.green.900}"
-            }
-          }
+          "$value": "{color.green.900}"
         },
         "border": {
           "$value": "{color.status.success.fg}"
@@ -483,50 +303,25 @@
     },
     "selection": {
       "bg": {
-        "$value": "{color.violet.100}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.violet.800}"
-          }
-        },
+        "$value": "{color.violet.800}",
         "$description": "Text selection only."
       }
     },
     "shadow": {
       "near": {
-        "$value": "{color.alpha.ink-06}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.alpha.black-30}"
-          }
-        }
+        "$value": "{color.alpha.black-30}"
       },
       "mid": {
-        "$value": "{color.alpha.ink-08}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.alpha.black-40}"
-          }
-        }
+        "$value": "{color.alpha.black-40}"
       },
       "far": {
-        "$value": "{color.alpha.ink-14}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.alpha.black-60}"
-          }
-        }
+        "$value": "{color.alpha.black-60}"
       }
     },
     "logo": {
       "tile": {
-        "$value": "{color.neutral.925}",
-        "$extensions": {
-          "mode": {
-            "dark": "{color.transparent}"
-          }
-        },
-        "$description": "Light theme: the ink tile the flat mark sits on. Dark theme: none, the mark sits on the background."
+        "$value": "{color.transparent}",
+        "$description": "None: the mark sits on the background, with no tile."
       }
     },
     "avatar": {
@@ -556,182 +351,82 @@
     "look": {
       "neutral": {
         "bg": {
-          "$value": "{color.look.neutral.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.neutral.bg-dark}"
-            }
-          }
+          "$value": "{color.look.neutral.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.neutral.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.neutral.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.neutral.glyph-base}"
         }
       },
       "steel": {
         "bg": {
-          "$value": "{color.look.steel.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.steel.bg-dark}"
-            }
-          }
+          "$value": "{color.look.steel.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.steel.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.steel.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.steel.glyph-base}"
         }
       },
       "silver": {
         "bg": {
-          "$value": "{color.look.silver.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.silver.bg-dark}"
-            }
-          }
+          "$value": "{color.look.silver.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.silver.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.silver.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.silver.glyph-base}"
         }
       },
       "blue": {
         "bg": {
-          "$value": "{color.look.blue.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.blue.bg-dark}"
-            }
-          }
+          "$value": "{color.look.blue.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.blue.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.blue.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.blue.glyph-base}"
         }
       },
       "navy": {
         "bg": {
-          "$value": "{color.look.navy.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.navy.bg-dark}"
-            }
-          }
+          "$value": "{color.look.navy.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.navy.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.navy.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.navy.glyph-base}"
         }
       },
       "pink": {
         "bg": {
-          "$value": "{color.look.pink.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.pink.bg-dark}"
-            }
-          }
+          "$value": "{color.look.pink.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.pink.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.pink.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.pink.glyph-base}"
         }
       },
       "fuchsia": {
         "bg": {
-          "$value": "{color.look.fuchsia.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.fuchsia.bg-dark}"
-            }
-          }
+          "$value": "{color.look.fuchsia.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.fuchsia.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.fuchsia.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.fuchsia.glyph-base}"
         }
       },
       "plum": {
         "bg": {
-          "$value": "{color.look.plum.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.plum.bg-dark}"
-            }
-          }
+          "$value": "{color.look.plum.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.plum.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.plum.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.plum.glyph-base}"
         }
       },
       "lime": {
         "bg": {
-          "$value": "{color.look.lime.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.lime.bg-dark}"
-            }
-          }
+          "$value": "{color.look.lime.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.lime.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.lime.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.lime.glyph-base}"
         }
       },
       "moss": {
         "bg": {
-          "$value": "{color.look.moss.bg-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.moss.bg-dark}"
-            }
-          }
+          "$value": "{color.look.moss.bg-base}"
         },
         "glyph": {
-          "$value": "{color.look.moss.glyph-light}",
-          "$extensions": {
-            "mode": {
-              "dark": "{color.look.moss.glyph-dark}"
-            }
-          }
+          "$value": "{color.look.moss.glyph-base}"
         }
       },
       "$description": "Identity, not meaning: only the fill and glyph of a department avatar tile, always with color.avatar.border. Never text, borders, dots, backgrounds or charts. A custom hex chosen by the user is drawn as stored, glyph color.look.custom.glyph-ink or glyph-paper by higher contrast (ink wins ties).",

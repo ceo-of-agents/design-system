@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ThemeSplit } from '../_internal/controls-story-kit';
 import { Divider } from './Divider';
 
 const meta: Meta<typeof Divider> = {
@@ -36,13 +35,3 @@ function Grid() {
 }
 
 export const Both: Story = { name: 'Rule and day divider', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'Rule and day divider, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

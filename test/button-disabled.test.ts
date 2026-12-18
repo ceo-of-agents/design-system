@@ -7,7 +7,7 @@ const tokensCss = readFileSync(join(__dirname, '../dist/tokens.css'), 'utf8');
 
 /**
  * jsdom does not resolve custom properties through the cascade, so these tests read the stylesheet itself:
- * they prove the declared contract (which tokens a disabled button points at, and that both themes define
+ * they prove the declared contract (which tokens a disabled button points at, and that the token set defines
  * them), not the painted pixels.
  */
 describe('Button disabled styling (stylesheet contract)', () => {
@@ -37,14 +37,11 @@ describe('Button disabled styling (stylesheet contract)', () => {
     }
   });
 
-  it('defines the disabled tokens in both themes', () => {
-    const themes = [':root,\n[data-theme="light"]', '[data-theme="dark"]'];
-    for (const theme of themes) {
-      const start = tokensCss.indexOf(theme);
-      expect(start).toBeGreaterThanOrEqual(0);
-      const body = tokensCss.slice(start, tokensCss.indexOf('}', start));
-      expect(body).toMatch(/--color-action-disabled-bg:\s*\S+/);
-      expect(body).toMatch(/--color-action-disabled-fg:\s*\S+/);
-    }
+  it('defines the disabled tokens', () => {
+    const start = tokensCss.indexOf(':root {');
+    expect(start).toBeGreaterThanOrEqual(0);
+    const body = tokensCss.slice(start, tokensCss.indexOf('}', start));
+    expect(body).toMatch(/--color-action-disabled-bg:\s*\S+/);
+    expect(body).toMatch(/--color-action-disabled-fg:\s*\S+/);
   });
 });

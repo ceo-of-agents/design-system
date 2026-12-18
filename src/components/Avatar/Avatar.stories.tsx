@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { lookNames } from '../../looks';
 import { Avatar } from './Avatar';
 import type { AvatarSize } from './Avatar';
@@ -64,16 +64,6 @@ function Grid() {
 
 export const StateGridStory: Story = { name: 'Size and kind grid', render: () => <Grid /> };
 
-export const BothThemes: Story = {
-  name: 'Grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};
-
 function OrgTiles() {
   const states = ['default', 'hover', 'active', 'focus-visible'] as const;
   const cls = (s: string) => (s === 'hover' ? 'is-hover' : s === 'focus-visible' ? 'is-focus' : undefined);
@@ -97,9 +87,5 @@ function OrgTiles() {
 export const OrgTileStates: Story = {
   name: 'Org tile states',
   parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <OrgTiles />
-    </ThemeSplit>
-  ),
+  render: () => <OrgTiles />,
 };

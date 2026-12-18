@@ -43,7 +43,7 @@ Two layers:
 
 Names follow `<category>.<role>.<variant>.<state>` (`color.text.on-primary`, `size.control.sm`). A segment named `default` is dropped from the CSS name: `color.bg.soft.default` becomes `--color-bg-soft`. Composite typography tokens become `--font-<role>` and `--tracking-<role>`.
 
-Light is the reference and lives in `$value`. A token that differs in dark keeps the dark value in `$extensions.mode.dark`. A token without it is the same in both themes.
+Each token has one value, in `$value`. The system is dark only: there is no theme switch.
 
 ### Breakpoints
 
@@ -51,21 +51,17 @@ Regions adapt by their own width, not by the window. CSS `@container` conditions
 
 ### Department looks and avatars
 
-`color.look.<name>.bg` and `.glyph` (ten looks, tuned per theme) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds. `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
+`color.look.<name>.bg` and `.glyph` (ten looks) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds. `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
 
-## Theming
+## Dark only
 
-`tokens.css` supports three modes:
-
-- `data-theme="light"` or `data-theme="dark"` on `<html>` (or any element) forces a theme.
-- With no `data-theme`, the theme follows the operating system (`prefers-color-scheme`).
-- `color-scheme` is set to match, so native controls follow.
+The system has one look, dark. `tokens.css` declares every semantic token once on `:root` and sets `color-scheme: dark`, so native controls match. There is no theme attribute and no system-preference branch.
 
 ## The coherence rule
 
 Component CSS never contains a raw colour, a raw size or a raw duration. Every value is a token reference such as `var(--space-8)`. `npm run lint:css` fails on hex colours, `rgb()`/`hsl()` and other colour functions, named colours, and `px`, `rem`, `em`, `ms` and `s` units under `src/` and `stories/`. `0` is allowed. A test plants raw values and checks the lint rejects them. Components may use semantic tokens only, never `--p-*` primitives.
 
-Text colours are also checked: `npm test` measures WCAG 2.x contrast for the required pairs in both themes and fails below the threshold.
+Text colours are also checked: `npm test` measures WCAG 2.x contrast for the required pairs and fails below the threshold.
 
 ## Components
 
@@ -104,7 +100,7 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `EmptyState` (panel, icon, full, error, thread start) | each form |
 | `FileAttachment` (removable, openable), `ImageAttachment` (thumbnail, message tile), `ReplyChip`, `AttachmentList` (focus after removal) | default, hover, pressed, focus-visible, uploading, error |
 
-`danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story and a light and dark side-by-side story.
+`danger` is a red solid fill: use it only as the primary of a destructive confirm dialog. Every component has a "State grid" story.
 
 ## Adding a component
 
@@ -112,7 +108,7 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 2. Take every visible string and every `aria-label` as a prop. Components never hardcode text.
 3. Use semantic tokens only. Cover default, hover, pressed, focus-visible, disabled, and the states that apply (loading, selected, error, on/off/mixed).
 4. Add `@import "./components/<Name>/<Name>.css";` to `src/styles.css` and export the component from `src/index.ts`.
-5. Add `<Name>.stories.tsx` showing every state; check it in light, dark and system.
+5. Add `<Name>.stories.tsx` showing every state.
 6. Add a test with Testing Library for keyboard operation and states.
 
 ## Using the package

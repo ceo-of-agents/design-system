@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Removed
+
+- The light theme. The system is dark only: one value per token, no `data-theme` attribute, no system-preference branch, no theme toolbar in Storybook, no light stories, and contrast is checked on the dark set only. `tokens.css` declares everything on `:root` with `color-scheme: dark`. The typed `tokens` leaves are now `{ var, value }` (was `{ var, light, dark }`) and the `Theme` type and the `measure` theme argument are gone. Dark values are unchanged. The `--p-look-*-light` and `--p-look-*-dark` primitives are now `--p-look-*-base`.
+
 ### Fixed
 
 - The focus view announcement leaves urgency out when it is normal.

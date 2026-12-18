@@ -8,7 +8,6 @@ const meta: Meta<typeof OrgRail> = {
   title: 'Organisms/OrgRail',
   tags: ['autodocs'],
   component: OrgRail,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

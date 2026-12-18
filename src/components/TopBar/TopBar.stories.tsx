@@ -10,7 +10,6 @@ const meta: Meta<typeof TopBar> = {
   title: 'Organisms/TopBar',
   tags: ['autodocs'],
   component: TopBar,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

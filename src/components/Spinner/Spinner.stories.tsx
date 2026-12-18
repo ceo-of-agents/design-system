@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { Spinner } from './Spinner';
 
 const meta: Meta<typeof Spinner> = {
@@ -33,13 +33,3 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'Size grid', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'Size grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

@@ -12,7 +12,6 @@ const meta: Meta<typeof SettingsPanel> = {
   title: 'Organisms/SettingsPanel',
   tags: ['autodocs'],
   component: SettingsPanel,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

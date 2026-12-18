@@ -5,7 +5,6 @@ const meta: Meta<typeof DecisionRecordDialog> = {
   title: 'Organisms/DecisionRecordDialog',
   tags: ['autodocs'],
   component: DecisionRecordDialog,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

@@ -7,7 +7,6 @@ const meta: Meta<typeof UsageChip> = {
   title: 'Organisms/UsageChip',
   tags: ['autodocs'],
   component: UsageChip,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

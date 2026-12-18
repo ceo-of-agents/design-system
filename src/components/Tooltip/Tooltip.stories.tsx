@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { Tooltip } from './Tooltip';
 import type { TooltipPlacement } from './Tooltip';
 
@@ -57,13 +57,3 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'Placement grid (forced open)', render: () => <Grid /> };
-
-export const BothThemes: Story = {
-  name: 'Placement grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Grid />
-    </ThemeSplit>
-  ),
-};

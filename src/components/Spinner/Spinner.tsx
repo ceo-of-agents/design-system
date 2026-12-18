@@ -17,7 +17,7 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chi
 }
 
 /** Milliseconds a standalone spinner waits before it shows. */
-export const SPINNER_DEFAULT_DELAY = parseFloat(tokens.motion.delay.spinner.light);
+export const SPINNER_DEFAULT_DELAY = parseFloat(tokens.motion.delay.spinner.value);
 
 /** The only thing in the system that moves on its own: a faint ring with a three-quarter arc. A still arc under reduced motion. */
 export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(

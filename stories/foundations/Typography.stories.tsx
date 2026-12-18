@@ -26,7 +26,7 @@ function Typography() {
           <div key={role} className="fd-row">
             <div>
               <div className="fd-code">{role}</div>
-              <div className="fd-meta">{t.font.light}</div>
+              <div className="fd-meta">{t.font.value}</div>
             </div>
             <div>
               <div style={{ font: t.font.var, letterSpacing: t.tracking.var }}>{role === 'wordmark' ? use : `${use}: Review the pricing page`}</div>

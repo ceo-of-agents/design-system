@@ -1,5 +1,5 @@
 export { tokens } from './generated/tokens';
-export type { Tokens, TokenLeaf, Theme } from './generated/tokens';
+export type { Tokens, TokenLeaf } from './generated/tokens';
 export { contrastRatio, luminance, parseColor } from './utils/contrast';
 export { requiredPairs, disabledPairs, measure } from './contrast-pairs';
 export { lookNames } from './looks';

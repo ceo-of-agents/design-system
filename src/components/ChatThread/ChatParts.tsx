@@ -68,9 +68,9 @@ export interface StreamPace {
 
 /** Starting values from the `motion.stream.*` tokens. Engineering tunes them on real streams. */
 export const defaultStreamPace: StreamPace = {
-  min: parseFloat(tokens.motion.stream.min.light),
-  max: parseFloat(tokens.motion.stream.max.light),
-  drainMs: parseFloat(tokens.motion.stream.drain.light),
+  min: parseFloat(tokens.motion.stream.min.value),
+  max: parseFloat(tokens.motion.stream.max.value),
+  drainMs: parseFloat(tokens.motion.stream.drain.value),
 };
 
 /**

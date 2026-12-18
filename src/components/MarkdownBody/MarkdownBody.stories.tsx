@@ -5,7 +5,6 @@ const meta: Meta<typeof MarkdownBody> = {
   title: 'Organisms/MarkdownBody',
   tags: ['autodocs'],
   component: MarkdownBody,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'padded',
     docs: {

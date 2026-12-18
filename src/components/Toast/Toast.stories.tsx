@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
-import { StateGrid, ThemeSplit } from '../_internal/controls-story-kit';
+import { StateGrid } from '../_internal/controls-story-kit';
 import { ForceState } from '../_internal/overlay-story-kit';
 import type { ForcedState } from '../_internal/overlay-story-kit';
 import { Toast, ToastStack } from './Toast';
@@ -87,28 +87,6 @@ function Grid() {
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
 
-function Column() {
-  return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)', justifyItems: 'start' }}>
-      {rows.map((row) => (
-        <Toast key={row.label} tone={row.tone} actionLabel={row.actionLabel} dismissLabel={row.actionLabel && row.tone !== 'error' ? undefined : 'Dismiss'}>
-          {row.text}
-        </Toast>
-      ))}
-    </div>
-  );
-}
-
-export const BothThemes: Story = {
-  name: 'State grid, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <Column />
-    </ThemeSplit>
-  ),
-};
-
 function StackSpecimen() {
   const toasts: ToastData[] = [
     { id: 'a', tone: 'notice', text: 'Acme: Nora handed over' },
@@ -122,14 +100,4 @@ function StackSpecimen() {
 export const StackStory: Story = {
   name: 'Stack: four sent, the newest three show',
   render: () => <StackSpecimen />,
-};
-
-export const StackBothThemes: Story = {
-  name: 'Stack, light and dark',
-  parameters: { layout: 'fullscreen' },
-  render: () => (
-    <ThemeSplit>
-      <StackSpecimen />
-    </ThemeSplit>
-  ),
 };

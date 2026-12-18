@@ -10,7 +10,7 @@ function Colours() {
   return (
     <Page
       title="Colours"
-      lede="Semantic colour tokens, each shown in the light and the dark theme. Components use these names only; primitive scales are never referenced directly."
+      lede="Semantic colour tokens, each shown with its value. Components use these names only; primitive scales are never referenced directly."
     >
       <section>
         <h2>Department looks</h2>
@@ -22,21 +22,16 @@ function Colours() {
           {looks.map((name) => (
             <div key={name} className="fd-swatch-card">
               <div className="fd-name">look.{name}</div>
-              <div className="fd-themes">
-                {(['light', 'dark'] as const).map((theme) => (
-                  <div key={theme} className="fd-pane" data-theme={theme}>
-                    <div
-                      className="fd-look-tile"
-                      style={{ background: tokens.color.look[name].bg.var, color: tokens.color.look[name].glyph.var }}
-                    >
-                      A
-                    </div>
-                    <div className="fd-swatch-label">{theme}</div>
-                    <div className="fd-swatch-value">
-                      {tokens.color.look[name].bg[theme]} on {tokens.color.look[name].glyph[theme]}
-                    </div>
-                  </div>
-                ))}
+              <div className="fd-pane">
+                <div
+                  className="fd-look-tile"
+                  style={{ background: tokens.color.look[name].bg.var, color: tokens.color.look[name].glyph.var }}
+                >
+                  A
+                </div>
+                <div className="fd-swatch-value">
+                  {tokens.color.look[name].bg.value} on {tokens.color.look[name].glyph.value}
+                </div>
               </div>
             </div>
           ))}
@@ -49,21 +44,16 @@ function Colours() {
           {(['person', 'cos'] as const).map((kind) => (
             <div key={kind} className="fd-swatch-card">
               <div className="fd-name">avatar.{kind}</div>
-              <div className="fd-themes">
-                {(['light', 'dark'] as const).map((theme) => (
-                  <div key={theme} className="fd-pane" data-theme={theme}>
-                    <div
-                      className="fd-look-tile fd-look-circle"
-                      style={{ background: tokens.color.avatar[kind].bg.var, color: tokens.color.avatar[kind].fg.var }}
-                    >
-                      A
-                    </div>
-                    <div className="fd-swatch-label">{theme}</div>
-                    <div className="fd-swatch-value">
-                      {tokens.color.avatar[kind].bg[theme]} on {tokens.color.avatar[kind].fg[theme]}
-                    </div>
-                  </div>
-                ))}
+              <div className="fd-pane">
+                <div
+                  className="fd-look-tile fd-look-circle"
+                  style={{ background: tokens.color.avatar[kind].bg.var, color: tokens.color.avatar[kind].fg.var }}
+                >
+                  A
+                </div>
+                <div className="fd-swatch-value">
+                  {tokens.color.avatar[kind].bg.value} on {tokens.color.avatar[kind].fg.value}
+                </div>
               </div>
             </div>
           ))}
@@ -76,14 +66,9 @@ function Colours() {
             {items.map(({ name, leaf }) => (
               <div key={name} className="fd-swatch-card">
                 <div className="fd-name">{name}</div>
-                <div className="fd-themes">
-                  {(['light', 'dark'] as const).map((theme) => (
-                    <div key={theme} className="fd-pane" data-theme={theme}>
-                      <div className="fd-swatch" style={{ background: leaf.var }} />
-                      <div className="fd-swatch-label">{theme}</div>
-                      <div className="fd-swatch-value">{leaf[theme]}</div>
-                    </div>
-                  ))}
+                <div className="fd-pane">
+                  <div className="fd-swatch" style={{ background: leaf.var }} />
+                  <div className="fd-swatch-value">{leaf.value}</div>
                 </div>
               </div>
             ))}

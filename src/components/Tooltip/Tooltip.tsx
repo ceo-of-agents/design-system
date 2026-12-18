@@ -7,8 +7,8 @@ import { cx } from '../_internal/refs';
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 /** The default delay is the `motion.duration.base` token (200 ms). */
-const defaultDelay = parseInt(tokens.motion.duration.base.light, 10);
-const exitDuration = parseInt(tokens.motion.duration.fast.light, 10);
+const defaultDelay = parseInt(tokens.motion.duration.base.value, 10);
+const exitDuration = parseInt(tokens.motion.duration.fast.value, 10);
 
 export interface TooltipProps {
   /** The tooltip text. Keep it to a short name or hint; it is a description, not a place for actions. */

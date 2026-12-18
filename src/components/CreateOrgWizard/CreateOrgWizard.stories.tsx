@@ -10,7 +10,6 @@ const meta: Meta<typeof CreateOrgWizard> = {
   title: 'Organisms/CreateOrgWizard',
   tags: ['autodocs'],
   component: CreateOrgWizard,
-  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {

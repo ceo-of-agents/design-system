@@ -33,16 +33,3 @@ export function StateGrid<S extends string>({ states, rows }: { states: readonly
     </table>
   );
 }
-
-/** Light and dark side by side. `[data-theme]` works on any element. */
-export function ThemeSplit({ children }: { children: ReactNode }) {
-  return (
-    <div className="ds-kit-split">
-      {(['light', 'dark'] as const).map((theme) => (
-        <section key={theme} data-theme={theme} className="ds-kit-theme" aria-label={theme}>
-          {children}
-        </section>
-      ))}
-    </div>
-  );
-}

@@ -65,9 +65,9 @@ export interface LeftoverProcess {
 
 export interface HealthPopoverProps {
   state: HealthState;
-  /** The state word on the button ("Sync OK", "Needs sync"). */
+  /** The state word on the button ("hq OK", "Needs sync"). */
   label: string;
-  /** Accessible name of the button and of the dialog ("Workspace health: Sync OK"). */
+  /** Accessible name of the button and of the dialog ("hq health: {label}"). */
   name: string;
   /** The lead sentence; it starts with the label. */
   lead: string;

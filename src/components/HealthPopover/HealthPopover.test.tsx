@@ -6,7 +6,7 @@ import type { HealthPopoverProps } from './HealthPopover';
 const props = (over: Partial<HealthPopoverProps> = {}): HealthPopoverProps => ({
   state: 'sync',
   label: 'Needs sync',
-  name: 'Workspace health: Needs sync',
+  name: 'hq health: Needs sync',
   lead: 'Needs sync: 1 change here is not on GitHub yet.',
   syncLines: ['1 change here not on GitHub yet', 'Last synced 5 min ago'],
   ...over,
@@ -15,12 +15,12 @@ const props = (over: Partial<HealthPopoverProps> = {}): HealthPopoverProps => ({
 describe('HealthPopover', () => {
   it('names the button, sets haspopup and opens a dialog with the lead sentence', async () => {
     render(<HealthPopover {...props()} />);
-    const button = screen.getByRole('button', { name: 'Workspace health: Needs sync' });
+    const button = screen.getByRole('button', { name: 'hq health: Needs sync' });
     expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveTextContent('Needs sync');
     await userEvent.click(button);
-    const dialog = screen.getByRole('dialog', { name: 'Workspace health: Needs sync' });
+    const dialog = screen.getByRole('dialog', { name: 'hq health: Needs sync' });
     expect(dialog).toHaveTextContent('Needs sync: 1 change here is not on GitHub yet.');
     expect(dialog).toHaveTextContent('Last synced 5 min ago');
   });

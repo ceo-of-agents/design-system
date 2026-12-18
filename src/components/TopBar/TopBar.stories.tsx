@@ -32,7 +32,7 @@ const usage = (
   />
 );
 const health = (
-  <HealthPopover state="ok" label="Sync OK" name="Workspace health: Sync OK" lead="Sync OK: connected to GitHub." syncLines={['Last synced 2 min ago']} />
+  <HealthPopover state="ok" label="hq OK" name="hq health: hq OK" lead="hq OK: connected to GitHub." syncLines={['Last synced 2 min ago']} />
 );
 const base: TopBarProps = {
   orgName: 'Harbor Studio',

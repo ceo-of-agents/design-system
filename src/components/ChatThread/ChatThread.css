@@ -81,8 +81,9 @@
 .ds-chat-message__main { position: relative; display: flex; min-width: 0; }
 .ds-chat-message__col { display: grid; gap: var(--space-8); min-width: 0; flex: 1; }
 .ds-chat-message__body { min-width: 0; overflow-wrap: anywhere; }
-.ds-chat-message--you .ds-chat-message__head { justify-content: flex-start; padding-inline-end: var(--space-24); }
-.ds-chat-message--you .ds-chat-message__main { justify-content: flex-end; }
+.ds-chat-message--you .ds-chat-message__main { justify-content: flex-end; align-items: flex-start; gap: var(--space-8); }
+.ds-chat-message--you .ds-chat-message__main > .ds-avatar { flex: none; }
+.ds-chat-message--you .ds-chat-message__head { justify-self: start; }
 .ds-chat-message--you .ds-chat-message__col { flex: 0 1 auto; max-width: var(--size-message-max); justify-items: end; }
 .ds-chat-message--you .ds-chat-message__body {
   box-sizing: border-box;
@@ -152,6 +153,7 @@
 /* Turn activity */
 .ds-turn-activity { display: grid; gap: var(--space-8); font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); }
 .ds-turn-activity--live { display: flex; align-items: center; gap: var(--space-8); }
+.ds-turn-activity--live .ds-status-mark { color: var(--color-text-secondary); }
 .ds-turn-activity__timer { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .ds-turn-activity__toggle {
   display: inline-flex;

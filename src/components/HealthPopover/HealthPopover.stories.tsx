@@ -20,7 +20,7 @@ const meta: Meta<typeof HealthPopover> = {
   args: {
     state: 'sync',
     label: 'Needs sync',
-    name: 'Workspace health: Needs sync',
+    name: 'hq health: Needs sync',
     lead: 'Needs sync: 1 change here is not on GitHub yet.',
     syncLines: ['1 change here not on GitHub yet', 'Last synced 5 min ago'],
     actions: [{ id: 'sync', label: 'Sync', loadingLabel: 'Syncing…', variant: 'primary' }],
@@ -32,7 +32,7 @@ type Story = StoryObj<typeof HealthPopover>;
 export const Default: Story = {};
 
 const states: Record<HealthState, Partial<HealthPopoverProps> & { label: string; lead: string }> = {
-  ok: { label: 'Sync OK', lead: 'Sync OK: connected to GitHub.', syncLines: ['Last synced 2 min ago'] },
+  ok: { label: 'hq OK', lead: 'hq OK: connected to GitHub.', syncLines: ['Last synced 2 min ago'] },
   syncing: { label: 'Syncing', lead: 'Syncing: sending and getting changes from GitHub.' },
   local: {
     label: 'Local only',
@@ -77,7 +77,7 @@ export const States: Story = {
         label: state,
         render: (column) => {
           const { label, ...rest } = states[state];
-          const props = { state, label, name: `Workspace health: ${label}`, ...rest } as HealthPopoverProps;
+          const props = { state, label, name: `hq health: ${label}`, ...rest } as HealthPopoverProps;
           return column === 'button' ? <HealthPopover {...props} /> : <HealthPopover {...props} inline />;
         },
       }))}

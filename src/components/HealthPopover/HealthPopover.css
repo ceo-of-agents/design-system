@@ -1,8 +1,8 @@
 /* Health button: quiet when fine, the state word beside the mark. */
-.ds-health-btn { --_fg: var(--color-text-primary); }
-.ds-health-btn--ok,
-.ds-health-btn--local { --_fg: var(--color-text-muted); }
-.ds-health-btn--syncing { --_fg: var(--color-text-secondary); }
+.ds-button.ds-health-btn { --_fg: var(--color-text-primary); }
+.ds-button.ds-health-btn--ok,
+.ds-button.ds-health-btn--local { --_fg: var(--color-text-muted); }
+.ds-button.ds-health-btn--syncing { --_fg: var(--color-text-secondary); }
 .ds-health-btn--attention .ds-health__mark,
 .ds-health-btn--sync .ds-health__mark { color: var(--color-status-warning-icon); }
 .ds-health-btn--problem .ds-health__mark { color: var(--color-status-danger-icon); }

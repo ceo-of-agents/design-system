@@ -8,6 +8,7 @@ import { EmptyState } from '../EmptyState/EmptyState';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Spinner } from '../Spinner/Spinner';
+import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../_internal/refs';
 
@@ -129,9 +130,9 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       <span id={nameId} className="ds-visually-hidden">
         {name}
       </span>
-      {continuation ? null : (
+      {continuation || author === 'you' ? null : (
         <div className="ds-chat-message__head">
-          <Avatar size={24} name={name} decorative kind={avatar?.kind ?? (author === 'you' ? 'person' : 'cos')} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+          <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'cos'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
           <span className="ds-chat-message__name" aria-hidden="true">
             {name}
           </span>
@@ -139,8 +140,19 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
         </div>
       )}
       <div className="ds-chat-message__main">
+        {!continuation && author === 'you' ? (
+          <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'person'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+        ) : null}
         {continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null}
         <div className="ds-chat-message__col">
+          {!continuation && author === 'you' ? (
+            <div className="ds-chat-message__head">
+              <span className="ds-chat-message__name" aria-hidden="true">
+                {name}
+              </span>
+              {timeEl}
+            </div>
+          ) : null}
           {above}
           <div className="ds-chat-message__body">{children}</div>
           {author === 'assistant' && onCopy && copyLabel ? (
@@ -279,10 +291,9 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
   if (state === 'live') {
     return (
       <div {...rest} ref={ref} className={cx('ds-turn-activity', 'ds-turn-activity--live', className)}>
-        <Spinner size={12} delay={0} />
-        <span role="status" className="ds-turn-activity__phase">
+        <StatusMark tone="working" announce className="ds-turn-activity__phase">
           {phase}
-        </span>
+        </StatusMark>
         {timer ? (
           <span aria-hidden="true" className="ds-turn-activity__timer">
             {timer}

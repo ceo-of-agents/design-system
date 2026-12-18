@@ -31,12 +31,12 @@ const periods = [
 function Tree() {
   return (
     <TimelineList>
-      <TimelinePeriod title="This week" count={3} defaultOpen>
+      <TimelinePeriod title="This week" meta="14 to 20 Dec, 3 topics" defaultOpen>
         <TimelineTopic title="Launch checklist" summary="Planning the launch steps and who owns each." here />
         <TimelineTopic title="Budget plan" summary="Compared two options for the quarter." asOf="As of 3 Dec" />
         <TimelineTopic title="Team offsite" summary="Picked a date and a venue." />
       </TimelinePeriod>
-      <TimelinePeriod title="Last week" count={2} defaultOpen={false}>
+      <TimelinePeriod title="Last week" meta="7 to 13 Dec, 2 topics" defaultOpen={false}>
         <TimelineTopic title="Hiring" summary="Wrote the job post." />
         <TimelineTopic title="Roadmap" summary="Reordered the next three items." />
       </TimelinePeriod>
@@ -48,7 +48,7 @@ function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query
   const [open, setOpen] = useState(initial);
   const [query, setQuery] = useState(q);
   return (
-    <div style={{ display: 'flex', height: '32rem', position: 'relative' }}>
+    <div style={{ display: 'flex', height: '100vh', position: 'relative' }}>
       <TimelineRail
         label="Chat timeline"
         periods={periods}

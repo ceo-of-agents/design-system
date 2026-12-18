@@ -12,9 +12,9 @@
 .ds-conn-row__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); }
 .ds-conn-row__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); min-width: 0; }
 .ds-conn-row__name { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); color: var(--color-text-primary); }
-.ds-conn-row__code { font: var(--font-code); letter-spacing: var(--tracking-code); color: var(--color-text-primary); overflow-wrap: anywhere; }
+.ds-conn-row__code { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; color: var(--color-text-primary); overflow-wrap: anywhere; }
 .ds-conn__form { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--size-settings-content); padding: var(--space-12) 0; }
-.ds-conn__code-input { font: var(--font-code); letter-spacing: var(--tracking-code); }
+.ds-conn__code-input { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; }
 .ds-conn__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .ds-conn__dept { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) 0; }
 .ds-conn__dept + .ds-conn__dept { border-top: var(--border-width-hairline) solid var(--color-border-separator); }

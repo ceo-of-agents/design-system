@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { OrgChart, OrgChartNode, orgChipFit, orgColumns, orgRows } from './OrgChart';
+import { OrgChart, OrgChartNode, OrgCosBadge, orgChipFit, orgColumns, orgRows } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
 import { ceo, cos, departments, legend } from './sample';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -214,6 +214,26 @@ describe('OrgChart skills layer (static)', () => {
     expect(container.querySelector('.ds-org-pill__marker--changed .ds-org-pill__dot')).not.toBeNull();
     const more = Array.from(container.querySelectorAll('.ds-org-pill--more')).map((e) => e.textContent);
     expect(more).toEqual(['+2', '+4 more skills']);
+  });
+
+  it('shows only the count and the most urgent marker icon; the note is in the aria-label', () => {
+    const deps: OrgNodeData[] = [
+      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 for Sam, one needs a check. Open skills.', marker: 'needs-check' } },
+    ];
+    const { container } = render(chart({ departments: deps }));
+    const button = screen.getByRole('button', { name: '3 for Sam, one needs a check. Open skills.' });
+    expect(button.textContent).toBe('3 skills');
+    expect(button.querySelector('.ds-org-pill__marker--needs-check svg')).not.toBeNull();
+    expect(container.querySelectorAll('.ds-org-node__skills')).toHaveLength(1);
+  });
+
+  it('gives every sample department a count label ("No skills" when none)', () => {
+    for (const d of departments) expect(d.skills?.countLabel).toBeTruthy();
+  });
+
+  it('draws the chief of staff badge sample with the initial', () => {
+    const { container } = render(<OrgCosBadge avatar={cos.avatar} name={cos.name} />);
+    expect(container.querySelector('.ds-org-pill__badge')?.textContent).toBe('R');
   });
 
   it('lights a department and its pills and dims the rest with classes, not opacity', () => {

@@ -106,5 +106,6 @@
   color: inherit;
   cursor: pointer;
 }
+.ds-org-rail__identity .ds-logo { flex: none; width: var(--size-logo-mark); height: var(--size-logo-mark); }
 .ds-org-rail__identity:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-org-rail__identity:disabled { cursor: default; color: var(--color-text-disabled); }

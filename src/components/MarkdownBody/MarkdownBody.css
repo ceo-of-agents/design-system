@@ -24,7 +24,7 @@
 .ds-markdown ul,
 .ds-markdown ol { padding-inline-start: var(--space-24); }
 .ds-markdown li + li { margin-top: var(--space-4); }
-.ds-markdown code { font: var(--font-code); letter-spacing: var(--tracking-code); padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-soft); }
+.ds-markdown code { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-soft); }
 .ds-markdown pre {
   max-width: 100%;
   overflow: auto;

@@ -6,7 +6,9 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { durationMs } from '../_internal/motion';
 import { cx } from '../_internal/refs';
+import { useIsTruncated } from '../_internal/truncation';
 
 /* ------------------------------------------------------------ Reply quotes */
 
@@ -166,24 +168,75 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
 /* ---------------------------------------------------------------- Topic line */
 
 export interface TopicLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The period ("Last week"). */
+  /** The period ("16 Dec", "16-18 Dec"): the same short date as the chapter marker. */
   period: string;
   /** The topic's title. */
   title: string;
   /** Visually hidden words before the line ("Topic in view: "). */
   prefix: string;
+  /** The accessible name of the title button ("Go to the start of this topic: Price for the beta"). */
+  jumpLabel: string;
+  /**
+   * Called when the title is pressed. The host scrolls the thread to the topic's chapter marker and flashes it; the line
+   * stays where it is.
+   */
+  onJumpToTopicStart?: () => void;
 }
 
-/** One passive line over the top of the thread while a topic is in view: {period} / {title}. Not interactive. */
-export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function TopicLine({ period, title, prefix, className, ...rest }, ref) {
+interface TopicText {
+  period: string;
+  title: string;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * One sticky line over the top of the thread while a topic is in view: {period} / {title}, centred, `size.topicline`
+ * high. The title is a link-styled button that jumps to the start of the topic. When the topic changes the text
+ * crossfades; with reduced motion it changes at once. It has no role and no live region: it changes as the thread
+ * scrolls, so announcing it would be noise.
+ */
+export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function TopicLine(
+  { period, title, prefix, jumpLabel, onJumpToTopicStart, className, ...rest },
+  ref,
+) {
+  const [leaving, setLeaving] = useState<TopicText | null>(null);
+  const [shown, setShown] = useState<TopicText>({ period, title });
+  const [titleNode, setTitleNode] = useState<HTMLButtonElement | null>(null);
+  const truncated = useIsTruncated(titleNode, title);
+
+  // The topic changed: the old text stays one `fast` duration on its own layer while the new text fades in over it.
+  if (shown.period !== period || shown.title !== title) {
+    setShown({ period, title });
+    setLeaving(prefersReducedMotion() ? null : shown);
+  }
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(() => setLeaving(null), durationMs('fast'));
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
   return (
     <div {...rest} ref={ref} className={cx('ds-topic-line', className)}>
-      <span className="ds-visually-hidden">{prefix}</span>
-      <span className="ds-topic-line__period">{period}</span>
-      <span className="ds-topic-line__slash" aria-hidden="true">
-        /
+      <span className={cx('ds-topic-line__text', leaving && 'is-entering')}>
+        <span className="ds-visually-hidden">{prefix}</span>
+        <span className="ds-topic-line__period">{period}</span>
+        <span className="ds-topic-line__slash" aria-hidden="true">
+          /
+        </span>
+        <button ref={setTitleNode} type="button" aria-label={jumpLabel} title={truncated ? title : undefined} className="ds-topic-line__title" onClick={onJumpToTopicStart}>
+          {title}
+        </button>
       </span>
-      <span className="ds-topic-line__title">{title}</span>
+      {leaving ? (
+        <span aria-hidden="true" className="ds-topic-line__text ds-topic-line__text--leaving">
+          <span className="ds-topic-line__period">{leaving.period}</span>
+          <span className="ds-topic-line__slash">/</span>
+          <span className="ds-topic-line__title">{leaving.title}</span>
+        </span>
+      ) : null}
     </div>
   );
 });

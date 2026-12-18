@@ -1,7 +1,8 @@
-import { forwardRef } from 'react';
+import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
+import { tokens } from '../../generated/tokens';
 import { cx } from '../_internal/refs';
 
 export type BannerTone = 'warning' | 'danger' | 'neutral';
@@ -14,7 +15,11 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   tone?: BannerTone;
   /** What happened, in one or two sentences. The action is the one fix. */
   children: ReactNode;
-  /** A title line above the text. The icon then sits on this first line; without it, on the last line of the text. */
+  /**
+   * A title line above the text. The icon and the buttons then sit on this first line, centred on it. The buttons drop to
+   * their own row below the text, aligned with the title, when the banner is narrower than `size.chat.min` or the title
+   * would wrap beside them.
+   */
   heading?: ReactNode;
   /** Label of the quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
   actionLabel?: string;
@@ -22,6 +27,15 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   onAction?: () => void;
   /** Puts the action in its loading state while the fix runs. */
   actionBusy?: boolean;
+  /**
+   * Label of a second quiet action, drawn after the first ("Dismiss", "Use the new one"). A banner has at most two buttons:
+   * use this or `primaryLabel`, not both.
+   */
+  secondaryLabel?: string;
+  /** Called when the second quiet action is pressed. */
+  onSecondary?: () => void;
+  /** Puts the second quiet action in its loading state while it runs. */
+  secondaryBusy?: boolean;
   /** Label of a second action, drawn after the quiet one as the one primary small button ("Install"). Only when the state has a clear next step. */
   primaryLabel?: string;
   /** Called when the primary action is pressed. */
@@ -35,23 +49,81 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   role?: 'alert' | 'status';
 }
 
+/** The width below which a titled banner puts its actions on their own row: `size.chat.min`. */
+const stackBelow = parseInt(tokens.size.chat.min.value, 10);
+
+/**
+ * Decides whether a titled banner's actions drop below the text: the banner is narrower than `size.chat.min`, or the
+ * title does not fit on one line beside the actions. It tries the one-line layout first (the `data-stacked` attribute is
+ * set on the element, outside React's render, so the measure and the paint agree) and re-runs when the banner resizes.
+ */
+function useStackedActions(enabled: boolean, watch: unknown) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const measure = useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    el.removeAttribute('data-stacked');
+    const title = el.querySelector<HTMLElement>('.ds-banner__title');
+    const narrow = el.getBoundingClientRect().width < stackBelow;
+    const wraps = title ? title.scrollWidth > title.clientWidth : false;
+    if (narrow || wraps) el.setAttribute('data-stacked', 'true');
+  }, []);
+  useLayoutEffect(() => {
+    if (!enabled) {
+      root.current?.removeAttribute('data-stacked');
+      return undefined;
+    }
+    measure();
+    const el = root.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [enabled, measure, watch]);
+  return root;
+}
+
 const iconFor = { warning: 'alert', danger: 'alert', neutral: 'info' } as const;
 
 /** A message in its container, never floating: an icon, the text, a quiet small button and, when the state has a next step, one primary small button after it. Status is never colour alone. */
 export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
-  { tone = 'warning', children, heading, actionLabel, onAction, actionBusy = false, primaryLabel, onPrimary, primaryBusy = false, role = 'status', className, ...rest },
+  {
+    tone = 'warning',
+    children,
+    heading,
+    actionLabel,
+    onAction,
+    actionBusy = false,
+    secondaryLabel,
+    onSecondary,
+    secondaryBusy = false,
+    primaryLabel,
+    onPrimary,
+    primaryBusy = false,
+    role = 'status',
+    className,
+    ...rest
+  },
   ref,
 ) {
-  return (
-    <div {...rest} ref={ref} role={role} className={cx('ds-banner', `ds-banner--${tone}`, heading ? 'ds-banner--titled' : null, className)}>
-      <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
-      <span className="ds-banner__text">
-        {heading ? <span className="ds-banner__title">{heading}</span> : null}
-        {children}
-      </span>
+  const hasActions = Boolean(actionLabel || secondaryLabel || primaryLabel);
+  const titled = Boolean(heading);
+  const root = useStackedActions(titled && hasActions, `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`);
+  const setRef = (node: HTMLDivElement | null) => {
+    root.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  };
+  const actions = hasActions ? (
+    <span className="ds-banner__actions">
       {actionLabel ? (
         <Button size="sm" variant="quiet" loading={actionBusy} onClick={onAction}>
           {actionLabel}
+        </Button>
+      ) : null}
+      {secondaryLabel ? (
+        <Button size="sm" variant="quiet" loading={secondaryBusy} onClick={onSecondary}>
+          {secondaryLabel}
         </Button>
       ) : null}
       {primaryLabel ? (
@@ -59,6 +131,28 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
           {primaryLabel}
         </Button>
       ) : null}
+    </span>
+  ) : null;
+  return (
+    <div
+      {...rest}
+      ref={setRef}
+      role={role}
+      className={cx('ds-banner', `ds-banner--${tone}`, titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, className)}
+    >
+      <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
+      {titled ? (
+        <>
+          <span className="ds-banner__title">{heading}</span>
+          {actions}
+          <span className="ds-banner__text">{children}</span>
+        </>
+      ) : (
+        <>
+          <span className="ds-banner__text">{children}</span>
+          {actions}
+        </>
+      )}
     </div>
   );
 });

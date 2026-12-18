@@ -41,9 +41,18 @@ export const departments: OrgNodeData[] = [
     role: 'Legal',
     avatar: { look: 'moss' },
     status: { kind: 'missing', text: 'Agent file missing' },
+    skills: { countLabel: 'No skills', ariaLabel: 'No skills for Alex. Open skills.' },
     inert: true,
   },
-  { id: 'fin', kind: 'department', name: 'Kai', role: 'Finance', avatar: { look: 'blue' }, status: { kind: 'handing', text: 'Handing over' } },
+  {
+    id: 'fin',
+    kind: 'department',
+    name: 'Kai',
+    role: 'Finance',
+    avatar: { look: 'blue' },
+    status: { kind: 'handing', text: 'Handing over' },
+    skills: { countLabel: 'No skills', ariaLabel: 'No skills for Kai. Open skills.' },
+  },
 ];
 
 export const legend = [

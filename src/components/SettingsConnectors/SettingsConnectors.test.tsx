@@ -22,6 +22,7 @@ describe('catalog and local rows', () => {
     rerender(<ul><CatalogRow name="Linear" blurb="Tickets." connected connectedLabel="Connected" connectLabel="Connect" connectAriaLabel="Connect Linear" waitingLabel="Waiting for sign-in…" /></ul>);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Connected')).toBeInTheDocument();
+    expect(screen.getByText('Connected')).toHaveClass('ds-chip--neutral');
   });
 
   it('a waiting row is busy and an error is an alert', () => {

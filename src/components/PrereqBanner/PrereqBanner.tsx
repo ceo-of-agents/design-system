@@ -10,7 +10,10 @@ export interface PrereqCheck {
   text: string;
   /** The command that fixes it, in a command box. */
   command?: CommandBoxProps;
-  /** The check's one action ("Sign in", "Install"). Always quiet: the banner shares its view with the composer. */
+  /**
+   * The check's one action ("Sign in", "Install"). Always quiet: the banner shares its view with the composer. With a single
+   * check it sits on the title line, before "Check again"; with several it stays in the check's own row.
+   */
   actionLabel?: string;
   /** Label while it runs ("Installing…"). */
   actionLoadingLabel?: string;
@@ -36,16 +39,30 @@ export interface PrereqBannerProps {
  * fails one. A first-time failure shows the Get ready screen instead. Every row pairs the problem with its fix.
  */
 export function PrereqBanner({ title, checks, checkAgainLabel, onCheckAgain, checkingAgain = false }: PrereqBannerProps) {
+  // One problem: its fix and "Check again" sit together on the title line, the fix first. Several problems: each fix stays
+  // in its own list row and "Check again" is the only action on the title line.
+  const single = checks.length === 1 ? checks[0] : undefined;
+  const fixOnTitle = Boolean(single?.actionLabel);
+  const titleAction = fixOnTitle && single
+    ? {
+        actionLabel: single.actionLoading && single.actionLoadingLabel ? single.actionLoadingLabel : single.actionLabel,
+        onAction: single.onAction,
+        actionBusy: single.actionLoading,
+        secondaryLabel: checkAgainLabel,
+        onSecondary: onCheckAgain,
+        secondaryBusy: checkingAgain,
+      }
+    : { actionLabel: checkAgainLabel, onAction: onCheckAgain, actionBusy: checkingAgain };
   return (
-    <Banner role="alert" className="ds-prereq" heading={title} actionLabel={checkAgainLabel} onAction={onCheckAgain} actionBusy={checkingAgain}>
+    <Banner role="alert" className="ds-prereq" heading={title} {...titleAction}>
       <ul className="ds-prereq__list">
         {checks.map((check) => (
           <li key={check.id} className="ds-prereq__row">
             <span>{check.text}</span>
             {check.command ? <CommandBox {...check.command} /> : null}
-            {check.actionLabel || check.linkHref ? (
+            {(check.actionLabel && !fixOnTitle) || check.linkHref ? (
               <span className="ds-prereq__actions">
-                {check.actionLabel ? (
+                {check.actionLabel && !fixOnTitle ? (
                   <Button size="sm" variant="quiet" loading={check.actionLoading} onClick={check.onAction}>
                     {check.actionLoading && check.actionLoadingLabel ? check.actionLoadingLabel : check.actionLabel}
                   </Button>

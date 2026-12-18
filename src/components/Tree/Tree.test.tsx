@@ -59,6 +59,22 @@ describe('TriStateTree', () => {
     expect(screen.getByText('Needs tools')).toBeInTheDocument();
   });
 
+  it('gives every treeitem aria-level, aria-posinset and aria-setsize', () => {
+    render(tree());
+    const expected: [RegExp, string, string, string][] = [
+      [/^Acme/, '1', '1', '2'],
+      [/Research/, '2', '1', '2'],
+      [/Legal/, '2', '2', '2'],
+      [/Harbor Studio/, '1', '2', '2'],
+    ];
+    for (const [name, level, pos, size] of expected) {
+      const item = screen.getByRole('treeitem', { name });
+      expect(item).toHaveAttribute('aria-level', level);
+      expect(item).toHaveAttribute('aria-posinset', pos);
+      expect(item).toHaveAttribute('aria-setsize', size);
+    }
+  });
+
   it('has one tab stop and moves with the arrow keys; Space toggles and Left goes to the org', async () => {
     const onToggle = vi.fn();
     render(tree({ onToggle }));

@@ -30,7 +30,7 @@ describe('WizardSummary', () => {
     laterLabel: 'Later',
     laterNote: 'Becomes a to-do in your hq.',
     sections: [section],
-    todos: { title: 'To-dos this setup adds: 1', levels: [{ id: 'h', label: 'High 1', urgency: 'high' as const }], emptyText: 'This setup adds no to-dos.' },
+    todos: { title: 'To-dos this setup adds: 2', levels: [{ id: 'h', urgencyLabel: 'High', label: 'Set up the backup', urgency: 'high' as const }, { id: 'n', urgencyLabel: 'Normal', label: 'Pick a look', urgency: 'normal' as const }], emptyText: 'This setup adds no to-dos.' },
   };
 
   it('draws a dl per section with an Edit button named for the step', async () => {
@@ -43,9 +43,20 @@ describe('WizardSummary', () => {
     expect(onEdit).toHaveBeenCalled();
   });
 
+  it('draws one row per to-do: a High chip or a plain urgency word, then the text', () => {
+    const { container } = render(<WizardSummary {...props} />);
+    const rows = container.querySelectorAll('.ds-wizard-summary__todos li');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.querySelector('.ds-chip')?.textContent).toBe('High');
+    expect(rows[0]!.textContent).toBe('HighSet up the backup');
+    expect(rows[1]!.querySelector('.ds-chip')).toBeNull();
+    expect(rows[1]!.querySelector('.ds-wizard-summary__urgency')?.textContent).toBe('Normal');
+    expect(rows[1]!.textContent).toBe('NormalPick a look');
+  });
+
   it('shows the to-do title, and the empty line without levels', () => {
     const { rerender } = render(<WizardSummary {...props} />);
-    expect(screen.getByRole('heading', { name: 'To-dos this setup adds: 1' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'To-dos this setup adds: 2' })).toBeInTheDocument();
     rerender(<WizardSummary {...props} todos={{ ...props.todos, levels: [] }} />);
     expect(screen.getByText('This setup adds no to-dos.')).toBeInTheDocument();
   });

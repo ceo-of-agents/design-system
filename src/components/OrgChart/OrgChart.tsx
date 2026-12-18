@@ -56,8 +56,10 @@ export interface OrgSkillPill {
 export interface OrgNodeSkills {
   /** Label of the count button ("3 skills" or "No skills"). */
   countLabel: string;
-  /** Accessible name of the count button ("3 for Sam. Open skills."). */
+  /** Accessible name of the count button ("3 for Sam, one needs a check. Open skills."). The note lives here, not in the visible label. */
   ariaLabel: string;
+  /** The most urgent marker among the role's skills: its 12 px icon follows the count label. Words belong in `ariaLabel`. */
+  marker?: OrgSkillMarkerKind;
   onOpen?: () => void;
   /** Pills, drawn only while the chart's "Show skills" is on. */
   pills?: OrgSkillPill[];
@@ -270,6 +272,11 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="sm" aria-label={node.skills.ariaLabel} onClick={node.skills.onOpen}>
             {node.skills.countLabel}
+            {node.skills.marker ? (
+              <span className={cx('ds-org-pill__marker', `ds-org-pill__marker--${node.skills.marker}`)} aria-hidden="true">
+                {node.skills.marker === 'changed' ? <span className="ds-org-pill__dot" /> : <Icon name={markerIcons[node.skills.marker]} size={12} />}
+              </span>
+            ) : null}
           </Button>
         </span>
       ) : null}

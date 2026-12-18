@@ -1,11 +1,12 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes } from 'react';
 import { OrgTile } from '../Avatar/OrgTile';
 import type { OrgTileProps } from '../Avatar/OrgTile';
 import { Dot } from '../Badge/Badge';
 import { Divider } from '../Divider/Divider';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { Logo } from '../Logo/Logo';
 import { Menu } from '../Menu/Menu';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../_internal/refs';
@@ -100,8 +101,6 @@ export interface OrgRailProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   onOpenAbout?: () => void;
   /** No org is open: the Settings and About buttons are disabled. */
   noOrgOpen?: boolean;
-  /** The flat app mark (an `<img alt="">` or SVG), at least 32 px. Its name is the visually hidden app name. */
-  appMark?: ReactNode;
   copy?: Partial<OrgRailCopy>;
 }
 
@@ -182,7 +181,6 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
     onOpenSettings,
     onOpenAbout,
     noOrgOpen = false,
-    appMark,
     copy: copyProp,
     className,
     ...rest
@@ -270,7 +268,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
         <Divider className="ds-org-rail__divider" />
         <Tooltip placement="right" content={copy.aboutTooltip}>
           <button type="button" aria-label={copy.about} disabled={noOrgOpen} className="ds-org-rail__identity" onClick={onOpenAbout}>
-            {appMark}
+            <Logo size={32} />
             <span className="ds-visually-hidden">{copy.appName}</span>
           </button>
         </Tooltip>

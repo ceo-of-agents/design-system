@@ -14,9 +14,38 @@
 }
 .ds-banner__icon { flex: none; color: var(--color-status-warning-icon); }
 .ds-banner__text { flex: 1; min-width: 0; padding: var(--space-4) 0; }
-/* A title and a description: the icon sits on the title line. Banner padding 8, text padding 4, line 20, icon 16: 6 centres it. */
-.ds-banner--titled .ds-banner__icon { align-self: flex-start; margin-block-start: calc(var(--space-4) + var(--space-2)); }
+/* The buttons: at most two, quiet and small, `space.8` apart. */
+.ds-banner__actions { display: flex; flex: none; align-items: center; gap: var(--space-8); }
+
+/*
+ * A title and a description. The icon and the buttons sit on the title line, both centred on it: the title line is
+ * `size.control.sm` high (line 20 plus `space.2` above and below), the icon is `space.4` from its top. The description
+ * starts under the title and runs to the banner's end padding, under the buttons if need be.
+ */
+.ds-banner--titled {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon title actions"
+    ". text text";
+  align-items: start;
+}
+.ds-banner--titled .ds-banner__icon { grid-area: icon; align-self: start; margin-block-start: var(--space-4); }
+.ds-banner--titled .ds-banner__title { grid-area: title; padding-block: var(--space-2); }
+.ds-banner--titled .ds-banner__actions { grid-area: actions; align-self: center; }
+.ds-banner--titled .ds-banner__text { grid-area: text; padding: 0; }
 .ds-banner__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+/* Beside the buttons the title keeps to one line, so a title that does not fit is detected and the buttons drop down. */
+.ds-banner--actions:not([data-stacked]) .ds-banner__title { overflow: hidden; white-space: nowrap; }
+/* Narrower than `size.chat.min`, or a title that would wrap: the buttons take their own row below the last line of text, `space.8` down, under the title. */
+.ds-banner--actions[data-stacked] {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon title"
+    ". text"
+    ". actions";
+}
+.ds-banner--actions[data-stacked] .ds-banner__actions { align-self: start; justify-self: start; margin-block-start: var(--space-8); }
 .ds-banner--danger { background: var(--color-status-danger-bg); }
 .ds-banner--danger .ds-banner__icon { color: var(--color-status-danger-icon); }
 .ds-banner--neutral { background: var(--color-bg-soft); }

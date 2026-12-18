@@ -41,4 +41,13 @@ export const Several: Story = {
   },
 };
 
+/** Narrower than `size.chat.min`: the fix and "Check again" stack together, in one row below the text. */
+export const Narrow: Story = {
+  render: (args) => (
+    <div style={{ width: 'var(--size-popover)', maxWidth: '100%' }}>
+      <PrereqBanner {...args} />
+    </div>
+  ),
+};
+
 export const Checking: Story = { args: { checkingAgain: true } };

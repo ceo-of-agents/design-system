@@ -43,6 +43,7 @@
   max-width: var(--size-settings-content);
   padding: var(--space-56) var(--space-gutter) var(--space-72);
 }
+/* 760px is size.breakpoint.settings-compact: CSS cannot read a custom property in a container query, so the value is literal here. */
 @container (max-width: 760px) {
   .ds-settings__content { padding-inline: var(--space-gutter-compact); }
 }
@@ -63,5 +64,5 @@
 }
 .ds-settings__fact dt { color: var(--color-text-secondary); }
 .ds-settings__fact dd { margin: 0; user-select: text; overflow-wrap: anywhere; }
-.ds-settings__fact dd.is-code { font: var(--font-code); letter-spacing: var(--tracking-code); }
+.ds-settings__fact dd.is-code { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; }
 .ds-settings__fact dd.is-unknown { color: var(--color-text-muted); }

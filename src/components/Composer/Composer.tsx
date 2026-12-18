@@ -5,6 +5,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Textarea } from '../Textarea/Textarea';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx, mergeRefs } from '../_internal/refs';
+import { useIsTruncated } from '../_internal/truncation';
 
 /* -------------------------------------------------------------- Drop zone */
 
@@ -164,9 +165,11 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
 ) {
   const drop = useContext(DropContext);
   const hintId = useId();
+  const [hintNode, setHintNode] = useState<HTMLElement | null>(null);
   const inner = useRef<HTMLTextAreaElement | null>(null);
   const commandMode = value.startsWith('!');
   const hintText = commandMode && commandHint ? commandHint : hint;
+  const hintCut = useIsTruncated(hintNode, hintText);
   const canSend = !disabled && !sendBlocked && (value.trim() !== '' || hasAttachments);
 
   const send = () => {
@@ -258,7 +261,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       {confirm}
       <div className="ds-composer__foot">
         {hintText ? (
-          <p id={hintId} className="ds-composer__hint">
+          <p id={hintId} ref={setHintNode} className={cx('ds-composer__hint', hintCut && 'is-hidden')}>
             {hintText}
           </p>
         ) : (

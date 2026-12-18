@@ -205,3 +205,21 @@
   .ds-chat-thread__jump { animation: ds-fade-in var(--motion-duration-frame) linear both; }
   .ds-turn-activity__fold.is-open { animation: none; }
 }
+
+/* Optional avatar button: no look of its own, only a focus ring and a pointer. */
+.ds-avatar-button {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-avatar-24);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ds-avatar-button:has(.ds-avatar--person, .ds-avatar--cos) { border-radius: var(--radius-capsule); }
+.ds-avatar-button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}

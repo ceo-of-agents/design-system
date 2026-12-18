@@ -24,6 +24,13 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   onAction?: () => void;
   /** Accessible name of the dismiss button. The button shows when this is set. */
   dismissLabel?: string;
+  /**
+   * Makes the whole toast pressable (for example to go to the chat it is about). A button named by `openLabel` covers the toast;
+   * the action and dismiss buttons stay separate and never call it. Not set: the toast looks and behaves as before.
+   */
+  onOpen?: () => void;
+  /** Accessible name of the open button (for example "Open the chat"). Needed with `onOpen`. */
+  openLabel?: string;
   /** Called when the toast should go: the dismiss button, the action, or the timer. */
   onDismiss?: () => void;
   /**
@@ -37,7 +44,7 @@ const undoMs = durationMs('undo');
 
 /** One toast on the overlay surface. See `ToastStack` for the region that holds several. */
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { tone = 'plain', children, heading, actionLabel, onAction, dismissLabel, onDismiss, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
+  { tone = 'plain', children, heading, actionLabel, onAction, dismissLabel, onDismiss, onOpen, openLabel, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [hovered, setHovered] = useState(false);
@@ -68,7 +75,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
       {...rest}
       ref={ref}
       role={tone === 'error' ? 'alert' : 'status'}
-      className={cx('ds-toast', `ds-toast--${tone}`, heading ? 'ds-toast--titled' : null, className)}
+      className={cx('ds-toast', `ds-toast--${tone}`, heading ? 'ds-toast--titled' : null, onOpen && 'ds-toast--openable', className)}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         setHovered(true);
@@ -86,6 +93,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
+      {onOpen ? <button type="button" className="ds-toast__open" aria-label={openLabel} onClick={onOpen} /> : null}
       {mark ? (
         <span className="ds-toast__mark" aria-hidden="true">
           <Icon name={mark} size={16} />
@@ -127,6 +135,10 @@ export interface ToastData {
   actionLabel?: string;
   /** Called when the action is pressed. */
   onAction?: () => void;
+  /** Makes the whole toast pressable, for example to go to the chat it is about; see `Toast`. */
+  onOpen?: () => void;
+  /** Accessible name of the open button. Needed with `onOpen`. */
+  openLabel?: string;
   /** Milliseconds before it goes by itself; see `Toast`. */
   duration?: number;
 }
@@ -207,6 +219,8 @@ export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll 
               tone={toast.tone}
               actionLabel={toast.actionLabel}
               onAction={toast.onAction}
+              onOpen={toast.onOpen}
+              openLabel={toast.openLabel}
               duration={leaving ? undefined : toast.duration}
               dismissLabel={toast.tone === 'error' || dismissAll ? dismissLabel : undefined}
               onDismiss={() => onDismiss(toast.id)}

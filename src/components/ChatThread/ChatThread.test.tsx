@@ -172,3 +172,57 @@ it('has no detectable accessibility violations', async () => {
   );
   await expectNoA11yViolations(container);
 });
+
+describe('avatar click hook', () => {
+  it('draws no avatar button when onAvatarClick is not set', () => {
+    render(
+      <>
+        <ChatMessage author="assistant" name="Sam">Hi</ChatMessage>
+        <HandoffCard department="Design" title="Design handed over: logo" />
+      </>,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each(['click', 'enter', 'space'] as const)('ChatMessage avatar fires on %s', async (how) => {
+    const onAvatarClick = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ChatMessage author="assistant" name="Sam" onAvatarClick={onAvatarClick} avatarLabel="Open Sam's look">
+        Hi
+      </ChatMessage>,
+    );
+    const button = screen.getByRole('button', { name: "Open Sam's look" });
+    if (how === 'click') await user.click(button);
+    else {
+      button.focus();
+      await user.keyboard(how === 'enter' ? '{Enter}' : ' ');
+    }
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['click', 'enter', 'space'] as const)('HandoffCard avatar fires on %s', async (how) => {
+    const onAvatarClick = vi.fn();
+    const user = userEvent.setup();
+    render(<HandoffCard department="Design" title="Design handed over: logo" onAvatarClick={onAvatarClick} avatarLabel="Open Design's look" />);
+    const button = screen.getByRole('button', { name: "Open Design's look" });
+    if (how === 'click') await user.click(button);
+    else {
+      button.focus();
+      await user.keyboard(how === 'enter' ? '{Enter}' : ' ');
+    }
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('the CEO message avatar is a button too', async () => {
+    const onAvatarClick = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ChatMessage author="you" name="You" onAvatarClick={onAvatarClick} avatarLabel="Open your look">
+        Hi
+      </ChatMessage>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open your look' }));
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+  });
+});

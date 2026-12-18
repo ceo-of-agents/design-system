@@ -184,3 +184,60 @@ describe('Attachments, accessibility', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('ImageAttachment open hook', () => {
+  it('has no open button when onOpen is not set', () => {
+    render(
+      <AttachmentList label="Attachments">
+        <ImageAttachment name="chart.png" src={pixel} removeLabel="Remove chart.png" onRemove={() => {}} />
+      </AttachmentList>,
+    );
+    expect(document.querySelector('.ds-image-attachment__open')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('opens the composer thumbnail on click, Enter and Space', async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <AttachmentList label="Attachments">
+        <ImageAttachment name="chart.png" src={pixel} openLabel="Open chart.png" onOpen={onOpen} removeLabel="Remove chart.png" onRemove={() => {}} />
+      </AttachmentList>,
+    );
+    const open = screen.getByRole('button', { name: 'Open chart.png' });
+    await user.click(open);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    open.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onOpen).toHaveBeenCalledTimes(3);
+  });
+
+  it('removing does not open', async () => {
+    const onOpen = vi.fn();
+    const onRemove = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <AttachmentList label="Attachments">
+        <ImageAttachment name="chart.png" src={pixel} openLabel="Open chart.png" onOpen={onOpen} removeLabel="Remove chart.png" onRemove={onRemove} />
+      </AttachmentList>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove chart.png' }));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Open chart.png' }).contains(screen.getByRole('button', { name: 'Remove chart.png' }))).toBe(false);
+  });
+
+  it('AttachmentList forwards onOpenAttachment with the name and position', async () => {
+    const onOpenAttachment = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <AttachmentList label="Attachments" onOpenAttachment={onOpenAttachment}>
+        <ImageAttachment name="a.png" src={pixel} openLabel="Open a.png" />
+        <ImageAttachment name="b.png" src={pixel} openLabel="Open b.png" />
+      </AttachmentList>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open b.png' }));
+    expect(onOpenAttachment).toHaveBeenCalledWith('b.png', 1);
+  });
+});

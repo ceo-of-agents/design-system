@@ -82,6 +82,16 @@ export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function C
 
 export type DeliveryState = 'queued' | 'taken' | 'withdrawn';
 
+/** The avatar as a plain button when the app wants to open the sender's look; otherwise just the avatar, unchanged. */
+function AvatarSlot({ onClick, label, children }: { onClick?: () => void; label?: string; children: ReactNode }) {
+  if (!onClick) return <>{children}</>;
+  return (
+    <button type="button" className="ds-avatar-button" aria-label={label} onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
 export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** `you` is the plate on the right; `assistant` (the chief of staff or a department) sits on the page. */
   author: 'you' | 'assistant';
@@ -93,6 +103,10 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   dateTime?: string;
   /** The author's avatar. Hidden on a continuation row. */
   avatar?: Pick<AvatarProps, 'kind' | 'look' | 'src' | 'initials'>;
+  /** Makes the avatar a button (for example to open the sender's look). Not set: the avatar is not interactive. */
+  onAvatarClick?: () => void;
+  /** Accessible name of the avatar button (for example "Open Sam's look"). Needed with `onAvatarClick`. */
+  avatarLabel?: string;
   /** Same author as the row above: no avatar or name, the time shows on hover and keyboard focus, `space.8` above. */
   continuation?: boolean;
   /** Delivery ticks, only for messages sent in this run. */
@@ -111,7 +125,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
 
 /** One message. A user message is a plate with a tail on the right; an assistant message has no plate. */
 export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function ChatMessage(
-  { author, name, time, dateTime, avatar, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, onCopy, copyLabel, above, className, children, ...rest },
+  { author, name, time, dateTime, avatar, onAvatarClick, avatarLabel, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, onCopy, copyLabel, above, className, children, ...rest },
   ref,
 ) {
   const nameId = useId();
@@ -133,7 +147,9 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       </span>
       {continuation || author === 'you' ? null : (
         <div className="ds-chat-message__head">
-          <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'cos'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+          <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
+            <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'cos'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+          </AvatarSlot>
           <span className="ds-chat-message__name" aria-hidden="true">
             {name}
           </span>
@@ -142,7 +158,9 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       )}
       <div className="ds-chat-message__main">
         {!continuation && author === 'you' ? (
-          <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'person'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+          <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
+            <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'person'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+          </AvatarSlot>
         ) : null}
         {continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null}
         <div className="ds-chat-message__col">
@@ -345,17 +363,23 @@ export interface HandoffCardProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   /** The department's name, for its avatar. */
   department: string;
   avatar?: Pick<AvatarProps, 'look' | 'src' | 'initials'>;
+  /** Makes the avatar a button (for example to open the sender's look). Not set: the avatar is not interactive. */
+  onAvatarClick?: () => void;
+  /** Accessible name of the avatar button. Needed with `onAvatarClick`. */
+  avatarLabel?: string;
   /** "{persona} handed over: {title}". */
   title: string;
   /** Second line when the note is older ("Taken from an earlier note"). */
   note?: string;
 }
 
-/** A department handing work back to the chief of staff: one row, nothing to press. */
-export const HandoffCard = forwardRef<HTMLElement, HandoffCardProps>(function HandoffCard({ department, avatar, title, note, className, ...rest }, ref) {
+/** A department handing work back to the chief of staff: one row, nothing to press (the avatar is a button only with `onAvatarClick`). */
+export const HandoffCard = forwardRef<HTMLElement, HandoffCardProps>(function HandoffCard({ department, avatar, onAvatarClick, avatarLabel, title, note, className, ...rest }, ref) {
   return (
     <article {...rest} ref={ref} aria-label={title} className={cx('ds-handoff-card', className)}>
-      <Avatar size={24} kind="department" name={department} decorative look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+      <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
+        <Avatar size={24} kind="department" name={department} decorative look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+      </AvatarSlot>
       <Icon name="transfer" size={16} className="ds-handoff-card__icon" />
       <div className="ds-handoff-card__text">
         <p className="ds-handoff-card__title">{title}</p>

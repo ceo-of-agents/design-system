@@ -157,3 +157,14 @@ export const MessageGrid: Story = {
     </div>
   ),
 };
+
+export const OpenableThumbnails: Story = {
+  name: 'Composer thumbnails that open',
+  decorators: [],
+  render: () => (
+    <AttachmentList label="Attachments" onOpenAttachment={() => {}}>
+      <ImageAttachment name="chart.png" src={chart} openLabel="Open chart.png" removeLabel="Remove chart.png" onRemove={() => {}} />
+      <ImageAttachment name="photo.png" src={photo} openLabel="Open photo.png" removeLabel="Remove photo.png" onRemove={() => {}} />
+    </AttachmentList>
+  ),
+};

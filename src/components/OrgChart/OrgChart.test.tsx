@@ -336,8 +336,10 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     const copies = Array.from(container.querySelectorAll<HTMLElement>('[data-skill-id="eng-review"]'));
     act(() => copies[0]!.focus());
     expect(copies[1]!).toHaveClass('is-lit');
-    expect(copies[0]!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')).toHaveTextContent('Sam, Lee, Max');
-    expect(copies[1]!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')).toHaveTextContent('Sam, Lee, Max');
+    for (const c of copies) {
+      const lines = Array.from(c.closest('.ds-tooltip-anchor')!.querySelectorAll('.ds-org-pill__tip-line')).map((l) => l.textContent);
+      expect(lines).toEqual(['Needs a check.', 'Used by Sam, Lee, Max and Robin']);
+    }
     await user.tab();
     expect(copies[1]!).not.toHaveClass('is-lit');
   });
@@ -423,6 +425,7 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     expect(tip.querySelector('.ds-org-pill__tip-line')).toHaveTextContent(/^release from ship$/);
     const lines = container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelectorAll('.ds-org-pill__tip-line');
     expect(lines[0]).not.toHaveTextContent(' from ');
+    expect(container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')!.textContent).not.toMatch(/Also used by/);
   });
 
   describe('band split by width', () => {

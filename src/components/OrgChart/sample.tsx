@@ -80,7 +80,7 @@ export const twoRowDepartments: OrgNodeData[] = [
       ariaLabel: '3 for Sam, one needs a check. Open skills.',
       marker: 'needs-check',
       pills: [
-        { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des', 'ops'] },
+        { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Used by Robin', alsoUsedBy: ['des', 'ops'] },
         { id: 'release', name: 'release', plugin: 'ship', pluginLine: 'release from ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
       ],
     },

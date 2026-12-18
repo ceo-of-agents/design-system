@@ -46,7 +46,7 @@ export interface OrgSkillPill {
   /** Markers drawn at the end of the pill, each a 12 px icon (the "changed" marker is a neutral dot). */
   markers?: OrgSkillMarker[];
   /**
-   * The words for the chief of staff badge ("Also used by {name}", or "Used by {name}" on the chief of staff's own pills). The badge
+   * The words for the chief of staff badge ("Used by {name}"; read by screen readers after the marker words). The badge
    * ends every pill the chief of staff uses, its own included; there is no link from the chief of staff.
    */
   usedByCosLabel?: string;
@@ -54,7 +54,7 @@ export interface OrgSkillPill {
   alsoUsedBy?: string[];
   /** First line of the tooltip of a plugin skill ("{skill} from {plugin}"). */
   pluginLine?: string;
-  /** Tooltip body; by default the marker words and the chief of staff line. */
+  /** Tooltip body; by default the marker words. A second line lists every role that uses the skill ("Used by Sam, Lee and Robin"). */
   tooltip?: ReactNode;
 }
 
@@ -373,7 +373,7 @@ interface OrgPillViewProps {
   tabStop: boolean;
   /** The chief of staff uses the skill (owns it or shares it): the pill ends in the badge. */
   usedByCos: boolean;
-  /** Names of every role that uses the skill, listed in the tooltip when the skill has a copy in each of several rows. */
+  /** The tooltip line that lists every role that uses the skill, each once, chief of staff last ("Used by Sam, Lee and Robin"). */
   roleNames?: string;
   badgeAvatar?: OrgNodeData['avatar'];
   badgeName?: string;
@@ -407,7 +407,8 @@ function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos,
       {usedByCos ? <OrgCosBadge avatar={badgeAvatar} name={badgeName} /> : null}
     </button>
   );
-  const tip = pill.tooltip ?? (words || null);
+  const status = (pill.markers ?? []).map((m) => m.label).join('. ');
+  const tip = pill.tooltip ?? (status ? `${status}.` : null);
   const lines = [pill.plugin ? pill.pluginLine : null, tip, roleNames].filter((l): l is NonNullable<typeof l> => Boolean(l));
   const content =
     lines.length > 1 ? (
@@ -611,6 +612,13 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   const rowOf = new Map<string, number>([[cos.id, 0]]);
   rows.forEach((row, r) => row.forEach((n) => rowOf.set(n.id, r)));
   const roleName = new Map(roles.map((n) => [n.id, n.name]));
+  // "Used by Sam, Lee and Robin": each name once, the chief of staff last.
+  const usedByLine = (ids: string[]) => {
+    const names = Array.from(new Set([...ids.filter((u) => u !== cos.id), ...ids.filter((u) => u === cos.id)].map((u) => roleName.get(u)).filter((x): x is string => Boolean(x))));
+    if (names.length === 0) return undefined;
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    return `Used by ${list}`;
+  };
   // One entry per pill drawn: the owner's pill in the owner's band, and one copy in each other band that has a user.
   const pillRows: PillEntry[] = roles.flatMap((n) =>
     (n.skills?.pills ?? []).flatMap((p) => {
@@ -785,7 +793,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
         dimmed={dimming && !litPills.has(r.key)}
         tabStop={stopKey === r.key}
         usedByCos={r.usedByCos}
-        roleNames={r.shared ? r.all.map((u) => roleName.get(u)).filter(Boolean).join(', ') : undefined}
+        roleNames={r.shared || r.usedByCos ? usedByLine(r.all) : undefined}
         badgeAvatar={cos.avatar}
         badgeName={cos.name}
         onEnter={() => {

@@ -44,7 +44,13 @@ export const sampleItems: FocusItem[] = [
     slotLabel: 'Waiting since 12 Dec, 3 d',
     text: 'The draft of the launch note is ready for a last read before it goes out.',
     status: 'Status: ready for review',
-    links: [{ label: 'PR #4', url: 'https://example.com/pull/4' }],
+    links: [
+      { label: 'PR #4', kind: 'pr', url: 'https://example.com/pull/4' },
+      { label: 'Issue #12', kind: 'issue', url: 'https://example.com/issues/12' },
+      { label: 'launch-note.md', kind: 'file', url: 'file:///launch-note.md' },
+      { label: 'drafts', kind: 'folder', url: 'file:///drafts' },
+      { label: 'Release page', url: 'https://example.com/release' },
+    ],
   },
   {
     id: 'b',

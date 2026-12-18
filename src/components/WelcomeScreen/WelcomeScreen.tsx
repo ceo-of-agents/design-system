@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Button } from '../Button/Button';
+import { Logo } from '../Logo/Logo';
 
 export interface WelcomeScreenProps {
-  /** The flat logo mark, drawn directly on the page at `size.logo.mark-welcome`. Decorative: pass an `<img alt="">` or an `<svg>`. */
-  logo: ReactNode;
+  /** Replaces the flat logo mark. Default: `Logo` at 48 (`size.logo.mark-welcome`). Decorative: pass an `<img alt="">` or an `<svg>`. */
+  logo?: ReactNode;
   /** "Welcome to CEO of Agents". */
   title: string;
   /** "Run your own small company of AI helpers by talking to your chief of staff." */
@@ -17,7 +18,7 @@ export interface WelcomeScreenProps {
 }
 
 /** The app's first screen: a centred column with the mark, the title, one primary and one quiet button. No illustration. */
-export function WelcomeScreen({ logo, title, subtitle, createLabel, openLabel, onCreate, onOpen, hint }: WelcomeScreenProps) {
+export function WelcomeScreen({ logo = <Logo size={48} />, title, subtitle, createLabel, openLabel, onCreate, onOpen, hint }: WelcomeScreenProps) {
   return (
     <main className="ds-welcome">
       <div className="ds-welcome__logo" aria-hidden="true">

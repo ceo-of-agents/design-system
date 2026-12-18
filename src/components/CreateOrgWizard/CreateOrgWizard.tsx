@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Dialog } from '../Dialog/Dialog';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { Icon } from '../Icon/Icon';
 import { SpinnerGlyph } from '../_internal/spinner';
 import { cx } from '../_internal/refs';
@@ -281,10 +282,7 @@ export function CreateOrgRun({ title, phase, elapsed, elapsedLabel, milestonesLa
       </ul>
       {children}
       {detailsLabel && details ? (
-        <details className="ds-wizard-disclosure">
-          <summary>{detailsLabel}</summary>
-          <div className="ds-wizard-disclosure__body">{details}</div>
-        </details>
+        <Disclosure label={detailsLabel}>{details}</Disclosure>
       ) : null}
       <footer className="ds-wizard__footer">
         <Button variant="quiet" onClick={onStop}>

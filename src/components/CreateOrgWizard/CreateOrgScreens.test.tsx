@@ -9,6 +9,7 @@ import {
   CreateOrgFailed,
   WizardEntryCards,
   WizardFolder,
+  WizardGateChanges,
   WizardGates,
   WizardSummary,
 } from './CreateOrgScreens';
@@ -107,6 +108,23 @@ describe('WizardGates', () => {
   it('has the mode cards as radios', () => {
     render(<Gates />);
     expect(screen.getByRole('radio', { name: 'Accept as shown' })).toBeChecked();
+  });
+});
+
+describe('WizardGateChanges', () => {
+  it('draws two labelled selects, stricter then looser, and reports the choice', async () => {
+    const onStricter = vi.fn();
+    const options = [{ value: 'merge', label: 'merge' }, { value: 'deploy', label: 'deploy' }];
+    render(
+      <WizardGateChanges
+        stricter={{ label: 'Make something stricter', placeholder: 'Choose an action', options, value: '', onChange: onStricter }}
+        looser={{ label: 'Make something looser', placeholder: 'Choose an action', options, value: '', onChange: () => undefined }}
+      />,
+    );
+    const selects = screen.getAllByRole('combobox');
+    expect(selects.map((s) => s.getAttribute('id') && (s as HTMLSelectElement).labels?.[0]?.textContent)).toEqual(['Make something stricter', 'Make something looser']);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Make something stricter' }), 'deploy');
+    expect(onStricter).toHaveBeenCalledWith('deploy');
   });
 });
 

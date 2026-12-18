@@ -69,3 +69,20 @@ export const InContainer: Story = {
     </div>
   ),
 };
+
+export const TwoActions: Story = {
+  name: 'Two actions (quiet, then primary)',
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-measure)', display: 'grid', gap: 'var(--space-8)' }}>
+      <Banner actionLabel="Check again" primaryLabel="Install Node">
+        Node is missing, so work cannot start.
+      </Banner>
+      <Banner tone="danger" role="alert" actionLabel="Later" primaryLabel="Try again" primaryBusy>
+        Sync failed. Your changes are not saved.
+      </Banner>
+      <Banner tone="neutral" actionLabel="Dismiss" primaryLabel="Open the inbox">
+        3 handoff notes are waiting.
+      </Banner>
+    </div>
+  ),
+};

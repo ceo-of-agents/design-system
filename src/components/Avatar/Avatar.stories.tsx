@@ -21,7 +21,7 @@ const meta: Meta<typeof Avatar> = {
   args: { name: 'Design', kind: 'department', size: 40, look: 'blue', decorative: false },
   argTypes: {
     kind: { control: 'inline-radio', options: ['person', 'cos', 'department', 'org'] },
-    size: { control: 'inline-radio', options: [20, 24, 28, 40, 96] },
+    size: { control: 'inline-radio', options: [16, 20, 24, 28, 40, 96] },
     look: { control: 'select', options: lookNames },
     icon: { control: 'select', options: [undefined, 'chat', 'settings', 'skills', 'org-chart'] },
   },
@@ -31,7 +31,7 @@ type Story = StoryObj<typeof Avatar>;
 
 export const Playground: Story = {};
 
-const sizes: AvatarSize[] = [20, 24, 28, 40, 96];
+const sizes: AvatarSize[] = [16, 20, 24, 28, 40, 96];
 
 function Grid() {
   return (

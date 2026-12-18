@@ -25,6 +25,15 @@ describe('FocusView', () => {
     expect(slide).toHaveFocus();
   });
 
+  it('draws a link chip per kind with its own icon', () => {
+    render(<Host />);
+    const chips = [...document.querySelectorAll('.ds-focus-view__link')];
+    expect(chips.map((c) => c.textContent)).toEqual(['PR #4', 'Issue #12', 'launch-note.md', 'drafts', 'Release page']);
+    const iconOf = (c: Element) => c.querySelector('svg')?.innerHTML;
+    for (const c of chips) expect(c.querySelector('svg')).toHaveClass('ds-icon--12');
+    expect(new Set(chips.map(iconOf)).size).toBe(5);
+  });
+
   it('shows the head: Back, title, previous, position (hidden from assistive tech) and next', () => {
     render(<Host />);
     expect(screen.getByRole('button', { name: 'Back to app' })).toBeInTheDocument();

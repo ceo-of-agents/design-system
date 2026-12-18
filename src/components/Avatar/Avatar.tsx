@@ -12,12 +12,12 @@ import { cx } from '../_internal/refs';
  * `org` the organisation tile.
  */
 export type AvatarKind = 'person' | 'cos' | 'department' | 'org';
-export type AvatarSize = 20 | 24 | 28 | 40 | 96;
+export type AvatarSize = 16 | 20 | 24 | 28 | 40 | 96;
 
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'color'> {
   /** Which avatar to draw. Default `person`. */
   kind?: AvatarKind;
-  /** Side in px: 20, 24, 28, 40 or 96. Default 24. */
+  /** Side in px: 16, 20, 24, 28, 40 or 96. Default 24. 16 is the chief of staff badge: one initial or the look icon, never a picture. */
   size?: AvatarSize;
   /** Full name. Names the avatar for assistive technology and, without `initials`, gives the initials. */
   name: string;
@@ -58,7 +58,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   ref,
 ) {
   const [failed, setFailed] = useState<string | null>(null);
-  const showImage = Boolean(src) && failed !== src;
+  const showImage = Boolean(src) && failed !== src && size !== 16;
   const isDepartment = kind === 'department';
   const custom = isDepartment && color !== undefined && hexColour.test(color) ? color : undefined;
   const customStyle: CSSProperties | undefined = custom
@@ -91,7 +91,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         ) : showIcon ? (
           size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
         ) : (
-          (initials ?? deriveInitials(name))
+          size === 16 ? Array.from(initials ?? deriveInitials(name))[0] ?? '' : (initials ?? deriveInitials(name))
         )}
       </span>
     </span>

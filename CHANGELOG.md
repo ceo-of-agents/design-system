@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Seven icons adapted from Lucide: `folder`, `file`, `hourglass`, `external-link`, `shield-alert`, `circle-dot`, `git-pull-request` (see THIRD_PARTY_NOTICES.md).
+- `Logo`: the flat logo mark as a component, in the four logo sizes (32, 40, 48, 64), decorative unless given a label. `WelcomeScreen` draws it at 48 by default, and `LoadingView` can show it above the shapes (`showMark`).
+- `Disclosure`: a quiet show and hide on native details and summary, with a 16 px chevron that turns over the `fold` duration (one frame with reduced motion) and the focus ring. The create-org wizard uses it for its "Show details" rows.
+- `Avatar` size 16, the chief of staff badge (`size.avatar.badge`): one initial or the look icon, never a picture. The org chart skills legend uses it.
+- `Banner` takes a second action: a quiet button first, then one primary button (`primaryLabel`, `onPrimary`, `primaryBusy`). The single-action API is unchanged.
+- `WizardGateChanges`: the "Make something stricter" and "Make something looser" selects of the approval gates step.
+- Focus view link chips take a `kind` (`link`, `pr`, `issue`, `file`, `folder`) and show the matching icon.
+
 ### Changed
 
 - Tokens synced with the spec: `size.control.md` 36 to 28, `size.control.sm` 28 to 24, `size.chip` 24 to 20, `size.spinner.md` 16 to 20, `size.node.width` 208 to 200 (a node and its 16 px gap give the 216 px column pitch). Added `size.spinner.xs`, `size.logo.mark-md`, `size.logo.mark-welcome`, `size.search.timeline`, `size.slider.*`, `size.scrollbar.*`, `size.avatar.glyph.*`, `size.avatar.badge`, `size.dot.lg`, `size.dot.busy`, `size.dot.busy-ring`, `space.2`, `space.48`, `space.dot.busy-offset`, `space.badge.offset`, `z.view`, `color.scrollbar.*`, `color.bg.selected.hover`, `focus.offset.inset`; primitives `dimension.3` and `dimension.10`. Token descriptions follow the spec.
@@ -17,6 +27,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Org chart skills legend: the line sample is drawn as a real 1 px line, like the edges, not a dash character.
+- Vertical alignment of icons beside text in the Composer and other components.
 - The focus view announcement leaves urgency out when it is normal.
 - Molecule stories: all molecules sit under "Molecules" in the sidebar; the Skills row, Attachment and Tabs state grids fit a 1280 px page.
 - Skills row: stacked org tiles show one legible letter each, ringed in the row fill.

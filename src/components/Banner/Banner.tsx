@@ -14,12 +14,18 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   tone?: BannerTone;
   /** What happened, in one or two sentences. The action is the one fix. */
   children: ReactNode;
-  /** Label of the one quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
+  /** Label of the quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
   actionLabel?: string;
   /** Called when the action is pressed. */
   onAction?: () => void;
   /** Puts the action in its loading state while the fix runs. */
   actionBusy?: boolean;
+  /** Label of a second action, drawn after the quiet one as the one primary small button ("Install"). Only when the state has a clear next step. */
+  primaryLabel?: string;
+  /** Called when the primary action is pressed. */
+  onPrimary?: () => void;
+  /** Puts the primary action in its loading state while it runs. */
+  primaryBusy?: boolean;
   /**
    * `alert` for a banner inserted while the person is in the view; `status` (default) for one present on load.
    * It sets the ARIA role.
@@ -29,9 +35,9 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
 
 const iconFor = { warning: 'alert', danger: 'alert', neutral: 'info' } as const;
 
-/** A message in its container, never floating: an icon, the text and one quiet small button. Status is never colour alone. */
+/** A message in its container, never floating: an icon, the text, a quiet small button and, when the state has a next step, one primary small button after it. Status is never colour alone. */
 export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
-  { tone = 'warning', children, actionLabel, onAction, actionBusy = false, role = 'status', className, ...rest },
+  { tone = 'warning', children, actionLabel, onAction, actionBusy = false, primaryLabel, onPrimary, primaryBusy = false, role = 'status', className, ...rest },
   ref,
 ) {
   return (
@@ -41,6 +47,11 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       {actionLabel ? (
         <Button size="sm" variant="quiet" loading={actionBusy} onClick={onAction}>
           {actionLabel}
+        </Button>
+      ) : null}
+      {primaryLabel ? (
+        <Button size="sm" variant="primary" loading={primaryBusy} onClick={onPrimary}>
+          {primaryLabel}
         </Button>
       ) : null}
     </div>

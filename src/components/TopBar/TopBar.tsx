@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Counter } from '../Badge/Badge';
 import { Button } from '../Button/Button';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -74,10 +75,9 @@ function Plugin({ plugin }: { plugin: PluginStatus }) {
         </span>
       ) : null}
       {plugin.details ? (
-        <details className="ds-topbar__details">
-          <summary>{plugin.details.label}</summary>
+        <Disclosure className="ds-topbar__details" label={plugin.details.label}>
           <pre>{plugin.details.text}</pre>
-        </details>
+        </Disclosure>
       ) : null}
       {plugin.action ? (
         <Button size="sm" variant="quiet" loading={updating} onClick={plugin.action.onClick}>

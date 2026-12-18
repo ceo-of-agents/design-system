@@ -1,8 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import logoMark from '../../../assets/logo-mark.svg?raw';
 import { WelcomeScreen } from './WelcomeScreen';
-
-const mark = <img src={`data:image/svg+xml;utf8,${encodeURIComponent(logoMark)}`} alt="" />;
 
 const meta: Meta<typeof WelcomeScreen> = {
   title: 'Organisms/WelcomeScreen',
@@ -18,7 +15,6 @@ const meta: Meta<typeof WelcomeScreen> = {
     },
   },
   args: {
-    logo: mark,
     title: 'Welcome to CEO of Agents',
     subtitle: 'Run your own small company of AI helpers by talking to your chief of staff.',
     createLabel: 'Create a new org',

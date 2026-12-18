@@ -18,6 +18,21 @@ describe('Banner', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
+  it('takes a second, primary action after the quiet one', async () => {
+    const onPrimary = vi.fn();
+    render(
+      <Banner actionLabel="Check again" primaryLabel="Install" onPrimary={onPrimary}>
+        Node is missing.
+      </Banner>,
+    );
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.textContent)).toEqual(['Check again', 'Install']);
+    expect(buttons[0]).toHaveClass('ds-button--quiet', 'ds-button--sm');
+    expect(buttons[1]).toHaveClass('ds-button--primary', 'ds-button--sm');
+    await userEvent.click(buttons[1]!);
+    expect(onPrimary).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['warning', 'danger', 'neutral'] as const)('draws the %s tone with an icon', (tone) => {
     render(<Banner tone={tone}>Text</Banner>);
     expect(screen.getByRole('status')).toHaveClass(`ds-banner--${tone}`);

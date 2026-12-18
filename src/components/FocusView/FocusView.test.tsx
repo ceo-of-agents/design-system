@@ -1,0 +1,147 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { expectNoA11yViolations } from '../_internal/axe';
+import { FocusView } from './FocusView';
+import type { FocusItem, FocusViewLabels, FocusViewProps } from './FocusView';
+import { sampleItems, sampleLabels } from './sample';
+
+function Host(props: Partial<FocusViewProps> & { items?: FocusItem[]; labels?: FocusViewLabels; start?: number }) {
+  const [index, setIndex] = useState(props.start ?? 0);
+  return (
+    <FocusView open items={sampleItems} labels={sampleLabels} onClose={() => undefined} {...props} index={index} onIndexChange={setIndex} undoWindowMs={4000} />
+  );
+}
+
+describe('FocusView', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('is a modal dialog named "Waiting on you, focus view" and focuses the slide', () => {
+    render(<Host />);
+    const dialog = screen.getByRole('dialog', { name: 'Waiting on you, focus view' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const slide = screen.getByRole('group', { name: '1 of 3: Approve the launch copy' });
+    expect(slide).toHaveAttribute('aria-roledescription', 'slide');
+    expect(slide).toHaveFocus();
+  });
+
+  it('shows the head: Back, title, previous, position (hidden from assistive tech) and next', () => {
+    render(<Host />);
+    expect(screen.getByRole('button', { name: 'Back to app' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Waiting on you' })).toBeInTheDocument();
+    expect(screen.getByText('1 of 3')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('button', { name: 'Previous item' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next item' })).toBeEnabled();
+  });
+
+  it('arrow keys, Home and End move between items from the slide, and focus lands on the new slide', async () => {
+    const user = userEvent.setup();
+    render(<Host />);
+    await user.keyboard('{ArrowRight}');
+    const second = screen.getByRole('group', { name: '2 of 3: Pick a launch date' });
+    expect(second).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('group', { name: '3 of 3: Send the weekly note' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Next item' })).toBeDisabled();
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('group', { name: /^1 of 3/ })).toHaveFocus();
+  });
+
+  it('arrow keys do not move the item while an option has focus', async () => {
+    const user = userEvent.setup();
+    render(<Host start={1} />);
+    screen.getByRole('button', { name: /Friday/ }).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('group', { name: /^2 of 3/ })).toBeInTheDocument();
+  });
+
+  it('announces the open item politely and Esc closes', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<Host onClose={onClose} />);
+    expect(screen.getAllByRole('status').some((el) => el.textContent === '1 of 3. Approve, Approve the launch copy, High.')).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('an Approve item has Approve (primary), Decline (quiet) and Reply (ghost) in the footer and one primary', () => {
+    render(<Host />);
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveClass('ds-button--primary');
+    expect(screen.getByRole('button', { name: 'Decline' })).toHaveClass('ds-button--quiet');
+    expect(screen.getByRole('button', { name: 'Reply' })).toHaveClass('ds-button--ghost');
+    expect(document.querySelectorAll('.ds-button--primary')).toHaveLength(1);
+  });
+
+  it('runs the approve sequence in the footer: strip with Undo and a draining bar, then Sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onAction = vi.fn();
+    const onCommit = vi.fn();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { baseElement } = render(<Host onAction={onAction} onCommit={onCommit} />);
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(onAction).toHaveBeenCalledWith(sampleItems[0], { type: 'approve' });
+    expect(screen.getByText('Approving Approve the launch copy…')).toBeInTheDocument();
+    expect(baseElement.querySelector('.ds-progress--drain')).toBeInTheDocument();
+    expect(screen.queryByText('Left and right arrows to move, Esc to close')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('status').some((el) => el.textContent === 'Approving Approve the launch copy. Undo available.')).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(onCommit).toHaveBeenCalledWith(sampleItems[0], { type: 'approve' });
+    expect(screen.getByText('Sent to Sam')).toBeInTheDocument();
+    expect(baseElement.querySelector('.ds-progress--drain')).not.toBeInTheDocument();
+  });
+
+  it('Undo brings the footer actions back and calls onUndo', async () => {
+    const onUndo = vi.fn();
+    const user = userEvent.setup();
+    render(<Host onUndo={onUndo} />);
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onUndo).toHaveBeenCalledWith(sampleItems[0], { type: 'approve' });
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByText('Left and right arrows to move, Esc to close')).toBeInTheDocument();
+  });
+
+  it('a Decide item with options shows option rows in a named group and only Reply in the footer', async () => {
+    const onAction = vi.fn();
+    const user = userEvent.setup();
+    render(<Host start={1} onAction={onAction} />);
+    const group = screen.getByRole('group', { name: 'Options for Pick a launch date' });
+    expect(within(group).getAllByRole('button')).toHaveLength(2);
+    expect(within(group).getByText('Recommended')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Answer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.ds-button--primary')).toHaveLength(0);
+    await user.click(within(group).getByRole('button', { name: /Friday/ }));
+    expect(onAction).toHaveBeenCalledWith(sampleItems[1], { type: 'option', key: 'A' });
+  });
+
+  it('Reply hands the item to the chat', async () => {
+    const onReply = vi.fn();
+    const user = userEvent.setup();
+    render(<Host onReply={onReply} />);
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
+    expect(onReply).toHaveBeenCalledWith(sampleItems[0]);
+  });
+
+  it('shows the empty state with a Close button that takes focus', () => {
+    const onClose = vi.fn();
+    render(<Host items={[]} onClose={onClose} />);
+    expect(screen.getByText('Nothing waiting on you')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+  });
+
+  it('a click on the dimmed area closes the sheet', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<Host onClose={onClose} />);
+    await user.click(document.querySelector('.ds-focus-view-layer') as HTMLElement);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no detectable accessibility violations', async () => {
+    const { container } = render(<Host inline />);
+    await expectNoA11yViolations(container);
+  });
+});

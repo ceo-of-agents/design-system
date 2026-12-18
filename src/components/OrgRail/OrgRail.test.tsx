@@ -1,0 +1,79 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expectNoA11yViolations } from '../_internal/axe';
+import { OrgRail, orgTileName } from './OrgRail';
+import type { RailOrg } from './OrgRail';
+
+const orgs: RailOrg[] = [
+  { id: 'acme', name: 'Acme', active: true, waiting: 3, working: 2 },
+  { id: 'northwind', name: 'Northwind', needsInput: 1, hasIcon: true },
+  { id: 'umbrella', name: 'Umbrella', unavailable: true },
+];
+
+describe('OrgRail', () => {
+  it('draws a labelled nav with a list and one button per org', () => {
+    render(<OrgRail orgs={orgs} />);
+    expect(screen.getByRole('navigation', { name: 'My orgs' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'My orgs' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Acme. 3 waiting on you. 2 tasks working' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('puts every state in the accessible name', () => {
+    expect(orgTileName(orgs[1]!)).toBe('Northwind. Needs your input: 1 item');
+    expect(orgTileName(orgs[2]!)).toBe('Umbrella. (folder not available)');
+  });
+
+  it('selects an available org and ignores an unavailable one', async () => {
+    const onSelectOrg = vi.fn();
+    render(<OrgRail orgs={orgs} onSelectOrg={onSelectOrg} />);
+    await userEvent.click(screen.getByRole('button', { name: /^Northwind/ }));
+    expect(onSelectOrg).toHaveBeenCalledWith('northwind');
+    const gone = screen.getByRole('button', { name: /^Umbrella/ });
+    expect(gone).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(gone);
+    expect(onSelectOrg).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers Remove icon only when the org has an icon', async () => {
+    render(<OrgRail orgs={orgs} />);
+    await userEvent.pointer({ keys: '[MouseRight]', target: screen.getByRole('button', { name: /^Acme/ }) });
+    expect(await screen.findByRole('menuitem', { name: 'Set icon…' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Remove icon' })).toBeNull();
+  });
+
+  it('opens the context menu with Shift+F10 and closes it with Escape', async () => {
+    const onRemoveIcon = vi.fn();
+    render(<OrgRail orgs={orgs} onRemoveIcon={onRemoveIcon} />);
+    screen.getByRole('button', { name: /^Northwind/ }).focus();
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}');
+    expect(await screen.findByRole('menuitem', { name: 'Remove icon' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Remove icon' })).toBeNull());
+  });
+
+  it('opens the add menu with two items', async () => {
+    const onCreateOrg = vi.fn();
+    render(<OrgRail orgs={orgs} onCreateOrg={onCreateOrg} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add an org' }));
+    expect(screen.getByRole('menuitem', { name: /Open an existing org/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: /Create a new org/ }));
+    expect(onCreateOrg).toHaveBeenCalled();
+  });
+
+  it('shows the Skills state and count in its name and pressed state', () => {
+    render(<OrgRail orgs={orgs} skillsOpen skillsAttention={2} />);
+    expect(screen.getByRole('button', { name: 'Skills: 2 need you' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('disables About and Settings with no org open', () => {
+    render(<OrgRail orgs={[]} noOrgOpen />);
+    expect(screen.getByRole('button', { name: 'ceo-of-agents, about this app' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeDisabled();
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = render(<OrgRail orgs={orgs} />);
+    await expectNoA11yViolations(container);
+  });
+});

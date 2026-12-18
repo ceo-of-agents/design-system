@@ -1,0 +1,30 @@
+.ds-tabstrip {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: var(--size-tabstrip);
+  padding: 0 var(--space-16);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
+  background: var(--color-bg-page);
+}
+.ds-tabstrip__list {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: var(--space-4);
+}
+.ds-tabstrip__list .ds-tab-wrap,
+.ds-tabstrip__list .ds-tooltip-anchor { flex: none; }
+/* Only the tab that opens moves anything; its neighbours shift as it grows. */
+.ds-tab-wrap:has(.ds-tabstrip__new) {
+  overflow: hidden;
+  animation: ds-tabstrip-grow var(--motion-duration-fold) var(--motion-easing-move);
+}
+@keyframes ds-tabstrip-grow {
+  from { max-width: 0; }
+  to { max-width: var(--size-tab-max); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tab-wrap:has(.ds-tabstrip__new) { animation: none; }
+}

@@ -1,0 +1,112 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { FileAttachment, AttachmentList } from '../Attachment/Attachment';
+import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
+import { Select } from '../Select/Select';
+import { Composer, ComposerDropZone, ComposerHandoffChip } from './Composer';
+import type { ComposerProps } from './Composer';
+
+const meta: Meta<typeof Composer> = {
+  title: 'Organisms/Composer',
+  tags: ['autodocs'],
+  component: Composer,
+  parameters: {
+    layout: 'padded',
+    docs: {
+      description: {
+        component:
+          'The message box. A raised shell holds chips, attachments and the input row (Attach, a text area that grows to eight lines, Send); the footer holds the hint on the left and, on the right, the handoff chip, three quiet selects and a note. Enter sends, Shift+Enter adds a line, Enter during IME composition does not send. Esc clears the reply chip. Focus-within darkens the hairline; it never tints the shell. Wrap the thread and the composer in `ComposerDropZone` so a drag of files anywhere over the thread gives the shell the focus look.',
+      },
+    },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof Composer>;
+
+const common = {
+  textareaLabel: 'Message Sam',
+  placeholder: 'Message Sam',
+  attachLabel: 'Attach files',
+  attachTooltip: 'Attach files (the model does not read video natively)',
+  sendLabel: 'Send',
+  hint: 'Enter to send, Shift+Enter for a new line',
+  commandHint: 'Runs as you in the project folder after you confirm. The output goes to Sam with your next message.',
+} satisfies Partial<ComposerProps>;
+
+const selects = (
+  <>
+    <Select variant="quiet" size="sm" aria-label="Model for this chat" defaultValue="a">
+      <option value="a">Model: Standard</option>
+    </Select>
+    <Select variant="quiet" size="sm" aria-label="Effort for this chat" defaultValue="m">
+      <option value="m">Effort: Medium</option>
+    </Select>
+    <Select variant="quiet" size="sm" aria-label="Permission mode for this organisation" defaultValue="ask">
+      <option value="ask" title="Each step asks you first">
+        Mode: Ask
+      </option>
+    </Select>
+  </>
+);
+
+function Live(props: Partial<ComposerProps>) {
+  const [value, setValue] = useState(props.value ?? '');
+  return <Composer {...common} selects={selects} onSend={() => setValue('')} {...props} value={value} onChange={setValue} />;
+}
+
+export const Idle: Story = { render: () => <Live /> };
+
+export const WithChips: Story = {
+  render: () => (
+    <Live
+      chips={[
+        { id: 'r', kind: 'resume', label: 'Resuming:', text: 'Launch plan', removeLabel: 'Stop resuming this chapter', onRemove: () => undefined },
+        { id: 'q', kind: 'quote', text: 'Can we move the date?', openLabel: 'Go to the quoted message: Can we move the date?', onOpen: () => undefined, removeLabel: 'Remove the quote', onRemove: () => undefined },
+        { id: 'p', kind: 'reply', label: 'Replying to:', text: 'Approve the launch copy', removeLabel: 'Stop replying to this item', onRemove: () => undefined },
+      ]}
+    />
+  ),
+};
+
+export const WithAttachments: Story = {
+  render: () => (
+    <Live
+      hasAttachments
+      videoNote="Videos are not read natively by the model: it gets the file path and can use tools on it, for example to extract frames."
+      attachments={
+        <AttachmentList label="Attachments">
+          <FileAttachment name="report.pdf" removeLabel="Remove report.pdf" onRemove={() => undefined} />
+          <FileAttachment name="clip.mp4" icon="image" removeLabel="Remove clip.mp4" onRemove={() => undefined} />
+        </AttachmentList>
+      }
+    />
+  ),
+};
+
+export const CommandMode: Story = { render: () => <Live value="!ls notes" /> };
+
+export const Footer: Story = {
+  render: () => <Live handoffChip={<ComposerHandoffChip>2 handoffs waiting</ComposerHandoffChip>} note="Applies from your next message" />,
+};
+
+export const Error: Story = { render: () => <Live value="Hello" error="Could not send the message. Check the connection and try again." /> };
+
+export const Disabled: Story = { render: () => <Live disabled placeholder="Waiting for the handoff…" /> };
+
+export const WithConfirmBar: Story = {
+  name: 'With auto mode confirm bar',
+  render: () => (
+    <Live confirm={<ConfirmBar autoFocus={false} question="Switch to Auto mode?" confirmLabel="Switch to Auto mode" cancelLabel="Cancel" onConfirm={() => undefined} onCancel={() => undefined} />} />
+  ),
+};
+
+export const DragOver: Story = {
+  name: 'Drag and drop (drag files here)',
+  render: () => (
+    <ComposerDropZone onDropFiles={() => undefined}>
+      <div style={{ minHeight: 'var(--size-popover)', display: 'grid', alignContent: 'end' }}>
+        <Live />
+      </div>
+    </ComposerDropZone>
+  ),
+};

@@ -188,4 +188,29 @@ describe('Composer alignment', () => {
     expect(row?.querySelectorAll('button')).toHaveLength(2);
     expect(row?.querySelector('textarea.ds-composer__input')).not.toBeNull();
   });
+
+  it('never truncates the hint with an ellipsis and hides it whole when it does not fit', () => {
+    const css = readFileSync(join(__dirname, 'Composer.css'), 'utf8');
+    const rule = css.split('\n').find((l) => l.startsWith('.ds-composer__hint {')) ?? '';
+    expect(rule).not.toContain('text-overflow');
+    const hidden = css.split('\n').find((l) => l.startsWith('.ds-composer__hint.is-hidden')) ?? '';
+    expect(hidden).toContain('visibility: hidden');
+
+    const sw = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300);
+    const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(120);
+    try {
+      render(<Host />);
+      const hint = screen.getByText('Enter to send, Shift+Enter for a new line');
+      expect(hint).toHaveClass('is-hidden');
+      expect(screen.getByRole('textbox', { name: 'Message Sam' })).toHaveAccessibleDescription('Enter to send, Shift+Enter for a new line');
+    } finally {
+      sw.mockRestore();
+      cw.mockRestore();
+    }
+  });
+
+  it('shows the hint when it fits', () => {
+    render(<Host />);
+    expect(screen.getByText('Enter to send, Shift+Enter for a new line')).not.toHaveClass('is-hidden');
+  });
 });

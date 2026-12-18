@@ -83,7 +83,9 @@
 
 /* Footer */
 .ds-composer__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-top: var(--space-8); min-width: 0; }
-.ds-composer__hint { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
+.ds-composer__hint { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
+/* Never cut: when the whole text does not fit, it is hidden whole (measured in Composer.tsx). It stays in the accessibility tree. */
+.ds-composer__hint.is-hidden { visibility: hidden; }
 .ds-composer__foot-end { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); max-width: 100%; }
 .ds-composer__selects { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .ds-composer__note { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }

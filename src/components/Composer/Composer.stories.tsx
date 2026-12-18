@@ -56,6 +56,16 @@ function Live(props: Partial<ComposerProps>) {
 
 export const Idle: Story = { render: () => <Live /> };
 
+export const At960px: Story = {
+  name: 'At 960 px',
+  render: () => (
+    <div style={{ width: 960, maxWidth: '100%' }}>
+      <Live />
+    </div>
+  ),
+  parameters: { docs: { description: { story: 'In a 960 px container. The hint is never cut with an ellipsis: when the whole text does not fit on its line it is hidden.' } } },
+};
+
 export const WithChips: Story = {
   render: () => (
     <Live

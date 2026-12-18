@@ -1205,10 +1205,6 @@
         "$value": "{duration.1600}",
         "$description": "One cycle of every live loop (dot halo, working mark, status text shimmer, skeleton shimmer), shared phase."
       },
-      "flash": {
-        "$value": "{duration.1800}",
-        "$description": "One row flash: the highlight that tells a person which row an action landed on, then fades."
-      },
       "stagger": {
         "$value": "{duration.30}",
         "$description": "Delay between list items entering (at most motion.stagger.max items)."

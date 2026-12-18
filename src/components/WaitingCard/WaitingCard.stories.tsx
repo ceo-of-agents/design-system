@@ -14,7 +14,7 @@ const meta: Meta<typeof WaitingCard> = {
     docs: {
       description: {
         component:
-          'A thing that waits on you. Approve, Decline, Done and an option run the approve sequence: the actions fade out and a pending row fades in at the same height (a check draws before the label, never for Decline) with an Undo button and a bar that drains linearly over the undo window; focus moves to Undo, and back to the action button after an undo. When the window ends the row reads a spinner and "Sent to {name}". Only the first card in a list carries the one primary button. Under reduced motion every step is an instant change or a one-frame fade, the check shows complete and the bar is not animated: it stays full width, and the state is the label and Undo.',
+          'A thing that waits on you. Approve, Decline, Done and an option run the approve sequence: the actions fade out, then a pending row fades in at the same height (a check draws before the label, never for Decline) with an Undo button and a bar that drains linearly over the undo window; focus moves to Undo, and back to the action button after an undo. When the window ends the row reads a spinner and "Sent to {name}". Only the first card in a list carries the one primary button. Under reduced motion every step is an instant change or a one-frame fade, the check shows complete, and the bar still drains linearly (it is progress); the state is the label and Undo.',
       },
     },
   },

@@ -85,13 +85,23 @@ describe('WaitingCard motion: the approve sequence (section 10)', () => {
     expect(container.querySelector('.ds-waiting-card__marker')).not.toBeInTheDocument();
   });
 
-  it('reduced motion: the undo bar is not animated (static, full width) and the state is the label and Undo', () => {
+  it('the undo bar takes its duration from undoWindowMs through a custom property, and from the token by default', () => {
+    const { container, unmount } = render(<WaitingCard {...base} undoWindowMs={3000} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(container.querySelector<HTMLElement>('.ds-progress--drain')!.style.getPropertyValue('--_drain')).toBe('3000ms');
+    unmount();
+    const second = render(<WaitingCard {...base} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(second.container.querySelector<HTMLElement>('.ds-progress--drain')!.style.getPropertyValue('--_drain')).toBe('');
+  });
+
+  it('reduced motion: the undo bar still drains (linear, it is progress) and the state is the label and Undo', () => {
     reducedMotion(true);
     const { container } = render(<WaitingCard {...base} />);
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const bar = container.querySelector('.ds-progress');
     expect(bar).toBeInTheDocument();
-    expect(bar).not.toHaveClass('ds-progress--drain');
+    expect(bar).toHaveClass('ds-progress--drain');
     expect(bar).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('status')).toHaveTextContent('Approving…');
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();

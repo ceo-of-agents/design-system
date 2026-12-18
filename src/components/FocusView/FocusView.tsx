@@ -445,7 +445,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
 
         {item ? (
           <div className="ds-focus-view__foot">
-            {stageUndo ? <ProgressBar drain={!reduced} value={100} label={labels.pending(pending!.action, acted.current ?? item)} aria-hidden="true" className="ds-focus-view__undo-bar" /> : null}
+            {stageUndo ? <ProgressBar drain drainMs={undoWindowMs} value={100} label={labels.pending(pending!.action, acted.current ?? item)} aria-hidden="true" className="ds-focus-view__undo-bar" /> : null}
             <div className="ds-focus-view__foot-start">
               {showStrip ? (
                 <div className="ds-focus-view__strip">

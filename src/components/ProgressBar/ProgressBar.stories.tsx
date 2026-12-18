@@ -11,7 +11,7 @@ const meta: Meta<typeof ProgressBar> = {
     docs: {
       description: {
         component:
-          'A thin capsule track with an ink bar. The bar is always ink and always has a real value: there is no indeterminate bar. It grows with the `draw` curve when the value changes and jumps under reduced motion. `drain` is the undo window: it empties over four seconds after an approval.',
+          'A thin capsule track with an ink bar. The bar is always ink and always has a real value: there is no indeterminate bar. It grows with the `draw` curve when the value changes and jumps under reduced motion. `drain` is the undo window: it empties linearly over the undo window (`drainMs`, default four seconds) after an approval, also under reduced motion.',
       },
     },
   },

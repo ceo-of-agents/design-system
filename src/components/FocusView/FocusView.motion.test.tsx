@@ -52,7 +52,7 @@ describe('FocusView motion (10.7)', () => {
     expect(document.querySelector('.ds-focus-view__strip')).not.toBeInTheDocument();
   });
 
-  it('reduced motion: no outgoing slide and the undo bar is static', () => {
+  it('reduced motion: no outgoing slide and the undo bar still drains', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, media: '', addEventListener: () => undefined, removeEventListener: () => undefined })));
     render(<Host />);
     fireEvent.click(screen.getByRole('button', { name: 'Next item' }));
@@ -61,6 +61,6 @@ describe('FocusView motion (10.7)', () => {
     expect(document.querySelector('[class*="--out-"]')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(document.querySelector('.ds-focus-view__foot .ds-progress')).toBeInTheDocument();
-    expect(document.querySelector('.ds-progress--drain')).not.toBeInTheDocument();
+    expect(document.querySelector('.ds-progress--drain')).toBeInTheDocument();
   });
 });

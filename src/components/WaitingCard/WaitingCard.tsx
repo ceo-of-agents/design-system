@@ -388,7 +388,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
           </div>
         )}
       </div>
-      {stageUndo ? <ProgressBar drain={!reduced} value={100} label={pendingLabel(pending!.action, labels)} aria-hidden="true" className="ds-waiting-card__undo-bar" /> : null}
+      {stageUndo ? <ProgressBar drain drainMs={undoWindowMs} value={100} label={pendingLabel(pending!.action, labels)} aria-hidden="true" className="ds-waiting-card__undo-bar" /> : null}
     </article>
   );
 });

@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Skills slots: optional props so an app does not need to inject its own UI. `ConnectSkillDialog` (`failures`, `note`, clash `where` and `name`; `SkillNameClashPlate` is exported), `RoleSkillsPanel` (`titleAvatar`, richer `drift`, `clash`, `large`, `error`, `footerNote`), `SkillsRow` (`aside`, `notConnectedText`, `connectDisabled`, `connectBusy`, `connectAriaLabel`), `SkillsArea` (filter option `action`, `sortHidden`), `SkillEditor` (`error`, `checksHidden`, `accountChecksHidden`) and `SettingsPanel` (org `src`) and the new `SkillSuggestions` part, the skill detail's "Suggested for" list, with its avatar on the title line (#23-#28). Nothing changes while they are unset.
 - Motion v2: motion answers every action and live work moves on one shared rhythm.
   - Shared live phase, halo, shimmer, enter, pop and draw layer (`usePrefersReducedMotion`, `useLivePhase`, `livePhaseStyle`, `staggerIndex`, `staggerStyle` are exported).
   - Press scale on buttons, icon buttons and openable cards; the live `Dot` breathes.

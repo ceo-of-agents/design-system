@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Avatar } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
-import { SkillCheck, SkillContent, SkillDetail, SkillEditor, SkillFacts, SkillFiles, SkillNeedsTools, SkillSection } from './SkillDetail';
+import { SkillCheck, SkillContent, SkillDetail, SkillEditor, SkillFacts, SkillFiles, SkillNeedsTools, SkillSection, SkillSuggestions } from './SkillDetail';
 import type { SkillEditorProps } from './SkillDetail';
 import type { FileTreeNode } from '../Tree/Tree';
 
@@ -145,6 +146,23 @@ export const CheckError: Story = {
   ),
 };
 
+export const SuggestedFor: Story = {
+  name: 'Suggested for',
+  render: () => (
+    <SkillDetail title="Weekly report">
+      <SkillSection title="Suggested for">
+        <SkillSuggestions
+          label="Suggested for"
+          suggestions={[
+            { id: 'design', avatar: <Avatar kind="department" size={24} name="Design" decorative />, title: 'Design in Harbor Studio', reason: 'It writes copy that needs a visual check.', actionLabel: 'Connect', actionAriaLabel: 'Connect Weekly report to Design in Harbor Studio', busy: true },
+            { id: 'eng', avatar: <Avatar kind="department" size={24} name="Engineering" decorative />, title: 'Engineering in Harbor Studio', reason: 'It already reads the same reports.', actionLabel: 'Connect', actionAriaLabel: 'Connect Weekly report to Engineering in Harbor Studio' },
+          ]}
+        />
+      </SkillSection>
+    </SkillDetail>
+  ),
+};
+
 const editor: SkillEditorProps = {
   title: 'Edit Weekly report',
   backLabel: 'Back to the skill',
@@ -168,3 +186,7 @@ export const EditorLeaving: Story = {
   render: () => <SkillEditor {...editor} leave={{ text: 'You have changes that are not saved.', keepLabel: 'Keep editing', leaveLabel: 'Leave without saving' }} disk={{ text: 'This file changed on disk since you opened it.', reloadLabel: 'Reload' }} />,
 };
 export const EditorNoFile: Story = { name: 'Editor, no file chosen', render: () => <SkillEditor {...editor} files={[{ path: 'SKILL.md' }]} /> };
+export const EditorErrorAndHiddenChecks: Story = {
+  name: 'Editor, save error and hidden account checks',
+  render: () => <SkillEditor {...editor} error="Could not save the file. Check that the folder is writable." accountChecksHidden />,
+};

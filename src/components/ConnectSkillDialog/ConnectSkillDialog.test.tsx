@@ -43,4 +43,28 @@ describe('ConnectSkillDialog', () => {
     expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
     expect(screen.queryByRole('tree')).toBeNull();
   });
+
+  it('draws the where line, a linked name field with its error, failures and a note', async () => {
+    const onChange = vi.fn();
+    const onAction = vi.fn();
+    render(
+      <ConnectSkillDialog
+        {...props({
+          clashes: [{ id: 'c', text: 'Clash.', where: 'In Design', useLabel: 'Use', copyLabel: 'Copy', name: { label: 'Name of the copy', value: 'X', error: 'Taken.', onChange } }],
+          failures: [{ id: 'f', text: 'Failed.', actionLabel: 'Retry', onAction }],
+          note: 'A note.',
+        })}
+      />,
+    );
+    expect(screen.getByText('In Design')).toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Name of the copy' });
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription('Taken.');
+    await userEvent.type(field, 'y');
+    expect(onChange).toHaveBeenCalled();
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onAction).toHaveBeenCalled();
+    expect(screen.getByText('A note.')).toBeInTheDocument();
+  });
 });

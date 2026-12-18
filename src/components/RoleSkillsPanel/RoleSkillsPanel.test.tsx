@@ -53,4 +53,34 @@ describe('RoleSkillsPanel', () => {
     expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Ask the chief of staff' })).toBeInTheDocument();
   });
+
+  it('draws a decorative title avatar, an extended drift status, the clash and large plates in order, then error and note', async () => {
+    const onSecondary = vi.fn();
+    const onAction = vi.fn();
+    render(
+      <RoleSkillsPanel
+        {...props({
+          titleAvatar: <span data-testid="av">A</span>,
+          drift: { heading: 'Out of step', text: 'Drift text.', actionLabel: 'Fix', busy: true, secondaryLabel: 'Ignore', onSecondary },
+          clash: { text: 'Clash text.', where: 'In Design', useLabel: 'Use', copyLabel: 'Copy' },
+          large: { text: 'Large text.', actionLabel: 'Add anyway', onAction, cancelLabel: 'Cancel' },
+          error: 'Could not add it.',
+          footerNote: 'Changes apply to new chats.',
+        })}
+      />,
+    );
+    expect(screen.getByTestId('av').closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.getByRole('dialog', { name: /Skills: Research/ })).toBeInTheDocument();
+    expect(screen.getByText('Out of step')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ignore' }));
+    expect(onSecondary).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
+    expect(onAction).toHaveBeenCalled();
+    const clash = screen.getByText('Clash text.');
+    const large = screen.getByText('Large text.');
+    expect(clash.compareDocumentPosition(large) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('In Design')).toBeInTheDocument();
+    expect(screen.getByText('Could not add it.')).toHaveAttribute('role', 'alert');
+    expect(screen.getByText('Changes apply to new chats.')).toBeInTheDocument();
+  });
 });

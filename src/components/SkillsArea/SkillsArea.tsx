@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Icon } from '../Icon/Icon';
+import type { IconName } from '../Icon/icons';
+import { IconButton } from '../IconButton/IconButton';
 import { LoadingView } from '../LoadingView/LoadingView';
 import { Menu } from '../Menu/Menu';
 import type { MenuEntry } from '../Menu/Menu';
@@ -21,6 +23,8 @@ export interface SkillsFilterOption {
   mixed?: boolean;
   /** Indents the option under its parent (a plugin under Plugins). */
   child?: boolean;
+  /** A small icon button at the end of the option's line, outside the checkbox so pressing it does not toggle the filter ("Open Plugins"). */
+  action?: { label: string; icon: IconName; onClick: () => void };
 }
 
 export interface SkillsFilterGroup {
@@ -67,6 +71,8 @@ export interface SkillsAreaProps {
   sortOptions: { value: string; label: string }[];
   sort: string;
   onSortChange?: (value: string) => void;
+  /** Hides the sort control. */
+  sortHidden?: boolean;
   /** Plates above the list: banners for a source error or an account problem. */
   notices?: ReactNode;
   /** Skeleton rows while the list loads. */
@@ -106,6 +112,7 @@ export function SkillsArea({
   sortOptions,
   sort,
   onSortChange,
+  sortHidden = false,
   notices,
   loading = false,
   loadingLabel = '',
@@ -155,6 +162,11 @@ export function SkillsArea({
                       onChange={(event) => onFilterChange?.(group.id, option.id, event.target.checked)}
                     />
                     {option.count !== undefined ? <span className="ds-skills-area__count">{option.count}</span> : null}
+                    {option.action ? (
+                      <IconButton size="xs" label={option.action.label} onClick={option.action.onClick}>
+                        <Icon name={option.action.icon} size={12} />
+                      </IconButton>
+                    ) : null}
                   </div>
                 ))
               )}
@@ -178,6 +190,7 @@ export function SkillsArea({
             <span role="status" aria-live="polite" className="ds-skills-area__total">
               {loading ? '' : countText}
             </span>
+            {sortHidden ? null : (
             <Select id={sortId} size="sm" aria-label={sortLabel} value={sort} onChange={(event) => onSortChange?.(event.target.value)}>
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -185,6 +198,7 @@ export function SkillsArea({
                 </option>
               ))}
             </Select>
+            )}
           </div>
           {notices}
           {loading ? (

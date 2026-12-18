@@ -3,3 +3,7 @@
 .ds-connect__intro { color: var(--color-text-secondary); }
 .ds-connect__summary { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-connect__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); color: var(--color-text-muted); }
+.ds-connect__clash { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.ds-connect__where, .ds-connect__note { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-connect__clash .ds-field { align-self: stretch; }
+.ds-connect__clash-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }

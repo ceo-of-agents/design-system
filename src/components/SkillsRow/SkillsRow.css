@@ -72,6 +72,7 @@
   white-space: nowrap;
 }
 .ds-skills-row__chips { display: flex; flex: none; flex-wrap: nowrap; gap: var(--space-4); }
+.ds-skills-row__not-connected { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); white-space: nowrap; }
 .ds-skills-row__aside { display: flex; flex: none; align-items: center; gap: var(--space-12); }
 
 /* Stacked org tiles: each overlaps the one before and is ringed in the row's own fill. */

@@ -62,3 +62,11 @@
 /* The editor fills the view down to Checks: the view is a column, the files row takes the spare height and the text area takes the file view's. */
 .ds-skill--editor { min-height: 100%; }
 .ds-skill--editor .ds-skill__files { flex: 1 1 auto; align-items: stretch; }
+.ds-skill__error { margin: 0; color: var(--color-status-danger-fg); font: var(--font-small); letter-spacing: var(--tracking-small); }
+/* "Suggested for": rows start at the top. The title is padded to a control-sm band, so its text line is centred in that band; the avatar and the button are the same height and sit in the first band, so their centres meet the title line's centre. The reason runs on below. */
+.ds-skill .ds-skill__suggest { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.ds-skill__suggest-row { display: flex; align-items: flex-start; gap: var(--space-8); }
+.ds-skill__suggest-avatar { display: flex; flex: none; align-items: center; height: var(--size-control-sm); }
+.ds-skill__suggest-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.ds-skill__suggest-title { padding-block: calc((var(--size-control-sm) - 1lh) / 2); }
+.ds-skill__suggest-action { display: flex; flex: none; align-items: center; height: var(--size-control-sm); }

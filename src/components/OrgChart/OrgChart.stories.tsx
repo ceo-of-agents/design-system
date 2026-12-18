@@ -91,7 +91,7 @@ const skillDepartments: OrgNodeData[] = [
       moreLabel: '+1',
       pills: [
         { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des'] },
-        { id: 'release', name: 'release', plugin: 'ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }, { kind: 'adapted', label: 'Adapted by this org' }] },
+        { id: 'release', name: 'release', plugin: 'ship', pluginLine: 'release from ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }, { kind: 'adapted', label: 'Adapted by this org' }] },
       ],
     },
   },

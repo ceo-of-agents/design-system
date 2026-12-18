@@ -161,7 +161,7 @@ export { FocusView } from './components/FocusView/FocusView';
 export type { FocusViewProps, FocusViewLabels, FocusItem, FocusLink, FocusLinkKind, FocusDecision } from './components/FocusView/FocusView';
 export { DepartmentsSection, TipBox } from './components/DepartmentsList/DepartmentsList';
 export type { DepartmentsSectionProps, TipBoxProps } from './components/DepartmentsList/DepartmentsList';
-export { OrgChart, OrgChartNode, OrgLineSample, OrgDashedPillSample, OrgCosBadge, orgColumns, orgRows, orgNodeName, orgSkillCount } from './components/OrgChart/OrgChart';
+export { OrgChart, OrgChartNode, OrgLineSample, OrgDashedPillSample, OrgCosBadge, orgColumns, orgRows, orgNodeName, orgSkillCount, orgSplitByWidth } from './components/OrgChart/OrgChart';
 export type { OrgChartProps, OrgChartNodeProps, OrgNodeData, OrgNodeStatus, OrgNodeSkills, OrgNodeWorkers, OrgSkillPill, OrgLegendItem, OrgSkillMarker, OrgSkillMarkerKind, OrgLooksNote, OrgHighlight } from './components/OrgChart/OrgChart';
 export { TimelineRail, TimelinePanel, TimelineHit, ChapterCard, BackfillDialog } from './components/Timeline/Timeline';
 export type { TimelineRailProps, TimelineRailPeriod, TimelinePanelProps, TimelineHitProps, ChapterCardProps, BackfillDialogProps } from './components/Timeline/Timeline';

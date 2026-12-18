@@ -119,9 +119,17 @@
 /* Worker stubs and skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
 .ds-org-chart__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ds-org-chart__link { fill: none; stroke: var(--color-border-control); stroke-width: var(--border-width-hairline); }
-.ds-org-chart__link.is-dimmed { stroke: var(--color-border-separator); }
+/* Skill links exist only for the lit set (hover or focus): they fade in; reduced motion: instant. */
+.ds-org-chart__link--skill { animation: ds-org-link-in var(--motion-duration-fast) var(--motion-easing-appear); }
+@keyframes ds-org-link-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-org-chart__link--skill { animation: none; }
+}
 
-/* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text, border and links go muted; never opacity. */
+/* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text and border go muted; never opacity. */
 .ds-org-node.is-lit { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected); }
 .ds-org-node.is-dimmed { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-separator); }
 .ds-org-node.is-dimmed .ds-org-node__name,

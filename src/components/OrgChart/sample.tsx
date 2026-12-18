@@ -21,7 +21,7 @@ export const departments: OrgNodeData[] = [
     avatar: { look: 'blue', icon: 'terminal' },
     status: { kind: 'working', text: 'Working' },
     workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'] },
-    skills: { countLabel: '4 skills', ariaLabel: '4 for Sam. Open skills.', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release', plugin: 'ship' }] },
+    skills: { countLabel: '4 skills', ariaLabel: '4 for Sam. Open skills.', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release', plugin: 'ship', pluginLine: 'release from ship' }] },
     menu: [{ id: 'chat', label: 'Open chat' }, { id: 'skills', label: 'Skills' }, { id: 'look', label: 'Change look' }],
   },
   {
@@ -62,8 +62,8 @@ export const cosWithSkills: OrgNodeData = {
     countLabel: '2 skills',
     ariaLabel: '2 for Robin. Open skills.',
     pills: [
-      { id: 'plan', name: 'weekly-plan' },
-      { id: 'triage', name: 'inbox-triage', markers: [{ kind: 'adapted', label: 'Adapted by this org' }] },
+      { id: 'plan', name: 'weekly-plan', usedByCosLabel: 'Used by Robin' },
+      { id: 'triage', name: 'inbox-triage', markers: [{ kind: 'adapted', label: 'Adapted by this org' }], usedByCosLabel: 'Used by Robin' },
     ],
   },
 };
@@ -81,7 +81,7 @@ export const twoRowDepartments: OrgNodeData[] = [
       marker: 'needs-check',
       pills: [
         { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des', 'ops'] },
-        { id: 'release', name: 'release', plugin: 'ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
+        { id: 'release', name: 'release', plugin: 'ship', pluginLine: 'release from ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
       ],
     },
   },
@@ -101,7 +101,7 @@ export const twoRowDepartments: OrgNodeData[] = [
     skills: {
       countLabel: '2 skills',
       ariaLabel: '2 for Kai. Open skills.',
-      pills: [{ id: 'budget', name: 'budget-check' }, { id: 'invoice', name: 'invoice-draft', plugin: 'books' }],
+      pills: [{ id: 'budget', name: 'budget-check' }, { id: 'invoice', name: 'invoice-draft', plugin: 'books', pluginLine: 'invoice-draft from books' }],
     },
   },
   {

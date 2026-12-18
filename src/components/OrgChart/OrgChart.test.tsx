@@ -1,6 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { OrgChart, OrgChartNode, OrgCosBadge, orgChipFit, orgColumns, orgRows, orgSkillCount } from './OrgChart';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { OrgChart, OrgChartNode, OrgCosBadge, orgChipFit, orgColumns, orgRows, orgSkillCount, orgSplitByWidth } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
 import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -245,15 +247,22 @@ describe('OrgChart skills layer (static)', () => {
     expect(container.querySelector('.ds-org-pill--more')).not.toHaveClass('is-dimmed');
   });
 
-  it('draws dashed, hidden links and worker stubs once the stage has a size', () => {
+  it('draws worker stubs at rest and skill links only for the lit set, dashed and hidden from assistive tech', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const w = this.classList.contains('ds-org-chart__stage') ? 800 : 100;
       return { left: 0, top: 0, right: w, bottom: 40, width: w, height: 40, x: 0, y: 0, toJSON: () => ({}) };
     });
-    const { container } = render(pillsFor());
-    const svg = container.querySelector('.ds-org-chart__links')!;
+    const rest = render(pillsFor());
+    const svg = rest.container.querySelector('.ds-org-chart__links')!;
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg.querySelectorAll('path[stroke-dasharray="4 3"]').length).toBeGreaterThanOrEqual(2);
+    expect(svg.querySelectorAll('.ds-org-chart__link--stub').length).toBeGreaterThanOrEqual(1);
+    expect(svg.querySelectorAll('.ds-org-chart__link--skill')).toHaveLength(0);
+    rest.unmount();
+    const lit = render(pillsFor({ highlight: { nodeId: 'eng' } }));
+    const links = lit.container.querySelectorAll('.ds-org-chart__link--skill');
+    expect(links).toHaveLength(2); // Sam's two pills
+    links.forEach((l) => expect(l).toHaveAttribute('stroke-dasharray', '4 3'));
+    expect(lit.container.querySelector('.ds-org-chart__link.is-dimmed')).toBeNull();
     vi.restoreAllMocks();
   });
 
@@ -331,6 +340,114 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     expect(copies[1]!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')).toHaveTextContent('Sam, Lee, Max');
     await user.tab();
     expect(copies[1]!).not.toHaveClass('is-lit');
+  });
+
+  describe('links only when lit', () => {
+    function mockBoxes() {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        const w = this.classList.contains('ds-org-chart__stage') ? 800 : 100;
+        return { left: 0, top: 0, right: w, bottom: 40, width: w, height: 40, x: 0, y: 0, toJSON: () => ({}) };
+      });
+    }
+    const skillLinks = (c: HTMLElement) => c.querySelectorAll('.ds-org-chart__link--skill');
+
+    it('draws no skill link at rest, with two rows or one', () => {
+      mockBoxes();
+      expect(skillLinks(render(rowsChart()).container)).toHaveLength(0);
+      expect(skillLinks(render(rowsChart({ columns: 6 })).container)).toHaveLength(0);
+    });
+
+    it('lights any pill on hover, shared or not, and draws the links of its set only', async () => {
+      mockBoxes();
+      const user = userEvent.setup();
+      const { container } = render(rowsChart());
+      const release = container.querySelector<HTMLElement>('[data-skill-id="eng-release"]')!;
+      await user.hover(release);
+      expect(release).toHaveClass('is-lit');
+      expect(container.querySelector('[data-node-id="eng"]')).toHaveClass('is-lit');
+      expect(skillLinks(container)).toHaveLength(1);
+      await user.unhover(release);
+      expect(skillLinks(container)).toHaveLength(0);
+    });
+
+    it('draws links from every non-chief-of-staff role of a shared skill to its pill in each band', async () => {
+      mockBoxes();
+      const user = userEvent.setup();
+      const { container } = render(rowsChart());
+      await user.hover(container.querySelector<HTMLElement>('[data-skill-id="eng-review"]')!);
+      // Sam and Lee in band 0, Max in band 1; the chief of staff uses it too and gets no link.
+      expect(container.querySelector('[data-node-id="cos"]')).toHaveClass('is-lit');
+      expect(skillLinks(container)).toHaveLength(3);
+    });
+
+    it('lights a node, or its count label on focus, with the links of its pills', async () => {
+      mockBoxes();
+      const user = userEvent.setup();
+      const { container } = render(rowsChart());
+      await user.hover(container.querySelector<HTMLElement>('[data-node-id="eng"]')!);
+      expect(skillLinks(container)).toHaveLength(2);
+      await user.unhover(container.querySelector<HTMLElement>('[data-node-id="eng"]')!);
+      expect(skillLinks(container)).toHaveLength(0);
+      act(() => container.querySelector<HTMLElement>('[data-skills-for="ops"] button')!.focus());
+      expect(skillLinks(container)).toHaveLength(2); // runbook and its copy of the shared review pill
+    });
+
+    it('never draws a link from the chief of staff, at rest or lit', async () => {
+      mockBoxes();
+      const user = userEvent.setup();
+      const { container } = render(rowsChart({ highlight: { nodeId: 'cos' } }));
+      expect(container.querySelector('[data-node-id="cos"]')).toHaveClass('is-lit');
+      expect(skillLinks(container)).toHaveLength(0);
+      await user.hover(container.querySelector<HTMLElement>('[data-skill-id="cos-plan"]')!);
+      expect(skillLinks(container)).toHaveLength(0);
+    });
+
+    it('has no dimmed-link state and fades links in with the fast duration and the appear easing', () => {
+      const css = readFileSync(resolve(__dirname, 'OrgChart.css'), 'utf8');
+      expect(css).not.toMatch(/ds-org-chart__link\.is-dimmed/);
+      expect(css).toMatch(/\.ds-org-chart__link--skill\s*\{\s*animation:\s*ds-org-link-in var\(--motion-duration-fast\) var\(--motion-easing-appear\)/);
+      expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.ds-org-chart__link--skill\s*\{\s*animation:\s*none/);
+    });
+  });
+
+  it('puts the chief of staff badge on every pill it uses, its own included', () => {
+    const { container } = render(rowsChart());
+    const badged = Array.from(container.querySelectorAll('[data-pill-id]')).filter((p) => p.querySelector('.ds-org-pill__badge'));
+    expect(badged.map((p) => p.getAttribute('data-pill-id'))).toEqual(['cos-plan', 'cos-triage', 'eng-review', 'eng-review@1']);
+    expect(screen.getByRole('button', { name: /weekly-plan/ })).toHaveAttribute('aria-description', 'Used by Robin');
+  });
+
+  it('starts the tooltip of a plugin skill with "{skill} from {plugin}"', () => {
+    const { container } = render(rowsChart());
+    const tip = container.querySelector('[data-skill-id="eng-release"]')!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')!;
+    expect(tip.querySelector('.ds-org-pill__tip-line')).toHaveTextContent(/^release from ship$/);
+    const lines = container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelectorAll('.ds-org-pill__tip-line');
+    expect(lines[0]).not.toHaveTextContent(' from ');
+  });
+
+  describe('band split by width', () => {
+    it('cuts in reading order where the two widths are closest', () => {
+      expect(orgSplitByWidth([], 8)).toBe(0);
+      expect(orgSplitByWidth([100], 8)).toBe(1);
+      expect(orgSplitByWidth([100, 100, 100, 100], 8)).toBe(2);
+      // By count the cut would be 2 (200 | 380); by width it is 3 (300 | 280).
+      expect(orgSplitByWidth([100, 100, 100, 280], 0)).toBe(3);
+      expect(orgSplitByWidth([280, 100, 100, 100], 0)).toBe(1);
+    });
+
+    it('uses the measured pill widths to split the clusters', () => {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        const key = this.getAttribute('data-pill-id') ?? this.getAttribute('data-more-key');
+        const w = this.classList.contains('ds-org-chart__stage') ? 800 : key === 'eng-review' ? 400 : key ? 60 : 800;
+        return { left: 0, top: 0, right: w, bottom: 24, width: w, height: 24, x: 0, y: 0, toJSON: () => ({}) };
+      });
+      const { container } = render(rowsChart());
+      const clusters = band(container, 0).querySelectorAll('.ds-org-chart__cluster');
+      const names = (c: Element) => Array.from(c.querySelectorAll('.ds-org-pill__name')).map((p) => p.textContent);
+      // By count the cut would be 3 | 2; the wide third pill ("code-review") makes 2 | 3 the closest in width.
+      expect(names(clusters[0]!)).toEqual(['weekly-plan', 'inbox-triage']);
+      expect(names(clusters[1]!)).toEqual(['code-review', 'release', 'brand-voice']);
+    });
   });
 
   it('counts distinct skills, not copies', () => {

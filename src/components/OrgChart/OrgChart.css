@@ -119,9 +119,17 @@
 /* Worker stubs and skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
 .ds-org-chart__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ds-org-chart__link { fill: none; stroke: var(--color-border-control); stroke-width: var(--border-width-hairline); }
-.ds-org-chart__link.is-dimmed { stroke: var(--color-border-separator); }
+/* Skill links exist only for the lit set (hover or focus): they fade in; reduced motion: instant. */
+.ds-org-chart__link--skill { animation: ds-org-link-in var(--motion-duration-fast) var(--motion-easing-appear); }
+@keyframes ds-org-link-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-org-chart__link--skill { animation: none; }
+}
 
-/* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text, border and links go muted; never opacity. */
+/* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text and border go muted; never opacity. */
 .ds-org-node.is-lit { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected); }
 .ds-org-node.is-dimmed { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-separator); }
 .ds-org-node.is-dimmed .ds-org-node__name,
@@ -130,8 +138,22 @@
 .ds-org-node.is-dimmed .ds-status-mark,
 .ds-org-node.is-dimmed .ds-org-node__skills .ds-button { color: var(--color-text-muted); }
 
-/* The stage gap (space.16) plus this margin keeps the pill band space.24 below the lowest count label. */
-.ds-org-chart__pills { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); margin-top: var(--space-8); }
+/*
+ * One pill band per row of departments. The bands are drawn over the stage, each on its own spacer in the canvas: the spacer is
+ * space.24 (below the row's lowest count label) plus the band's measured height, so the next row, its bus and links move down with it.
+ */
+.ds-org-chart__band-space { display: block; flex: none; width: 0; }
+/* The trunk to the next row runs through the band's spacer. */
+.ds-org-chart__band-space.has-trunk { border-inline-start: var(--border-width-hairline) solid var(--color-border-control); }
+.ds-org-chart__pills { position: absolute; inset: 0; pointer-events: none; }
+.ds-org-chart__band { position: absolute; inset-inline: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
+.ds-org-chart__band .ds-org-pill:not(.ds-org-pill--more),
+.ds-org-chart__band .ds-tooltip-anchor { pointer-events: auto; }
+/* A band with rows below: two clusters with a clear lane of space.24 between them, where the trunk passes. */
+.ds-org-chart__band--lane { flex-wrap: nowrap; column-gap: var(--space-24); }
+.ds-org-chart__cluster { display: flex; flex: 1 1 0; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-8); min-width: 0; }
+.ds-org-chart__cluster--start { justify-content: flex-end; }
+.ds-org-pill__tip-line { display: block; }
 .ds-org-pill {
   display: inline-flex;
   align-items: center;

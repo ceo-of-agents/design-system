@@ -4,8 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Org chart skills layer with several rows of departments: each row gets its own pill band space.24 below its lowest count label, links run only down to their own row's band, a skill used in several rows has one pill per row (hover or focus on a copy lights all copies and their roles; the tooltip lists every role), the chief of staff pills sit in the first band, the trunk keeps a clear lane through each band and "+n more skills" ends the last band only. The pills are one keyboard group with one tab stop (Left/Right, Up/Down between pill rows across bands, Home/End). New helper `orgSkillCount` counts distinct skills for the "Skills shown" announcement. One row of departments looks as before.
+
 ### Fixed
 
+- Org chart skills layer: the tooltip of a shared pill lists each role once on one line, the chief of staff last ("Used by Sam, Lee and Robin"), after the plugin line and the marker words; the separate "Also used by" text is gone.
+- Org chart skills layer: skill links are drawn only for the lit set (hover or focus on a pill, a node or a count label), in every layout and never at rest; they fade in with `motion.duration.fast` and `motion.easing.appear` (instant under reduced motion), every pill lights on hover, and the dimmed-link state is gone. The chief of staff has no links: its badge ends every pill it uses, its own included. A band splits its two halves by width, not by count (`orgSplitByWidth`), so it centres on the trunk. A plugin skill's tooltip starts with `pluginLine` ("{skill} from {plugin}").
 - `TopicLine` side padding is the thread's gutter (`space.gutter`, `space.gutter.compact` under an `is-compact` thread or line), so the hairline and the ellipsis line up with the message column. A single-problem `PrereqBanner` puts its fix and "Check again" together on the title line (fix first); several problems keep each fix in its row. `Banner` takes `secondaryBusy`. The titled banner stacking threshold is read from `size.chat.min`. Icons story: `space.24` between the intro and the first row.
 - Code type no longer draws ligatures (`=>`, `!=` stay as typed) in code blocks, inline code, command boxes, the code input and the settings, connector and skill code values. Timeline search field height uses `size.search.timeline`. `Tree` org and role rows carry `aria-posinset` and `aria-setsize`. Loading view story with the mark is centred in the window.
 - A titled `Toast`: the close button sits on the title line (top right, centred on it), like the mark. Storybook sidebar: the selected, hovered and focused items use the app's selection look (`color.bg.selected`, `color.bg.selected.hover`, text `color.text.primary`) and stay readable.

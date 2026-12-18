@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 import { Icon } from '../Icon/Icon';
-import { OrgChart, OrgCosBadge, OrgDashedPillSample, OrgLineSample } from './OrgChart';
+import { OrgChart, OrgCosBadge, OrgDashedPillSample, OrgLineSample, orgSkillCount } from './OrgChart';
 import type { OrgLegendItem, OrgNodeData } from './OrgChart';
-import { ceo, cos, departments, legend } from './sample';
+import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
 
 const meta: Meta<typeof OrgChart> = {
   title: 'Organisms/Org chart',
@@ -90,8 +90,8 @@ const skillDepartments: OrgNodeData[] = [
       marker: 'needs-check',
       moreLabel: '+1',
       pills: [
-        { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des'] },
-        { id: 'release', name: 'release', plugin: 'ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }, { kind: 'adapted', label: 'Adapted by this org' }] },
+        { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Used by Robin', alsoUsedBy: ['des'] },
+        { id: 'release', name: 'release', plugin: 'ship', pluginLine: 'release from ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }, { kind: 'adapted', label: 'Adapted by this org' }] },
       ],
     },
   },
@@ -123,6 +123,32 @@ export const SkillsLit: Story = {
 export const SkillLit: Story = {
   name: 'Skills layer, one pill lit',
   args: { ...skillsArgs, highlight: { pillId: 'review' } },
+};
+// Two rows of departments: each row has its own pill band; a skill used in both rows has one pill per row.
+const twoRowArgs = {
+  cos: cosWithSkills,
+  departments: twoRowDepartments,
+  skillsSwitchLabel: 'Show skills',
+  showSkills: true,
+  moreSkillsLabel: '+4 more skills',
+  skillsStatus: `Skills shown: ${orgSkillCount([cosWithSkills, ...twoRowDepartments])}`,
+  columns: 3,
+};
+export const SkillsTwoRows: Story = {
+  name: 'Skills layer, two rows of departments',
+  args: twoRowArgs,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each row has its own pill band. Nothing is linked at rest: hover or focus on a pill, a node or a count label lights its set and draws its dashed links, which fade in. The shared skill code-review has a pill in each band; hovering one copy lights both and every role that uses it. The chief of staff has no links: its badge ends every pill it uses, and its pills sit in the first band. A clear lane stays open for the trunk to the lower row.',
+      },
+    },
+  },
+};
+export const SkillsTwoRowsShared: Story = {
+  name: 'Skills layer, two rows, shared skill lit',
+  args: { ...twoRowArgs, highlight: { pillId: 'review' } },
 };
 export const HandoffWaiting: Story = {
   name: 'Handoff waiting',

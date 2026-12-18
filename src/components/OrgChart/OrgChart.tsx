@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import type { AvatarProps } from '../Avatar/Avatar';
@@ -45,11 +45,16 @@ export interface OrgSkillPill {
   plugin?: string;
   /** Markers drawn at the end of the pill, each a 12 px icon (the "changed" marker is a neutral dot). */
   markers?: OrgSkillMarker[];
-  /** Set when the chief of staff also uses the skill: the pill ends in the chief of staff badge. The text is "Also used by {name}". */
+  /**
+   * The words for the chief of staff badge ("Used by {name}"; read by screen readers after the marker words). The badge
+   * ends every pill the chief of staff uses, its own included; there is no link from the chief of staff.
+   */
   usedByCosLabel?: string;
-  /** Ids of the other roles that use the skill; a dashed link is drawn from each. The role whose `skills` holds the pill is always linked. */
+  /** Ids of the other roles that use the skill; a dashed link is drawn from each when the pill is lit. The role whose `skills` holds the pill is always linked. */
   alsoUsedBy?: string[];
-  /** Tooltip body; by default the marker words and the chief of staff line. */
+  /** First line of the tooltip of a plugin skill ("{skill} from {plugin}"). */
+  pluginLine?: string;
+  /** Tooltip body; by default the marker words. A second line lists every role that uses the skill ("Used by Sam, Lee and Robin"). */
   tooltip?: ReactNode;
 }
 
@@ -361,21 +366,36 @@ const markerIcons = { 'needs-check': 'alert', 'needs-tools': 'wrench', adapted: 
 interface OrgPillViewProps {
   pill: OrgSkillPill;
   dataKey: string;
+  /** The skill this pill is a copy of; every copy of a skill shares it. */
+  skillKey: string;
   lit: boolean;
   dimmed: boolean;
+  tabStop: boolean;
+  /** The chief of staff uses the skill (owns it or shares it): the pill ends in the badge. */
+  usedByCos: boolean;
+  /** The tooltip line that lists every role that uses the skill, each once, chief of staff last ("Used by Sam, Lee and Robin"). */
+  roleNames?: string;
   badgeAvatar?: OrgNodeData['avatar'];
   badgeName?: string;
+  onEnter: () => void;
+  onLeave: () => void;
 }
 
 /** One skill pill: an outlined capsule with the plugin name, the skill name, markers and the chief of staff badge. */
-function OrgPillView({ pill, dataKey, lit, dimmed, badgeAvatar, badgeName }: OrgPillViewProps) {
+function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos, roleNames, badgeAvatar, badgeName, onEnter, onLeave }: OrgPillViewProps) {
   const words = [...(pill.markers ?? []).map((m) => m.label), pill.usedByCosLabel].filter(Boolean).join('. ');
   const button = (
     <button
       type="button"
       data-pill-id={dataKey}
+      data-skill-id={skillKey}
+      tabIndex={tabStop ? 0 : -1}
       aria-description={words || undefined}
       className={cx('ds-org-pill', lit && 'is-lit', dimmed && 'is-dimmed')}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      onFocus={onEnter}
+      onBlur={onLeave}
     >
       {pill.plugin ? <span className="ds-org-pill__plugin">{pill.plugin} </span> : null}
       <span className="ds-org-pill__name">{pill.name}</span>
@@ -384,17 +404,76 @@ function OrgPillView({ pill, dataKey, lit, dimmed, badgeAvatar, badgeName }: Org
           {m.kind === 'changed' ? <span className="ds-org-pill__dot" /> : <Icon name={markerIcons[m.kind]} size={12} />}
         </span>
       ))}
-      {pill.usedByCosLabel ? <OrgCosBadge avatar={badgeAvatar} name={badgeName} /> : null}
+      {usedByCos ? <OrgCosBadge avatar={badgeAvatar} name={badgeName} /> : null}
     </button>
   );
-  const tip = pill.tooltip ?? (words || null);
-  return tip ? <Tooltip content={tip} placement="bottom">{button}</Tooltip> : button;
+  const status = (pill.markers ?? []).map((m) => m.label).join('. ');
+  const tip = pill.tooltip ?? (status ? `${status}.` : null);
+  const lines = [pill.plugin ? pill.pluginLine : null, tip, roleNames].filter((l): l is NonNullable<typeof l> => Boolean(l));
+  const content =
+    lines.length > 1 ? (
+      <>
+        {lines.map((l, i) => (
+          <span key={i} className="ds-org-pill__tip-line">{l}</span>
+        ))}
+      </>
+    ) : (
+      (lines[0] ?? null)
+    );
+  return content ? <Tooltip content={content} placement="bottom">{button}</Tooltip> : button;
+}
+
+/**
+ * How many distinct skills the pills show: copies of one skill (one per row of departments) count once.
+ * Use it for the "Skills shown: {count}" announcement.
+ */
+export function orgSkillCount(roles: OrgNodeData[]): number {
+  return new Set(roles.flatMap((n) => (n.skills?.pills ?? []).map((p) => p.id))).size;
+}
+
+/** One drawn pill: the owner's pill, or a copy of it in the band of another row that has a user of the skill. */
+interface PillEntry {
+  pill: OrgSkillPill;
+  owner: OrgNodeData;
+  /** Key of the owner's pill; every copy of the skill shares it. */
+  base: string;
+  key: string;
+  band: number;
+  copy: boolean;
+  /** Every role that uses the skill, in all rows. */
+  all: string[];
+  /** The roles of this pill's own row that use it, the chief of staff left out: a link runs from each when the pill is lit. */
+  users: string[];
+  /** The skill has a pill in more than one band. */
+  shared: boolean;
+  /** The chief of staff uses the skill: the pill carries its badge. */
+  usedByCos: boolean;
 }
 
 interface OrgLink {
   d: string;
   kind: 'stub' | 'skill';
-  dimmed: boolean;
+  /** Skill links only: the pill and the role they join. Drawn only while both are lit. */
+  pill?: string;
+  user?: string;
+}
+
+/** Splits pills in reading order into two clusters whose widths are closest; the first has at least one pill when two or more. */
+export function orgSplitByWidth(widths: number[], gap: number): number {
+  if (widths.length < 2) return widths.length;
+  const total = widths.reduce((s, w) => s + w, 0) + gap * (widths.length - 1);
+  let best = Math.ceil(widths.length / 2);
+  let bestDiff = Infinity;
+  let left = 0;
+  for (let i = 1; i < widths.length; i += 1) {
+    left += widths[i - 1]! + (i > 1 ? gap : 0);
+    const diff = Math.abs(left - (total - left - gap));
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = i;
+    }
+  }
+  return best;
 }
 
 /** Dash pattern of the worker stubs and the skill links: 4 on, 3 off. */
@@ -528,26 +607,77 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
 
   const skillsOn = Boolean(showSkills && skillsSwitchLabel);
   const roles = [cos, ...departments];
-  const pillRows = roles.flatMap((n) =>
-    (n.skills?.pills ?? []).map((p) => ({ pill: p, owner: n, key: `${n.id}-${p.id}`, users: [n.id, ...(p.alsoUsedBy ?? [])] })),
+  // Each row of departments has its own pill band under it; the chief of staff's pills sit in the first band.
+  const bandCount = Math.max(rows.length, 1);
+  const rowOf = new Map<string, number>([[cos.id, 0]]);
+  rows.forEach((row, r) => row.forEach((n) => rowOf.set(n.id, r)));
+  const roleName = new Map(roles.map((n) => [n.id, n.name]));
+  // "Used by Sam, Lee and Robin": each name once, the chief of staff last.
+  const usedByLine = (ids: string[]) => {
+    const names = Array.from(new Set([...ids.filter((u) => u !== cos.id), ...ids.filter((u) => u === cos.id)].map((u) => roleName.get(u)).filter((x): x is string => Boolean(x))));
+    if (names.length === 0) return undefined;
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    return `Used by ${list}`;
+  };
+  // One entry per pill drawn: the owner's pill in the owner's band, and one copy in each other band that has a user.
+  const pillRows: PillEntry[] = roles.flatMap((n) =>
+    (n.skills?.pills ?? []).flatMap((p) => {
+      // The chief of staff's badge says it uses the skill, so it counts as a user (lit with the set, never linked).
+      const all = Array.from(new Set([n.id, ...(p.alsoUsedBy ?? []), ...(p.usedByCosLabel ? [cos.id] : [])]));
+      const ownerBand = rowOf.get(n.id) ?? 0;
+      const bands = Array.from(new Set([ownerBand, ...all.map((u) => rowOf.get(u) ?? 0)])).sort((a, b) => a - b);
+      const base = `${n.id}-${p.id}`;
+      return bands.map((band) => ({
+        pill: p,
+        owner: n,
+        base,
+        key: band === ownerBand ? base : `${base}@${band}`,
+        band,
+        copy: band !== ownerBand,
+        all,
+        users: all.filter((u) => u !== cos.id && (rowOf.get(u) ?? 0) === band),
+        shared: bands.length > 1,
+        usedByCos: all.includes(cos.id) || Boolean(p.usedByCosLabel),
+      }));
+    }),
   );
+  // Hover or focus on a pill, a node or a count label lights its set and draws the links of that set only.
+  const [hover, setHover] = useState<{ base?: string; nodeId?: string } | null>(null);
   // The related set of a lit role (its pills) or a lit pill (the roles that use it). Everything else is dimmed.
   const dimming = Boolean(highlight && (highlight.nodeId || highlight.pillId));
   const litNodes = new Set<string>();
   const litPills = new Set<string>();
   if (highlight?.nodeId) {
     litNodes.add(highlight.nodeId);
-    pillRows.filter((r) => r.users.includes(highlight.nodeId!)).forEach((r) => litPills.add(r.key));
+    pillRows.filter((r) => r.all.includes(highlight.nodeId!)).forEach((r) => litPills.add(r.key));
   }
   if (highlight?.pillId) {
     pillRows.filter((r) => r.pill.id === highlight.pillId).forEach((r) => {
       litPills.add(r.key);
-      r.users.forEach((u) => litNodes.add(u));
+      r.all.forEach((u) => litNodes.add(u));
     });
+  }
+  // Hover or focus on a pill lights every copy of the skill and every role that uses it; on a role (node or count label), the role
+  // and its pills. Every pill lights, shared or not. No dimming.
+  if (skillsOn && hover?.base) {
+    pillRows.filter((r) => r.base === hover.base).forEach((r) => {
+      litPills.add(r.key);
+      r.all.forEach((u) => litNodes.add(u));
+    });
+  }
+  if (skillsOn && hover?.nodeId) {
+    litNodes.add(hover.nodeId);
+    pillRows.filter((r) => r.all.includes(hover.nodeId!)).forEach((r) => litPills.add(r.key));
   }
 
   const stage = useRef<HTMLDivElement | null>(null);
+  const pillGroup = useRef<HTMLDivElement | null>(null);
   const [links, setLinks] = useState<OrgLink[]>([]);
+  // Measured heights of the pill bands and where each one starts; the canvas holds a spacer of the band's height per band.
+  // `widths` holds the measured width of each pill, by key: a band splits its two clusters by width, not by count.
+  const [bandBox, setBandBox] = useState<{ heights: number[]; tops: number[]; widths: Record<string, number> }>({ heights: [], tops: [], widths: {} });
+  const [pillStop, setPillStop] = useState<string | null>(null);
+  const stopKey = pillRows.some((r) => r.key === pillStop) ? pillStop : (pillRows[0]?.key ?? null);
   // Stubs and skill links are SVG drawn over the stage from the measured boxes; they follow the layout.
   useLayoutEffect(() => {
     const el = stage.current;
@@ -569,9 +699,10 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
           const b = rel(rowEl);
           const y1 = (a.top + a.bottom) / 2;
           const y2 = (b.top + b.bottom) / 2;
-          next.push({ d: `M${a.left} ${y1}h${-inset}V${y2}H${b.left}`, kind: 'stub', dimmed: dimming && !litNodes.has(n.id) });
+          next.push({ d: `M${a.left} ${y1}h${-inset}V${y2}H${b.left}`, kind: 'stub' });
         }
         if (skillsOn) {
+          // Every possible link is measured; only the lit set is drawn. The chief of staff has none (its badge carries it).
           for (const r of pillRows) {
             const pillEl = el.querySelector(`[data-pill-id="${r.key}"]`);
             if (!pillEl) continue;
@@ -583,19 +714,127 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
               const x1 = (f.left + f.right) / 2;
               const x2 = (p.left + p.right) / 2;
               const mid = (f.bottom + p.top) / 2;
-              next.push({ d: `M${x1} ${f.bottom}C${x1} ${mid} ${x2} ${mid} ${x2} ${p.top}`, kind: 'skill', dimmed: dimming && !(litPills.has(r.key) && litNodes.has(u)) });
+              next.push({ d: `M${x1} ${f.bottom}C${x1} ${mid} ${x2} ${mid} ${x2} ${p.top}`, kind: 'skill', pill: r.key, user: u });
             }
           }
         }
       }
       setLinks((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      const heights: number[] = [];
+      const tops: number[] = [];
+      const widths: Record<string, number> = {};
+      if (box.width > 0 && skillsOn) {
+        for (let b = 0; b < bandCount; b += 1) {
+          heights.push(el.querySelector(`[data-band="${b}"]`)?.getBoundingClientRect().height ?? 0);
+          const space = el.querySelector(`[data-band-space="${b}"]`)?.getBoundingClientRect();
+          tops.push(space ? space.top - box.top + spacePx('24') : 0);
+        }
+        el.querySelectorAll<HTMLElement>('[data-pill-id], [data-more-key]').forEach((p) => {
+          widths[p.dataset.pillId ?? p.dataset.moreKey ?? ''] = Math.round(p.getBoundingClientRect().width);
+        });
+      }
+      const boxes = { heights, tops, widths };
+      setBandBox((prev) => (JSON.stringify(prev) === JSON.stringify(boxes) ? prev : boxes));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    el.querySelectorAll('[data-band]').forEach((band) => ro.observe(band));
     return () => ro.disconnect();
   });
+
+  const pillKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    const current = (event.target as HTMLElement).closest<HTMLElement>('[data-pill-id]');
+    if (!current || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const all = Array.from(pillGroup.current?.querySelectorAll<HTMLElement>('[data-pill-id]') ?? []);
+    const i = all.indexOf(current);
+    let next: HTMLElement | undefined;
+    if (event.key === 'ArrowLeft') next = all[Math.max(i - 1, 0)];
+    else if (event.key === 'ArrowRight') next = all[Math.min(i + 1, all.length - 1)];
+    else if (event.key === 'Home') next = all[0];
+    else if (event.key === 'End') next = all[all.length - 1];
+    else {
+      // Up and Down: the nearest pill in x of the pill row above or below, in any band.
+      const boxes = all.map((e) => e.getBoundingClientRect());
+      const mine = boxes[i]!;
+      const tops = Array.from(new Set(boxes.map((b) => Math.round(b.top)))).sort((a, b) => a - b);
+      const at = tops.indexOf(Math.round(mine.top)) + (event.key === 'ArrowDown' ? 1 : -1);
+      const rowTop = tops[at];
+      if (rowTop !== undefined) {
+        const centre = (mine.left + mine.right) / 2;
+        let best = Infinity;
+        all.forEach((e, k) => {
+          const b = boxes[k]!;
+          const dist = Math.abs((b.left + b.right) / 2 - centre);
+          if (Math.round(b.top) === rowTop && dist < best) {
+            best = dist;
+            next = e;
+          }
+        });
+      }
+    }
+    event.preventDefault();
+    if (next) {
+      setPillStop(next.dataset.pillId ?? null);
+      next.focus();
+    }
+  };
+
+  const renderBand = (b: number) => {
+    const lastBand = b === bandCount - 1;
+    const own = (r: PillEntry) => (
+      <OrgPillView
+        key={r.key}
+        pill={r.pill}
+        dataKey={r.key}
+        skillKey={r.base}
+        lit={litPills.has(r.key)}
+        dimmed={dimming && !litPills.has(r.key)}
+        tabStop={stopKey === r.key}
+        usedByCos={r.usedByCos}
+        roleNames={r.shared || r.usedByCos ? usedByLine(r.all) : undefined}
+        badgeAvatar={cos.avatar}
+        badgeName={cos.name}
+        onEnter={() => {
+          setHover({ base: r.base });
+          setPillStop(r.key);
+        }}
+        onLeave={() => setHover(null)}
+      />
+    );
+    const more = (key: string, text: ReactNode, off: boolean) => (
+      <span key={key} data-more-key={key} className={cx('ds-org-pill', 'ds-org-pill--more', off && 'is-dimmed')}>{text}</span>
+    );
+    const items: { key: string; node: ReactNode }[] = [
+      ...roles
+        .filter((n) => (rowOf.get(n.id) ?? 0) === b)
+        .flatMap((n) => [
+          ...pillRows.filter((r) => r.band === b && !r.copy && r.owner.id === n.id).map((r) => ({ key: r.key, node: own(r) })),
+          ...(n.skills?.moreLabel ? [{ key: `${n.id}-more`, node: more(`${n.id}-more`, n.skills.moreLabel, dimming && !litNodes.has(n.id)) }] : []),
+        ]),
+      ...pillRows.filter((r) => r.band === b && r.copy).map((r) => ({ key: r.key, node: own(r) })),
+      ...(lastBand && moreSkillsLabel ? [{ key: 'more-skills', node: more('more-skills', moreSkillsLabel, dimming) }] : []),
+    ];
+    const style = { top: bandBox.tops[b] ?? 0 };
+    if (lastBand) {
+      return (
+        <div key={b} data-band={b} className="ds-org-chart__band" style={style}>
+          {items.map((i) => i.node)}
+        </div>
+      );
+    }
+    // A band with rows below keeps a clear lane in the middle for the trunk: two clusters, one each side of it. The split is by
+    // width (reading order, the cut that leaves the two widths closest), so the band looks centred on the trunk.
+    const measured = items.every((i) => (bandBox.widths[i.key] ?? 0) > 0);
+    const half = measured ? orgSplitByWidth(items.map((i) => bandBox.widths[i.key]!), spacePx('8')) : Math.ceil(items.length / 2);
+    return (
+      <div key={b} data-band={b} className="ds-org-chart__band ds-org-chart__band--lane" style={style}>
+        <div className="ds-org-chart__cluster ds-org-chart__cluster--start" data-split={half}>{items.slice(0, half).map((i) => i.node)}</div>
+        <div className="ds-org-chart__cluster">{items.slice(half).map((i) => i.node)}</div>
+      </div>
+    );
+  };
 
   const nodeProps = (node: OrgNodeData, level: 1 | 2 | 3, pos?: number) => ({
     node,
@@ -609,9 +848,29 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     workersMoreLabel,
     lit: litNodes.has(node.id),
     dimmed: dimming && !litNodes.has(node.id),
-    onFocus: () => setStop(node.id),
+    onFocus: () => {
+      setStop(node.id);
+      if (isRole(node.id)) setHover({ nodeId: node.id });
+    },
+    onBlur: () => setHover(null),
+    onMouseEnter: () => {
+      if (isRole(node.id)) setHover({ nodeId: node.id });
+    },
+    onMouseLeave: () => setHover(null),
     onActivate: () => onActivate?.(node),
   });
+  const isRole = (id: string) => roles.some((n) => n.id === id);
+
+  // Room in the canvas for a band: space.24 below the row's lowest count label, then the band. The trunk runs through it.
+  const bandSpace = (b: number, last: boolean) => (
+    <span
+      key={`space-${b}`}
+      aria-hidden="true"
+      data-band-space={b}
+      className={cx('ds-org-chart__band-space', !last && 'has-trunk')}
+      style={{ height: spacePx('24') + (bandBox.heights[b] ?? 0) }}
+    />
+  );
 
   return (
     <div {...rest} ref={ref} className={cx('ds-org-chart', className)}>
@@ -659,9 +918,11 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       {state === 'ready' ? (
         <div ref={stage} className="ds-org-chart__stage">
           <svg className="ds-org-chart__links" aria-hidden="true" focusable="false">
-            {links.map((l, i) => (
-              <path key={i} d={l.d} strokeDasharray={LINK_DASH} className={cx('ds-org-chart__link', l.dimmed && 'is-dimmed')} />
-            ))}
+            {links
+              .filter((l) => l.kind === 'stub' || (litPills.has(l.pill!) && litNodes.has(l.user!)))
+              .map((l) => (
+                <path key={l.kind === 'stub' ? `stub-${l.d}` : `${l.pill}-${l.user}`} d={l.d} strokeDasharray={LINK_DASH} className={cx('ds-org-chart__link', `ds-org-chart__link--${l.kind}`)} />
+              ))}
           </svg>
           <div
             ref={canvas}
@@ -684,44 +945,30 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
                   <strong>{emptyTitle}</strong>
                   <span>{emptyText}</span>
                 </div>
+                {skillsOn ? bandSpace(0, true) : null}
               </>
             ) : (
               rows.map((row, r) => (
-                <div key={r} className="ds-org-chart__row-block">
-                  <span className="ds-org-chart__edge" aria-hidden="true" />
-                  <div role="group" className="ds-org-chart__row">
-                    <span className="ds-org-chart__bus" aria-hidden="true" />
-                    {row.map((node, c) => (
-                      <div key={node.id} className="ds-org-chart__cell">
-                        <OrgChartNode {...nodeProps(node, 3, r * rows[0]!.length + c + 1)} />
-                      </div>
-                    ))}
+                <Fragment key={r}>
+                  <div className="ds-org-chart__row-block">
+                    <span className="ds-org-chart__edge" aria-hidden="true" />
+                    <div role="group" className="ds-org-chart__row">
+                      <span className="ds-org-chart__bus" aria-hidden="true" />
+                      {row.map((node, c) => (
+                        <div key={node.id} className="ds-org-chart__cell">
+                          <OrgChartNode {...nodeProps(node, 3, r * rows[0]!.length + c + 1)} />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                  {skillsOn ? bandSpace(r, r === rows.length - 1) : null}
+                </Fragment>
               ))
             )}
           </div>
           {skillsOn ? (
-            <div role="group" aria-label={skillsSwitchLabel} className="ds-org-chart__pills">
-              {roles.flatMap((n) => {
-                const mine = pillRows.filter((r) => r.owner.id === n.id);
-                const roleDimmed = dimming && !litNodes.has(n.id);
-                return [
-                  ...mine.map((r) => (
-                    <OrgPillView
-                      key={r.key}
-                      pill={r.pill}
-                      dataKey={r.key}
-                      lit={litPills.has(r.key)}
-                      dimmed={dimming && !litPills.has(r.key)}
-                      badgeAvatar={cos.avatar}
-                      badgeName={cos.name}
-                    />
-                  )),
-                  ...(n.skills?.moreLabel ? [<span key={`${n.id}-more`} className={cx('ds-org-pill', 'ds-org-pill--more', roleDimmed && 'is-dimmed')}>{n.skills.moreLabel}</span>] : []),
-                ];
-              })}
-              {moreSkillsLabel ? <span className={cx('ds-org-pill', 'ds-org-pill--more', dimming && 'is-dimmed')}>{moreSkillsLabel}</span> : null}
+            <div ref={pillGroup} role="group" aria-label={skillsSwitchLabel} className="ds-org-chart__pills" onKeyDown={pillKeys}>
+              {Array.from({ length: bandCount }, (_, b) => renderBand(b))}
             </div>
           ) : null}
         </div>

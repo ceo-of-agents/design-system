@@ -4,6 +4,7 @@ import { Dialog } from '../Dialog/Dialog';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { Radio, RadioGroup } from '../Radio/Radio';
 import { TextInput } from '../TextInput/TextInput';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { rovingTarget } from '../_internal/roving';
@@ -301,6 +302,89 @@ export function ChapterCard({
               ))}
             </ul>
           </section>
+        ) : null}
+      </div>
+    </Dialog>
+  );
+}
+
+export interface BackfillDialogProps {
+  open: boolean;
+  onClose: () => void;
+  /** "Find chapters in your earlier chat", or a pass title. */
+  title: string;
+  closeLabel: string;
+  /** The offer sentence, find mode only. */
+  offer?: string;
+  /** The visually hidden legend of the range group ("What to read"). */
+  rangeLabel: string;
+  ranges: Array<{ value: string; label: string }>;
+  range: string;
+  onRangeChange?: (value: string) => void;
+  /** The estimate sentence, "Estimating", or "There is nothing to read in this range.". */
+  estimate?: ReactNode;
+  /** `true` while the estimate is being worked out: the sentence is muted. */
+  estimating?: boolean;
+  /** The muted range line ("From 1 Nov to 14 Dec."). */
+  rangeText?: string;
+  /** A problem line, `role="alert"`. */
+  problem?: string;
+  /** Find mode only. */
+  dontAskLabel?: string;
+  onDontAsk?: () => void;
+  notNowLabel: string;
+  startLabel: string;
+  /** Disabled until the estimate has messages. */
+  startDisabled?: boolean;
+  onStart?: () => void;
+  /** Draw in place, for documentation. */
+  inline?: boolean;
+}
+
+/** The dialog that offers to read the earlier chat and group it by topic. The dialog has no progress: Start closes it and the banner takes over. */
+export function BackfillDialog({
+  open, onClose, title, closeLabel, offer, rangeLabel, ranges, range, onRangeChange, estimate, estimating = false, rangeText, problem,
+  dontAskLabel, onDontAsk, notNowLabel, startLabel, startDisabled = false, onStart, inline,
+}: BackfillDialogProps) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      closeLabel={closeLabel}
+      size="sm"
+      inline={inline}
+      actions={
+        <>
+          {dontAskLabel ? (
+            <Button variant="ghost" className="ds-backfill__dont" onClick={onDontAsk}>
+              {dontAskLabel}
+            </Button>
+          ) : null}
+          <Button variant="ghost" onClick={onClose}>
+            {notNowLabel}
+          </Button>
+          <Button variant="primary" disabled={startDisabled} onClick={onStart}>
+            {startLabel}
+          </Button>
+        </>
+      }
+    >
+      <div className="ds-backfill">
+        {offer ? <p>{offer}</p> : null}
+        <RadioGroup name="backfill-range" aria-label={rangeLabel} value={range} onValueChange={onRangeChange}>
+          {ranges.map((item) => (
+            <Radio key={item.value} value={item.value} label={item.label} />
+          ))}
+        </RadioGroup>
+        <div role="status" aria-live="polite" className="ds-backfill__estimate">
+          {estimate ? <p className={cx(estimating && 'ds-backfill__muted')}>{estimate}</p> : null}
+          {rangeText ? <p className="ds-backfill__muted">{rangeText}</p> : null}
+        </div>
+        {problem ? (
+          <p role="alert" className="ds-backfill__problem">
+            <Icon name="alert" size={12} /> {problem}
+          </p>
         ) : null}
       </div>
     </Dialog>

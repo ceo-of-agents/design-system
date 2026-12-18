@@ -22,7 +22,7 @@ const meta: Meta<typeof Menu> = {
     },
   },
   args: { label: 'Add org', align: 'start' },
-  argTypes: { align: { control: 'inline-radio', options: ['start', 'end'] }, trigger: { control: false }, items: { control: false } },
+  argTypes: { align: { control: 'inline-radio', options: ['start', 'end'] }, placement: { control: 'inline-radio', options: ['below', 'right'] }, trigger: { control: false }, items: { control: false } },
 };
 export default meta;
 type Story = StoryObj<typeof Menu>;
@@ -142,3 +142,14 @@ function Variants() {
 }
 
 export const VariantsStory: Story = { name: 'Variants: plain, rich, danger last after a separator', render: () => <Variants /> };
+
+/** Opens to the right of the trigger, top aligned, `space.8` away: the org rail add tile. */
+export const PlacementRight: Story = {
+  name: 'Placement right',
+  args: { placement: 'right', defaultOpen: true },
+  render: (args) => (
+    <div style={{ minHeight: 200 }}>
+      <Menu {...args} items={addItems} trigger={<IconButton label="Add org"><Icon name="plus" size={20} /></IconButton>} />
+    </div>
+  ),
+};

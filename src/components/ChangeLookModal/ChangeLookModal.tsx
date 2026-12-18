@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
@@ -8,6 +8,7 @@ import { FormField } from '../FormField/FormField';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { Skeleton } from '../Skeleton/Skeleton';
+import { Slider } from '../Slider/Slider';
 import { Tab, TabList, TabPanel, Tabs } from '../Tabs/Tabs';
 import { TextInput } from '../TextInput/TextInput';
 import { cx } from '../_internal/refs';
@@ -68,6 +69,44 @@ export interface ChangeLookLabels {
   conflict: string;
   keepMine: string;
   useNew: string;
+  /** Accessible name of the colour wheel ("Hue and saturation"). */
+  hueSaturation?: string;
+  /** Name of the lightness slider ("Lightness"). */
+  lightness?: string;
+  /** Name of the crop frame ("Crop the picture"). */
+  cropFrame?: string;
+  /** Description of the crop frame ("Drag to move. Arrow keys move, plus and minus zoom."). */
+  cropHint?: string;
+  /** Name of the zoom slider ("Zoom"). */
+  zoom?: string;
+  /** "Small picture: it may look blurry." */
+  smallPicture?: string;
+}
+
+/** The static state of the Picture tab's crop frame. Pointer and key behaviour are not part of this component yet. */
+export interface LookCrop {
+  /** The picture URL shown in the frame. */
+  src: string;
+  /** 1 is the whole picture; the zoom slider runs from 1 to 3. */
+  zoom: number;
+  /** The zoom value as text ("1.5x"). */
+  zoomText: string;
+  onZoomChange?: (zoom: number) => void;
+  /** A circle for a person or the chief of staff, a rounded square for a department. */
+  circle?: boolean;
+  /** The picture is small: the blur hint shows. */
+  small?: boolean;
+}
+
+/** The static state of the custom colour block. */
+export interface LookWheel {
+  /** 0 to 360. */
+  hue: number;
+  /** 0 to 100. */
+  saturation: number;
+  /** 0 to 100, the lightness slider. */
+  lightness: number;
+  onLightnessChange?: (lightness: number) => void;
 }
 
 export interface ChangeLookModalProps {
@@ -89,6 +128,10 @@ export interface ChangeLookModalProps {
   hex: string;
   onHexChange: (hex: string) => void;
   hexInvalid?: boolean;
+  /** Draws the colour wheel and the lightness slider above the colour code (static; no pointer behaviour). */
+  wheel?: LookWheel;
+  /** Draws the crop frame with its zoom slider on the Picture tab (static). */
+  crop?: LookCrop;
   /** An error under the Picture tab ("This is not a picture file."). */
   pictureError?: string;
   hasPicture?: boolean;
@@ -163,6 +206,7 @@ function RadioCells<T extends string>({
  */
 export function ChangeLookModal(props: ChangeLookModalProps) {
   const { open, onClose, name, kind = 'department', value, onChange, tab, onTabChange, labels, icons, iconQuery, onIconQueryChange } = props;
+  const cropHintId = useId();
   const query = iconQuery.trim().toLowerCase();
   const match = (list: IconName[]) => list.filter((icon) => icon.includes(query));
   const suggested = match(icons.suggested);
@@ -269,6 +313,32 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                 )}
               />
               <h3 className="ds-look__subhead">{labels.custom}</h3>
+              {props.wheel ? (
+                <>
+                  <div
+                    role="slider"
+                    tabIndex={0}
+                    aria-label={labels.hueSaturation}
+                    aria-valuemin={0}
+                    aria-valuemax={360}
+                    aria-valuenow={props.wheel.hue}
+                    aria-valuetext={props.hex}
+                    className="ds-look__wheel"
+                    style={{ background: 'radial-gradient(circle closest-side, hsl(0 0% 50%), hsl(0 0% 50% / 0)), conic-gradient(hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(0 100% 50%))' }}
+                  >
+                    <span
+                      className="ds-look__wheel-thumb"
+                      style={{
+                        left: `${50 + 0.5 * props.wheel.saturation * Math.cos(((props.wheel.hue - 90) * Math.PI) / 180)}%`,
+                        top: `${50 + 0.5 * props.wheel.saturation * Math.sin(((props.wheel.hue - 90) * Math.PI) / 180)}%`,
+                      }}
+                    />
+                  </div>
+                  {labels.lightness ? (
+                    <Slider label={labels.lightness} value={props.wheel.lightness} valueText={props.hex} onChange={props.wheel.onLightnessChange} />
+                  ) : null}
+                </>
+              ) : null}
               <FormField label={labels.colourCode} error={props.hexInvalid ? labels.colourError : undefined}>
                 {(control) => (
                   <TextInput
@@ -296,6 +366,18 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                 </p>
               ) : null}
               {props.hasPicture ? null : <div className="ds-look__drop">{labels.dropHere}</div>}
+              {props.crop ? (
+                <>
+                  <div role="group" aria-label={labels.cropFrame} aria-describedby={cropHintId} className={cx('ds-look__crop', props.crop.circle && 'is-circle')}>
+                    <img src={props.crop.src} alt="" className="ds-look__crop-img" style={{ transform: `scale(${props.crop.zoom})` }} />
+                  </div>
+                  <span id={cropHintId} className="ds-visually-hidden">
+                    {labels.cropHint}
+                  </span>
+                  {labels.zoom ? <Slider label={labels.zoom} value={props.crop.zoom} min={1} max={3} step={0.1} valueText={props.crop.zoomText} onChange={props.crop.onZoomChange} /> : null}
+                  {props.crop.small && labels.smallPicture ? <p className="ds-look__note">{labels.smallPicture}</p> : null}
+                </>
+              ) : null}
               <div className="ds-look__buttons">
                 <Button size="sm" variant="quiet" onClick={props.onChoosePicture}>
                   {labels.choosePicture}

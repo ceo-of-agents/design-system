@@ -245,9 +245,10 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
           label={copy.addOrg}
           open={addOpen}
           onOpenChange={setAddOpen}
+          placement="right"
           items={[
-            { id: 'create', label: copy.createOrg, description: copy.createOrgHint, icon: 'plus', onSelect: onCreateOrg },
-            { id: 'open', label: copy.openOrg, description: copy.openOrgHint, icon: 'expand', onSelect: onOpenOrg },
+            { id: 'create', label: copy.createOrg, description: copy.createOrgHint, icon: 'folder-plus', onSelect: onCreateOrg },
+            { id: 'open', label: copy.openOrg, description: copy.openOrgHint, icon: 'folder-open', onSelect: onOpenOrg },
           ]}
           trigger={<AddTile label={copy.addOrg} open={addOpen} />}
         />

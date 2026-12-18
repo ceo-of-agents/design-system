@@ -92,4 +92,19 @@ describe('ChangeLookModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Keep mine' }));
     expect(onKeepMine).toHaveBeenCalledOnce();
   });
+  it('draws the colour wheel and the lightness slider with the hex as value text', () => {
+    render(<ChangeLookModal {...props({ tab: 'colour', wheel: { hue: 217, saturation: 70, lightness: 68 }, labels: { ...labels, hueSaturation: 'Hue and saturation', lightness: 'Lightness' } })} />);
+    const wheel = screen.getByRole('slider', { name: 'Hue and saturation' });
+    expect(wheel).toHaveAttribute('aria-valuemax', '360');
+    expect(wheel).toHaveAttribute('aria-valuetext', '#60A5FA');
+    expect(screen.getByRole('slider', { name: 'Lightness' })).toBeInTheDocument();
+  });
+
+  it('draws the crop frame as a described group with a zoom slider', () => {
+    const crop = { src: 'x.png', zoom: 1.5, zoomText: '1.5x', small: true };
+    render(<ChangeLookModal {...props({ tab: 'picture', hasPicture: true, crop, labels: { ...labels, cropFrame: 'Crop the picture', cropHint: 'Drag to move.', zoom: 'Zoom', smallPicture: 'Small picture: it may look blurry.' } })} />);
+    expect(screen.getByRole('group', { name: 'Crop the picture' })).toHaveAccessibleDescription('Drag to move.');
+    expect(screen.getByRole('slider', { name: 'Zoom' })).toHaveAttribute('aria-valuetext', '1.5x');
+    expect(screen.getByText('Small picture: it may look blurry.')).toBeInTheDocument();
+  });
 });

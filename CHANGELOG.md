@@ -24,6 +24,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Added: Slider atom; Welcome screen; create org screens (summary, folder, approval gates, entry cards, asking, done, failed); Tree (files and tri-state); skill detail and editor; Connect skill dialog; Role skills panel; Settings connectors and permission rule groups; Change look colour wheel and picture crop; Timeline overlay at 960 and backfill dialog.
+- Added: StatusMark `stopped` and `unknown` tones, Menu right placement, `transfer` and new icons, Org chart static skills layer and Tooltip on worker chips.
+- Changed (breaking): `DispatchMark` is removed (use StatusMark); the icon `swap` is renamed `transfer`; the Org chart prop `workersMoreLabel` is now required.
+- Changed: Button loading keeps its width.
 - Added organisms: Departments section and tip box, Org chart (nodes, grid, skills counts and pills, legend, loading and error states), Timeline (rail, panel, search hit, chapter card), Dispatch indicator (dispatch rows, Helpers block, running work sheet).
 - Added organisms: Settings panel (apply bar, About facts), Skills area, Get ready screen with command box, prereq banner, loading views, Change look modal, Create org wizard (stage bar, step list, choice cards, run milestones, discard and stop dialogs).
 - Added: permission card, question card, reply quotes, streaming text, topic line, department thread head, inbox and backfill banners, error plate, Markdown body (styled container), decision record dialog.

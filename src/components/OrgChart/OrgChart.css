@@ -94,9 +94,12 @@
 .ds-org-node:hover .ds-org-node__menu,
 .ds-org-node:focus-within .ds-org-node__menu,
 .ds-org-node__menu:has([aria-expanded="true"]) { opacity: var(--opacity-visible); }
-.ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); overflow: hidden; }
+.ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); }
 /* A worker chip shrinks down to 48 px (the space.48 step), the name inside ends in an ellipsis. Keep ORG_CHIP_MIN equal. */
-.ds-org-node__workers .ds-org-node__chip { min-width: var(--space-48); flex: 0 1 auto; overflow: hidden; }
+/* The tooltip anchor is the flex item (it shrinks); the chip inside fills it and clips the name. The row does not clip, so the tooltip shows. */
+.ds-org-node__workers .ds-org-node__chip-anchor { min-width: var(--space-48); flex: 0 1 auto; }
+.ds-org-node__workers .ds-org-node__chip { min-width: 0; max-width: 100%; overflow: hidden; }
+.ds-org-node__workers .ds-org-node__more-anchor { flex: 0 0 auto; }
 .ds-org-node__chip-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ds-org-node__workers .ds-org-node__more { flex: 0 0 auto; }
 .ds-org-node__worker-model { flex: 0 0 auto; color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
@@ -111,7 +114,22 @@
   cursor: default;
 }
 
-.ds-org-chart__pills { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); margin-top: var(--space-16); }
+.ds-org-chart__stage { position: relative; display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+/* Worker stubs and skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
+.ds-org-chart__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ds-org-chart__link { fill: none; stroke: var(--color-border-control); stroke-width: var(--border-width-hairline); }
+.ds-org-chart__link.is-dimmed { stroke: var(--color-border-separator); }
+
+/* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text, border and links go muted; never opacity. */
+.ds-org-node.is-lit { background: var(--color-bg-selected); box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected); }
+.ds-org-node.is-dimmed { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-separator); }
+.ds-org-node.is-dimmed .ds-org-node__name,
+.ds-org-node.is-dimmed .ds-org-node__role,
+.ds-org-node.is-dimmed .ds-org-node__status-line,
+.ds-org-node.is-dimmed .ds-status-mark,
+.ds-org-node.is-dimmed .ds-org-node__skills .ds-button { color: var(--color-text-muted); }
+
+.ds-org-chart__pills { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); margin-top: var(--space-16); }
 .ds-org-pill {
   display: inline-flex;
   align-items: center;
@@ -127,9 +145,27 @@
   letter-spacing: var(--tracking-small);
   cursor: pointer;
 }
-.ds-org-pill:hover { border-color: var(--color-border-selected); background: var(--color-bg-selected); }
+.ds-org-pill:hover:not(.is-dimmed),
+.ds-org-pill.is-lit { border-color: var(--color-border-selected); background: var(--color-bg-selected); }
+.ds-org-pill.is-lit { box-shadow: 0 0 0 var(--border-width-ring) var(--color-border-selected); }
+.ds-org-pill.is-dimmed { border-color: var(--color-border-separator); color: var(--color-text-muted); }
+.ds-org-pill.is-dimmed .ds-org-pill__plugin { color: var(--color-text-muted); }
+.ds-org-pill__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-org-pill__marker { display: inline-flex; flex: none; align-items: center; margin-inline-start: var(--space-4); color: var(--color-text-secondary); }
+.ds-org-pill__marker--needs-check,
+.ds-org-pill__marker--needs-tools { color: var(--color-status-warning-icon); }
+.ds-org-pill__dot { width: var(--size-dot-md); height: var(--size-dot-md); border-radius: 50%; background: currentColor; }
+.ds-org-pill__badge { display: inline-flex; flex: none; margin-inline-start: var(--space-4); }
+/* "+{n}" and "+{n} more skills": a dashed capsule, centred secondary text. */
+.ds-org-pill--more {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.ds-org-pill--more.is-dimmed { color: var(--color-text-muted); }
 .ds-org-pill:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: var(--border-width-ring); }
-.ds-org-pill__plugin { color: var(--color-text-secondary); white-space: pre; }
+.ds-org-pill__plugin { flex: none; color: var(--color-text-secondary); white-space: pre; }
 
 .ds-org-chart__legend {
   display: flex;
@@ -142,6 +178,17 @@
 }
 .ds-org-chart__legend li { display: flex; align-items: center; gap: var(--space-8); }
 .ds-org-chart__sample { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--size-icon-20); }
+
+/* Legend samples. */
+.ds-org-chart__sample-line { display: block; width: var(--size-icon-20); border-top: var(--border-width-hairline) solid var(--color-border-control); }
+.ds-org-chart__sample-pill {
+  display: block;
+  box-sizing: border-box;
+  width: var(--size-icon-20);
+  height: var(--size-icon-12);
+  border: var(--border-width-hairline) dashed var(--color-border-edge);
+  border-radius: var(--radius-capsule);
+}
 
 @keyframes ds-org-pop {
   from { opacity: var(--opacity-hidden); }

@@ -1,0 +1,62 @@
+.ds-slider {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: var(--size-hit-min);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.ds-slider:disabled { cursor: not-allowed; }
+.ds-slider:focus-visible { outline: none; }
+
+.ds-slider::-webkit-slider-runnable-track {
+  height: var(--size-slider-track);
+  border-radius: var(--radius-capsule);
+  background: var(--color-border-control);
+}
+.ds-slider::-moz-range-track {
+  height: var(--size-slider-track);
+  border-radius: var(--radius-capsule);
+  background: var(--color-border-control);
+}
+.ds-slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: var(--size-slider-thumb);
+  height: var(--size-slider-thumb);
+  margin-top: calc((var(--size-slider-track) - var(--size-slider-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-control-on);
+  appearance: none;
+}
+.ds-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--size-slider-thumb);
+  height: var(--size-slider-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-control-on);
+}
+.ds-slider:hover:not(:disabled)::-webkit-slider-thumb,
+.ds-slider.is-hover:not(:disabled)::-webkit-slider-thumb { background: var(--color-control-on-hover); }
+.ds-slider:hover:not(:disabled)::-moz-range-thumb,
+.ds-slider.is-hover:not(:disabled)::-moz-range-thumb { background: var(--color-control-on-hover); }
+
+.ds-slider:focus-visible::-webkit-slider-thumb,
+.ds-slider.is-focus::-webkit-slider-thumb {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-slider:focus-visible::-moz-range-thumb,
+.ds-slider.is-focus::-moz-range-thumb {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ds-slider:disabled::-webkit-slider-runnable-track { background: var(--color-border-disabled); }
+.ds-slider:disabled::-moz-range-track { background: var(--color-border-disabled); }
+.ds-slider:disabled::-webkit-slider-thumb { background: var(--color-action-disabled-fg); }
+.ds-slider:disabled::-moz-range-thumb { background: var(--color-action-disabled-fg); }

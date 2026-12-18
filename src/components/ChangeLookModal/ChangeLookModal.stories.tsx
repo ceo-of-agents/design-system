@@ -34,7 +34,16 @@ const labels: ChangeLookLabels = {
   conflict: 'This look was changed elsewhere. Keep yours or use the new one?',
   keepMine: 'Keep mine',
   useNew: 'Use the new one',
+  hueSaturation: 'Hue and saturation',
+  lightness: 'Lightness',
+  cropFrame: 'Crop the picture',
+  cropHint: 'Drag to move. Arrow keys move, plus and minus zoom.',
+  zoom: 'Zoom',
+  smallPicture: 'Small picture: it may look blurry.',
+  confusing: 'Close to a colour the app uses for the chief of staff. It may be confusing.',
 };
+
+const picture = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='%23556'/><circle cx='120' cy='100' r='50' fill='%23aab'/><rect x='50' y='160' width='140' height='80' rx='40' fill='%23aab'/></svg>";
 
 const meta: Meta<typeof ChangeLookModal> = {
   title: 'Organisms/ChangeLookModal',
@@ -76,6 +85,18 @@ function Demo(args: ChangeLookModalProps) {
   );
 }
 
+function Static(args: ChangeLookModalProps) {
+  const [lightness, setLightness] = useState(args.wheel?.lightness ?? 60);
+  const [zoom, setZoom] = useState(args.crop?.zoom ?? 1.5);
+  return (
+    <Demo
+      {...args}
+      wheel={args.wheel ? { ...args.wheel, lightness, onLightnessChange: setLightness } : undefined}
+      crop={args.crop ? { ...args.crop, zoom, zoomText: `${zoom.toFixed(1)}x`, onZoomChange: setZoom } : undefined}
+    />
+  );
+}
+const renderStatic = (args: ChangeLookModalProps) => <Static {...args} />;
 const render = (args: ChangeLookModalProps) => <Demo {...args} />;
 
 export const IconTab: Story = { render, args: { tab: 'icon' } };
@@ -87,3 +108,18 @@ export const Conflict: Story = { render, args: { conflict: true } };
 export const SaveFailed: Story = { render, args: { saveError: 'The look could not be saved in the org folder.' } };
 export const Saving: Story = { render, args: { saving: true } };
 export const LoadingIcons: Story = { render, args: { iconsLoading: true } };
+export const ColourCustom: Story = {
+  name: 'Colour tab, custom colour',
+  render: renderStatic,
+  args: { tab: 'colour', value: { color: '#60A5FA', icon: 'chat' }, wheel: { hue: 217, saturation: 70, lightness: 68 } },
+};
+export const PictureCrop: Story = {
+  name: 'Picture tab, crop frame',
+  render: renderStatic,
+  args: { tab: 'picture', hasPicture: true, value: { look: 'blue', picture }, crop: { src: picture, zoom: 1.5, zoomText: '1.5x' } },
+};
+export const PictureCropCircleSmall: Story = {
+  name: 'Picture tab, circle and small picture',
+  render: renderStatic,
+  args: { tab: 'picture', kind: 'person', hasPicture: true, value: { picture }, crop: { src: picture, zoom: 1, zoomText: '1.0x', circle: true, small: true } },
+};

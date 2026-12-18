@@ -5,6 +5,8 @@ import type { OrgNodeData } from './OrgChart';
 import { ceo, cos, departments, legend } from './sample';
 import { expectNoA11yViolations } from '../_internal/axe';
 
+const moreLabel = (n: number, names: string[]) => `+${n} more: ${names.join(', ')}`;
+
 const chart = (props = {}) => (
   <OrgChart
     label="Org chart"
@@ -19,6 +21,7 @@ const chart = (props = {}) => (
     menuButtonLabel={(n) => `More about ${n}`}
     menuLabel={(n) => `Actions for ${n}`}
     legend={legend}
+    workersMoreLabel={moreLabel}
     {...props}
   />
 );
@@ -118,7 +121,7 @@ describe('OrgChartNode worker chips', () => {
     workers: { model: 'Sonnet', names: list, maxChips },
   });
   const renderNode = (n: OrgNodeData) =>
-    render(<OrgChartNode node={n} level={3} helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" />);
+    render(<OrgChartNode node={n} level={3} helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" workersMoreLabel={moreLabel} />);
   const chips = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('.ds-org-node__chip'));
 
   afterEach(() => vi.restoreAllMocks());
@@ -148,20 +151,34 @@ describe('OrgChartNode worker chips', () => {
     expect(chips(renderNode(node(names, 5)).container)).toHaveLength(2);
   });
 
-  it('gives every chip the full worker name as accessible name and tooltip', () => {
+  it('draws the worker row once for assistive technology: hidden, the node name carries the helpers', () => {
     const { container } = renderNode(node(names));
-    const [first, second] = chips(container);
-    expect(within(first!).getByText('alpha-reader')).toBeInTheDocument();
-    expect(first).toHaveAttribute('title', 'alpha-reader');
-    expect(second).toHaveAttribute('title', 'beta-worker');
-    expect(first).toHaveTextContent('alpha-reader');
+    const row = container.querySelector('.ds-org-node__workers')!;
+    expect(row).toHaveAttribute('aria-hidden', 'true');
+    expect(row).not.toHaveAttribute('role');
+    expect(row.querySelectorAll('[title], [aria-label]')).toHaveLength(0);
+    expect(screen.getByRole('treeitem', { name: /Helpers: alpha-reader, beta-worker, gamma-checker, delta-writer, Sonnet/ })).toBeInTheDocument();
   });
 
-  it('names the hidden workers on +N, in label and tooltip', () => {
-    renderNode(node(names));
-    const more = screen.getByRole('group', { name: '+2 more: gamma-checker, delta-writer' });
-    expect(more).toHaveAttribute('title', 'gamma-checker, delta-writer');
+  it('gives each chip a Tooltip: the description when there is one, else the full name', async () => {
+    const user = userEvent.setup();
+    const n = node(names);
+    n.workers!.descriptions = { 'alpha-reader': 'Reads the code.' };
+    const { container } = renderNode(n);
+    const [first, second] = chips(container);
+    expect(within(first!).getByText('alpha-reader')).toBeInTheDocument();
+    await user.hover(first!);
+    expect(await screen.findByText('Reads the code.')).toBeInTheDocument();
+    expect(container.querySelectorAll('[role="tooltip"]')).toHaveLength(3);
+    expect(container.querySelectorAll('[role="tooltip"]')[1]).toHaveTextContent('beta-worker');
+    expect(second).not.toHaveAttribute('title');
+  });
+
+  it('lists the hidden workers in the +N tooltip, in the words of the label prop', () => {
+    const { container } = renderNode(node(names));
+    const more = container.querySelector('.ds-org-node__more')!;
     expect(more).toHaveTextContent('+2');
+    expect(container.querySelector('.ds-org-node__more-anchor [role="tooltip"]')).toHaveTextContent('+2 more: gamma-checker, delta-writer');
   });
 
   it('folds the second chip into +N when two chips would not fit', () => {
@@ -172,6 +189,62 @@ describe('OrgChartNode worker chips', () => {
     mockLayout(130, 200); // 130 - 40 = 90: 45 each, under 48
     const folded = renderNode(node(['alpha-reader', 'beta-worker']));
     expect(chips(folded.container)).toHaveLength(1);
-    expect(screen.getByRole('group', { name: '+1 more: beta-worker' })).toHaveTextContent('+1');
+    expect(folded.container.querySelector('.ds-org-node__more-anchor [role="tooltip"]')).toHaveTextContent('+1 more: beta-worker');
+  });
+});
+
+describe('OrgChart skills layer (static)', () => {
+  const pillsFor = (extra = {}) => {
+    const deps: OrgNodeData[] = [
+      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 for Sam. Open skills.', moreLabel: '+2', pills: [
+        { id: 'a', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }, { kind: 'adapted', label: 'Adapted by this org' }], usedByCosLabel: 'Also used by Robin' },
+        { id: 'b', name: 'release', plugin: 'ship', markers: [{ kind: 'changed', label: 'The original changed' }, { kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
+      ] } },
+      departments[1]!,
+    ];
+    return chart({ departments: deps, skillsSwitchLabel: 'Show skills', showSkills: true, moreSkillsLabel: '+4 more skills', ...extra });
+  };
+
+  it('draws pills with marker words as description, the badge, and the dashed "+n" pills', () => {
+    const { container } = render(pillsFor());
+    const pill = screen.getByRole('button', { name: /code-review/ });
+    expect(pill).toHaveAttribute('aria-description', 'Needs a check. Adapted by this org. Also used by Robin');
+    expect(pill.querySelector('.ds-org-pill__badge')).not.toBeNull();
+    expect(container.querySelector('.ds-org-pill__marker--needs-tools svg')).not.toBeNull();
+    expect(container.querySelector('.ds-org-pill__marker--changed .ds-org-pill__dot')).not.toBeNull();
+    const more = Array.from(container.querySelectorAll('.ds-org-pill--more')).map((e) => e.textContent);
+    expect(more).toEqual(['+2', '+4 more skills']);
+  });
+
+  it('lights a department and its pills and dims the rest with classes, not opacity', () => {
+    const { container } = render(pillsFor({ highlight: { nodeId: 'eng' } }));
+    expect(container.querySelector('[data-node-id="eng"]')).toHaveClass('is-lit');
+    expect(container.querySelector('[data-node-id="des"]')).toHaveClass('is-dimmed');
+    expect(container.querySelector('[data-node-id="cos"]')).toHaveClass('is-dimmed');
+    expect(container.querySelectorAll('.ds-org-pill.is-lit')).toHaveLength(2);
+    expect(container.querySelector('.ds-org-pill--more')).not.toHaveClass('is-dimmed');
+  });
+
+  it('draws dashed, hidden links and worker stubs once the stage has a size', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const w = this.classList.contains('ds-org-chart__stage') ? 800 : 100;
+      return { left: 0, top: 0, right: w, bottom: 40, width: w, height: 40, x: 0, y: 0, toJSON: () => ({}) };
+    });
+    const { container } = render(pillsFor());
+    const svg = container.querySelector('.ds-org-chart__links')!;
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg.querySelectorAll('path[stroke-dasharray="4 3"]').length).toBeGreaterThanOrEqual(2);
+    vi.restoreAllMocks();
+  });
+
+  it('shows the looks file note as a status banner', () => {
+    render(chart({ looksNote: { tone: 'warning', text: 'The look of Sam has a problem.', actionLabel: 'Ask Robin to fix' } }));
+    expect(screen.getByText('The look of Sam has a problem.').closest('[role="status"]')).toHaveClass('ds-banner--warning');
+    expect(screen.getByRole('button', { name: 'Ask Robin to fix' })).toBeInTheDocument();
+  });
+
+  it('draws the transfer icon on a waiting handoff', () => {
+    const { container } = render(chart());
+    expect(container.querySelector('.ds-org-node__status-line svg')).not.toBeNull();
   });
 });

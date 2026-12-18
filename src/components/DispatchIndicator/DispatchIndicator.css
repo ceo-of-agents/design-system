@@ -7,25 +7,6 @@
   list-style: none;
 }
 .ds-dispatch-row { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
-.ds-dispatch-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-icon-12);
-  height: var(--size-icon-12);
-  color: var(--color-text-muted);
-  font: var(--font-caption);
-}
-.ds-dispatch-mark.ds-dot { width: var(--size-dot-md); height: var(--size-dot-md); margin-inline: calc((var(--size-icon-12) - var(--size-dot-md)) / 2); }
-.ds-dispatch-mark--done { color: var(--color-status-success-icon); }
-.ds-dispatch-mark--failed { color: var(--color-status-danger-icon); }
-.ds-dispatch-mark--stopped::before {
-  content: "";
-  width: var(--size-dot-md);
-  height: var(--size-dot-md);
-  background: currentColor;
-}
 .ds-dispatch-row__button {
   display: flex;
   min-width: 0;

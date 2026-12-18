@@ -62,3 +62,69 @@
   .ds-wizard__stage.is-done .ds-wizard__num,
   .ds-wizard-run__list li.is-done .ds-wizard-run__mark { animation: none; }
 }
+
+/* Subheads, code blocks and disclosures shared by the screens below */
+.ds-wizard-subhead { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+.ds-wizard-code { box-sizing: border-box; margin: 0; padding: var(--space-12); overflow-x: auto; border-radius: var(--radius-lg); background: var(--color-bg-soft); color: var(--color-text-primary); font: var(--font-code); letter-spacing: var(--tracking-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ds-wizard-code:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-wizard-code code { font: inherit; }
+.ds-wizard-disclosure { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-wizard-disclosure summary { min-height: var(--size-control-sm); cursor: pointer; }
+.ds-wizard-disclosure summary:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-wizard-disclosure__body { padding-top: var(--space-8); }
+.ds-wizard-mark { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; width: var(--size-icon-20); height: var(--size-icon-20); color: var(--color-text-secondary); }
+.ds-wizard-mark.is-action { color: var(--color-status-warning-icon); }
+.ds-wizard-mark.is-failed { color: var(--color-status-danger-icon); }
+
+/* Summary */
+.ds-wizard-summary { display: flex; flex-direction: column; gap: var(--space-20); }
+.ds-wizard-summary__intro,
+.ds-wizard-summary__note { margin: 0; color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-wizard-summary__section { display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-16); border-bottom: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-wizard-summary__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.ds-wizard-summary__list { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
+.ds-wizard-summary__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-16); }
+.ds-wizard-summary__row dt { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-wizard-summary__row dd { margin: 0; font: var(--font-ui); letter-spacing: var(--tracking-ui); overflow-wrap: anywhere; }
+.ds-wizard-summary__row dd.is-code { font: var(--font-code); letter-spacing: var(--tracking-code); }
+.ds-wizard-summary__todos { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; list-style: none; font: var(--font-ui); letter-spacing: var(--tracking-ui); }
+
+/* Folder, and the small error line */
+.ds-wizard-folder { display: flex; flex-direction: column; gap: var(--space-12); }
+.ds-wizard-folder__text { margin: 0; font: var(--font-body); letter-spacing: var(--tracking-body); }
+.ds-wizard-folder__path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.ds-wizard-folder__path code,
+.ds-wizard-folder__entries code { font: var(--font-code); letter-spacing: var(--tracking-code); overflow-wrap: anywhere; }
+.ds-wizard-folder__error { display: flex; align-items: center; gap: var(--space-4); margin: 0; color: var(--color-status-danger-fg); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-wizard-folder__entries { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+
+/* Approval gates */
+.ds-wizard-gates { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-wizard-gates__group { display: flex; flex-direction: column; gap: var(--space-8); }
+.ds-wizard-gates__table { width: 100%; border-collapse: collapse; text-align: left; }
+.ds-wizard-gates__table th,
+.ds-wizard-gates__table td { padding: var(--space-8) var(--space-8) var(--space-8) 0; vertical-align: top; border-bottom: var(--border-width-hairline) solid var(--color-border-separator); font-weight: inherit; }
+.ds-wizard-gates__table tbody th { width: 40%; font: var(--font-code); letter-spacing: var(--tracking-code); }
+.ds-wizard-gates__table td { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+
+/* Entry cards */
+.ds-wizard-entries { display: flex; flex-direction: column; gap: var(--space-12); }
+.ds-wizard-entries__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-bottom: var(--space-12); }
+.ds-wizard-entries__fields { display: flex; flex-direction: column; gap: var(--space-16); }
+
+/* Asking, Done, Failed */
+.ds-wizard-asking,
+.ds-wizard-done,
+.ds-wizard-failed { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; max-width: var(--size-settings-content); padding: var(--space-24) var(--space-gutter); }
+.ds-wizard-failed p,
+.ds-wizard-done__body p,
+.ds-wizard-done__account p { margin: 0; font: var(--font-body); letter-spacing: var(--tracking-body); }
+.ds-wizard-asking__message { font: var(--font-body); letter-spacing: var(--tracking-body); }
+.ds-wizard-asking__actions,
+.ds-wizard-done__buttons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.ds-wizard-done__list { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.ds-wizard-done__list li { display: flex; align-items: flex-start; gap: var(--space-12); }
+.ds-wizard-done__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.ds-wizard-done__skills { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-16); border-top: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-wizard-done__account { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.ds-wizard-failed__head { display: flex; align-items: center; gap: var(--space-12); }

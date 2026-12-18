@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Timeline as TimelineList, TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
-import { ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
+import { BackfillDialog, ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
 
 const meta: Meta<typeof TimelinePanel> = {
   title: 'Organisms/Timeline',
@@ -128,6 +128,82 @@ export const ChapterProblems: Story = {
       problemsLabel="This card has problems:"
       problems={['The card has no title.']}
       resumeLabel="Resume"
+    />
+  ),
+};
+
+/** The 960 px window: the centre column cannot stay at the chat minimum, so the open panel overlays the chat from its left edge (`z.view`, `shadow.sm`, hairline). The rail stays docked. */
+export const OverlayAt960: Story = {
+  name: 'Panel overlay at 960',
+  parameters: { viewport: { defaultViewport: 'responsive' } },
+  render: () => (
+    <div style={{ display: 'flex', width: '60rem', height: '32rem', position: 'relative' }}>
+      <TimelineRail label="Chat timeline" periods={periods} expandLabel="Open the timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl-ov" panelOpen />
+      <div style={{ flex: 1, padding: '1rem' }} aria-hidden="true">
+        The chat stays visible under the panel: it is not dimmed.
+      </div>
+      <TimelinePanel
+        id="tl-ov"
+        overlay
+        label="Timeline"
+        title="Timeline"
+        closeLabel="Close timeline"
+        shortcut="Cmd+J"
+        searchLabel="Search the whole chat"
+        query=""
+        clearLabel="Clear search"
+        passes={[{ id: 'redo', label: 'Redo topics with the new rules' }, { id: 'lines', label: 'Write missing lines' }]}
+      >
+        <Tree />
+      </TimelinePanel>
+    </div>
+  ),
+};
+
+const backfill = {
+  open: true,
+  inline: true,
+  onClose: () => undefined,
+  closeLabel: 'Close',
+  rangeLabel: 'What to read',
+  ranges: [{ value: '30', label: 'Last 30 days' }, { value: 'all', label: 'The whole chat' }],
+  notNowLabel: 'Not now',
+  startLabel: 'Start',
+};
+const offer = 'Your earlier messages are not split into chapters yet. Your chief of staff can read them and group them by topic.';
+
+export const BackfillFind: Story = {
+  name: 'Backfill dialog',
+  render: () => (
+    <BackfillDialog
+      {...backfill}
+      title="Find chapters in your earlier chat"
+      offer={offer}
+      range="30"
+      estimate="About 240 messages in 3 calls with the chat model: roughly 52,000 tokens read and 3,000 tokens written. This uses your plan; the app cannot tell what it costs."
+      rangeText="From 14 Nov to 14 Dec."
+      dontAskLabel="Don't ask again"
+    />
+  ),
+};
+export const BackfillEstimating: Story = {
+  name: 'Backfill dialog, estimating',
+  render: () => <BackfillDialog {...backfill} title="Find chapters in your earlier chat" offer={offer} range="all" estimating estimate="Estimating" dontAskLabel="Don't ask again" startDisabled />,
+};
+export const BackfillNothing: Story = {
+  name: 'Backfill dialog, nothing to read',
+  render: () => <BackfillDialog {...backfill} title="Find chapters in your earlier chat" offer={offer} range="30" estimate="There is nothing to read in this range." dontAskLabel="Don't ask again" startDisabled />,
+};
+export const BackfillPass: Story = {
+  name: 'Backfill dialog, lines pass',
+  render: () => (
+    <BackfillDialog
+      {...backfill}
+      title="Write missing lines"
+      ranges={[{ value: '30', label: 'Last 30 days' }]}
+      range="30"
+      estimate="About 40 messages in 1 call with the chat model: roughly 9,000 tokens read and 800 tokens written. This uses your plan; the app cannot tell what it costs."
+      problem="The estimate could not be worked out. Try again."
     />
   ),
 };

@@ -209,3 +209,17 @@ describe('Menu accessibility', () => {
     await expectNoA11yViolations(inline.container);
   });
 });
+
+describe('Menu placement right', () => {
+  it('opens to the right of the trigger, top aligned, 8 px away', async () => {
+    const user = userEvent.setup();
+    setup({ placement: 'right' });
+    const trigger = screen.getByRole('button', { name: 'Add' });
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top: 120, bottom: 160, left: 16, right: 56, width: 40, height: 40, x: 16, y: 120, toJSON: () => ({}) });
+    await user.click(trigger);
+    const panel = menu()!;
+    expect(panel).toHaveStyle({ top: '120px', left: '64px' });
+    expect(panel).toHaveAttribute('data-side', 'right');
+    vi.restoreAllMocks();
+  });
+});

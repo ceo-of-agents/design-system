@@ -1,0 +1,5 @@
+.ds-connect { display: flex; flex-direction: column; gap: var(--space-12); }
+.ds-connect p { margin: 0; }
+.ds-connect__intro { color: var(--color-text-secondary); }
+.ds-connect__summary { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-connect__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); color: var(--color-text-muted); }

@@ -244,10 +244,13 @@ export interface CreateOrgRunProps {
   onStop?: () => void;
   /** Permission cards of the run, drawn under the list. */
   children?: ReactNode;
+  /** The "Show details" disclosure: its label and the steps it lists. */
+  detailsLabel?: string;
+  details?: ReactNode;
 }
 
 /** The run: a Spinner, the phase and the time on one line, then milestones. There is no progress bar. */
-export function CreateOrgRun({ title, phase, elapsed, elapsedLabel, milestonesLabel, milestones, stopLabel, onStop, children }: CreateOrgRunProps) {
+export function CreateOrgRun({ title, phase, elapsed, elapsedLabel, milestonesLabel, milestones, stopLabel, onStop, children, detailsLabel, details }: CreateOrgRunProps) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
@@ -277,6 +280,12 @@ export function CreateOrgRun({ title, phase, elapsed, elapsedLabel, milestonesLa
         ))}
       </ul>
       {children}
+      {detailsLabel && details ? (
+        <details className="ds-wizard-disclosure">
+          <summary>{detailsLabel}</summary>
+          <div className="ds-wizard-disclosure__body">{details}</div>
+        </details>
+      ) : null}
       <footer className="ds-wizard__footer">
         <Button variant="quiet" onClick={onStop}>
           {stopLabel}

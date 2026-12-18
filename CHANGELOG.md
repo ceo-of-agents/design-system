@@ -14,6 +14,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Organisms part 1: AppShell, OrgRail, TopBar with UsageChip and HealthPopover, TabStrip, ChatThread, Composer, WaitingCard and WaitingList (approve sequence with undo), FocusView. Dark-only stories.
 - Tabs molecule: conversation, underline and list tabs with tablist, tab and tabpanel ARIA, roving tabindex, a busy dot and a close button.
 - Form field molecule: stacked, inline and read-only fields with label, hint and error wiring and a polite error region.
 - Settings row and settings group molecules: select, checkbox, switch, button group, read-only value and stacked rows, with a pending state.

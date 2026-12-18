@@ -1,0 +1,437 @@
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Avatar } from '../Avatar/Avatar';
+import type { AvatarProps } from '../Avatar/Avatar';
+import { Button } from '../Button/Button';
+import { Chip } from '../Chip/Chip';
+import { Icon } from '../Icon/Icon';
+import { IconButton } from '../IconButton/IconButton';
+import { ProgressBar } from '../ProgressBar/ProgressBar';
+import { Tooltip } from '../Tooltip/Tooltip';
+import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
+import { usePresence } from '../_internal/motion';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useUndoSequence } from '../WaitingCard/useUndoSequence';
+import type { WaitingKind, WaitingOption, WaitingSequenceAction, WaitingUrgency } from '../WaitingCard/WaitingCard';
+
+export interface FocusLink {
+  /** "Issue #12", "PR #4". */
+  label: string;
+  url: string;
+  /** Tooltip text (the URL). */
+  tooltip?: string;
+}
+
+export interface FocusDecision {
+  contextHeading: string;
+  /** The context, as rendered content (Markdown is rendered by the host). */
+  context: ReactNode;
+  optionsHeading: string;
+  recommendationHeading: string;
+  recommendation: ReactNode;
+  /** "Proposed by {who}". */
+  proposedBy: string;
+  /** Chip text when escalated ("Holding"). */
+  escalatedLabel?: string;
+  /** Said when the item has no card in the queue ("The decision card for {title} is not in the decision queue."). */
+  missing?: string;
+}
+
+export interface FocusItem {
+  id: string;
+  kind: WaitingKind;
+  title: string;
+  kindLabel?: string;
+  urgency?: WaitingUrgency;
+  urgencyLabel?: string;
+  avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials'>;
+  /** "Waiting since {date}, {age}" or the due text. */
+  slotLabel?: string;
+  /** "Part of {parent title}". */
+  parentLabel?: string;
+  /** The item text. */
+  text?: string;
+  /** "3 items under this one, next in this view". */
+  childrenNote?: string;
+  /** "Status: {status}". */
+  status?: string;
+  /** Shown when the item has no kind tag. */
+  oldFormatHint?: string;
+  links?: FocusLink[];
+  options?: WaitingOption[];
+  recommendedKey?: string;
+  decision?: FocusDecision;
+  /** Accessible group name of the option rows ("Options for {title}"). */
+  optionsLabel?: string;
+  /** Text of the option's chip ("Recommended"). */
+  recommendedLabel?: string;
+}
+
+export interface FocusViewLabels {
+  /** "Waiting on you". */
+  title: string;
+  /** "Waiting on you, focus view". */
+  dialogLabel: string;
+  back: string;
+  previous: string;
+  next: string;
+  approve: string;
+  decline: string;
+  done: string;
+  answer: string;
+  reply: string;
+  undo: string;
+  close: string;
+  /** "Left and right arrows to move, Esc to close". */
+  hint: string;
+  /** "Nothing waiting on you". */
+  empty: string;
+  /** "{index} of {count}". */
+  position: (index: number, count: number) => string;
+  /** "{index} of {count}: {title}": the slide's name. */
+  slideName: (index: number, count: number, title: string) => string;
+  /** "{index} of {count}. {kind}, {title}, {urgency}." */
+  announce: (index: number, count: number, item: FocusItem) => string;
+  /** "Approving {title}…" (the strip) for each action. */
+  pending: (action: WaitingSequenceAction, item: FocusItem) => string;
+  /** "Approving {title}. Undo available." (the polite status). */
+  pendingAnnounce: (action: WaitingSequenceAction, item: FocusItem) => string;
+  /** "Sent to {cosName}" after the window. */
+  sent: string;
+}
+
+export interface FocusViewProps {
+  open: boolean;
+  items: FocusItem[];
+  /** The open item. */
+  index: number;
+  onIndexChange: (index: number) => void;
+  labels: FocusViewLabels;
+  onClose: () => void;
+  /** An action started (the undo window opens). */
+  onAction?: (item: FocusItem, action: WaitingSequenceAction) => void;
+  /** The window ended: send it. The host removes the item. */
+  onCommit?: (item: FocusItem, action: WaitingSequenceAction) => void;
+  onUndo?: (item: FocusItem, action: WaitingSequenceAction) => void;
+  /** Answer and Reply close the sheet and open the chat with the item as a reply chip. */
+  onReply?: (item: FocusItem) => void;
+  onOpenLink?: (link: FocusLink) => void;
+  /** Draws the open sheet in place: no portal, no focus trap, no inert background. For documentation. */
+  inline?: boolean;
+  /** Where focus goes on close if the opener is gone. */
+  fallbackFocus?: React.RefObject<HTMLElement | null>;
+  undoWindowMs?: number;
+}
+
+/** The "Waiting on you" focus view: a sheet with one slide per item and the item's actions in the footer. */
+export const FocusView = forwardRef<HTMLDivElement, FocusViewProps>(function FocusView(
+  { open, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onOpenLink, inline = false, fallbackFocus, undoWindowMs },
+  ref,
+) {
+  const { mounted, leaving } = usePresence(open);
+  if (!mounted) return null;
+  return (
+    <FocusViewSheet
+      ref={ref}
+      leaving={leaving}
+      items={items}
+      index={index}
+      onIndexChange={onIndexChange}
+      labels={labels}
+      onClose={onClose}
+      onAction={onAction}
+      onCommit={onCommit}
+      onUndo={onUndo}
+      onReply={onReply}
+      onOpenLink={onOpenLink}
+      inline={inline}
+      fallbackFocus={fallbackFocus}
+      undoWindowMs={undoWindowMs}
+    />
+  );
+});
+
+interface SheetProps extends Omit<FocusViewProps, 'open'> {
+  leaving: boolean;
+}
+
+const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusViewSheet(
+  { leaving, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onOpenLink, inline, fallbackFocus, undoWindowMs },
+  ref,
+) {
+  const titleId = useId();
+  const layerRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const slideRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const [direction, setDirection] = useState<'next' | 'previous'>('next');
+  const [announcement, setAnnouncement] = useState('');
+  const count = items.length;
+  const safeIndex = Math.min(Math.max(index, 0), Math.max(count - 1, 0));
+  const item: FocusItem | undefined = items[safeIndex];
+  const itemRef = useRef(item);
+  itemRef.current = item;
+
+  const { pending, start, undo } = useUndoSequence<WaitingSequenceAction>({
+    windowMs: undoWindowMs,
+    onCommit: (action) => itemRef.current && onCommit?.(itemRef.current, action),
+    onUndo: (action) => {
+      if (!itemRef.current) return;
+      setDirection('previous');
+      setAnnouncement(labels.announce(safeIndex + 1, count, itemRef.current));
+      onUndo?.(itemRef.current, action);
+    },
+  });
+
+  useInertBackground(layerRef, !inline && !leaving);
+  useFocusTrap(sheetRef, {
+    active: !inline && !leaving,
+    fallbackFocus,
+    initialFocus: () => (count === 0 ? closeRef.current : slideRef.current),
+  });
+
+  // Focus lands on the slide after each move; on Close when nothing is left.
+  useEffect(() => {
+    if (inline) return;
+    if (count === 0) closeRef.current?.focus();
+    else slideRef.current?.focus({ preventScroll: true });
+  }, [safeIndex, count, inline]);
+
+  useEffect(() => {
+    if (item) setAnnouncement(labels.announce(safeIndex + 1, count, item));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- announce when the open item changes
+  }, [item?.id]);
+
+  const move = (next: number) => {
+    if (next < 0 || next >= count || next === safeIndex) return;
+    setDirection(next > safeIndex ? 'next' : 'previous');
+    onIndexChange(next);
+  };
+
+  const begin = (action: WaitingSequenceAction) => {
+    if (!item) return;
+    start(action);
+    setAnnouncement(labels.pendingAnnounce(action, item));
+    onAction?.(item, action);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    // Arrows move between items only from the slide itself: never while an option or a field has focus.
+    if (event.target !== slideRef.current && event.target !== event.currentTarget) return;
+    if (event.key === 'ArrowLeft') move(safeIndex - 1);
+    else if (event.key === 'ArrowRight') move(safeIndex + 1);
+    else if (event.key === 'Home') move(0);
+    else if (event.key === 'End') move(count - 1);
+    else return;
+    event.preventDefault();
+  };
+
+  const kind = item?.kind;
+  const options = item?.options ?? [];
+  const optionRows = kind === 'decide' && options.length >= 2;
+  const stageUndo = pending?.stage === 'undo';
+  const showStrip = Boolean(pending && item);
+
+  const footerActions = item ? (
+    <div className={cx('ds-focus-view__actions', pending && 'is-away')} {...(pending ? { inert: '', 'aria-hidden': true } : {})}>
+      {kind === 'approve' ? (
+        <>
+          <Button variant="primary" onClick={() => begin({ type: 'approve' })}>
+            {labels.approve}
+          </Button>
+          <Button variant="quiet" onClick={() => begin({ type: 'decline' })}>
+            {labels.decline}
+          </Button>
+        </>
+      ) : null}
+      {kind === 'task' ? (
+        <Button variant="primary" onClick={() => begin({ type: 'done' })}>
+          {labels.done}
+        </Button>
+      ) : null}
+      {kind === 'decide' && !optionRows ? (
+        <Button variant="primary" onClick={() => onReply?.(item)}>
+          {labels.answer}
+        </Button>
+      ) : null}
+      {kind !== 'group' ? (
+        <Button variant={kind === 'neutral' ? 'quiet' : 'ghost'} onClick={() => onReply?.(item)}>
+          {labels.reply}
+        </Button>
+      ) : null}
+    </div>
+  ) : null;
+
+  const tree = (
+    <div ref={layerRef} className={cx('ds-focus-view-layer', inline && 'ds-focus-view-layer--inline', leaving && 'is-leaving')} {...(leaving ? { inert: '' } : {})}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={mergeRefs(ref, sheetRef)}
+        role="dialog"
+        aria-modal={inline ? undefined : true}
+        aria-label={labels.dialogLabel}
+        tabIndex={-1}
+        className="ds-focus-view"
+        onKeyDown={handleKeyDown}
+      >
+        <div className="ds-focus-view__head">
+          <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onClose}>
+            {labels.back}
+          </Button>
+          <h2 id={titleId} className="ds-focus-view__title">
+            {labels.title}
+          </h2>
+          <div className="ds-focus-view__nav">
+            <IconButton size="md" label={labels.previous} disabled={safeIndex <= 0 || count === 0} onClick={() => move(safeIndex - 1)}>
+              <Icon name="chevron-left" size={20} />
+            </IconButton>
+            {count > 0 ? (
+              <span aria-hidden="true" className="ds-focus-view__count">
+                {labels.position(safeIndex + 1, count)}
+              </span>
+            ) : null}
+            <IconButton size="md" label={labels.next} disabled={safeIndex >= count - 1 || count === 0} onClick={() => move(safeIndex + 1)}>
+              <Icon name="chevron-right" size={20} />
+            </IconButton>
+          </div>
+        </div>
+
+        <div className="ds-focus-view__body">
+          {item ? (
+            <div
+              key={item.id}
+              ref={slideRef}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={labels.slideName(safeIndex + 1, count, item.title)}
+              tabIndex={-1}
+              className={cx('ds-focus-view__slide', `ds-focus-view__slide--${direction}`)}
+            >
+              <div className="ds-focus-view__meta">
+                <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} />
+                {item.kind !== 'neutral' && item.kindLabel ? <Chip>{item.kindLabel}</Chip> : null}
+                {item.urgency === 'high' && item.urgencyLabel ? <Chip tone="warning" compact>{item.urgencyLabel}</Chip> : null}
+                {item.urgency === 'low' && item.urgencyLabel ? <span className="ds-focus-view__low">{item.urgencyLabel}</span> : null}
+                {item.slotLabel ? <span className="ds-focus-view__slot">{item.slotLabel}</span> : null}
+              </div>
+              <h3 className="ds-focus-view__item-title">{item.title}</h3>
+              {item.parentLabel ? <p className="ds-focus-view__by">{item.parentLabel}</p> : null}
+              {item.text ? <p className="ds-focus-view__text">{item.text}</p> : null}
+              {item.childrenNote ? <p className="ds-focus-view__by">{item.childrenNote}</p> : null}
+              {item.status ? <p className="ds-focus-view__by">{item.status}</p> : null}
+              {item.oldFormatHint ? <p className="ds-focus-view__by">{item.oldFormatHint}</p> : null}
+              {item.links && item.links.length > 0 ? (
+                <ul className="ds-focus-view__links">
+                  {item.links.map((link) => (
+                    <li key={link.url}>
+                      <Tooltip content={link.tooltip ?? link.url}>
+                        <button type="button" className="ds-focus-view__link" onClick={() => onOpenLink?.(link)}>
+                          <Icon name="info" size={12} />
+                          {link.label}
+                        </button>
+                      </Tooltip>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {item.kind === 'decide' && item.decision ? (
+                <div className="ds-focus-view__decision">
+                  <section className="ds-focus-view__section">
+                    <h4>{item.decision.contextHeading}</h4>
+                    <div className="ds-focus-view__text">{item.decision.context}</div>
+                  </section>
+                  <section className="ds-focus-view__section">
+                    <h4>{item.decision.optionsHeading}</h4>
+                    {optionRows ? (
+                      <div role="group" aria-label={item.optionsLabel} className="ds-focus-view__options">
+                        {options.map((option) => (
+                          <Button key={option.key} variant="option" letter={option.key} block disabled={Boolean(pending)} onClick={() => begin({ type: 'option', key: option.key })}>
+                            {option.label}
+                            {item.recommendedKey === option.key && item.recommendedLabel ? (
+                              <Chip tone="outline" compact className="ds-focus-view__recommended">
+                                {item.recommendedLabel}
+                              </Chip>
+                            ) : null}
+                          </Button>
+                        ))}
+                      </div>
+                    ) : (
+                      <ul className="ds-focus-view__text">
+                        {options.map((option) => (
+                          <li key={option.key}>{option.label}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                  <section className="ds-focus-view__section">
+                    <h4>{item.decision.recommendationHeading}</h4>
+                    <div className="ds-focus-view__text">{item.decision.recommendation}</div>
+                  </section>
+                  <p className="ds-focus-view__by">
+                    {item.decision.proposedBy}
+                    {item.decision.escalatedLabel ? (
+                      <>
+                        {' '}
+                        <Chip compact>{item.decision.escalatedLabel}</Chip>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+              ) : item.kind === 'decide' && item.decision?.missing ? (
+                <p className="ds-focus-view__by">{item.decision.missing}</p>
+              ) : null}
+            </div>
+          ) : (
+            <div className="ds-focus-view__empty">
+              <p className="ds-focus-view__empty-line">
+                <Icon name="check" size={12} />
+                <span>{labels.empty}</span>
+              </p>
+              <Button ref={closeRef} variant="quiet" onClick={onClose}>
+                {labels.close}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {item ? (
+          <div className="ds-focus-view__foot">
+            {stageUndo ? <ProgressBar drain value={100} label={labels.pending(pending!.action, item)} aria-hidden="true" className="ds-focus-view__undo-bar" /> : null}
+            <div className="ds-focus-view__foot-start">
+              {showStrip ? (
+                <div className="ds-focus-view__strip">
+                  {pending!.stage === 'undo' ? (
+                    <>
+                      <span>{labels.pending(pending!.action, item)}</span>
+                      <Button size="sm" variant="ghost" onClick={undo}>
+                        {labels.undo}
+                      </Button>
+                    </>
+                  ) : (
+                    <span>{labels.sent}</span>
+                  )}
+                </div>
+              ) : null}
+              {footerActions}
+            </div>
+            {!showStrip ? <p className="ds-focus-view__hint">{labels.hint}</p> : null}
+          </div>
+        ) : null}
+        <p role="status" className="ds-visually-hidden">
+          {announcement}
+        </p>
+      </div>
+    </div>
+  );
+  return inline ? tree : createPortal(tree, document.body);
+});

@@ -52,3 +52,16 @@
 @import "./components/EmptyState/EmptyState.css";
 @import "./components/Attachment/Attachment.css";
 @import "./components/_internal/truncation.css";
+
+/* Organisms */
+@import "./components/AppShell/AppShell.css";
+@import "./components/OrgRail/OrgRail.css";
+@import "./components/TopBar/TopBar.css";
+@import "./components/UsageChip/UsageChip.css";
+@import "./components/HealthPopover/HealthPopover.css";
+@import "./components/TabStrip/TabStrip.css";
+@import "./components/ChatThread/ChatThread.css";
+@import "./components/Composer/Composer.css";
+@import "./components/WaitingCard/WaitingCard.css";
+@import "./components/WaitingList/WaitingList.css";
+@import "./components/FocusView/FocusView.css";

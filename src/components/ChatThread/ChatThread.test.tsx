@@ -1,0 +1,174 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expectNoA11yViolations } from '../_internal/axe';
+import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
+
+describe('ChatThread', () => {
+  it('is a polite log named by its label and busy while streaming', () => {
+    const { rerender } = render(<ChatThread label="Chat with Sam">text</ChatThread>);
+    const log = screen.getByRole('log', { name: 'Chat with Sam' });
+    expect(log).toHaveAttribute('aria-live', 'polite');
+    expect(log).not.toHaveAttribute('aria-busy');
+    rerender(<ChatThread label="Chat with Sam" busy>text</ChatThread>);
+    expect(screen.getByRole('log')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('draws the jump button when asked and names the new messages', async () => {
+    const onJump = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ChatThread label="Chat" jumpLabel="Jump to latest" jumpLabelWithNew="Jump to latest (new messages)" hasNewMessages forceJump onJump={onJump}>
+        x
+      </ChatThread>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Jump to latest (new messages)' }));
+    expect(onJump).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not draw the jump button while the thread is at its end', () => {
+    render(<ChatThread label="Chat" jumpLabel="Jump to latest">x</ChatThread>);
+    expect(screen.queryByRole('button', { name: 'Jump to latest' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ChatMessage', () => {
+  it('is an article named by its author, with the time as <time>', () => {
+    render(
+      <ChatMessage author="you" name="You" time="09:41" dateTime="2026-01-05T09:41">
+        Hello
+      </ChatMessage>,
+    );
+    const article = screen.getByRole('article', { name: 'You' });
+    expect(article).toHaveClass('ds-chat-message--you');
+    expect(article.querySelector('time')).toHaveAttribute('datetime', '2026-01-05T09:41');
+  });
+
+  it('a continuation row has no avatar or name line and keeps the time for hover and focus', () => {
+    const { container } = render(
+      <ChatMessage author="assistant" name="Sam" time="09:42" continuation>
+        More
+      </ChatMessage>,
+    );
+    expect(container.querySelector('.ds-chat-message__head')).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-chat-message__hover-time time')).toHaveTextContent('09:42');
+  });
+
+  it('shows the delivery states: queued (one tick, Stop and replace), taken (two ticks), withdrawn (a word)', async () => {
+    const onStop = vi.fn();
+    const user = userEvent.setup();
+    const { rerender, container } = render(
+      <ChatMessage author="you" name="You" delivery={{ state: 'queued', label: 'Sent. Waiting in the queue.' }} onStopAndReplace={onStop} stopAndReplaceLabel="Stop and replace">
+        Hi
+      </ChatMessage>,
+    );
+    expect(screen.getByRole('img', { name: 'Sent. Waiting in the queue.' }).querySelectorAll('svg')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Stop and replace' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+    rerender(
+      <ChatMessage author="you" name="You" delivery={{ state: 'taken', label: 'Read.' }} onStopAndReplace={onStop} stopAndReplaceLabel="Stop and replace">
+        Hi
+      </ChatMessage>,
+    );
+    expect(screen.getByRole('img', { name: 'Read.' }).querySelectorAll('svg')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Stop and replace' })).not.toBeInTheDocument();
+    rerender(
+      <ChatMessage author="you" name="You" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>
+        Hi
+      </ChatMessage>,
+    );
+    expect(container.querySelector('.ds-chat-message__withdrawn')).toHaveTextContent('Withdrawn');
+  });
+
+  it('an assistant message has a copy button', async () => {
+    const onCopy = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <ChatMessage author="assistant" name="Sam" onCopy={onCopy} copyLabel="Copy message">
+        Reply
+      </ChatMessage>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Copy message' }));
+    expect(onCopy).toHaveBeenCalled();
+  });
+});
+
+describe('CommandMessage', () => {
+  const base = { name: 'You', intro: 'You ran a command', command: 'ls', outputLabel: 'Command output', noOutputLabel: 'No output.' };
+  it('shows the command, a focusable labelled output and a failed status', () => {
+    render(<CommandMessage {...base} output="a.txt" status="Failed with exit code 1" failed />);
+    expect(screen.getByText('! ls')).toBeInTheDocument();
+    expect(screen.getByLabelText('Command output')).toHaveAttribute('tabindex', '0');
+    expect(screen.getByText('Failed with exit code 1')).toHaveClass('is-failed');
+  });
+  it('says "No output." when empty and offers Stop while it runs', async () => {
+    const onStop = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<CommandMessage {...base} output="" status="Done" />);
+    expect(screen.getByText('No output.')).toBeInTheDocument();
+    rerender(<CommandMessage {...base} running runningLabel="Running…" stopLabel="Stop" onStop={onStop} />);
+    expect(screen.queryByLabelText('Command output')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onStop).toHaveBeenCalled();
+  });
+});
+
+describe('TurnActivity', () => {
+  it('announces the phase and hides the timer from assistive technology', () => {
+    render(<TurnActivity state="live" phase="Reading notes.md" timer="0:14" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Reading notes.md');
+    expect(screen.getByText('0:14')).toHaveAttribute('aria-hidden', 'true');
+  });
+  it('done: a toggle with aria-expanded and aria-controls opens the step list', async () => {
+    const user = userEvent.setup();
+    render(<TurnActivity state="done" summary="2 steps, 0:14" stepsLabel="Steps" steps={[{ text: 'Reading', detail: 'a.md' }, { text: 'Writing', failed: true }]} failedLabel="Failed" />);
+    const toggle = screen.getByRole('button', { name: '2 steps, 0:14' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')).toHaveLength(2);
+  });
+});
+
+describe('Other rows', () => {
+  it('draws a handoff card with its title and older-note line', () => {
+    render(<HandoffCard department="Research" title="Research handed over: Market notes" note="Taken from an earlier note" />);
+    expect(screen.getByRole('article', { name: 'Research handed over: Market notes' })).toHaveTextContent('Taken from an earlier note');
+  });
+  it('draws a system line, a day divider and the empty thread suggestions', async () => {
+    const onSuggest = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <div>
+        <SystemLine>Context compacted.</SystemLine>
+        <DayDivider label="Tuesday 17 December" />
+        <ThreadEmpty title="Start with a question for Sam" suggestions={['What is waiting on me?']} suggestionsLabel="Suggestions" onSuggest={onSuggest} />
+      </div>,
+    );
+    expect(screen.getByText('Context compacted.')).toBeInTheDocument();
+    expect(screen.getByRole('separator', { name: 'Tuesday 17 December' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'What is waiting on me?' }));
+    expect(onSuggest).toHaveBeenCalledWith('What is waiting on me?');
+  });
+  it('a session divider is a tab stop', async () => {
+    const user = userEvent.setup();
+    render(<DayDivider label="New session, 17 December" tabStop tooltip="New session, read at 09:00" />);
+    await user.tab();
+    expect(screen.getByText('New session, 17 December')).toHaveFocus();
+  });
+});
+
+it('has no detectable accessibility violations', async () => {
+  const { container } = render(
+    <ChatThread label="Chat with Sam">
+      <DayDivider label="Tuesday 17 December" />
+      <ChatMessage author="you" name="You" time="09:41" delivery={{ state: 'taken', label: 'Read.' }}>
+        Hello
+      </ChatMessage>
+      <ChatMessage author="assistant" name="Sam" time="09:42" onCopy={() => undefined} copyLabel="Copy message">
+        Hi there
+      </ChatMessage>
+      <TurnActivity state="done" summary="1 step" stepsLabel="Steps" steps={[{ text: 'Reading' }]} />
+    </ChatThread>,
+  );
+  await expectNoA11yViolations(container);
+});

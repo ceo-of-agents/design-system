@@ -1,0 +1,34 @@
+.ds-usage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ds-usage-chip:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
+.ds-usage-chip[aria-busy="true"] { cursor: progress; }
+.ds-usage-chip__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-capsule);
+  background: var(--color-bg-transparent);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ds-usage-chip__chip--warning { background: var(--color-status-warning-bg); color: var(--color-status-warning-fg); }
+.ds-usage-chip__chip--full { background: var(--color-status-danger-bg); color: var(--color-status-danger-fg); }
+.ds-usage-chip__text { animation: ds-usage-fade var(--motion-duration-fast) var(--motion-easing-appear); }
+@keyframes ds-usage-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-usage-chip__text { animation-duration: var(--motion-duration-frame); }
+}

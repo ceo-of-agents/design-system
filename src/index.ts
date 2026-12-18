@@ -105,3 +105,53 @@ export type {
   ImageAttachmentProps,
   ReplyChipProps,
 } from './components/Attachment/Attachment';
+
+// Organisms
+export { AppShell } from './components/AppShell/AppShell';
+export type { AppShellProps, ShellAnnouncements, TimelineMode } from './components/AppShell/AppShell';
+export { OrgRail, orgTileName, orgRailCopy } from './components/OrgRail/OrgRail';
+export type { OrgRailProps, OrgRailCopy, RailOrg } from './components/OrgRail/OrgRail';
+export { TopBar } from './components/TopBar/TopBar';
+export type { TopBarProps, PluginStatus, AppUpdate } from './components/TopBar/TopBar';
+export { UsageChip } from './components/UsageChip/UsageChip';
+export type { UsageChipProps, UsageWindow, UsageTone } from './components/UsageChip/UsageChip';
+export { HealthPopover } from './components/HealthPopover/HealthPopover';
+export type {
+  HealthPopoverProps,
+  HealthState,
+  HealthAction,
+  IgnoredRules,
+  IgnoredRuleGroup,
+  LeftoverProcess,
+} from './components/HealthPopover/HealthPopover';
+export { TabStrip } from './components/TabStrip/TabStrip';
+export type { TabStripProps, TabStripItem } from './components/TabStrip/TabStrip';
+export { ChatThread, ChatMessage, CommandMessage, TurnActivity, HandoffCard, SystemLine, DayDivider, ThreadEmpty } from './components/ChatThread/ChatThread';
+export type {
+  ChatThreadProps,
+  ChatMessageProps,
+  DeliveryState,
+  CommandMessageProps,
+  TurnStep,
+  TurnActivityProps,
+  HandoffCardProps,
+  SystemLineProps,
+  DayDividerProps,
+  ThreadEmptyProps,
+} from './components/ChatThread/ChatThread';
+export { Composer, ComposerDropZone, ComposerHandoffChip } from './components/Composer/Composer';
+export type { ComposerProps, ComposerChipData, ComposerDropZoneProps, ComposerHandoffChipProps } from './components/Composer/Composer';
+export { WaitingCard } from './components/WaitingCard/WaitingCard';
+export type {
+  WaitingCardProps,
+  WaitingCardLabels,
+  WaitingKind,
+  WaitingUrgency,
+  WaitingOption,
+  WaitingSequenceAction,
+} from './components/WaitingCard/WaitingCard';
+export { useUndoSequence } from './components/WaitingCard/useUndoSequence';
+export { WaitingList } from './components/WaitingList/WaitingList';
+export type { WaitingListProps } from './components/WaitingList/WaitingList';
+export { FocusView } from './components/FocusView/FocusView';
+export type { FocusViewProps, FocusViewLabels, FocusItem, FocusLink, FocusDecision } from './components/FocusView/FocusView';

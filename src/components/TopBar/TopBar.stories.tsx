@@ -1,0 +1,71 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { Icon } from '../Icon/Icon';
+import { StateGrid } from '../_internal/controls-story-kit';
+import { HealthPopover } from '../HealthPopover/HealthPopover';
+import { UsageChip } from '../UsageChip/UsageChip';
+import { TopBar } from './TopBar';
+import type { TopBarProps } from './TopBar';
+
+const meta: Meta<typeof TopBar> = {
+  title: 'Organisms/TopBar',
+  tags: ['autodocs'],
+  component: TopBar,
+  globals: { theme: 'dark' },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'The org name on the left, then the plugin label, the app update (only when there is one), usage, health, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
+      },
+    },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof TopBar>;
+
+const usage = (
+  <UsageChip
+    unknownText="Usage unknown"
+    label="Plan usage: Session 62%, 2 h 5 min"
+    windows={[{ id: 's', text: 'Session 62%, 2 h 5 min', percent: 62 }]}
+  />
+);
+const health = (
+  <HealthPopover state="ok" label="Sync OK" name="Workspace health: Sync OK" lead="Sync OK: connected to GitHub." syncLines={['Last synced 2 min ago']} />
+);
+const base: TopBarProps = {
+  orgName: 'Harbor Studio',
+  plugin: { text: 'ceo-of-agents v0.45.2, up to date' },
+  usage,
+  health,
+  orgChart: { label: 'Open org chart', icon: <Icon name="expand" size={16} />, pressed: false },
+  sidePanel: { label: 'Show side panel', icon: <Icon name="chat" size={16} />, expanded: false, waiting: 3, waitingLabel: '3 waiting on you' },
+};
+
+export const Default: Story = { render: () => <TopBar {...base} /> };
+
+const variants: Record<string, TopBarProps> = {
+  'up to date': base,
+  'update available': {
+    ...base,
+    plugin: { text: 'ceo-of-agents, update available (add-on v0.44.0 to v0.45.2)', action: { label: 'Update', loadingLabel: 'Updating…' } },
+  },
+  updating: {
+    ...base,
+    plugin: { text: 'ceo-of-agents, update available', state: 'updating', step: 'Updating the add-on…', action: { label: 'Update', loadingLabel: 'Updating…' } },
+  },
+  'plugin error': {
+    ...base,
+    plugin: { text: 'Could not update the add-on', state: 'error', details: { label: 'Details', text: 'exit code 1' }, action: { label: 'Retry' } },
+  },
+  'app update ready': { ...base, appUpdate: { state: 'ready', label: 'Restart to update', tooltip: 'Version 1.2.0 is ready: the app restarts to install it' } },
+  'side panel open': { ...base, sidePanel: { label: 'Hide side panel', icon: <Icon name="chat" size={16} />, expanded: true }, orgChart: { ...base.orgChart!, pressed: true } },
+  'long org name': { ...base, orgName: 'Harbor Studio and the very long name of an org that does not fit in one line at all' },
+};
+
+export const States: Story = {
+  render: () => (
+    <StateGrid states={['top bar'] as const} rows={Object.entries(variants).map(([label, props]) => ({ label, render: () => <TopBar {...props} /> }))} />
+  ),
+};

@@ -1,0 +1,43 @@
+/* App shell: rail, then top bar over the org body (timeline slot, centre column, side panel). */
+.ds-app-shell {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: var(--size-window-min);
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font: var(--font-body);
+}
+.ds-app-shell__rail { flex: none; width: var(--size-rail); }
+.ds-app-shell__main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ds-app-shell__body { position: relative; display: flex; flex: 1; min-height: 0; }
+
+.ds-app-shell__centre {
+  --_gutter: var(--space-gutter);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding-inline: var(--_gutter);
+}
+.ds-app-shell__centre[data-compact] { --_gutter: var(--space-gutter-compact); }
+
+.ds-app-shell__side {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--size-panel-side);
+  overflow: auto;
+  border-left: var(--border-width-hairline) solid var(--color-border-separator);
+  background: var(--color-bg-side);
+}
+.ds-app-shell__side[hidden] { display: none; }
+
+.ds-app-shell__timeline { display: flex; flex: none; }
+.ds-app-shell__timeline--overlay {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-sticky);
+}

@@ -137,25 +137,28 @@ export const OverlayAt960: Story = {
   name: 'Panel overlay at 960',
   parameters: { viewport: { defaultViewport: 'responsive' } },
   render: () => (
-    <div style={{ display: 'flex', width: '60rem', height: '32rem', position: 'relative' }}>
+    <div style={{ display: 'flex', width: '60rem', height: '100vh', minHeight: '32rem' }}>
       <TimelineRail label="Chat timeline" periods={periods} expandLabel="Open the timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl-ov" panelOpen />
-      <div style={{ flex: 1, padding: '1rem' }} aria-hidden="true">
-        The chat stays visible under the panel: it is not dimmed.
+      {/* The centre column: the panel overlays it from its left edge, over its full height. */}
+      <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+        <div style={{ padding: '1rem' }} aria-hidden="true">
+          The chat stays visible under the panel: it is not dimmed.
+        </div>
+        <TimelinePanel
+          id="tl-ov"
+          overlay
+          label="Timeline"
+          title="Timeline"
+          closeLabel="Close timeline"
+          shortcut="Cmd+J"
+          searchLabel="Search the whole chat"
+          query=""
+          clearLabel="Clear search"
+          passes={[{ id: 'redo', label: 'Redo topics with the new rules' }, { id: 'lines', label: 'Write missing lines' }]}
+        >
+          <Tree />
+        </TimelinePanel>
       </div>
-      <TimelinePanel
-        id="tl-ov"
-        overlay
-        label="Timeline"
-        title="Timeline"
-        closeLabel="Close timeline"
-        shortcut="Cmd+J"
-        searchLabel="Search the whole chat"
-        query=""
-        clearLabel="Clear search"
-        passes={[{ id: 'redo', label: 'Redo topics with the new rules' }, { id: 'lines', label: 'Write missing lines' }]}
-      >
-        <Tree />
-      </TimelinePanel>
     </div>
   ),
 };

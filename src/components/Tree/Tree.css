@@ -25,7 +25,9 @@
 .ds-tree__row[aria-disabled="true"]:hover { background: var(--color-bg-transparent); }
 .ds-tree__icon { flex: none; color: var(--color-text-secondary); }
 .ds-tree__slot { flex: none; width: var(--size-icon-16); height: var(--size-icon-16); }
-.ds-tree__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-tree--files .ds-tree__name-anchor { flex: 1 1 auto; min-width: var(--space-48); }
+.ds-tree--files .ds-tree__row .ds-chip { flex: none; }
+.ds-tree__name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-tree__name.is-strong { font-weight: var(--font-weight-strong); }
 
 .ds-tree--tri {

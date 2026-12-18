@@ -4,6 +4,7 @@ import { Avatar } from '../Avatar/Avatar';
 import type { AvatarProps } from '../Avatar/Avatar';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../_internal/refs';
 
 export interface FileTreeNode {
@@ -51,7 +52,9 @@ function FileNodes({ nodes, depth, scriptLabel, onToggle, onSelect }: Omit<FileT
           >
             {node.folder ? <Icon name={node.open ? 'chevron-down' : 'chevron-right'} size={16} className="ds-tree__icon" /> : <span className="ds-tree__slot" aria-hidden="true" />}
             {node.script ? <Icon name="terminal" size={16} className="ds-tree__icon" /> : null}
-            <span className="ds-tree__name">{node.name}</span>
+            <Tooltip content={node.name} placement="bottom" className="ds-tree__name-anchor">
+              <span className="ds-tree__name">{node.name}</span>
+            </Tooltip>
             {node.script && scriptLabel ? <Chip>{scriptLabel}</Chip> : null}
           </button>
           {node.folder && node.open && node.children && node.children.length > 0 ? (

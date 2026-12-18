@@ -54,6 +54,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
+  height: auto;
   z-index: var(--z-view);
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge), var(--shadow-sm);
 }

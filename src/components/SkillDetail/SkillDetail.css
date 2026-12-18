@@ -32,7 +32,7 @@
 .ds-skill__facts.is-boxed .ds-skill__fact { grid-template-columns: var(--size-avatar-96) minmax(0, 1fr); }
 .ds-skill__code { margin: 0; padding: var(--space-12); overflow-x: auto; border-radius: var(--radius-md); background: var(--color-bg-soft); font: var(--font-code); letter-spacing: var(--tracking-code); }
 .ds-skill__body { color: var(--color-text-primary); }
-.ds-skill__files { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-16); align-items: start; }
+.ds-skill__files { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
 .ds-skill__fileview { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; color: var(--color-text-muted); }
 .ds-skill__filelist { margin: 0; padding: 0; list-style: none; }
 .ds-skill .ds-skill__filelist { padding-inline-start: 0; }

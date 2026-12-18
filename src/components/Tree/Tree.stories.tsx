@@ -40,6 +40,16 @@ function Files() {
 
 export const Files_: Story = { name: 'File tree', render: () => <Files /> };
 
+const longFiles: FileTreeNode[] = [
+  { id: 'scripts', name: 'scripts', folder: true, open: true, children: [{ id: 'long', name: 'generate-the-weekly-summary-report-for-every-department.sh', script: true }, { id: 'run', name: 'run-report.sh', script: true }] },
+];
+
+/** A script row with a long name: the name ends in an ellipsis, the full name is in the Tooltip, the Script Chip stays whole. */
+export const LongName: Story = {
+  name: 'File tree, long script name',
+  render: () => <div style={{ width: '14rem' }}><FileTree label="Files" scriptLabel="Script" nodes={longFiles} /></div>,
+};
+
 const orgs: TriStateOrg[] = [
   {
     id: 'acme',

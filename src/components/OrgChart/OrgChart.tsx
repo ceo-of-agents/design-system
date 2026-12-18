@@ -238,7 +238,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-label={orgNodeName(node, helpersLabel)}
       aria-description={node.skills?.countLabel}
       data-node-id={node.id}
-      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', lit && 'is-lit', dimmed && 'is-dimmed', className)}
+      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', className)}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.target !== event.currentTarget) return;
@@ -290,7 +290,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
     </div>
   );
   return (
-    <div className="ds-org-node-wrap">
+    <div className={cx('ds-org-node-wrap', node.skills && 'has-skills')}>
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
       {node.workers ? (
         // The row is visual only: the node's accessible name already lists the helpers and their model.
@@ -573,8 +573,6 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
               const from = el.querySelector(`[data-skills-for="${u}"]`) ?? el.querySelector(`[data-node-id="${u}"]`);
               if (!from) continue;
               const f = rel(from);
-              const block = el.querySelector(`[data-workers-for="${u}"]`);
-              if (block) f.bottom = Math.max(f.bottom, rel(block).bottom);
               const x1 = (f.left + f.right) / 2;
               const x2 = (p.left + p.right) / 2;
               const mid = (f.bottom + p.top) / 2;

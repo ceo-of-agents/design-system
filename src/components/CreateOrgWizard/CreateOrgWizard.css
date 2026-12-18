@@ -98,6 +98,14 @@
 .ds-wizard-folder__error { display: flex; align-items: center; gap: var(--space-4); margin: 0; color: var(--color-status-danger-fg); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-wizard-folder__entries { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 
+/* Every inline <code> of the wizard takes type.code; the browser's own monospace face never shows (the gate ids, the answers path). */
+.ds-wizard code,
+.ds-wizard-gates__table code,
+.ds-wizard-folder code,
+.ds-wizard-summary code,
+.ds-wizard-code code,
+.ds-wizard-answers code { font: var(--font-code); letter-spacing: var(--tracking-code); }
+
 /* Approval gates */
 .ds-wizard-gates { display: flex; flex-direction: column; gap: var(--space-16); }
 .ds-wizard-gates__group { display: flex; flex-direction: column; gap: var(--space-8); }

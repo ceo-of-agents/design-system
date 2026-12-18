@@ -25,6 +25,12 @@ describe('FileTree', () => {
     expect(onToggle).toHaveBeenCalledWith('refs');
   });
 
+  it('shows the name of a script row before its Chip, with the full name in the row name', () => {
+    render(<FileTree label="Files" scriptLabel="Script" nodes={[{ id: 'run', name: 'run-report.sh', script: true }]} />);
+    expect(screen.getAllByText('run-report.sh').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /run-report\.sh/ })).toHaveTextContent('Script');
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = render(<FileTree label="Files" nodes={files} />);
     await expectNoA11yViolations(container);

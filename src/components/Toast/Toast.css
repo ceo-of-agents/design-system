@@ -20,6 +20,24 @@
   letter-spacing: var(--tracking-ui);
   animation: ds-toast-in var(--motion-duration-base) var(--motion-easing-appear);
 }
+/* Optional open surface: a button over the whole toast; the action and dismiss buttons are siblings painted above it. */
+.ds-toast--openable { position: relative; }
+.ds-toast__open {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+.ds-toast__open:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-toast--openable > .ds-button,
+.ds-toast--openable > .ds-toast__close { position: relative; }
 .ds-toast__text { flex: 1; min-width: 0; padding: calc((var(--size-control-sm) - 1lh) / 2) 0; }
 .ds-toast__mark { display: inline-flex; flex: none; align-items: center; height: var(--size-control-sm); }
 .ds-toast--titled .ds-toast__mark { align-self: flex-start; }

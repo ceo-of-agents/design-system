@@ -117,3 +117,12 @@ export const StackStory: Story = {
   name: 'Stack: four sent, the newest three show',
   render: () => <StackSpecimen />,
 };
+
+export const Openable: Story = {
+  name: 'Whole toast opens (go to chat)',
+  render: (args) => (
+    <Toast {...args} tone="notice" actionLabel={undefined} dismissLabel="Dismiss" onOpen={() => {}} openLabel="Open the chat">
+      Acme: Nora replied
+    </Toast>
+  ),
+};

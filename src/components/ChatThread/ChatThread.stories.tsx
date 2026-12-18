@@ -154,3 +154,17 @@ export const StopAndReplaceBar: Story = {
     );
   },
 };
+
+export const AvatarButtons: Story = {
+  name: 'Avatar opens the sender look',
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args}>
+        <ChatMessage author="assistant" name="Sam" time="09:41" onAvatarClick={() => {}} avatarLabel="Open Sam's look">
+          Press the avatar to open the sender's look.
+        </ChatMessage>
+        <HandoffCard department="Design" title="Design handed over: logo" onAvatarClick={() => {}} avatarLabel="Open Design's look" />
+      </ChatThread>
+    </div>
+  ),
+};

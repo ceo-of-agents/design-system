@@ -13,6 +13,8 @@ export type AttachmentStatus = 'ready' | 'uploading' | 'error';
 interface AttachmentListState {
   /** Moves focus off an attachment that is about to be removed: to the next attachment, else the fallback. */
   beforeRemove: (item: HTMLElement) => void;
+  /** Called by an image attachment when it is opened and has no `onOpen` of its own. */
+  open?: (name: string, item: HTMLElement) => void;
 }
 const AttachmentListContext = createContext<AttachmentListState | null>(null);
 
@@ -23,13 +25,18 @@ export interface AttachmentListProps extends HTMLAttributes<HTMLUListElement> {
   layout?: 'row' | 'grid';
   /** Where focus goes when the last attachment is removed, for example `() => composerRef.current`. */
   fallbackFocus?: () => HTMLElement | null | undefined;
+  /**
+   * Makes every `ImageAttachment` in the list openable (its thumbnail becomes a button), unless the item sets its own `onOpen`.
+   * Called with the file name and the item's position in the list.
+   */
+  onOpenAttachment?: (name: string, index: number) => void;
   /** `FileAttachment`, `ImageAttachment` and `ReplyChip` items. */
   children?: ReactNode;
 }
 
 /** The container of the attachments of a composer or a message. After a removal, focus moves to the next attachment, else to `fallbackFocus`. */
 export const AttachmentList = forwardRef<HTMLUListElement, AttachmentListProps>(function AttachmentList(
-  { label, layout = 'row', fallbackFocus, className, children, ...rest },
+  { label, layout = 'row', fallbackFocus, onOpenAttachment, className, children, ...rest },
   ref,
 ) {
   const beforeRemove = (item: HTMLElement) => {
@@ -44,8 +51,11 @@ export const AttachmentList = forwardRef<HTMLUListElement, AttachmentListProps>(
     }
     fallbackFocus?.()?.focus();
   };
+  const open = onOpenAttachment
+    ? (name: string, item: HTMLElement) => onOpenAttachment(name, Array.prototype.indexOf.call(item.parentElement?.children ?? [], item))
+    : undefined;
   return (
-    <AttachmentListContext.Provider value={{ beforeRemove }}>
+    <AttachmentListContext.Provider value={{ beforeRemove, open }}>
       <ul {...rest} ref={ref} aria-label={label} className={cx('ds-attachment-list', layout === 'grid' && 'ds-attachment-list--grid', className)}>
         {children}
       </ul>
@@ -84,7 +94,7 @@ function useItem(onRemove: (() => void) | undefined) {
       remove();
     }
   };
-  return { liRef, remove, onKeyDown };
+  return { liRef, remove, onKeyDown, list };
 }
 
 interface AttachmentCommon {
@@ -192,7 +202,7 @@ export interface ImageAttachmentProps extends AttachmentCommon, Omit<HTMLAttribu
   src: string;
   /** `composer` (default): a 48 px thumbnail with a remove button on its corner. `message`: a tile of the image grid, openable. */
   placement?: 'composer' | 'message';
-  /** Message form: opens the image (in the lightbox). */
+  /** Opens the image (in the lightbox). The thumbnail, in either placement, becomes a button; the remove button stays separate and never opens it. */
   onOpen?: () => void;
   /** Accessible name of the open button (for example "Open report.png"). Default is the file name. */
   openLabel?: string;
@@ -206,18 +216,19 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
   { name, src, status = 'ready', placement = 'composer', removeLabel, onRemove, uploadingLabel, errorLabel, onOpen, openLabel, className, ...rest },
   ref,
 ) {
-  const { liRef, remove } = useItem(onRemove);
+  const { liRef, remove, list } = useItem(onRemove);
   if (status === 'error') {
     return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} className={className} />;
   }
   const uploading = status === 'uploading';
   const merged = mergeRefs(ref, liRef);
+  const open = onOpen ?? (list?.open ? () => liRef.current && list.open?.(name, liRef.current) : undefined);
   const image = <img className="ds-image-attachment__img" src={src} alt={name} />;
   if (placement === 'message') {
     return (
       <li {...rest} ref={merged} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-image-attachment--message', className)}>
-        {onOpen ? (
-          <button type="button" aria-label={openLabel} data-attachment-focus="" onClick={onOpen} className="ds-image-attachment__open">
+        {open ? (
+          <button type="button" aria-label={openLabel} data-attachment-focus="" onClick={open} className="ds-image-attachment__open">
             {image}
           </button>
         ) : (
@@ -228,7 +239,13 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
   }
   return (
     <li {...rest} ref={merged} aria-busy={uploading || undefined} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-pop', className)}>
-      {image}
+      {open ? (
+        <button type="button" aria-label={openLabel} onClick={open} className="ds-image-attachment__open">
+          {image}
+        </button>
+      ) : (
+        image
+      )}
       {uploading ? (
         <span className="ds-image-attachment__busy">
           <Spinner size={12} delay={0} label={uploadingLabel} />

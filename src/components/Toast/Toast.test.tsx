@@ -241,3 +241,54 @@ describe('ToastStack', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('Toast open hook', () => {
+  it('has no open button when onOpen is not set', () => {
+    render(<Toast dismissLabel="Dismiss">Saved</Toast>);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(document.querySelector('.ds-toast--openable')).not.toBeInTheDocument();
+  });
+
+  it('opens on click, Enter and Space', async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Toast onOpen={onOpen} openLabel="Open the chat">
+        Nora replied
+      </Toast>,
+    );
+    const open = screen.getByRole('button', { name: 'Open the chat' });
+    await user.click(open);
+    open.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onOpen).toHaveBeenCalledTimes(3);
+  });
+
+  it('the dismiss and action buttons do not open, and are not nested in the open button', async () => {
+    const onOpen = vi.fn();
+    const onDismiss = vi.fn();
+    const onAction = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Toast onOpen={onOpen} openLabel="Open the chat" dismissLabel="Dismiss" onDismiss={onDismiss} actionLabel="Undo" onAction={onAction}>
+        Nora replied
+      </Toast>,
+    );
+    const open = screen.getByRole('button', { name: 'Open the chat' });
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onDismiss).toHaveBeenCalled();
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(open.querySelector('button')).toBeNull();
+  });
+
+  it('ToastStack forwards a per-toast onOpen', async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    render(<ToastStack label="Notifications" dismissLabel="Dismiss" onDismiss={() => {}} toasts={[{ id: 'a', text: 'Nora replied', onOpen, openLabel: 'Open the chat' }]} />);
+    await user.click(screen.getByRole('button', { name: 'Open the chat' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+});

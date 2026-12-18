@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -16,6 +18,18 @@ describe('Banner', () => {
     const button = screen.getByRole('button', { name: 'Check again' });
     expect(button).toHaveClass('ds-button--quiet', 'ds-button--sm');
     expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('puts a heading on its own line and marks the banner as titled', () => {
+    render(<Banner heading="Work is paused">Reconnect to continue.</Banner>);
+    const banner = screen.getByRole('status');
+    expect(banner).toHaveClass('ds-banner--titled');
+    expect(banner.querySelector('.ds-banner__title')).toHaveTextContent('Work is paused');
+  });
+
+  it('keeps the icon on the title line in CSS', () => {
+    const css = readFileSync(join(__dirname, 'Banner.css'), 'utf8');
+    expect(css).toMatch(/\.ds-banner--titled \.ds-banner__icon\s*\{[^}]*align-self:\s*flex-start/);
   });
 
   it('takes a second, primary action after the quiet one', async () => {

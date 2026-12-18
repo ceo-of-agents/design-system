@@ -37,8 +37,7 @@ export interface PrereqBannerProps {
  */
 export function PrereqBanner({ title, checks, checkAgainLabel, onCheckAgain, checkingAgain = false }: PrereqBannerProps) {
   return (
-    <Banner role="alert" className="ds-prereq" actionLabel={checkAgainLabel} onAction={onCheckAgain} actionBusy={checkingAgain}>
-      <span className="ds-prereq__title">{title}</span>
+    <Banner role="alert" className="ds-prereq" heading={title} actionLabel={checkAgainLabel} onAction={onCheckAgain} actionBusy={checkingAgain}>
       <ul className="ds-prereq__list">
         {checks.map((check) => (
           <li key={check.id} className="ds-prereq__row">

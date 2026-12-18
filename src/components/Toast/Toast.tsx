@@ -14,8 +14,10 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
    * `error` shows the alert mark (text stays primary), is announced at once (`role="alert"`) and stays until dismissed.
    */
   tone?: ToastTone;
-  /** The sentence. Repeat the verb of the action ("Approved"); no apology. */
+  /** The sentence. Repeat the verb of the action ("Approved"); no apology. With `heading`, the description under it. */
   children: ReactNode;
+  /** A title line above the description. The mark then sits on this first line; without it, on the last line of the text. */
+  heading?: ReactNode;
   /** Label of the action button: "Undo" on a reversible success, "Try again" on an error. */
   actionLabel?: string;
   /** Called when the action is pressed; the toast then dismisses. */
@@ -35,7 +37,7 @@ const undoMs = durationMs('undo');
 
 /** One toast on the overlay surface. See `ToastStack` for the region that holds several. */
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { tone = 'plain', children, actionLabel, onAction, dismissLabel, onDismiss, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
+  { tone = 'plain', children, heading, actionLabel, onAction, dismissLabel, onDismiss, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [hovered, setHovered] = useState(false);
@@ -66,7 +68,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
       {...rest}
       ref={ref}
       role={tone === 'error' ? 'alert' : 'status'}
-      className={cx('ds-toast', `ds-toast--${tone}`, className)}
+      className={cx('ds-toast', `ds-toast--${tone}`, heading ? 'ds-toast--titled' : null, className)}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
         setHovered(true);
@@ -89,7 +91,10 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
           <Icon name={mark} size={16} />
         </span>
       ) : null}
-      <span className="ds-toast__text">{children}</span>
+      <span className="ds-toast__text">
+        {heading ? <span className="ds-toast__title">{heading}</span> : null}
+        {heading ? <span className="ds-toast__body">{children}</span> : children}
+      </span>
       {actionLabel ? (
         <Button
           size="sm"

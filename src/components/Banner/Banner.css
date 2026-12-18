@@ -14,6 +14,9 @@
 }
 .ds-banner__icon { flex: none; color: var(--color-status-warning-icon); }
 .ds-banner__text { flex: 1; min-width: 0; padding: var(--space-4) 0; }
+/* A title and a description: the icon sits on the title line. Banner padding 8, text padding 4, line 20, icon 16: 6 centres it. */
+.ds-banner--titled .ds-banner__icon { align-self: flex-start; margin-block-start: calc(var(--space-4) + var(--space-2)); }
+.ds-banner__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 .ds-banner--danger { background: var(--color-status-danger-bg); }
 .ds-banner--danger .ds-banner__icon { color: var(--color-status-danger-icon); }
 .ds-banner--neutral { background: var(--color-bg-soft); }

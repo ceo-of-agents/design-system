@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -28,6 +30,18 @@ describe('Toast', () => {
     expect(document.querySelector('.ds-toast__mark')).toBeInTheDocument();
     rerender(<Toast tone="error">Sync failed: no connection</Toast>);
     expect(document.querySelector('.ds-toast__mark')).toBeInTheDocument();
+  });
+
+  it('puts a heading on its own line and keeps the mark on the title line in CSS', () => {
+    render(
+      <Toast tone="success" heading="Approved">
+        Saved to your org.
+      </Toast>,
+    );
+    expect(screen.getByRole('status')).toHaveClass('ds-toast--titled');
+    expect(document.querySelector('.ds-toast__title')).toHaveTextContent('Approved');
+    const css = readFileSync(join(__dirname, 'Toast.css'), 'utf8');
+    expect(css).toMatch(/\.ds-toast--titled \.ds-toast__mark\s*\{[^}]*align-self:\s*flex-start/);
   });
 
   it('puts Undo in a ghost small button and Try again in a quiet small button', () => {

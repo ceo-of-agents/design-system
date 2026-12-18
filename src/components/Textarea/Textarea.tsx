@@ -8,7 +8,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   /** Grows with its content instead of scrolling. Turns manual resizing off. */
   autosize?: boolean;
   /**
-   * `composer` is the borderless, auto-growing field inside a composer shell: body type, grows up to five lines, then scrolls.
+   * `composer` is the borderless, auto-growing field inside a composer shell: body type, grows up to eight lines, then scrolls.
    * It draws no focus ring of its own; the shell shows focus (`:focus-within`).
    */
   variant?: 'default' | 'composer';

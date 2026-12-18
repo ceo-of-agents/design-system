@@ -1,5 +1,4 @@
-/* The banner's own text column holds the title and one row per failing check. */
-.ds-prereq__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+/* The banner's own text column holds the title (the banner's heading) and one row per failing check. */
 .ds-prereq__list { display: flex; flex-direction: column; gap: var(--space-12); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
 .ds-prereq__row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .ds-prereq__row > .ds-command-box { align-self: stretch; }

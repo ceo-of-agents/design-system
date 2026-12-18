@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Icon alignment rule, both cases: beside one run of text that wraps (a label, a wizard step name, the Composer input) the icon sits on the last line; beside a title and a description (Toast, Banner, Prereq banner, rich Menu items) it sits on the title line. `Toast` and `Banner` take a `heading` prop for the title line.
+- `Composer` and `Textarea` (composer variant) grow to eight lines of body type, then scroll.
 - Seven icons adapted from Lucide: `folder`, `file`, `hourglass`, `external-link`, `shield-alert`, `circle-dot`, `git-pull-request` (see THIRD_PARTY_NOTICES.md).
 - `Logo`: the flat logo mark as a component, in the four logo sizes (32, 40, 48, 64), decorative unless given a label. `WelcomeScreen` draws it at 48 by default, and `LoadingView` can show it above the shapes (`showMark`).
 - `Disclosure`: a quiet show and hide on native details and summary, with a 16 px chevron that turns over the `fold` duration (one frame with reduced motion) and the focus ring. The create-org wizard uses it for its "Show details" rows.

@@ -14,6 +14,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   tone?: BannerTone;
   /** What happened, in one or two sentences. The action is the one fix. */
   children: ReactNode;
+  /** A title line above the text. The icon then sits on this first line; without it, on the last line of the text. */
+  heading?: ReactNode;
   /** Label of the quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
   actionLabel?: string;
   /** Called when the action is pressed. */
@@ -37,13 +39,16 @@ const iconFor = { warning: 'alert', danger: 'alert', neutral: 'info' } as const;
 
 /** A message in its container, never floating: an icon, the text, a quiet small button and, when the state has a next step, one primary small button after it. Status is never colour alone. */
 export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
-  { tone = 'warning', children, actionLabel, onAction, actionBusy = false, primaryLabel, onPrimary, primaryBusy = false, role = 'status', className, ...rest },
+  { tone = 'warning', children, heading, actionLabel, onAction, actionBusy = false, primaryLabel, onPrimary, primaryBusy = false, role = 'status', className, ...rest },
   ref,
 ) {
   return (
-    <div {...rest} ref={ref} role={role} className={cx('ds-banner', `ds-banner--${tone}`, className)}>
+    <div {...rest} ref={ref} role={role} className={cx('ds-banner', `ds-banner--${tone}`, heading ? 'ds-banner--titled' : null, className)}>
       <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
-      <span className="ds-banner__text">{children}</span>
+      <span className="ds-banner__text">
+        {heading ? <span className="ds-banner__title">{heading}</span> : null}
+        {children}
+      </span>
       {actionLabel ? (
         <Button size="sm" variant="quiet" loading={actionBusy} onClick={onAction}>
           {actionLabel}

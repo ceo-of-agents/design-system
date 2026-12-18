@@ -57,6 +57,21 @@ function Grid() {
   );
 }
 
+/** A title and a two-line description: the icon sits on the title line. */
+export const TitleAndDescription: Story = {
+  name: 'Title and description',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-16)', width: 'var(--size-popover)' }}>
+      <Banner tone="warning" heading="Work is paused" actionLabel="Check again">
+        The connection to your machine was lost, so new work cannot start until it is back. Check that the app is running.
+      </Banner>
+      <Banner tone="danger" heading="Sync failed" actionLabel="Try again">
+        Your changes are not saved. The server did not answer, so nothing was sent and nothing was lost on this machine.
+      </Banner>
+    </div>
+  ),
+};
+
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
 
 export const InContainer: Story = {

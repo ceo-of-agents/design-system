@@ -3,7 +3,8 @@
   --_dy: var(--motion-distance-md);
   box-sizing: border-box;
   display: flex;
-  /* Marks and buttons sit on the last line of the text: every item is one control-sm tall, bottom aligned. */
+  /* A single run of text: marks and buttons sit on its last line (every item is one control-sm tall, bottom aligned).
+     A title and a description: the mark sits on the title line, see --titled. */
   align-items: end;
   gap: var(--space-8);
   width: var(--size-toast);
@@ -21,6 +22,9 @@
 }
 .ds-toast__text { flex: 1; min-width: 0; padding: calc((var(--size-control-sm) - 1lh) / 2) 0; }
 .ds-toast__mark { display: inline-flex; flex: none; align-items: center; height: var(--size-control-sm); }
+.ds-toast--titled .ds-toast__mark { align-self: flex-start; }
+.ds-toast__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+.ds-toast__body { display: block; color: var(--color-text-secondary); }
 .ds-toast--success .ds-toast__mark { color: var(--color-status-success-icon); }
 .ds-toast--error .ds-toast__mark { color: var(--color-status-danger-icon); }
 .ds-toast.is-leaving {

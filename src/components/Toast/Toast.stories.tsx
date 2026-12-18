@@ -28,6 +28,22 @@ type Story = StoryObj<typeof Toast>;
 
 export const Playground: Story = {};
 
+/** A title and a description: the mark sits on the title line, whatever the length of the description. A single wrapping sentence puts it on the last line. */
+export const TwoLines: Story = {
+  name: 'Two lines (title and description)',
+  args: { tone: 'success', actionLabel: undefined },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
+      <Toast {...args} tone="success" heading="Approved">
+        The change is saved to your org and every connected machine picks it up on the next sync.
+      </Toast>
+      <Toast {...args} tone="error" dismissLabel="Dismiss" heading="Sync failed">
+        There is no connection to the server. Check your network and try again in a moment.
+      </Toast>
+    </div>
+  ),
+};
+
 let counter = 0;
 const samples: Record<ToastTone, Omit<ToastData, 'id'>> = {
   plain: { tone: 'plain', text: 'Saved' },

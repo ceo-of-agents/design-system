@@ -18,6 +18,8 @@
 @import "./components/_internal/spinner.css";
 @import "./components/_internal/visually-hidden.css";
 @import "./components/Badge/Badge.css";
+@import "./components/Logo/Logo.css";
+@import "./components/Disclosure/Disclosure.css";
 @import "./components/Chip/Chip.css";
 @import "./components/Avatar/Avatar.css";
 @import "./components/Avatar/OrgTile.css";

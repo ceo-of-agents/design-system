@@ -17,6 +17,19 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveClass('ds-avatar--cos');
   });
 
+  it('size 16 is the chief of staff badge: one initial, the badge size class, never a picture', () => {
+    render(<Avatar kind="cos" size={16} name="Sam Lee" src="https://example.com/a.png" />);
+    const avatar = screen.getByRole('img', { name: 'Sam Lee' });
+    expect(avatar).toHaveClass('ds-avatar--cos', 'ds-avatar--16');
+    expect(avatar).toHaveTextContent('S');
+    expect(avatar.querySelector('img')).toBeNull();
+  });
+
+  it('size 16 draws a department icon at 12 px', () => {
+    render(<Avatar kind="department" size={16} icon="chat" name="Support" />);
+    expect(screen.getByRole('img', { name: 'Support' }).querySelector('svg')).toHaveClass('ds-icon--12');
+  });
+
   it('a department wears a look class, one per look', () => {
     for (const look of lookNames) {
       const { unmount } = render(<Avatar kind="department" look={look} name={`Dept ${look}`} />);

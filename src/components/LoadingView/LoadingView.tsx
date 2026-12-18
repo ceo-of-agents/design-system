@@ -1,3 +1,4 @@
+import { Logo } from '../Logo/Logo';
 import { Skeleton } from '../Skeleton/Skeleton';
 
 export type LoadingLayout = 'side-panel' | 'thread' | 'org-chart' | 'rows';
@@ -11,6 +12,8 @@ export interface LoadingViewProps {
   count?: number;
   /** Removes `aria-busy` when content has landed. */
   busy?: boolean;
+  /** Draws the flat logo mark (48) above the shapes, for the first load of the app. Default off. */
+  showMark?: boolean;
 }
 
 function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
@@ -54,10 +57,11 @@ function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
  * until the content lands, with a hidden label. A load that fails must become a danger Banner or the error Empty
  * state with a retry: never an endless skeleton. A Spinner is for work in place, not for this.
  */
-export function LoadingView({ layout, label, count = 4, busy = true }: LoadingViewProps) {
+export function LoadingView({ layout, label, count = 4, busy = true, showMark = false }: LoadingViewProps) {
   return (
     <div role="status" aria-busy={busy} className={`ds-loading ds-loading--${layout}`}>
       <span className="ds-visually-hidden">{label}</span>
+      {showMark ? <Logo size={48} className="ds-loading__mark" /> : null}
       <Shapes layout={layout} count={count} />
     </div>
   );

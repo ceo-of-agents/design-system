@@ -1,3 +1,4 @@
+import { OrgLineSample } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
 
 export const ceo: OrgNodeData = { id: 'ceo', kind: 'ceo', name: 'You', role: 'CEO', status: { kind: 'waiting', text: '3 waiting on you' } };
@@ -46,6 +47,6 @@ export const departments: OrgNodeData[] = [
 ];
 
 export const legend = [
-  { id: 'line', sample: '—', text: 'You talk to Robin. Robin briefs the departments.' },
+  { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
   { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
 ];

@@ -28,6 +28,9 @@
 /* The department icon is 40 px in the 96 px tile; the 20 px grid scales, stroke included. */
 .ds-avatar__icon--96 { width: var(--size-avatar-40); height: var(--size-avatar-40); }
 
+/* 16 is the chief of staff badge inside a skill pill: one initial or a 12 px icon, no picture. */
+.ds-avatar--16 { --_s: var(--size-avatar-badge); }
+
 /* Sizes: initials in caption up to 28, ui-strong at 40, title-l at 96. */
 .ds-avatar--20 { --_s: var(--size-avatar-20); }
 .ds-avatar--28 { --_s: var(--size-avatar-28); }
@@ -40,6 +43,8 @@
 /* Departments and org tiles are rounded squares, the radius following the size. */
 .ds-avatar--department,
 .ds-avatar--org { --_radius: var(--radius-avatar-24); }
+.ds-avatar--department.ds-avatar--16,
+.ds-avatar--org.ds-avatar--16,
 .ds-avatar--department.ds-avatar--20,
 .ds-avatar--org.ds-avatar--20 { --_radius: var(--radius-avatar-20); }
 .ds-avatar--department.ds-avatar--28,
@@ -73,6 +78,7 @@
   font: var(--font-ui-strong);
   letter-spacing: var(--tracking-ui-strong);
 }
+.ds-avatar--org.ds-avatar--16,
 .ds-avatar--org.ds-avatar--20,
 .ds-avatar--org.ds-avatar--24,
 .ds-avatar--org.ds-avatar--28 { font: var(--font-caption); letter-spacing: var(--tracking-caption); }

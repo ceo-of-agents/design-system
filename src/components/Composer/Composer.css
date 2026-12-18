@@ -24,8 +24,22 @@
 .ds-composer.is-disabled { background: var(--color-bg-page); border-color: var(--color-border-edge); }
 
 .ds-composer__row { display: flex; align-items: flex-end; gap: var(--space-8); }
-.ds-composer .ds-composer__input { flex: 1; min-width: 0; max-height: 8lh; }
-.ds-composer__row > .ds-icon-button { flex: none; border-radius: var(--radius-capsule); }
+/* The one-line box keeps the 44 px composer height. Padding centres a line in it; the buttons sit on the bottom edge with a margin
+   so their centre is the last line's centre at any line count (align-items: flex-end). */
+.ds-composer .ds-composer__input.ds-textarea--composer {
+  --_pad: calc((var(--size-composer-min) - 1lh) / 2);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-composer-min);
+  max-height: calc(8lh + 2 * var(--_pad));
+  padding-block: var(--_pad);
+}
+.ds-composer__row > .ds-icon-button,
+.ds-composer__row > .ds-tooltip-anchor {
+  flex: none;
+  margin-block-end: calc((var(--size-composer-min) - var(--size-control-md)) / 2);
+  border-radius: var(--radius-capsule);
+}
 
 /* Chips */
 .ds-composer__chips,

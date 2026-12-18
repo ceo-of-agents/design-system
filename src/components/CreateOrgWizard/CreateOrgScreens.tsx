@@ -4,8 +4,10 @@ import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { Chip } from '../Chip/Chip';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { FormField } from '../FormField/FormField';
 import { Icon } from '../Icon/Icon';
+import { Select } from '../Select/Select';
 import { Textarea } from '../Textarea/Textarea';
 import { cx } from '../_internal/refs';
 import { ChoiceCards } from './CreateOrgWizard';
@@ -17,16 +19,6 @@ function useFocusOnMount() {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return ref;
-}
-
-/** A native disclosure ("Show details"). */
-function Disclosure({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className="ds-wizard-disclosure">
-      <summary>{label}</summary>
-      <div className="ds-wizard-disclosure__body">{children}</div>
-    </details>
-  );
 }
 
 function CodeBlock({ children, label }: { children: ReactNode; label?: string }) {
@@ -207,10 +199,50 @@ export interface GateGroup {
   rows: { id: string; /** The action id, in code type. */ action: string; meaning: string }[];
 }
 
+export interface GateChange {
+  /** The field label ("Make something stricter"). */
+  label: string;
+  /** The empty first option ("Choose an action"). */
+  placeholder: string;
+  /** What can be changed: the action ids. */
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export interface WizardGateChangesProps {
+  /** "Make something stricter": an action that asks for more approval. */
+  stricter: GateChange;
+  /** "Make something looser": an action that asks for less. */
+  looser: GateChange;
+}
+
+/** The two Selects of the "Change some of them" state, drawn under the mode cards: stricter first, then looser. */
+export function WizardGateChanges({ stricter, looser }: WizardGateChangesProps) {
+  return (
+    <div className="ds-wizard-gates__changes">
+      {[stricter, looser].map((change) => (
+        <FormField key={change.label} label={change.label}>
+          {(control) => (
+            <Select {...control} value={change.value} onChange={(event) => change.onChange(event.target.value)}>
+              <option value="">{change.placeholder}</option>
+              {change.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </FormField>
+      ))}
+    </div>
+  );
+}
+
 export interface WizardGatesProps {
   /** "Accept as shown" and "Change some of them". */
   mode: ChoiceCardsProps;
-  /** The Selects of "Change some of them" ("Make something stricter"), drawn under the mode cards. */
+  /** The Selects of "Change some of them" (`WizardGateChanges`: "Make something stricter", "Make something looser"), drawn under the mode cards. */
   changes?: ReactNode;
   groups: GateGroup[];
   /** Column headers, visually hidden: "Action" and "What it means". */

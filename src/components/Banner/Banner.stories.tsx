@@ -57,6 +57,21 @@ function Grid() {
   );
 }
 
+/** A title and a two-line description: the icon sits on the title line. */
+export const TitleAndDescription: Story = {
+  name: 'Title and description',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-16)', width: 'var(--size-popover)' }}>
+      <Banner tone="warning" heading="Work is paused" actionLabel="Check again">
+        The connection to your machine was lost, so new work cannot start until it is back. Check that the app is running.
+      </Banner>
+      <Banner tone="danger" heading="Sync failed" actionLabel="Try again">
+        Your changes are not saved. The server did not answer, so nothing was sent and nothing was lost on this machine.
+      </Banner>
+    </div>
+  ),
+};
+
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
 
 export const InContainer: Story = {
@@ -65,6 +80,23 @@ export const InContainer: Story = {
     <div style={{ maxWidth: 'var(--size-measure)' }}>
       <Banner role="alert" actionLabel="Check again">
         Node is missing, so work cannot start. Install it, then check again.
+      </Banner>
+    </div>
+  ),
+};
+
+export const TwoActions: Story = {
+  name: 'Two actions (quiet, then primary)',
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-measure)', display: 'grid', gap: 'var(--space-8)' }}>
+      <Banner actionLabel="Check again" primaryLabel="Install Node">
+        Node is missing, so work cannot start.
+      </Banner>
+      <Banner tone="danger" role="alert" actionLabel="Later" primaryLabel="Try again" primaryBusy>
+        Sync failed. Your changes are not saved.
+      </Banner>
+      <Banner tone="neutral" actionLabel="Dismiss" primaryLabel="Open the inbox">
+        3 handoff notes are waiting.
       </Banner>
     </div>
   ),

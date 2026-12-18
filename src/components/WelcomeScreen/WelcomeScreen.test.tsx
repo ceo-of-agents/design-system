@@ -25,6 +25,11 @@ describe('WelcomeScreen', () => {
     expect(screen.getByTestId('mark').closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
+  it('draws the Logo at 48 when no logo is passed', () => {
+    const { container } = render(<WelcomeScreen {...props} logo={undefined} />);
+    expect(container.querySelector('.ds-welcome__logo svg')).toHaveClass('ds-logo', 'ds-logo--48');
+  });
+
   it('fires both actions', async () => {
     const onCreate = vi.fn();
     const onOpen = vi.fn();

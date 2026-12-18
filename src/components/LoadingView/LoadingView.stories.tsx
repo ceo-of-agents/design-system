@@ -35,3 +35,5 @@ export const Layouts: Story = {
     </div>
   ),
 };
+
+export const WithMark: Story = { name: 'With the logo mark (first load)', args: { layout: 'rows', showMark: true } };

@@ -16,7 +16,10 @@
 .ds-wizard__body { display: flex; flex: 1; min-height: 0; }
 .ds-wizard__steps { box-sizing: border-box; flex: none; width: var(--size-settings-column); padding: var(--space-16) var(--space-12); overflow-y: auto; background: var(--color-bg-side); border-right: var(--border-width-hairline) solid var(--color-border-separator); }
 .ds-wizard__steps ol { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.ds-wizard__step { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: var(--size-control-md); padding: 0 var(--space-8); border: 0; border-radius: var(--radius-md); background: var(--color-bg-transparent); color: var(--color-text-primary); font: var(--font-ui); letter-spacing: var(--tracking-ui); text-align: left; cursor: pointer; }
+/* A mark sits on the last line of its label (centred on that line box); a one-line label stays centred in the row. */
+.ds-wizard__step { display: flex; align-items: end; gap: var(--space-8); width: 100%; min-height: var(--size-control-md); padding: calc((var(--size-control-md) - 1lh) / 2) var(--space-8); border: 0; border-radius: var(--radius-md); background: var(--color-bg-transparent); color: var(--color-text-primary); font: var(--font-ui); letter-spacing: var(--tracking-ui); text-align: left; cursor: pointer; }
+.ds-wizard__mark { display: inline-flex; flex: none; align-items: center; height: 1lh; }
+.ds-wizard__step > span:not(.ds-wizard__mark) { min-width: 0; }
 .ds-wizard__step:hover:not([aria-disabled="true"]) { background: var(--color-bg-soft-hover); }
 .ds-wizard__step:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-wizard__step.is-current { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
@@ -68,10 +71,6 @@
 .ds-wizard-code { box-sizing: border-box; margin: 0; padding: var(--space-12); overflow-x: auto; border-radius: var(--radius-lg); background: var(--color-bg-soft); color: var(--color-text-primary); font: var(--font-code); letter-spacing: var(--tracking-code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ds-wizard-code:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-wizard-code code { font: inherit; }
-.ds-wizard-disclosure { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
-.ds-wizard-disclosure summary { min-height: var(--size-control-sm); cursor: pointer; }
-.ds-wizard-disclosure summary:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
-.ds-wizard-disclosure__body { padding-top: var(--space-8); }
 .ds-wizard-mark { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; width: var(--size-icon-20); height: var(--size-icon-20); color: var(--color-text-secondary); }
 .ds-wizard-mark.is-action { color: var(--color-status-warning-icon); }
 .ds-wizard-mark.is-failed { color: var(--color-status-danger-icon); }
@@ -108,6 +107,9 @@
 
 /* Approval gates */
 .ds-wizard-gates { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-wizard-gates__changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--size-select-setting), 1fr)); gap: var(--space-16); align-items: start; }
+/* The grid gap spaces the two fields; the sibling margin from FormField would push the second one down. */
+.ds-wizard-gates__changes > .ds-field + .ds-field { margin-top: 0; }
 .ds-wizard-gates__group { display: flex; flex-direction: column; gap: var(--space-8); }
 .ds-wizard-gates__table { width: 100%; border-collapse: collapse; text-align: left; }
 .ds-wizard-gates__table th,

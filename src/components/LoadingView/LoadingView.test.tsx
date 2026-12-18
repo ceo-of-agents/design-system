@@ -15,4 +15,11 @@ describe('LoadingView', () => {
     expect(container.querySelectorAll('.ds-loading__row')).toHaveLength(3);
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'false');
   });
+
+  it('draws the logo mark only when asked', () => {
+    const { container, rerender } = render(<LoadingView layout="rows" label="Loading…" />);
+    expect(container.querySelector('.ds-logo')).toBeNull();
+    rerender(<LoadingView layout="rows" label="Loading…" showMark />);
+    expect(container.querySelector('.ds-logo')).toHaveClass('ds-logo--48');
+  });
 });

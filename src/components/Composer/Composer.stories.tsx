@@ -83,6 +83,23 @@ export const WithAttachments: Story = {
   ),
 };
 
+export const Alignment: Story = {
+  name: 'Alignment (one line and four lines)',
+  parameters: { docs: { description: { story: 'With one line, Attach and Send are centred on the text line. As the text grows they stay pinned to the bottom, centred on the last line.' } } },
+  render: () => (
+    <>
+      <Live value="One line of text" />
+      <Live value={'Four lines of text\nSecond line\nThird line\nFourth line'} />
+    </>
+  ),
+};
+
+export const EightLines: Story = {
+  name: 'Eight lines (the limit)',
+  parameters: { docs: { description: { story: 'The input grows to eight lines of body type, then scrolls. Attach and Send stay on the last line.' } } },
+  render: () => <Live value={Array.from({ length: 8 }, (_, i) => `Line ${i + 1} of the message`).join('\n')} />,
+};
+
 export const CommandMode: Story = { render: () => <Live value="!ls notes" /> };
 
 export const Footer: Story = {

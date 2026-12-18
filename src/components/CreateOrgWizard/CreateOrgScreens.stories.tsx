@@ -8,6 +8,7 @@ import {
   CreateOrgFailed,
   WizardEntryCards,
   WizardFolder,
+  WizardGateChanges,
   WizardGates,
   WizardSummary,
 } from './CreateOrgScreens';
@@ -174,8 +175,18 @@ export const FolderProblem: Story = {
     ),
 };
 
-function Gates() {
-  const [mode, setMode] = useState(['accept']);
+const gateOptions = [
+  { value: 'research', label: 'research' },
+  { value: 'drafts', label: 'drafts' },
+  { value: 'merge', label: 'merge' },
+  { value: 'deploy', label: 'deploy' },
+  { value: 'make-payment', label: 'make-payment' },
+];
+
+function Gates({ startMode = 'accept' }: { startMode?: string }) {
+  const [mode, setMode] = useState([startMode]);
+  const [stricter, setStricter] = useState('');
+  const [looser, setLooser] = useState('');
   const [destructive, setDestructive] = useState(['refuse']);
   return frame(
     { stepTitle: 'Approval gates', stepKey: 'gates', counter: 'Step 8 of 13', nextLabel: 'Next' },
@@ -189,6 +200,14 @@ function Gates() {
         value: mode,
         onChange: setMode,
       }}
+      changes={
+        mode[0] === 'change' ? (
+          <WizardGateChanges
+            stricter={{ label: 'Make something stricter', placeholder: 'Choose an action', options: gateOptions, value: stricter, onChange: setStricter }}
+            looser={{ label: 'Make something looser', placeholder: 'Choose an action', options: gateOptions, value: looser, onChange: setLooser }}
+          />
+        ) : null
+      }
       actionHeader="Action"
       meaningHeader="What it means"
       groups={[
@@ -228,6 +247,7 @@ function Gates() {
   );
 }
 export const ApprovalGates: Story = { render: () => <Gates /> };
+export const ApprovalGatesChangeSome: Story = { name: 'Approval gates, change some of them', render: () => <Gates startMode="change" /> };
 
 export const EntryCards: Story = {
   render: () =>

@@ -3,7 +3,9 @@
   --_dy: var(--motion-distance-md);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  /* A single run of text: marks and buttons sit on its last line (every item is one control-sm tall, bottom aligned).
+     A title and a description: the mark sits on the title line, see --titled. */
+  align-items: end;
   gap: var(--space-8);
   width: var(--size-toast);
   max-width: 100%;
@@ -18,8 +20,13 @@
   letter-spacing: var(--tracking-ui);
   animation: ds-toast-in var(--motion-duration-base) var(--motion-easing-appear);
 }
-.ds-toast__text { flex: 1; min-width: 0; padding: var(--space-4) 0; }
-.ds-toast__mark { flex: none; }
+.ds-toast__text { flex: 1; min-width: 0; padding: calc((var(--size-control-sm) - 1lh) / 2) 0; }
+.ds-toast__mark { display: inline-flex; flex: none; align-items: center; height: var(--size-control-sm); }
+.ds-toast--titled .ds-toast__mark { align-self: flex-start; }
+/* The close button on the title line: one control-sm box from the top, so its centre is the title line's centre (the mark's rule). */
+.ds-toast--titled .ds-toast__close { align-self: flex-start; }
+.ds-toast__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+.ds-toast__body { display: block; color: var(--color-text-secondary); }
 .ds-toast--success .ds-toast__mark { color: var(--color-status-success-icon); }
 .ds-toast--error .ds-toast__mark { color: var(--color-status-danger-icon); }
 .ds-toast.is-leaving {

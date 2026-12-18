@@ -1,0 +1,4 @@
+.ds-logo { display: inline-block; flex: none; width: var(--size-logo-mark); height: var(--size-logo-mark); }
+.ds-logo--40 { width: var(--size-logo-mark-md); height: var(--size-logo-mark-md); }
+.ds-logo--48 { width: var(--size-logo-mark-welcome); height: var(--size-logo-mark-welcome); }
+.ds-logo--64 { width: var(--size-logo-mark-lg); height: var(--size-logo-mark-lg); }

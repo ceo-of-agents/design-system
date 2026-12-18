@@ -15,9 +15,15 @@ import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from '../WaitingCard/useUndoSequence';
 import type { WaitingKind, WaitingOption, WaitingSequenceAction, WaitingUrgency } from '../WaitingCard/WaitingCard';
 
+export type FocusLinkKind = 'link' | 'pr' | 'issue' | 'file' | 'folder';
+
+const linkIcons = { link: 'external-link', pr: 'git-pull-request', issue: 'circle-dot', file: 'file', folder: 'folder' } as const;
+
 export interface FocusLink {
   /** "Issue #12", "PR #4". */
   label: string;
+  /** Picks the icon: `pr`, `issue`, `file`, `folder`, or `link` (default, an outside page). */
+  kind?: FocusLinkKind;
   url: string;
   /** Tooltip text (the URL). */
   tooltip?: string;
@@ -336,7 +342,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                     <li key={link.url}>
                       <Tooltip content={link.tooltip ?? link.url}>
                         <button type="button" className="ds-focus-view__link" onClick={() => onOpenLink?.(link)}>
-                          <Icon name="info" size={12} />
+                          <Icon name={linkIcons[link.kind ?? 'link']} size={12} />
                           {link.label}
                         </button>
                       </Tooltip>

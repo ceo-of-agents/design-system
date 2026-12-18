@@ -344,7 +344,7 @@ export function OrgDashedPillSample() {
 export function OrgCosBadge({ avatar, name = '' }: { avatar?: OrgNodeData['avatar']; name?: string }) {
   return (
     <span className="ds-org-pill__badge">
-      <Avatar kind="cos" size={20} name={name} decorative {...avatar} />
+      <Avatar kind="cos" size={16} name={name} decorative {...avatar} />
     </span>
   );
 }

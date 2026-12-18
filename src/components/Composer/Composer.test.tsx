@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -164,5 +166,26 @@ describe('ComposerDropZone', () => {
     fireEvent.drop(zone, { dataTransfer: dt });
     expect(onDropFiles).not.toHaveBeenCalled();
     expect(shell).not.toHaveClass('is-dragover');
+  });
+});
+
+describe('Composer alignment', () => {
+  // jsdom does not lay out, so the test pins the rule that keeps the buttons centred on the last line.
+  const css = readFileSync(join(__dirname, 'Composer.css'), 'utf8');
+
+  it('keeps the 44 px box and centres the buttons on the last line', () => {
+    expect(css).toMatch(/\.ds-composer__row\s*\{[^}]*align-items:\s*flex-end/);
+    expect(css).toMatch(/--_pad:\s*calc\(\(var\(--size-composer-min\) - 1lh\) \/ 2\)/);
+    expect(css).toMatch(/min-height:\s*var\(--size-composer-min\)/);
+    expect(css).toMatch(/max-height:\s*calc\(8lh \+ 2 \* var\(--_pad\)\)/);
+    expect(css).toMatch(/margin-block-end:\s*calc\(\(var\(--size-composer-min\) - var\(--size-control-md\)\) \/ 2\)/);
+    expect(css).toMatch(/padding-block:\s*var\(--_pad\)/);
+  });
+
+  it('keeps the input and both buttons in the same row', () => {
+    const { container } = render(<Host />);
+    const row = container.querySelector('.ds-composer__row');
+    expect(row?.querySelectorAll('button')).toHaveLength(2);
+    expect(row?.querySelector('textarea.ds-composer__input')).not.toBeNull();
   });
 });

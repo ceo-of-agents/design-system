@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -80,5 +82,15 @@ describe('OrgRail', () => {
   it('has no axe violations', async () => {
     const { container } = render(<OrgRail orgs={orgs} />);
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('OrgRail app mark size (stylesheet contract)', () => {
+  const css = readFileSync(join(__dirname, 'OrgRail.css'), 'utf8');
+  it('draws the logo at exactly size.logo.mark (32) and never lets it shrink', () => {
+    expect(css).toMatch(/\.ds-org-rail__identity \.ds-logo\s*\{[^}]*flex:\s*none[^}]*width:\s*var\(--size-logo-mark\)[^}]*height:\s*var\(--size-logo-mark\)/);
+  });
+  it('keeps the foot gap between the app mark and the settings button at space.4', () => {
+    expect(css).toMatch(/\.ds-org-rail__foot\s*\{[^}]*gap:\s*var\(--space-4\)/);
   });
 });

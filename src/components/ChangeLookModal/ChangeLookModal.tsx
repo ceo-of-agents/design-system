@@ -66,6 +66,9 @@ export interface ChangeLookLabels {
   cancel: string;
   save: string;
   saving: string;
+  /** Title of the conflict banner ("This look was changed elsewhere"). */
+  conflictTitle: string;
+  /** The question under the title ("Keep yours or use the new one?"). */
   conflict: string;
   keepMine: string;
   useNew: string;
@@ -251,11 +254,8 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
   return (
     <Dialog open={open} onClose={onClose} size="lg" title={labels.title} closeLabel={labels.close} actions={footer} actionsLayout="row" inline={props.inline} error={props.saveError} className="ds-look">
       {props.conflict ? (
-        <Banner tone="warning" role="alert" actionLabel={labels.keepMine} onAction={props.onKeepMine}>
-          {labels.conflict}{' '}
-          <Button size="sm" variant="quiet" onClick={props.onUseNew}>
-            {labels.useNew}
-          </Button>
+        <Banner tone="warning" role="alert" heading={labels.conflictTitle} actionLabel={labels.keepMine} onAction={props.onKeepMine} secondaryLabel={labels.useNew} onSecondary={props.onUseNew}>
+          {labels.conflict}
         </Banner>
       ) : null}
       <div className="ds-look__layout">

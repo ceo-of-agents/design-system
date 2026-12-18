@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead, TopicLine } from './ChatParts';
+import { ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
 import type { BackfillState } from './ChatParts';
 
 const meta: Meta = {
@@ -11,7 +11,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'Pieces around the thread: reply quotes, streaming text, the topic line, the department thread head, the inbox and backfill banners and the error plate. Reduced motion keeps the streaming pace and drops the fade.',
+          'Pieces around the thread: reply quotes, streaming text, the department thread head, the inbox and backfill banners and the error plate. Reduced motion keeps the streaming pace and drops the fade.',
       },
     },
   },
@@ -65,15 +65,6 @@ function Stream() {
 }
 
 export const Streaming: Story = { render: () => <Stream /> };
-
-export const Topic: Story = {
-  render: () => (
-    <div style={{ ...wrap, maxWidth: 'var(--size-focus-view)' }}>
-      <TopicLine prefix="Topic in view: " period="Last week" title="Launch plan for the beta" />
-      <TopicLine prefix="Topic in view: " period="A very long period label that has to be cut with an ellipsis well before the title" title="A very long topic title that also has to be cut with an ellipsis before it reaches the scrollbar of the thread" />
-    </div>
-  ),
-};
 
 export const DepartmentHead: Story = {
   name: 'Department thread head',

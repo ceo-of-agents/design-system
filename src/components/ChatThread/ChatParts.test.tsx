@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { defaultStreamPace, BackfillBanner, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
@@ -47,11 +49,87 @@ describe('streaming', () => {
 });
 
 describe('TopicLine', () => {
-  it('reads "Topic in view: period / title" with the slash hidden', () => {
-    const { container } = render(<TopicLine prefix="Topic in view: " period="Last week" title="Launch plan" />);
-    expect(container.textContent).toContain('Topic in view: Last week/Launch plan');
+  const line = (extra: Partial<Parameters<typeof TopicLine>[0]> = {}) => (
+    <TopicLine prefix="Topic in view: " period="16-18 Dec" title="Launch plan" jumpLabel="Go to the start of this topic: Launch plan" {...extra} />
+  );
+
+  it('reads "Topic in view: period / title" with the slash hidden, no role and no live region', () => {
+    const { container } = render(line());
+    expect(container.textContent).toContain('Topic in view: 16-18 Dec/Launch plan');
     expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('/');
-    expect(container.querySelector('[role]')).toBeNull();
+    expect(container.querySelector('[role],[aria-live]')).toBeNull();
+  });
+
+  it('draws the title as a button named "Go to the start of this topic: {title}"', () => {
+    render(line());
+    const button = screen.getByRole('button', { name: 'Go to the start of this topic: Launch plan' });
+    expect(button).toHaveTextContent('Launch plan');
+    expect(button).toHaveClass('ds-topic-line__title');
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('calls onJumpToTopicStart when the title is pressed, by pointer or keyboard', async () => {
+    const onJump = vi.fn();
+    const user = userEvent.setup();
+    render(line({ onJumpToTopicStart: onJump }));
+    await user.tab();
+    expect(screen.getByRole('button')).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onJump).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button'));
+    expect(onJump).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when the topic changes', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+    const reduced = (matches: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches, media: query, addEventListener() {}, removeEventListener() {} }));
+
+    it('crossfades: the old text stays on its own hidden layer for the fast duration', () => {
+      vi.useFakeTimers();
+      reduced(false);
+      const { container, rerender } = render(line());
+      expect(container.querySelector('.ds-topic-line__text--leaving')).toBeNull();
+      rerender(line({ period: '19 Dec', title: 'Beta pricing', jumpLabel: 'Go to the start of this topic: Beta pricing' }));
+      const leaving = container.querySelector('.ds-topic-line__text--leaving');
+      expect(leaving).toHaveAttribute('aria-hidden', 'true');
+      expect(leaving).toHaveTextContent('16-18 Dec/Launch plan');
+      expect(container.querySelector('.ds-topic-line__text.is-entering')).not.toBeNull();
+      expect(screen.getByRole('button', { name: 'Go to the start of this topic: Beta pricing' })).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(140);
+      });
+      expect(container.querySelector('.ds-topic-line__text--leaving')).toBeNull();
+    });
+
+    it('keeps the same button, so keyboard focus survives a topic change', () => {
+      reduced(false);
+      const { rerender } = render(line());
+      const button = screen.getByRole('button');
+      button.focus();
+      rerender(line({ title: 'Beta pricing', jumpLabel: 'Go to the start of this topic: Beta pricing' }));
+      expect(screen.getByRole('button')).toBe(button);
+      expect(button).toHaveFocus();
+    });
+
+    it('changes at once under reduced motion: no second layer', () => {
+      reduced(true);
+      const { container, rerender } = render(line());
+      rerender(line({ title: 'Beta pricing', jumpLabel: 'Go to the start of this topic: Beta pricing' }));
+      expect(container.querySelector('.ds-topic-line__text--leaving')).toBeNull();
+      expect(screen.getByRole('button')).toHaveTextContent('Beta pricing');
+    });
+  });
+
+  it('is size.topicline high, draws an inset focus ring and no animation under reduced motion (stylesheet contract)', () => {
+    const css = readFileSync(join(__dirname, 'ChatParts.css'), 'utf8');
+    expect(css).toMatch(/\.ds-topic-line\s*\{[^}]*position:\s*sticky[^}]*height:\s*var\(--size-topicline\)/);
+    expect(css).toMatch(/button\.ds-topic-line__title:focus-visible[^{]*\{[^}]*outline-offset:\s*var\(--focus-offset-inset\)/);
+    expect(css).toMatch(/\.ds-topic-line__title\s*\{[^}]*height:\s*var\(--size-topicline\)/);
+    expect(css).toMatch(/\.is-entering\s*\{[^}]*var\(--motion-duration-fast\) var\(--motion-easing-appear\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ds-topic-line__text\.is-entering,\s*\.ds-topic-line__text--leaving\s*\{\s*animation:\s*none/);
   });
 });
 
@@ -94,7 +172,7 @@ it('has no detectable accessibility violations', async () => {
   const { container } = render(
     <div>
       <ReplyQuotes quotes={[q('1', 'A')]} foldLabel="" showLabel="" hideLabel="" />
-      <TopicLine prefix="Topic in view: " period="Last week" title="Launch plan" />
+      <TopicLine prefix="Topic in view: " period="Last week" title="Launch plan" jumpLabel="Go to the start of this topic: Launch plan" />
       <ThreadHead handOverLabel="Hand over" />
       <InboxBanner text="1 note" actionLabel="Ask" />
       <ErrorPlate groupLabel="Error" actionLabel="Try again">Stopped.</ErrorPlate>

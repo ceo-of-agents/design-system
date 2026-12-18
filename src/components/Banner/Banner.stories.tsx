@@ -101,3 +101,43 @@ export const TwoActions: Story = {
     </div>
   ),
 };
+
+const skillsText = 'Two skills changed outside the app. Review them before the next session.';
+
+/**
+ * A title, a description and up to two quiet small buttons. The icon and the buttons sit on the title line, centred on
+ * it. Below `size.chat.min` (560), or when the title would wrap beside the buttons, the buttons take their own row under
+ * the text, aligned with the start of the title.
+ */
+export const TitledWithActionsWide: Story = {
+  name: 'Titled with actions (wide)',
+  render: () => (
+    <div style={{ width: 'var(--size-chat-min)' }}>
+      <Banner heading="Skills need attention" actionLabel="Review" secondaryLabel="Dismiss">
+        {skillsText}
+      </Banner>
+    </div>
+  ),
+};
+
+export const TitledWithActionsNarrow: Story = {
+  name: 'Titled with actions (narrow)',
+  render: () => (
+    <div style={{ width: 'var(--size-popover)' }}>
+      <Banner heading="Skills need attention" actionLabel="Review" secondaryLabel="Dismiss">
+        {skillsText}
+      </Banner>
+    </div>
+  ),
+};
+
+export const TitledTitleWraps: Story = {
+  name: 'Titled with actions (long title)',
+  render: () => (
+    <div style={{ width: 'var(--size-chat-min)' }}>
+      <Banner tone="danger" heading="Sync failed because the connection to your machine was lost twice in a row" actionLabel="Try again" secondaryLabel="Dismiss">
+        Your changes are not saved.
+      </Banner>
+    </div>
+  ),
+};

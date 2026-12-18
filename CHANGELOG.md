@@ -6,10 +6,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Code type no longer draws ligatures (`=>`, `!=` stay as typed) in code blocks, inline code, command boxes, the code input and the settings, connector and skill code values. Timeline search field height uses `size.search.timeline`. `Tree` org and role rows carry `aria-posinset` and `aria-setsize`. Loading view story with the mark is centred in the window.
 - A titled `Toast`: the close button sits on the title line (top right, centred on it), like the mark. Storybook sidebar: the selected, hovered and focused items use the app's selection look (`color.bg.selected`, `color.bg.selected.hover`, text `color.text.primary`) and stay readable.
 
 ### Added
 
+- `TopicLine`: one sticky line over a thread, `size.topicline` (36) high and centred, showing "period / title". The title is a link-styled button that calls `onJumpToTopicStart` (the host scrolls to the topic's chapter marker and flashes it) and is named by the new `jumpLabel` prop ("Go to the start of this topic: {title}"). Keyboard focus draws the ring inset, the text crossfades when the topic changes (`motion.duration.fast`) and changes at once with reduced motion. New Storybook page "Organisms/TopicLine".
+- A titled `Banner` puts its icon and its actions on the title line, centred on it. Below `size.chat.min` (560) wide, or when the title would wrap beside the actions, the actions take their own row under the text, aligned with the start of the title. `Banner` takes a second quiet action (`secondaryLabel`, `onSecondary`: "Dismiss"). The Change look conflict banner and the prerequisite banner ("Check again") use it. Wide and narrow stories added.
 - Icon alignment rule, both cases: beside one run of text that wraps (a label, a wizard step name, the Composer input) the icon sits on the last line; beside a title and a description (Toast, Banner, Prereq banner, rich Menu items) it sits on the title line. `Toast` and `Banner` take a `heading` prop for the title line.
 - `Composer` and `Textarea` (composer variant) grow to eight lines of body type, then scroll.
 - Seven icons adapted from Lucide: `folder`, `file`, `hourglass`, `external-link`, `shield-alert`, `circle-dot`, `git-pull-request` (see THIRD_PARTY_NOTICES.md).
@@ -22,6 +25,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- `ChangeLookModal` conflict banner is a titled banner with two quiet actions ("Keep mine", "Use the new one"); its labels gain `conflictTitle`, and `conflict` is now the question under the title. `TopicLine` requires `jumpLabel`, is a button and is no longer passive. `OrgRail` draws the `Logo` component at `size.logo.mark` (32) in place of the `appMark` prop, which is removed; the mark can no longer shrink below 32 px.
+- The create-org wizard summary lists the to-dos one per row, urgency word first; the stage bar stays on one line and cuts long stage names with an ellipsis. `TimelinePeriod` takes a `meta` line ("14 to 20 Dec, 3 topics"). Org chart role pills show the most urgent skill marker after the count. The Settings connectors "Connected" chip is neutral, not green. Change look: wider preview column, labelled sliders with the value beside them. Skill detail: the editor fills the view down to the checks.
 - Tokens synced with the spec: `size.control.md` 36 to 28, `size.control.sm` 28 to 24, `size.chip` 24 to 20, `size.spinner.md` 16 to 20, `size.node.width` 208 to 200 (a node and its 16 px gap give the 216 px column pitch). Added `size.spinner.xs`, `size.logo.mark-md`, `size.logo.mark-welcome`, `size.search.timeline`, `size.slider.*`, `size.scrollbar.*`, `size.avatar.glyph.*`, `size.avatar.badge`, `size.dot.lg`, `size.dot.busy`, `size.dot.busy-ring`, `space.2`, `space.48`, `space.dot.busy-offset`, `space.badge.offset`, `z.view`, `color.scrollbar.*`, `color.bg.selected.hover`, `focus.offset.inset`; primitives `dimension.3` and `dimension.10`. Token descriptions follow the spec.
 - Buttons show a 12 px spinner while loading, and worker chips in an org node shrink to fit the 200 px node instead of hiding the folded count.
 

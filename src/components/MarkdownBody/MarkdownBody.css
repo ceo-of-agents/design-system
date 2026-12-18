@@ -1,0 +1,43 @@
+.ds-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  color: var(--color-text-primary);
+}
+.ds-markdown > :first-child { margin-top: 0; }
+.ds-markdown > :last-child { margin-bottom: 0; }
+.ds-markdown p,
+.ds-markdown ul,
+.ds-markdown ol,
+.ds-markdown pre,
+.ds-markdown blockquote,
+.ds-markdown table { margin: var(--space-8) 0 var(--space-12); }
+.ds-markdown h1,
+.ds-markdown h2,
+.ds-markdown h3,
+.ds-markdown h4,
+.ds-markdown h5,
+.ds-markdown h6 { margin: var(--space-16) 0 var(--space-8); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); color: var(--color-text-primary); }
+.ds-markdown h1 { font: var(--font-title); letter-spacing: var(--tracking-title); }
+.ds-markdown--no-h1 > h1:first-child { display: none; }
+.ds-markdown ul,
+.ds-markdown ol { padding-inline-start: var(--space-24); }
+.ds-markdown li + li { margin-top: var(--space-4); }
+.ds-markdown code { font: var(--font-code); letter-spacing: var(--tracking-code); padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-soft); }
+.ds-markdown pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+}
+.ds-markdown pre code { padding: 0; background: none; white-space: pre; overflow-wrap: normal; }
+.ds-markdown blockquote { padding-inline-start: var(--space-12); border-inline-start: var(--border-width-hairline) solid var(--color-border-control); color: var(--color-text-secondary); }
+.ds-markdown table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
+.ds-markdown th,
+.ds-markdown td { padding: var(--space-4) var(--space-12); border: var(--border-width-hairline) solid var(--color-border-separator); text-align: start; }
+.ds-markdown th { font-weight: var(--font-weight-strong); }
+.ds-markdown hr { margin: var(--space-16) 0; border: 0; border-top: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-markdown a { color: var(--color-you-fg); text-decoration: underline; text-underline-offset: var(--space-4); }
+.ds-markdown a:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }

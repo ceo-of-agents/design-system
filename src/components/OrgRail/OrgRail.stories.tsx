@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import logoMark from '../../../assets/logo-mark.svg?raw';
 import { OrgRail } from './OrgRail';
 import type { RailOrg } from './OrgRail';
 
@@ -29,13 +30,14 @@ const orgs: RailOrg[] = [
   { id: 'umbrella', name: 'Umbrella', unavailable: true },
 ];
 
-const mark = <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" /></svg>;
+// The real flat app mark (assets/logo-mark.svg): it sits on the rail background, with no filled tile behind it.
+const mark = <img src={`data:image/svg+xml;utf8,${encodeURIComponent(logoMark)}`} width={32} height={32} alt="" />;
 
 function Demo({ list = orgs, ...rest }: { list?: RailOrg[]; skillsAttention?: number; noOrgOpen?: boolean }) {
   const [active, setActive] = useState('acme');
   const [skills, setSkills] = useState(false);
   return (
-    <div style={{ height: 640 }}>
+    <div style={{ height: 'var(--size-viewport)', maxHeight: '100vh' }}>
       <OrgRail
         {...rest}
         orgs={list.map((o) => ({ ...o, active: o.id === active }))}

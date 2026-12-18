@@ -158,7 +158,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
           {author === 'assistant' && onCopy && copyLabel ? (
             <div className="ds-chat-message__tools">
               <IconButton size="xs" label={copyLabel} onClick={onCopy}>
-                <Icon name="plus" size={12} />
+                <Icon name="copy" size={12} />
               </IconButton>
             </div>
           ) : null}
@@ -291,7 +291,7 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
   if (state === 'live') {
     return (
       <div {...rest} ref={ref} className={cx('ds-turn-activity', 'ds-turn-activity--live', className)}>
-        <StatusMark tone="working" announce className="ds-turn-activity__phase">
+        <StatusMark tone="live" announce className="ds-turn-activity__phase">
           {phase}
         </StatusMark>
         {timer ? (
@@ -339,7 +339,7 @@ export const HandoffCard = forwardRef<HTMLElement, HandoffCardProps>(function Ha
   return (
     <article {...rest} ref={ref} aria-label={title} className={cx('ds-handoff-card', className)}>
       <Avatar size={24} kind="department" name={department} decorative look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
-      <Icon name="sync" size={16} className="ds-handoff-card__icon" />
+      <Icon name="swap" size={16} className="ds-handoff-card__icon" />
       <div className="ds-handoff-card__text">
         <p className="ds-handoff-card__title">{title}</p>
         {note ? <p className="ds-handoff-card__note">{note}</p> : null}

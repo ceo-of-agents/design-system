@@ -1,0 +1,331 @@
+import { useEffect, useId, useRef } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { Button } from '../Button/Button';
+import { Dialog } from '../Dialog/Dialog';
+import { Icon } from '../Icon/Icon';
+import { SpinnerGlyph } from '../_internal/spinner';
+import { cx } from '../_internal/refs';
+
+export type WizardStageState = 'done' | 'current' | 'upcoming';
+
+export interface WizardStage {
+  id: string;
+  label: string;
+  /** "about 2 min". */
+  duration?: string;
+  state: WizardStageState;
+}
+
+export type WizardStepState = 'current' | 'done' | 'attention' | 'visited' | 'unvisited';
+
+export interface WizardStep {
+  id: string;
+  label: string;
+  state: WizardStepState;
+  /** The words after the mark for a state with an icon ("Done", "Needs attention"). Visually hidden. */
+  stateWord?: string;
+}
+
+export interface CreateOrgWizardProps {
+  /** The dialog's accessible name and strip heading ("Create a new org"). */
+  title: string;
+  backLabel: string;
+  onBack: () => void;
+  stagesLabel: string;
+  stages: WizardStage[];
+  /** Left column. Omit it on the screens that stand alone (Start, Setup type). */
+  stepsLabel?: string;
+  steps?: WizardStep[];
+  onStepSelect?: (id: string) => void;
+  /** The list is frozen while the setup runs. */
+  stepsFrozen?: boolean;
+  /** "Step 3 of 13". */
+  counter?: string;
+  /** The step's name; it is the `<h2>` and takes focus when `stepKey` changes. */
+  stepTitle: string;
+  stepKey: string;
+  /** The one-line unlock text ("Unlocks: …"). */
+  unlock?: string;
+  /** An optional Notice above the fields. */
+  notice?: ReactNode;
+  /** The fields. */
+  children?: ReactNode;
+  /** A polite line that announces a change ("The setup now has 13 steps."). */
+  announce?: string;
+  /** Footer: Back is hidden on the first step. */
+  footerBackLabel?: string;
+  onFooterBack?: () => void;
+  nextLabel: string;
+  nextLoadingLabel?: string;
+  nextLoading?: boolean;
+  onNext?: () => void;
+}
+
+/**
+ * The create-an-org view: a strip, the stage bar, the step list and the step's form. Enter in a one-line input and
+ * Cmd or Ctrl+Enter anywhere in the form mean Next. Each screen has one primary: Next.
+ */
+export function CreateOrgWizard(props: CreateOrgWizardProps) {
+  const { title, backLabel, onBack, stagesLabel, stages, stepsLabel, steps, onStepSelect, stepsFrozen = false } = props;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [props.stepKey]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Enter' || event.defaultPrevented) return;
+    const target = event.target as HTMLElement;
+    const oneLine = target instanceof HTMLInputElement && ['text', 'search', 'url', 'email'].includes(target.type);
+    if ((event.metaKey || event.ctrlKey) || oneLine) {
+      event.preventDefault();
+      props.onNext?.();
+    }
+  };
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="ds-wizard">
+      <header className="ds-wizard__strip">
+        <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onBack}>
+          {backLabel}
+        </Button>
+        <h2 className="ds-wizard__heading">{title}</h2>
+      </header>
+      <ol aria-label={stagesLabel} className="ds-wizard__stages">
+        {stages.map((stage, index) => (
+          <li key={stage.id} className={cx('ds-wizard__stage', `is-${stage.state}`)} aria-current={stage.state === 'current' ? 'step' : undefined}>
+            <span className="ds-wizard__num" aria-hidden="true">
+              {stage.state === 'done' ? <Icon name="check" size={12} /> : index + 1}
+            </span>
+            <span>{stage.label}</span>
+            {stage.duration ? <span className="ds-wizard__duration">{stage.duration}</span> : null}
+          </li>
+        ))}
+      </ol>
+      <div className="ds-wizard__body">
+        {steps && stepsLabel ? (
+          <nav aria-label={stepsLabel} className="ds-wizard__steps">
+            <ol>
+              {steps.map((step) => {
+                const clickable = !stepsFrozen && step.state !== 'unvisited';
+                return (
+                  <li key={step.id}>
+                    <button
+                      type="button"
+                      className={cx('ds-wizard__step', `is-${step.state}`)}
+                      aria-current={step.state === 'current' ? 'step' : undefined}
+                      aria-disabled={!clickable || undefined}
+                      onClick={() => (clickable ? onStepSelect?.(step.id) : undefined)}
+                    >
+                      {step.state === 'done' ? <Icon name="check" size={12} /> : null}
+                      {step.state === 'attention' ? <Icon name="alert" size={12} className="ds-wizard__attention" /> : null}
+                      <span>{step.label}</span>
+                      {step.stateWord && (step.state === 'done' || step.state === 'attention') ? <span className="ds-visually-hidden">{step.stateWord}</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        ) : null}
+        <main className="ds-wizard__main" onKeyDown={onKeyDown}>
+          {props.counter ? (
+            <p className="ds-wizard__counter" aria-live="polite">
+              {props.counter}
+            </p>
+          ) : null}
+          <h2 ref={headingRef} tabIndex={-1} className="ds-wizard__title">
+            {props.stepTitle}
+          </h2>
+          {props.unlock ? <p className="ds-wizard__unlock">{props.unlock}</p> : null}
+          {props.notice}
+          <div className="ds-wizard__form">{props.children}</div>
+          <footer className="ds-wizard__footer">
+            {props.footerBackLabel ? (
+              <Button variant="quiet" onClick={props.onFooterBack}>
+                {props.footerBackLabel}
+              </Button>
+            ) : null}
+            <Button variant="primary" loading={props.nextLoading} onClick={props.onNext}>
+              {props.nextLoading && props.nextLoadingLabel ? props.nextLoadingLabel : props.nextLabel}
+            </Button>
+          </footer>
+        </main>
+      </div>
+      <span className="ds-visually-hidden" role="status" aria-live="polite">
+        {props.announce}
+      </span>
+    </div>
+  );
+}
+
+export interface ChoiceOption {
+  id: string;
+  title: string;
+  meaning?: string;
+  /** The neutral "Suggested" chip text. */
+  suggested?: string;
+  disabled?: boolean;
+}
+
+export interface ChoiceCardsProps {
+  /** The question. */
+  legend: string;
+  help?: string;
+  /** Radio (default) or checkbox cards. */
+  multiple?: boolean;
+  columns?: 1 | 2;
+  options: ChoiceOption[];
+  /** The chosen ids. */
+  value: string[];
+  onChange: (value: string[]) => void;
+}
+
+/** Radio or checkbox cards. The input is a native radio or checkbox inside the label; the chosen card has a 2 px ink ring. */
+export function ChoiceCards({ legend, help, multiple = false, columns = 1, options, value, onChange }: ChoiceCardsProps) {
+  const name = useId();
+  const helpId = useId();
+  return (
+    <fieldset className="ds-choice" aria-describedby={help ? helpId : undefined}>
+      <legend>{legend}</legend>
+      {help ? (
+        <p id={helpId} className="ds-choice__help">
+          {help}
+        </p>
+      ) : null}
+      <div className={cx('ds-choice__grid', columns === 2 && 'is-two')}>
+        {options.map((option) => {
+          const checked = value.includes(option.id);
+          return (
+            <label key={option.id} className={cx('ds-choice__card', checked && 'is-checked', option.disabled && 'is-disabled')}>
+              <input
+                type={multiple ? 'checkbox' : 'radio'}
+                name={name}
+                checked={checked}
+                disabled={option.disabled}
+                onChange={() => onChange(multiple ? (checked ? value.filter((id) => id !== option.id) : [...value, option.id]) : [option.id])}
+              />
+              <span className="ds-choice__title">
+                {option.title}
+                {option.suggested ? <span className="ds-choice__chip">{option.suggested}</span> : null}
+              </span>
+              {option.meaning ? <span className="ds-choice__meaning">{option.meaning}</span> : null}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+export interface WizardMilestone {
+  id: string;
+  label: string;
+  done: boolean;
+  /** Hidden words naming the state ("Done", "Waiting"). */
+  stateWord: string;
+}
+
+export interface CreateOrgRunProps {
+  /** "Creating {name}". Takes focus. */
+  title: string;
+  /** The current phase; the caller throttles it. */
+  phase: string;
+  /** The elapsed time ("0:42") and its accessible name ("Elapsed time 0:42"). */
+  elapsed: string;
+  elapsedLabel: string;
+  milestonesLabel: string;
+  milestones: WizardMilestone[];
+  stopLabel: string;
+  onStop?: () => void;
+  /** Permission cards of the run, drawn under the list. */
+  children?: ReactNode;
+}
+
+/** The run: a Spinner, the phase and the time on one line, then milestones. There is no progress bar. */
+export function CreateOrgRun({ title, phase, elapsed, elapsedLabel, milestonesLabel, milestones, stopLabel, onStop, children }: CreateOrgRunProps) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <section className="ds-wizard-run">
+      <h2 ref={ref} tabIndex={-1} className="ds-wizard__title">
+        {title}
+      </h2>
+      <p className="ds-wizard-run__line">
+        <SpinnerGlyph />
+        <span aria-hidden="true">{phase}</span>
+        <span className="ds-visually-hidden" role="status" aria-live="polite">
+          {phase}
+        </span>
+        <span aria-label={elapsedLabel} className="ds-wizard-run__time">
+          {elapsed}
+        </span>
+      </p>
+      <ul aria-label={milestonesLabel} className="ds-wizard-run__list">
+        {milestones.map((item) => (
+          <li key={item.id} className={cx(item.done && 'is-done')}>
+            <span className="ds-wizard-run__mark" aria-hidden="true">
+              {item.done ? <Icon name="check" size={12} /> : null}
+            </span>
+            <span>{item.label}</span>
+            <span className="ds-visually-hidden">{item.stateWord}</span>
+          </li>
+        ))}
+      </ul>
+      {children}
+      <footer className="ds-wizard__footer">
+        <Button variant="quiet" onClick={onStop}>
+          {stopLabel}
+        </Button>
+      </footer>
+    </section>
+  );
+}
+
+export interface WizardConfirmDialogProps {
+  open: boolean;
+  /** "Discard this setup?" or "Stop creating the org?". */
+  title: string;
+  message: string;
+  /** The safe action: primary, first, focused ("Keep editing", "Keep going"). */
+  keepLabel: string;
+  /** The leaving action: quiet, never red ("Discard", "Stop"). */
+  leaveLabel: string;
+  onKeep: () => void;
+  onLeave: () => void;
+  inline?: boolean;
+}
+
+/** The Discard and Stop dialogs: an alert dialog where the safe action is primary and the leaving action is quiet. */
+export function WizardConfirmDialog({ open, title, message, keepLabel, leaveLabel, onKeep, onLeave, inline }: WizardConfirmDialogProps) {
+  const keepRef = useRef<HTMLButtonElement>(null);
+  return (
+    <Dialog
+      open={open}
+      onClose={onKeep}
+      role="alertdialog"
+      size="sm"
+      title={title}
+      inline={inline}
+      initialFocus={keepRef}
+      dismissOnScrim={false}
+      actionsLayout="row"
+      actions={
+        <>
+          <Button ref={keepRef} variant="primary" onClick={onKeep}>
+            {keepLabel}
+          </Button>
+          <Button variant="quiet" onClick={onLeave}>
+            {leaveLabel}
+          </Button>
+        </>
+      }
+    >
+      <p>{message}</p>
+    </Dialog>
+  );
+}

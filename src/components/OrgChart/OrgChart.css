@@ -1,0 +1,148 @@
+.ds-org-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-16) var(--space-24);
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-org-chart__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.ds-org-chart__reason { display: block; }
+.ds-org-chart__loading { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-16); }
+
+.ds-org-chart__canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.ds-org-chart__tier { display: flex; justify-content: center; }
+.ds-org-chart__edge {
+  display: block;
+  width: 0;
+  height: var(--space-24);
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-control);
+}
+.ds-org-chart__row-block { display: flex; flex-direction: column; align-items: center; }
+.ds-org-chart__row { position: relative; display: flex; justify-content: center; gap: var(--space-16); padding-top: var(--space-16); }
+.ds-org-chart__bus {
+  position: absolute;
+  top: 0;
+  inset-inline: calc(var(--size-node-width) / 2);
+  border-top: var(--border-width-hairline) solid var(--color-border-control);
+}
+.ds-org-chart__cell { position: relative; }
+.ds-org-chart__cell::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-16) * -1);
+  inset-inline-start: 50%;
+  height: var(--space-16);
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-control);
+}
+.ds-org-chart__edge + .ds-org-chart__row { margin-top: 0; }
+
+.ds-org-chart__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: var(--size-node-width);
+  padding: var(--space-12);
+  border: var(--border-width-hairline) dashed var(--color-border-edge);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+}
+.ds-org-chart__empty strong { color: var(--color-text-primary); font: var(--font-ui-strong); }
+
+.ds-org-node-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.ds-org-node {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: var(--size-node-width);
+  min-height: var(--size-node-min-height);
+  padding: var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
+  color: var(--color-text-secondary);
+  transition: box-shadow var(--motion-duration-fast) var(--motion-easing-move);
+  animation: ds-org-pop var(--motion-duration-base) var(--motion-easing-pop);
+}
+.ds-org-node:hover { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control); }
+.ds-org-node:not(.is-inert) { cursor: pointer; }
+.ds-org-node:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: var(--border-width-ring); }
+.ds-org-node__text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.ds-org-node__name { overflow: hidden; color: var(--color-text-primary); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); text-overflow: ellipsis; white-space: nowrap; }
+.ds-org-node__role { overflow: hidden; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.ds-org-node__status { display: flex; align-items: center; min-height: var(--size-icon-16); }
+.ds-org-node__status-line { display: inline-flex; align-items: center; gap: var(--space-4); }
+.ds-org-node__status-line--waiting { color: var(--color-you-fg); font-weight: var(--font-weight-strong); }
+.ds-org-node__status-line--idle { color: var(--color-text-muted); }
+.ds-org-node__menu {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  opacity: var(--opacity-hidden);
+}
+.ds-org-node:hover .ds-org-node__menu,
+.ds-org-node:focus-within .ds-org-node__menu,
+.ds-org-node__menu:has([aria-expanded="true"]) { opacity: var(--opacity-visible); }
+.ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); overflow: hidden; }
+.ds-org-node__worker-model { color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
+.ds-org-node.has-skills { margin-block-end: calc(var(--size-control-sm) + var(--space-4)); }
+.ds-org-node__skills {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-4);
+  cursor: default;
+}
+
+.ds-org-chart__pills { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); margin-top: var(--space-16); }
+.ds-org-pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--size-hit-min);
+  max-width: 100%;
+  padding: 0 var(--space-8);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-capsule);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  cursor: pointer;
+}
+.ds-org-pill:hover { border-color: var(--color-border-selected); background: var(--color-bg-selected); }
+.ds-org-pill:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: var(--border-width-ring); }
+.ds-org-pill__plugin { color: var(--color-text-secondary); white-space: pre; }
+
+.ds-org-chart__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+}
+.ds-org-chart__legend li { display: flex; align-items: center; gap: var(--space-8); }
+.ds-org-chart__sample { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: var(--size-icon-20); }
+
+@keyframes ds-org-pop {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-org-node { animation-duration: var(--motion-duration-frame); animation-timing-function: linear; transition: none; }
+}

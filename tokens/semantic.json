@@ -1160,6 +1160,10 @@
     "measure": {
       "$value": "{dimension.640}",
       "$description": "Longest prose line, for example focus view paragraphs."
+    },
+    "topicline": {
+      "$value": "{dimension.36}",
+      "$description": "The sticky topic line over the thread."
     }
   },
   "radius": {
@@ -1317,6 +1321,10 @@
     "faint": {
       "$value": 0.24,
       "$description": "Spinner track only."
+    },
+    "halo": {
+      "$value": 0.4,
+      "$description": "Start opacity of the live halo, fading to 0."
     }
   },
   "motion": {
@@ -1375,6 +1383,14 @@
       "frame": {
         "$value": "{duration.16}",
         "$description": "Reduced motion: one frame."
+      },
+      "loop": {
+        "$value": "{duration.1600}",
+        "$description": "One loop of the live shimmer."
+      },
+      "stagger": {
+        "$value": "{duration.30}",
+        "$description": "Delay between neighbouring items in a staggered entrance."
       }
     },
     "distance": {
@@ -1384,6 +1400,56 @@
       },
       "md": {
         "$value": "{dimension.8}"
+      }
+    },
+    "delay": {
+      "$type": "duration",
+      "spinner": {
+        "$value": "{duration.300}",
+        "$description": "A spinner waits this long before it shows, so quick work never flashes one."
+      }
+    },
+    "scale": {
+      "$type": "number",
+      "press": {
+        "$value": 0.97,
+        "$description": "A pressed button."
+      },
+      "enter": {
+        "$value": 0.98,
+        "$description": "Start scale of an entering surface."
+      },
+      "pop": {
+        "$value": 0.6,
+        "$description": "Start scale of a pop."
+      },
+      "halo": {
+        "$value": 2.4,
+        "$description": "End scale of the live halo."
+      }
+    },
+    "stream": {
+      "min": {
+        "$type": "number",
+        "$value": 40,
+        "$description": "Slowest pace of streamed text, in characters per second."
+      },
+      "max": {
+        "$type": "number",
+        "$value": 400,
+        "$description": "Fastest pace of streamed text, in characters per second."
+      },
+      "drain": {
+        "$type": "duration",
+        "$value": "{duration.300}",
+        "$description": "About how long the buffer takes to catch up."
+      }
+    },
+    "stagger": {
+      "$type": "number",
+      "max": {
+        "$value": 6,
+        "$description": "Most items that stagger; later ones enter with the last."
       }
     }
   }

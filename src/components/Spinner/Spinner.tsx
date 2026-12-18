@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useState } from 'react';
 import type { HTMLAttributes } from 'react';
+import { tokens } from '../../generated/tokens';
 import { SpinnerGlyph } from '../_internal/spinner';
 import { cx } from '../_internal/refs';
 
@@ -10,14 +11,13 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chi
   label?: string;
   /**
    * Milliseconds to wait before the spinner shows, so quick work never flashes one. Until then the spinner keeps
-   * its space but is hidden from sight and from assistive technology. Default 300; `0` shows it at once.
-   * (No duration token matches 300 ms: it is a prop default, not a style value.)
+   * its space but is hidden from sight and from assistive technology. Default `motion.delay.spinner` (300 ms); `0` shows it at once.
    */
   delay?: number;
 }
 
 /** Milliseconds a standalone spinner waits before it shows. */
-export const SPINNER_DEFAULT_DELAY = 300;
+export const SPINNER_DEFAULT_DELAY = parseFloat(tokens.motion.delay.spinner.light);
 
 /** The only thing in the system that moves on its own: a faint ring with a three-quarter arc. A still arc under reduced motion. */
 export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(

@@ -1,0 +1,74 @@
+/* Reply quotes */
+.ds-reply-quotes { display: grid; gap: var(--space-4); justify-items: start; min-width: 0; }
+.ds-reply-quote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+  min-height: var(--size-hit-min);
+  padding: 0 0 0 var(--space-8);
+  border: 0;
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-control);
+  background: none;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  text-align: start;
+  cursor: pointer;
+}
+.ds-reply-quote:hover { color: var(--color-text-primary); }
+.ds-reply-quote:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
+.ds-reply-quote__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-reply-quote--fold { border-inline-start: 0; padding-inline-start: 0; }
+
+/* Streaming: new pieces fade in and never slide. */
+.ds-stream__piece { animation: ds-stream-in var(--motion-duration-base) var(--motion-easing-appear) both; }
+@keyframes ds-stream-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-stream__piece { animation: none; }
+}
+
+/* Topic line: one passive line over the top of the thread. */
+.ds-topic-line {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  height: var(--size-topicline);
+  padding-inline: var(--space-16);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
+  background: var(--color-bg-page);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.ds-topic-line__period { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-topic-line__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-strong); color: var(--color-text-primary); }
+
+/* Department thread head: right aligned, 44 high (a control plus `space.8`). */
+.ds-thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-height: calc(var(--size-control-md) + var(--space-8));
+  padding-inline: var(--space-gutter);
+  background: var(--color-bg-page);
+}
+.ds-thread-head__tip { display: inline-flex; border-radius: var(--radius-md); }
+.ds-thread-head__tip:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-thread-head__busy { display: inline-flex; align-items: center; gap: var(--space-8); font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
+
+/* Held inbox notes: a quiet line. */
+.ds-inbox-held { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
+
+/* Error plate */
+.ds-error-plate { min-width: 0; }

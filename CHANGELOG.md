@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- The focus view announcement leaves urgency out when it is normal.
 - Molecule stories: all molecules sit under "Molecules" in the sidebar; the Skills row, Attachment and Tabs state grids fit a 1280 px page.
 - Skills row: stacked org tiles show one legible letter each, ringed in the row fill.
 - Department row: hover actions sit at the right end of the row when the row is not working.
@@ -14,6 +15,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Added organisms: Departments section and tip box, Org chart (nodes, grid, skills counts and pills, legend, loading and error states), Timeline (rail, panel, search hit, chapter card), Dispatch indicator (dispatch rows, Helpers block, running work sheet).
+- Added organisms: Settings panel (apply bar, About facts), Skills area, Get ready screen with command box, prereq banner, loading views, Change look modal, Create org wizard (stage bar, step list, choice cards, run milestones, discard and stop dialogs).
+- Added: permission card, question card, reply quotes, streaming text, topic line, department thread head, inbox and backfill banners, error plate, Markdown body (styled container), decision record dialog.
+- Added: the 32x12 "Working" mark (StatusMark tone `live`) used on the live turn line, with shimmering phase text.
+- Added: motion tokens (loop, stagger and its max count, spinner delay, press/enter/pop/halo scales, halo opacity, stream pace) and `size.topicline`; the spinner delay now reads its token.
+- Added: `copy` and `swap` icons; `ConfirmBar` `role` prop (`alertdialog`) used by stop and replace.
 - Organisms part 1: AppShell, OrgRail, TopBar with UsageChip and HealthPopover, TabStrip, ChatThread, Composer, WaitingCard and WaitingList (approve sequence with undo), FocusView. Dark-only stories.
 - Tabs molecule: conversation, underline and list tabs with tablist, tab and tabpanel ARIA, roving tabindex, a busy dot and a close button.
 - Form field molecule: stacked, inline and read-only fields with label, hint and error wiring and a polite error region.

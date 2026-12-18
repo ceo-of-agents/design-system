@@ -4,6 +4,8 @@ import { Button } from '../Button/Button';
 import { cx, mergeRefs } from '../_internal/refs';
 
 export interface ConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role' | 'aria-labelledby'> {
+  /** `alertdialog` for a bar that stops running work ("Stop and replace"); it is named by its text. Default `group`. */
+  role?: 'group' | 'alertdialog';
   /** The question. It names the act ("Switch to Auto mode?") and is the group's accessible name. */
   question: string;
   /** The confirm button repeats the act ("Switch to Auto mode"). */
@@ -30,7 +32,7 @@ export interface ConfirmBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
  * destructive act.
  */
 export const ConfirmBar = forwardRef<HTMLDivElement, ConfirmBarProps>(function ConfirmBar(
-  { question, confirmLabel, cancelLabel, onConfirm, onCancel, confirmVariant = 'quiet', fallbackFocus, autoFocus = true, className, onKeyDown, ...rest },
+  { role = 'group', question, confirmLabel, cancelLabel, onConfirm, onCancel, confirmVariant = 'quiet', fallbackFocus, autoFocus = true, className, onKeyDown, ...rest },
   ref,
 ) {
   const questionId = useId();
@@ -63,7 +65,7 @@ export const ConfirmBar = forwardRef<HTMLDivElement, ConfirmBarProps>(function C
     <div
       {...rest}
       ref={mergeRefs(ref, root)}
-      role="group"
+      role={role}
       aria-labelledby={questionId}
       className={cx('ds-confirm-bar', className)}
       onKeyDown={handleKeyDown}

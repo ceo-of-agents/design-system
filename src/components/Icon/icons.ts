@@ -27,6 +27,8 @@ export const icons = {
   sync: '<path d="M15.6 8.25A6 6 0 0 0 4.75 6.6M4.5 3.25V6.9h3.6M4.4 11.75a6 6 0 0 0 10.85 1.65M15.5 16.75V13.1h-3.6"/>',
   reply: '<path d="M8.5 5L4 9.5 8.5 14M4 9.5h7.5a4.5 4.5 0 0 1 4.5 4.5v.5"/>',
   image: '<rect x="3" y="4" width="14" height="12" rx="2.5"/><circle cx="7.5" cy="8.5" r="1.5"/><path d="M3.5 14.5l4-4 3 3 2-2 4 4"/>',
+  copy: '<rect x="7.5" y="7.5" width="9" height="9" rx="2"/><path d="M12.5 7.5V6.5A2 2 0 0 0 10.5 4.5h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/>',
+  swap: '<path d="M4 7h11.5M12.5 4l3 3-3 3M16 13H4.5M7.5 10l-3 3 3 3"/>',
 } as const;
 
 export type IconName = keyof typeof icons;

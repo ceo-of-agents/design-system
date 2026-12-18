@@ -84,6 +84,7 @@
 @import "./components/SkillsArea/SkillsArea.css";
 @import "./components/ChangeLookModal/ChangeLookModal.css";
 @import "./components/CreateOrgWizard/CreateOrgWizard.css";
+@import "./components/CreateOrgWizard/CreateOrgScreens.css";
 @import "./components/Slider/Slider.css";
 @import "./components/WelcomeScreen/WelcomeScreen.css";
 @import "./components/Tree/Tree.css";

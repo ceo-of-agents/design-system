@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Logo } from '../Logo/Logo';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { staggerStyle } from '../_internal/motion';
@@ -15,6 +16,8 @@ export interface LoadingViewProps {
   busy?: boolean;
   /** Draws the flat logo mark (48) above the shapes, for the first load of the app. Default off. */
   showMark?: boolean;
+  /** Draws nothing until this many milliseconds have passed, so a fast load never flashes a skeleton. Default 0: drawn at once. */
+  delayMs?: number;
 }
 
 function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
@@ -59,7 +62,18 @@ function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
  * until the content lands, with a hidden label. A load that fails must become a danger Banner or the error Empty
  * state with a retry: never an endless skeleton. A Spinner is for work in place, not for this.
  */
-export function LoadingView({ layout, label, count = 4, busy = true, showMark = false }: LoadingViewProps) {
+export function LoadingView({ layout, label, count = 4, busy = true, showMark = false, delayMs = 0 }: LoadingViewProps) {
+  const [shown, setShown] = useState(delayMs <= 0);
+  useEffect(() => {
+    if (delayMs <= 0) {
+      setShown(true);
+      return undefined;
+    }
+    setShown(false);
+    const timer = setTimeout(() => setShown(true), delayMs);
+    return () => clearTimeout(timer);
+  }, [delayMs]);
+  if (!shown) return null;
   return (
     <div role="status" aria-busy={busy} className={`ds-loading ds-loading--${layout}`}>
       <span className="ds-visually-hidden">{label}</span>

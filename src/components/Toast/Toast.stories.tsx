@@ -28,6 +28,24 @@ type Story = StoryObj<typeof Toast>;
 
 export const Playground: Story = {};
 
+/** A title and a body on two lines: the mark sits on the last line (the body), not between the lines. */
+export const TwoLines: Story = {
+  name: 'Two lines (title and body)',
+  args: { tone: 'success', actionLabel: undefined },
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
+      <Toast {...args} tone="success">
+        <strong style={{ display: 'block' }}>Approved</strong>
+        <span style={{ display: 'block', color: 'var(--color-text-secondary)' }}>The change is saved to your org.</span>
+      </Toast>
+      <Toast {...args} tone="error" dismissLabel="Dismiss">
+        <strong style={{ display: 'block' }}>Sync failed</strong>
+        <span style={{ display: 'block', color: 'var(--color-text-secondary)' }}>There is no connection. Try again in a moment.</span>
+      </Toast>
+    </div>
+  ),
+};
+
 let counter = 0;
 const samples: Record<ToastTone, Omit<ToastData, 'id'>> = {
   plain: { tone: 'plain', text: 'Saved' },

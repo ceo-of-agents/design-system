@@ -35,6 +35,8 @@ const meta: Meta<typeof CreateOrgWizard> = {
       { id: 'lang', label: 'Language', state: 'done', stateWord: 'Done' },
       { id: 'purpose', label: 'Purpose', state: 'current' },
       { id: 'name', label: 'Name', state: 'attention', stateWord: 'Needs attention' },
+      { id: 'repos', label: 'Repositories and attribution', state: 'attention', stateWord: 'Needs attention' },
+      { id: 'review', label: 'Repositories and attribution review', state: 'done', stateWord: 'Done' },
       { id: 'departments', label: 'Departments', state: 'unvisited' },
       { id: 'summary', label: 'Summary', state: 'unvisited' },
     ],

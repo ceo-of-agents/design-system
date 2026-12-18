@@ -3,7 +3,8 @@
   --_dy: var(--motion-distance-md);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  /* Marks and buttons sit on the last line of the text: every item is one control-sm tall, bottom aligned. */
+  align-items: end;
   gap: var(--space-8);
   width: var(--size-toast);
   max-width: 100%;
@@ -18,8 +19,8 @@
   letter-spacing: var(--tracking-ui);
   animation: ds-toast-in var(--motion-duration-base) var(--motion-easing-appear);
 }
-.ds-toast__text { flex: 1; min-width: 0; padding: var(--space-4) 0; }
-.ds-toast__mark { flex: none; }
+.ds-toast__text { flex: 1; min-width: 0; padding: calc((var(--size-control-sm) - 1lh) / 2) 0; }
+.ds-toast__mark { display: inline-flex; flex: none; align-items: center; height: var(--size-control-sm); }
 .ds-toast--success .ds-toast__mark { color: var(--color-status-success-icon); }
 .ds-toast--error .ds-toast__mark { color: var(--color-status-danger-icon); }
 .ds-toast.is-leaving {

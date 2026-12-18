@@ -84,7 +84,11 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      {mark ? <Icon name={mark} size={16} className="ds-toast__mark" /> : null}
+      {mark ? (
+        <span className="ds-toast__mark" aria-hidden="true">
+          <Icon name={mark} size={16} />
+        </span>
+      ) : null}
       <span className="ds-toast__text">{children}</span>
       {actionLabel ? (
         <Button

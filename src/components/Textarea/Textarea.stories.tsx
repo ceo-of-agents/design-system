@@ -6,7 +6,7 @@ const meta: Meta<typeof Textarea> = {
   title: 'Components/Textarea',
   tags: ['autodocs'],
   component: Textarea,
-  parameters: { layout: 'padded', docs: { description: { component: 'A native textarea. `autosize` grows it with its content. `variant="composer"` is the borderless field inside a composer shell. Error is `aria-invalid` and a danger border.' } } },
+  parameters: { layout: 'padded', docs: { description: { component: 'A native textarea. The default variant sets no `rows`, so it is the browser default of two rows with a minimum height of 2.5 control heights (about three lines); the user can resize it vertically. `autosize` grows it with its content. `variant="composer"` is the borderless field inside a composer shell. Error is `aria-invalid` and a danger border.' } } },
   args: { 'aria-label': 'Message', placeholder: 'Message', disabled: false, invalid: false, autosize: false },
 };
 export default meta;

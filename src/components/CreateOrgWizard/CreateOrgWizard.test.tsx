@@ -43,6 +43,25 @@ describe('CreateOrgWizard', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Purpose' })).toBeInTheDocument();
   });
 
+  it('shows a read-only step list and the state of each stage and step in words', () => {
+    render(<CreateOrgWizard {...base} stepsReadOnly stateWords={{ done: 'Done', current: 'Current', upcoming: 'Upcoming' }} />);
+    expect(screen.queryByRole('button', { name: /Purpose/ })).not.toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Steps' });
+    const items = nav.querySelectorAll('li > span');
+    expect(items[1]).toHaveAttribute('aria-current', 'step');
+    expect(items[1]).toHaveTextContent('PurposeCurrent');
+    expect(items[2]).toHaveTextContent('NameUpcoming');
+    const stage = screen.getByRole('list', { name: 'Your progress' }).querySelectorAll('li');
+    expect(stage[0]).toHaveTextContent('Done');
+    expect(stage[2]).toHaveTextContent('Upcoming');
+  });
+
+  it('keeps the step buttons and adds no words while the new props are unset', () => {
+    render(<CreateOrgWizard {...base} />);
+    expect(screen.getByRole('button', { name: /Language\s*Done/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Name' })).toBeInTheDocument();
+  });
+
   it('means Next on Enter in a text input and on Cmd+Enter, and moves focus to the heading on a new step', async () => {
     const onNext = vi.fn();
     const { rerender } = render(

@@ -38,6 +38,15 @@
 .ds-tl-rail__period:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-ring) * -1); }
 .ds-tl-rail__line { line-height: 1.1; }
 
+/* Scrim behind the overlay panel: same fill as the dialog scrim. */
+.ds-tl-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-view);
+  background: var(--color-bg-scrim);
+  animation: ds-tl-fade var(--motion-duration-base) var(--motion-easing-appear);
+}
+
 /* Panel */
 .ds-tl-panel {
   display: flex;
@@ -121,6 +130,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-tl-rail__period { transition: none; }
   .ds-tl-panel__clear { animation: none; }
+  .ds-tl-scrim { animation: ds-tl-fade var(--motion-duration-frame) linear; }
 }
 
 .ds-backfill { display: flex; flex-direction: column; gap: var(--space-12); }

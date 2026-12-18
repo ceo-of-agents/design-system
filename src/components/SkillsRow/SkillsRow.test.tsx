@@ -178,3 +178,28 @@ describe('SkillsRow aside slots', () => {
     expect(screen.getByRole('button', { name: /Connect/ })).toHaveAttribute('aria-busy', 'true');
   });
 });
+
+describe('SkillsRow connect disabled reason', () => {
+  const row = (extra = {}) => (
+    <SkillsList label="Skills" mode="open">
+      <SkillsRow name="Export a report" description="Sends it." connectLabel="Connect…" connectDisabled {...extra} />
+    </SkillsList>
+  );
+
+  it('describes the disabled button with the reason and shows it in a Tooltip on hover', async () => {
+    render(row({ connectDisabledReason: 'Connect a folder first.' }));
+    const button = screen.getByRole('button', { name: 'Connect…' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription('Connect a folder first.');
+    await userEvent.hover(button.closest('.ds-tooltip-anchor') as HTMLElement);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Connect a folder first.');
+  });
+
+  it('shows no reason without connectDisabled or without text', () => {
+    const { rerender } = render(row({ connectDisabled: false, connectDisabledReason: 'Nope.' }));
+    expect(screen.getByRole('button', { name: 'Connect…' })).toBeEnabled();
+    expect(screen.queryByText('Nope.')).toBeNull();
+    rerender(row());
+    expect(screen.getByRole('button', { name: 'Connect…' })).not.toHaveAccessibleDescription();
+  });
+});

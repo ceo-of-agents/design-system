@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { OrgChart, OrgChartNode, OrgCosBadge, orgChipFit, orgColumns, orgRows } from './OrgChart';
+import { OrgChart, OrgChartNode, OrgCosBadge, orgChipFit, orgColumns, orgRows, orgSkillCount } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
-import { ceo, cos, departments, legend } from './sample';
+import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const moreLabel = (n: number, names: string[]) => `+${n} more: ${names.join(', ')}`;
@@ -266,5 +266,129 @@ describe('OrgChart skills layer (static)', () => {
   it('draws the transfer icon on a waiting handoff', () => {
     const { container } = render(chart());
     expect(container.querySelector('.ds-org-node__status-line svg')).not.toBeNull();
+  });
+});
+
+describe('OrgChart skills layer (several rows of departments)', () => {
+  const rowsChart = (props = {}) =>
+    chart({ cos: cosWithSkills, departments: twoRowDepartments, columns: 3, skillsSwitchLabel: 'Show skills', showSkills: true, moreSkillsLabel: '+4 more skills', ...props });
+  const band = (c: HTMLElement, b: number) => c.querySelector<HTMLElement>(`[data-band="${b}"]`)!;
+  const pillNames = (el: HTMLElement) => Array.from(el.querySelectorAll('[data-pill-id]')).map((p) => p.querySelector('.ds-org-pill__name')?.textContent);
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('draws one pill band per row, the chief of staff first in the first band, and a lane in the band with rows below', () => {
+    const { container } = render(rowsChart());
+    expect(container.querySelectorAll('[data-band]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-band-space]')).toHaveLength(2);
+    expect(pillNames(band(container, 0))).toEqual(['weekly-plan', 'inbox-triage', 'code-review', 'release', 'brand-voice']);
+    expect(pillNames(band(container, 1))).toEqual(['budget-check', 'invoice-draft', 'runbook', 'reply-draft', 'code-review']);
+    expect(band(container, 0)).toHaveClass('ds-org-chart__band--lane');
+    expect(band(container, 1)).not.toHaveClass('ds-org-chart__band--lane');
+    expect(container.querySelectorAll('.ds-org-chart__band-space.has-trunk')).toHaveLength(1);
+  });
+
+  it('keeps one band and no lane for one row of departments', () => {
+    const { container } = render(rowsChart({ columns: 6 }));
+    expect(container.querySelectorAll('[data-band]')).toHaveLength(1);
+    expect(band(container, 0)).not.toHaveClass('ds-org-chart__band--lane');
+    expect(container.querySelector('.has-trunk')).toBeNull();
+    expect(container.querySelectorAll('[data-skill-id="eng-review"]')).toHaveLength(1);
+  });
+
+  it('puts "+n more skills" in the last band only', () => {
+    const { container } = render(rowsChart());
+    expect(band(container, 0).textContent).not.toContain('more skills');
+    expect(band(container, 1).textContent).toContain('+4 more skills');
+    expect(container.querySelectorAll('.ds-org-pill--more')).toHaveLength(2); // Eli's "+1" and the "+4 more skills"
+  });
+
+  it('gives a skill used in several rows one pill per row; hover on one copy lights the others and every role', async () => {
+    const user = userEvent.setup();
+    const { container } = render(rowsChart());
+    const copies = Array.from(container.querySelectorAll<HTMLElement>('[data-skill-id="eng-review"]'));
+    expect(copies).toHaveLength(2);
+    expect(band(container, 0)).toContainElement(copies[0]!);
+    expect(band(container, 1)).toContainElement(copies[1]!);
+    expect(container.querySelectorAll('.ds-org-pill.is-lit')).toHaveLength(0);
+    await user.hover(copies[1]!);
+    expect(copies[0]!).toHaveClass('is-lit');
+    expect(copies[1]!).toHaveClass('is-lit');
+    for (const id of ['eng', 'des', 'ops']) expect(container.querySelector(`[data-node-id="${id}"]`)).toHaveClass('is-lit');
+    expect(container.querySelector('[data-node-id="sup"]')).not.toHaveClass('is-lit');
+    expect(container.querySelector('.is-dimmed')).toBeNull();
+    await user.unhover(copies[1]!);
+    expect(container.querySelectorAll('.ds-org-pill.is-lit')).toHaveLength(0);
+  });
+
+  it('lights all copies on keyboard focus too, and lists every role in the tooltip', async () => {
+    const user = userEvent.setup();
+    const { container } = render(rowsChart());
+    const copies = Array.from(container.querySelectorAll<HTMLElement>('[data-skill-id="eng-review"]'));
+    act(() => copies[0]!.focus());
+    expect(copies[1]!).toHaveClass('is-lit');
+    expect(copies[0]!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')).toHaveTextContent('Sam, Lee, Max');
+    expect(copies[1]!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')).toHaveTextContent('Sam, Lee, Max');
+    await user.tab();
+    expect(copies[1]!).not.toHaveClass('is-lit');
+  });
+
+  it('counts distinct skills, not copies', () => {
+    const { container } = render(rowsChart());
+    expect(container.querySelectorAll('[data-pill-id]')).toHaveLength(10);
+    expect(orgSkillCount([cosWithSkills, ...twoRowDepartments])).toBe(9);
+  });
+
+  describe('keyboard', () => {
+    // jsdom has no layout: put each pill at 100 px steps in x and one pill row per band.
+    function mockPillBoxes() {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        const owner = this.closest('[data-band]');
+        const isPill = this.hasAttribute('data-pill-id') && owner;
+        const left = isPill ? Array.from(owner.querySelectorAll('[data-pill-id]')).indexOf(this) * 100 : 0;
+        const top = isPill ? Number(owner.getAttribute('data-band')) * 100 : 0;
+        const w = isPill ? 90 : 800;
+        return { left, top, right: left + w, bottom: top + 24, width: w, height: 24, x: left, y: top, toJSON: () => ({}) };
+      });
+    }
+
+    it('is one group with one tab stop; Left and Right read band by band', async () => {
+      const user = userEvent.setup();
+      const { container } = render(rowsChart());
+      const pills = Array.from(container.querySelectorAll<HTMLElement>('[data-pill-id]'));
+      expect(container.querySelectorAll('.ds-org-chart__pills[role="group"]')).toHaveLength(1);
+      expect(pills.filter((p) => p.tabIndex === 0)).toHaveLength(1);
+      pills[4]!.focus(); // last pill of band 0
+      await user.keyboard('{ArrowRight}');
+      expect(pills[5]!).toHaveFocus(); // first pill of band 1
+      expect(pills.filter((p) => p.tabIndex === 0)).toEqual([pills[5]!]);
+      await user.keyboard('{ArrowLeft}');
+      expect(pills[4]!).toHaveFocus();
+      await user.keyboard('{Home}');
+      expect(pills[0]!).toHaveFocus();
+      await user.keyboard('{End}');
+      expect(pills[9]!).toHaveFocus();
+    });
+
+    it('moves Up and Down between pill rows across bands, to the nearest in x', async () => {
+      mockPillBoxes();
+      const user = userEvent.setup();
+      const { container } = render(rowsChart());
+      const pills = Array.from(container.querySelectorAll<HTMLElement>('[data-pill-id]'));
+      pills[4]!.focus(); // brand-voice, band 0, x 400
+      await user.keyboard('{ArrowDown}');
+      expect(pills[9]!).toHaveFocus(); // band 1 has five pills: the one at x 400 is the last
+      await user.keyboard('{ArrowDown}');
+      expect(pills[9]!).toHaveFocus(); // no row below
+      await user.keyboard('{ArrowUp}');
+      expect(pills[4]!).toHaveFocus(); // x 400 in band 0
+      await user.keyboard('{ArrowUp}');
+      expect(pills[4]!).toHaveFocus();
+    });
+  });
+
+  it('has no detectable accessibility violations', async () => {
+    const { container } = render(rowsChart());
+    await expectNoA11yViolations(container);
   });
 });

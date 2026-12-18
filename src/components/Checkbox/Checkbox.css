@@ -36,7 +36,18 @@
 .ds-checkbox__check {
   grid-area: 1 / 1;
   stroke-width: calc(var(--stroke-icon) * 1.4);
+  stroke-dasharray: 1;
   opacity: var(--opacity-hidden);
+}
+/* The box fills (fast) and the check mark draws on (fast, draw) when the box turns on. */
+.ds-checkbox__input:checked + .ds-checkbox__box .ds-checkbox__check,
+.ds-checkbox.is-on .ds-checkbox__check {
+  animation: ds-draw var(--motion-duration-fast) var(--motion-easing-draw) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Instant: the mark is simply there. */
+  .ds-checkbox__input:checked + .ds-checkbox__box .ds-checkbox__check,
+  .ds-checkbox.is-on .ds-checkbox__check { animation: none; }
 }
 .ds-checkbox__dash {
   grid-area: 1 / 1;

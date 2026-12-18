@@ -9,7 +9,8 @@ import { IconButton } from '../IconButton/IconButton';
 import { Logo } from '../Logo/Logo';
 import { Menu } from '../Menu/Menu';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useListMotion } from '../DepartmentRow/useListMotion';
 
 export interface RailOrg {
   /** Stable key. */
@@ -211,32 +212,35 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
     };
   }, [anyOpen, closeMenus]);
 
+  const rows = orgs.map((org) => (
+    <li key={org.id} className="ds-org-rail__item ds-enter">
+      <Menu
+        contextMenu
+        label={copy.contextMenu(org.name)}
+        open={menuOf === org.id}
+        onOpenChange={(next) => setMenuOf(next ? org.id : null)}
+        items={[
+          { id: 'set-icon', label: copy.setIcon, onSelect: () => onSetIcon?.(org.id) },
+          ...(org.hasIcon ? [{ id: 'remove-icon', label: copy.removeIcon, onSelect: () => onRemoveIcon?.(org.id) }] : []),
+        ]}
+        trigger={<RailTile org={org} copy={copy} onSelectOrg={onSelectOrg} />}
+      />
+      {org.needsInput ? (
+        <span className="ds-org-rail__needs-input" aria-hidden="true">
+          ?
+        </span>
+      ) : null}
+    </li>
+  ));
+  const motion = useListMotion<HTMLUListElement>(rows);
+
   return (
     <nav {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-org-rail', className)}>
       <h2 id={titleId} className="ds-org-rail__title">
         {copy.title}
       </h2>
-      <ul ref={list} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs">
-        {orgs.map((org) => (
-          <li key={org.id} className="ds-org-rail__item">
-            <Menu
-              contextMenu
-              label={copy.contextMenu(org.name)}
-              open={menuOf === org.id}
-              onOpenChange={(next) => setMenuOf(next ? org.id : null)}
-              items={[
-                { id: 'set-icon', label: copy.setIcon, onSelect: () => onSetIcon?.(org.id) },
-                ...(org.hasIcon ? [{ id: 'remove-icon', label: copy.removeIcon, onSelect: () => onRemoveIcon?.(org.id) }] : []),
-              ]}
-              trigger={<RailTile org={org} copy={copy} onSelectOrg={onSelectOrg} />}
-            />
-            {org.needsInput ? (
-              <span className="ds-org-rail__needs-input" aria-hidden="true">
-                ?
-              </span>
-            ) : null}
-          </li>
-        ))}
+      <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs">
+        {motion.children}
       </ul>
       <div className="ds-org-rail__add">
         <Menu

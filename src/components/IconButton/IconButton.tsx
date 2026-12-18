@@ -30,7 +30,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       type={type}
       aria-label={label}
       aria-pressed={toggled}
-      className={cx('ds-icon-button', `ds-icon-button--${variant}`, `ds-icon-button--${size}`, className)}
+      className={cx('ds-icon-button', 'ds-pressable', `ds-icon-button--${variant}`, `ds-icon-button--${size}`, className)}
     >
       {children}
     </button>

@@ -11,7 +11,7 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'The only thing that moves on its own: a faint ring with a three-quarter arc, one turn in 900 ms. Under reduced motion it is a still ring with the arc. With `label` it is an image with that name; without, it is decorative. It is never teal or violet, and it appears after a 300 ms `delay` (set `0` to show at once, as Button does) so quick work never flashes one; it is not decoration: use it for work in place, and a skeleton for content that is coming.',
+          'For work in place (a control, a sync): a faint ring with a three-quarter arc, one turn in 900 ms at a constant speed. Under reduced motion it is a still ring with the arc. A turn of the thread uses the Working mark instead. With `label` it is an image with that name; without, it is decorative. It is never teal or violet, and it appears after the `motion.delay.spinner` `delay` (300 ms; set `0` to show at once, as Button does) so quick work never flashes one; it is not decoration: use it for work in place, and a skeleton for content that is coming.',
       },
     },
   },

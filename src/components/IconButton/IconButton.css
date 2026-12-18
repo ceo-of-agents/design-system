@@ -17,7 +17,8 @@
   color: var(--_fg);
   cursor: pointer;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
-              color var(--motion-duration-fast) var(--motion-easing-move);
+              color var(--motion-duration-fast) var(--motion-easing-move),
+              scale var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-icon-button--primary {
   --_bg: var(--color-action-primary-bg);

@@ -199,7 +199,7 @@ describe('OrgChart skills layer (static)', () => {
   const pillsFor = (extra = {}) => {
     const deps: OrgNodeData[] = [
       { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 for Sam. Open skills.', moreLabel: '+2', pills: [
-        { id: 'a', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }, { kind: 'adapted', label: 'Adapted by this org' }], usedByCosLabel: 'Also used by Robin' },
+        { id: 'a', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }, { kind: 'adapted', label: 'Adapted by this org' }], usedByCosLabel: 'Used by Robin' },
         { id: 'b', name: 'release', plugin: 'ship', markers: [{ kind: 'changed', label: 'The original changed' }, { kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
       ] } },
       departments[1]!,
@@ -210,7 +210,7 @@ describe('OrgChart skills layer (static)', () => {
   it('draws pills with marker words as description, the badge, and the dashed "+n" pills', () => {
     const { container } = render(pillsFor());
     const pill = screen.getByRole('button', { name: /code-review/ });
-    expect(pill).toHaveAttribute('aria-description', 'Needs a check. Adapted by this org. Also used by Robin');
+    expect(pill).toHaveAttribute('aria-description', 'Needs a check. Adapted by this org. Used by Robin');
     expect(pill.querySelector('.ds-org-pill__badge')).not.toBeNull();
     expect(container.querySelector('.ds-org-pill__marker--needs-tools svg')).not.toBeNull();
     expect(container.querySelector('.ds-org-pill__marker--changed .ds-org-pill__dot')).not.toBeNull();
@@ -425,7 +425,7 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     expect(tip.querySelector('.ds-org-pill__tip-line')).toHaveTextContent(/^release from ship$/);
     const lines = container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelectorAll('.ds-org-pill__tip-line');
     expect(lines[0]).not.toHaveTextContent(' from ');
-    expect(container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')!.textContent).not.toMatch(/Also used by/);
+    expect(container.querySelector('[data-skill-id="eng-review"]')!.closest('.ds-tooltip-anchor')!.querySelector('[role="tooltip"]')!.textContent).not.toMatch(/Used by Robin/);
   });
 
   describe('band split by width', () => {
@@ -510,5 +510,40 @@ describe('OrgChart skills layer (several rows of departments)', () => {
   it('has no detectable accessibility violations', async () => {
     const { container } = render(rowsChart());
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('OrgChart motion', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('pops a node that is added after the first paint, and not the nodes that were there', () => {
+    const { rerender, container } = render(chart());
+    expect(container.querySelector('.ds-org-node.ds-pop')).toBeNull();
+    rerender(chart({ departments: [...departments, { ...departments[0]!, id: 'new-dept', name: 'Newcomer' }] }));
+    const popped = container.querySelectorAll('.ds-org-node.ds-pop');
+    expect(popped).toHaveLength(1);
+    expect(popped[0]).toHaveAttribute('data-node-id', 'new-dept');
+    expect(container.querySelector('.ds-org-chart__cell.is-new')).not.toBeNull();
+  });
+
+  it('keeps a removed node for its exit, inert, and then drops it', () => {
+    vi.useFakeTimers();
+    const { rerender, container } = render(chart());
+    rerender(chart({ departments: departments.slice(1) }));
+    const gone = container.querySelector(`[data-node-id="${departments[0]!.id}"]`);
+    expect(gone).toHaveClass('is-leaving');
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(container.querySelector(`[data-node-id="${departments[0]!.id}"]`)).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('draws no edge animation and no exit under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
+    const { rerender, container } = render(chart());
+    rerender(chart({ departments: [...departments.slice(1), { ...departments[0]!, id: 'new-dept', name: 'Newcomer' }] }));
+    expect(container.querySelector('.ds-org-chart__cell.is-new')).toBeNull();
+    expect(container.querySelector('.is-leaving')).toBeNull();
   });
 });

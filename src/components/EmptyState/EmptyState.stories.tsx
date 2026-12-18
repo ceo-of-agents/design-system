@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
 import { StateGrid } from '../_internal/controls-story-kit';
+import { Button } from '../Button/Button';
 import { EmptyState } from './EmptyState';
 
 const meta: Meta<typeof EmptyState> = {
@@ -22,6 +24,22 @@ export default meta;
 type Story = StoryObj<typeof EmptyState>;
 
 export const Playground: Story = {};
+
+function ReplayDemo() {
+  const [run, setRun] = useState(0);
+  return (
+    <div style={{ display: 'grid', gap: 'var(--space-12)', width: 'var(--size-popover)' }}>
+      <Button onClick={() => setRun(run + 1)}>Replay the arrival</Button>
+      <EmptyState key={run} variant="icon" title="Nothing waiting on you" />
+    </div>
+  );
+}
+
+export const FadesIn: Story = {
+  name: 'Fades in (replay)',
+  parameters: { docs: { description: { story: 'The empty state fades in once (200 ms) after the last row has left; a one-frame fade with reduced motion.' } } },
+  render: () => <ReplayDemo />,
+};
 
 function Grid() {
   const cell = { width: 'var(--size-popover)' } as const;

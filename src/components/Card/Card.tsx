@@ -65,7 +65,8 @@ export type InteractiveCardProps = InteractiveCardButtonProps | InteractiveCardL
 
 /**
  * A card that is one control: a `<button>` (a toggle, with `aria-pressed` while selected) or, with `href`, an `<a>`
- * (`aria-current` while selected). Hover darkens the edge, focus draws the ring outside, nothing scales on press.
+ * (`aria-current` while selected). Hover darkens the edge, focus draws the ring outside, and the card scales to
+ * `motion.scale.press` while pressed (no scale under reduced motion). A static `Card` stays still.
  */
 export const InteractiveCard = forwardRef<HTMLButtonElement | HTMLAnchorElement, InteractiveCardProps>(function InteractiveCard(
   props,
@@ -75,6 +76,7 @@ export const InteractiveCard = forwardRef<HTMLButtonElement | HTMLAnchorElement,
   const classes = cx(
     'ds-card',
     'ds-card--interactive',
+    'ds-pressable',
     soft && 'ds-card--soft',
     compact && 'ds-card--compact',
     selected && 'is-selected',

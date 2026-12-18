@@ -19,4 +19,21 @@
   white-space: pre-wrap;
 }
 .ds-question-block .ds-input { align-self: stretch; }
-.ds-question-card__footer { display: flex; gap: var(--space-8); }
+.ds-question-card__footer { display: flex; align-items: center; gap: var(--space-8); }
+.ds-question-card__spinner { animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
+/* A refused answer: the text enters (fast, appear), no shake. */
+.ds-question-card__error { margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-status-danger-fg); animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
+
+/* Resolved: the card fades out (fast, exit), then the slot closes (fold, move) while the cards below follow. */
+.ds-question-slot { display: grid; grid-template-rows: 1fr; }
+.ds-question-slot > .ds-question-card { min-height: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
+.ds-question-slot.is-leaving {
+  grid-template-rows: 0fr;
+  pointer-events: none;
+  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
+}
+.ds-question-slot.is-leaving > .ds-question-card { overflow: hidden; opacity: var(--opacity-hidden); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-question-slot,
+  .ds-question-slot > .ds-question-card { transition: none; }
+}

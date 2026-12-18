@@ -6,7 +6,7 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs } from '../_internal/motion';
+import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 import { useIsTruncated } from '../_internal/truncation';
 
@@ -104,6 +104,7 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
   { text, streaming = true, pace = defaultStreamPace, className, ...rest },
   ref,
 ) {
+  const reduced = usePrefersReducedMotion();
   const [view, setView] = useState({ settled: '', pieces: [] as Array<{ id: number; text: string }> });
   const state = useRef({ shown: 0, emitted: 0, id: 0, text: '' });
   const latest = useRef(text);
@@ -157,7 +158,7 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
     <span {...rest} ref={ref} className={cx('ds-stream', className)}>
       {view.settled}
       {view.pieces.map((p) => (
-        <span key={p.id} className="ds-stream__piece">
+        <span key={p.id} className={cx('ds-stream__piece', !reduced && 'ds-fade-in')}>
           {p.text}
         </span>
       ))}

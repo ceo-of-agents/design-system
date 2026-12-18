@@ -21,8 +21,10 @@
   letter-spacing: var(--tracking-ui);
   text-align: left;
   cursor: pointer;
+  /* The selection marker moves with the choice: the ring, the letter and the weight answer in fast, move. */
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
-              border-color var(--motion-duration-fast) var(--motion-easing-move);
+              border-color var(--motion-duration-fast) var(--motion-easing-move),
+              box-shadow var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-option:hover:not(:disabled),
 .ds-option.is-hover {
@@ -58,6 +60,7 @@
   letter-spacing: var(--tracking-ui);
   font-weight: var(--font-weight-strong);
   color: var(--color-text-muted);
+  transition: color var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-option[aria-checked="true"] .ds-option__letter { color: var(--color-text-primary); }
 /* Pressed: muted text on the pressed fill is below 4.5:1, so the letter steps up to secondary. */

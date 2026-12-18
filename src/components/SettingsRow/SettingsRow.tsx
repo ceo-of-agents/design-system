@@ -77,7 +77,7 @@ export const SettingsRow = forwardRef<HTMLDivElement, SettingsRowProps>(function
         onKeyDownCapture={block}
         onKeyUpCapture={block}
       >
-        {pending ? <Spinner size={16} delay={0} className="ds-setting__spinner" /> : null}
+        {pending ? <Spinner size={16} className="ds-setting__spinner" /> : null}
         {value !== undefined ? <span className="ds-setting__value">{value}</span> : null}
         {typeof children === 'function' ? children(control) : children}
       </div>

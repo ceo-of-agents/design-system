@@ -1,5 +1,34 @@
 /* Tab list */
-.ds-tabs { display: flex; align-items: center; }
+.ds-tabs { position: relative; display: flex; align-items: center; }
+
+/* The selected background is one indicator that slides to the new tab (base, move). TabList measures the selected
+   tab into --_x, --_y, --_w and --_h. Until it is measured (`data-slide` unset: server render, no layout) the
+   selected tab draws its own fill, so selection never depends on the script. It does not animate on first paint:
+   `data-slide="ready"` turns the transition on one frame later. Under reduced motion it jumps. */
+.ds-tabs__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--_w, 0);
+  height: var(--_h, 0);
+  translate: var(--_x, 0) var(--_y, 0);
+  background: var(--color-bg-soft);
+  pointer-events: none;
+  visibility: hidden;
+}
+.ds-tabs--conversation .ds-tabs__indicator { border-radius: var(--radius-capsule); }
+.ds-tabs--list .ds-tabs__indicator { border-radius: var(--radius-md); }
+.ds-tabs[data-slide] .ds-tabs__indicator { visibility: visible; }
+.ds-tabs[data-slide="ready"] .ds-tabs__indicator {
+  transition: translate var(--motion-duration-base) var(--motion-easing-move),
+              width var(--motion-duration-base) var(--motion-easing-move),
+              height var(--motion-duration-base) var(--motion-easing-move);
+}
+.ds-tabs[data-slide] .ds-tab-wrap.is-selected { background: var(--color-bg-transparent); }
+.ds-tabs[data-slide] .ds-tab--list[aria-selected="true"] { --_bg: var(--color-bg-transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-tabs[data-slide="ready"] .ds-tabs__indicator { transition: none; }
+}
 .ds-tabs--conversation { gap: var(--space-4); }
 .ds-tabs--underline {
   gap: var(--space-24);

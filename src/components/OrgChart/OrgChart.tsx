@@ -14,7 +14,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Switch } from '../Switch/Switch';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { spacePx } from '../_internal/motion';
+import { durationMs, spacePx, usePrefersReducedMotion } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 /** The one status line under a node's name. Colour is never the only signal: every status has words. */
@@ -123,6 +123,10 @@ export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   lit?: boolean;
   /** Skills layer: another set is lit; the node's text and border go muted (never opacity). */
   dimmed?: boolean;
+  /** The node was added just now: it pops in once (base, pop). `OrgChart` sets it; under reduced motion it is a one-frame fade. */
+  entering?: boolean;
+  /** The node was removed just now: it fades out (fast, exit) and ignores input. `OrgChart` sets it. */
+  leaving?: boolean;
   /** Called on Enter, Space or click, unless the node is inert. */
   onActivate?: () => void;
 }
@@ -201,7 +205,7 @@ export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, to
 
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
-  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, onActivate, className, onKeyDown, onClick, ...rest },
+  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, onActivate, className, onKeyDown, onClick, ...rest },
   ref,
 ) {
   const names = node.workers?.names ?? [];
@@ -245,7 +249,8 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-label={orgNodeName(node, helpersLabel)}
       aria-description={node.skills?.countLabel}
       data-node-id={node.id}
-      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', className)}
+      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
+      {...(leaving ? { inert: '' } : {})}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.target !== event.currentTarget) return;
@@ -574,7 +579,36 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     return () => ro.disconnect();
   }, [state]);
   const cols = columns ?? (width > 0 ? orgColumns(width) : 3);
-  const rows = orgRows(departments, cols);
+  // Added and removed departments: a new node pops in and its edge draws on after it; a removed node stays for its exit (fast).
+  const knownIds = useRef<Set<string> | null>(null);
+  const previousDepartments = useRef<OrgNodeData[]>(departments);
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  const [ghosts, setGhosts] = useState<Array<{ node: OrgNodeData; index: number }>>([]);
+  const reducedMotion = usePrefersReducedMotion();
+  if (knownIds.current === null) knownIds.current = new Set(departments.map((d) => d.id));
+  useLayoutEffect(() => {
+    const known = knownIds.current!;
+    const ids = new Set(departments.map((d) => d.id));
+    const added = departments.filter((d) => !known.has(d.id)).map((d) => d.id);
+    const removed = previousDepartments.current.map((node, index) => ({ node, index })).filter((r) => !ids.has(r.node.id));
+    previousDepartments.current = departments;
+    added.forEach((id) => known.add(id));
+    if (added.length > 0) {
+      setFresh((prev) => new Set([...prev, ...added]));
+      setTimeout(() => setFresh((prev) => new Set([...prev].filter((id) => !added.includes(id)))), durationMs('base') + durationMs('fold'));
+    }
+    if (removed.length > 0 && !reducedMotion) {
+      setGhosts((g) => [...g, ...removed]);
+      setTimeout(() => setGhosts((g) => g.filter((x) => !removed.some((r) => r.node.id === x.node.id))), durationMs('fast'));
+    }
+    // A node removed and added again later counts as new.
+    removed.forEach((r) => known.delete(r.node.id));
+  }, [departments, reducedMotion]);
+  const shownDepartments = [...departments];
+  ghosts
+    .filter((g) => !departments.some((d) => d.id === g.node.id))
+    .forEach((g) => shownDepartments.splice(Math.min(g.index, shownDepartments.length), 0, g.node));
+  const rows = orgRows(shownDepartments, cols);
   const [stop, setStop] = useState(cos.id);
   const focusNode = (id: string) => {
     setStop(id);
@@ -955,8 +989,12 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
                     <div role="group" className="ds-org-chart__row">
                       <span className="ds-org-chart__bus" aria-hidden="true" />
                       {row.map((node, c) => (
-                        <div key={node.id} className="ds-org-chart__cell">
-                          <OrgChartNode {...nodeProps(node, 3, r * rows[0]!.length + c + 1)} />
+                        <div key={node.id} className={cx('ds-org-chart__cell', fresh.has(node.id) && !reducedMotion && 'is-new')}>
+                          <OrgChartNode
+                            {...nodeProps(node, 3, r * rows[0]!.length + c + 1)}
+                            entering={fresh.has(node.id)}
+                            leaving={!departments.some((d) => d.id === node.id)}
+                          />
                         </div>
                       ))}
                     </div>

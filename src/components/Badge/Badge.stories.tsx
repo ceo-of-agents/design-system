@@ -16,7 +16,7 @@ const meta: Meta<typeof Counter> = {
     docs: {
       description: {
         component:
-          'Small signs for attention. The violet counter means something waits for you and scales in when the count changes; grey is neutral. A counter caps at 99+ and uses tabular figures; badges are hidden from assistive technology and are not live regions, so the parent control carries the count in its accessible name (for example "Inbox, 3 new"). Announcing new arrivals belongs to a notification, not to the badge. The teal dot means an agent is working, and nothing else: it is static and never pulses.',
+          'Small signs for attention. The violet counter means something waits for you: it pops once when its count rises or the badge appears, and crossfades when the count falls. It never loops; grey is neutral and still. A counter caps at 99+ and uses tabular figures; badges are hidden from assistive technology and are not live regions, so the parent control carries the count in its accessible name (for example "Inbox, 3 new"). Announcing new arrivals belongs to a notification, not to the badge. The teal dot means an agent is working, and nothing else: while `live` it breathes (the dot stays steady and a teal halo grows and fades around it on the shared 1600 ms rhythm); a dot that is not live stays still, and violet never pulses. With reduced motion the pop is a one-frame fade and the live dot is steady, with no halo.',
       },
     },
   },
@@ -44,8 +44,12 @@ function Grid() {
         states={['md', 'sm', 'md with ring'] as const}
         rows={[
           {
-            label: 'Dot live',
-            render: (s: string) => <Dot size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} label="Working" />,
+            label: 'Dot live (breathes)',
+            render: (s: string) => <Dot live size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} label="Working" />,
+          },
+          {
+            label: 'Dot not live (still)',
+            render: (s: string) => <Dot size={s === 'sm' ? 'sm' : 'md'} ring={s.includes('ring')} label="Idle" />,
           },
         ]}
       />
@@ -61,11 +65,41 @@ function PopDemo() {
     <div style={{ display: 'flex', gap: 'var(--space-12)', alignItems: 'center' }}>
       <Counter count={count} />
       <Button onClick={() => setCount(count + 1)}>Add one waiting item</Button>
+      <Button variant="ghost" onClick={() => setCount(Math.max(0, count - 1))}>Resolve one</Button>
+      <Button variant="ghost" onClick={() => setCount(0)}>Clear all</Button>
     </div>
   );
 }
 
-export const PopOnChange: Story = { name: 'Pop on change', render: () => <PopDemo /> };
+export const PopOnChange: Story = {
+  name: 'Pop on rise, crossfade on fall (replay with the buttons)',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Add one: the count rises and the badge pops once. Resolve one: the count falls and crossfades. From zero the badge appears with a pop. Nothing loops.',
+      },
+    },
+  },
+  render: () => <PopDemo />,
+};
+
+export const LiveDot: Story = {
+  name: 'Live dot (breathes on the shared rhythm)',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Three live dots started at different moments breathe in step: all live loops share one phase. Toggle reduced motion in your system settings to see the steady dot with no halo.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--space-24)', alignItems: 'center' }}>
+      <Dot live label="Working" />
+      <Dot live size="sm" label="Working" />
+      <Dot label="Idle" />
+    </div>
+  ),
+};
 
 function OnControlDemo() {
   const count = 3;

@@ -17,10 +17,13 @@
   border: var(--border-width-hairline) solid var(--color-border-edge);
   border-radius: var(--radius-xl);
   background: var(--color-bg-raised);
-  transition: border-color var(--motion-duration-fast) var(--motion-easing-move);
+  /* Focus and dragover change colours (fast, move). Growth of the text field is the Textarea's own (fold, move). */
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-move),
+    background-color var(--motion-duration-fast) var(--motion-easing-move);
 }
 .ds-composer:focus-within,
 .ds-composer.is-dragover { border-color: var(--color-border-control); }
+.ds-composer.is-dragover { background: var(--color-bg-soft); }
 .ds-composer.is-disabled { background: var(--color-bg-page); border-color: var(--color-border-edge); }
 
 .ds-composer__row { display: flex; align-items: flex-end; gap: var(--space-8); }
@@ -56,7 +59,7 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-secondary);
-  animation: ds-composer-chip-in var(--motion-duration-fast) var(--motion-easing-appear);
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
 }
 .ds-composer__chip-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-composer__chip-label { color: var(--color-text-muted); }
@@ -70,10 +73,6 @@
   cursor: pointer;
 }
 .ds-composer__chip-button:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
-@keyframes ds-composer-chip-in {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
 
 /* Lines under the shell */
 .ds-composer__note-line,

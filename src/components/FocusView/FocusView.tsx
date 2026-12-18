@@ -10,7 +10,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { ProgressBar } from '../ProgressBar/ProgressBar';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
-import { usePresence } from '../_internal/motion';
+import { durationMs, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from '../WaitingCard/useUndoSequence';
 import type { WaitingKind, WaitingOption, WaitingSequenceAction, WaitingUrgency } from '../WaitingCard/WaitingCard';
@@ -179,14 +179,37 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
   const itemRef = useRef(item);
   itemRef.current = item;
 
+  // Slide change (10.7 c): the slide that goes slides out towards the side it came from while it fades (fast, exit); the
+  // next one slides in (base, appear). The outgoing copy is inert and lies over the slide area, so nothing below jumps.
+  const reduced = usePrefersReducedMotion();
+  const [outgoing, setOutgoing] = useState<{ item: FocusItem; direction: 'next' | 'previous' } | null>(null);
+  const shown = useRef<FocusItem | undefined>(item);
+  useEffect(() => {
+    const before = shown.current;
+    shown.current = item;
+    if (!before || before.id === item?.id || reduced) return undefined;
+    setOutgoing({ item: before, direction });
+    const timer = setTimeout(() => setOutgoing(null), durationMs('fast'));
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the open item changes
+  }, [item?.id, reduced]);
+  const slides = [...(outgoing ? [{ item: outgoing.item, outgoing: true as const }] : []), ...(item ? [{ item, outgoing: false as const }] : [])];
+
+  // The item the running action belongs to: the deck moves on at once (10.7 c), so by the time the window ends or Undo is
+  // pressed the open item is another one.
+  const acted = useRef<FocusItem | undefined>(undefined);
   const { pending, start, undo } = useUndoSequence<WaitingSequenceAction>({
     windowMs: undoWindowMs,
-    onCommit: (action) => itemRef.current && onCommit?.(itemRef.current, action),
+    onCommit: (action) => {
+      const target = acted.current ?? itemRef.current;
+      if (target) onCommit?.(target, action);
+    },
     onUndo: (action) => {
-      if (!itemRef.current) return;
+      const target = acted.current ?? itemRef.current;
+      if (!target) return;
       setDirection('previous');
-      setAnnouncement(labels.announce(safeIndex + 1, count, itemRef.current));
-      onUndo?.(itemRef.current, action);
+      setAnnouncement(labels.announce(safeIndex + 1, count, target));
+      onUndo?.(target, action);
     },
   });
 
@@ -217,6 +240,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
 
   const begin = (action: WaitingSequenceAction) => {
     if (!item) return;
+    acted.current = item;
     start(action);
     setAnnouncement(labels.pendingAnnounce(action, item));
     onAction?.(item, action);
@@ -313,15 +337,20 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
         </div>
 
         <div className="ds-focus-view__body">
-          {item ? (
+          {slides.map(({ item: slideItem, outgoing: isOut }) => {
+            const item = slideItem;
+            const options = item.options ?? [];
+            const optionRows = item.kind === 'decide' && options.length >= 2;
+            return (
             <div
-              key={item.id}
-              ref={slideRef}
+              key={isOut ? `${item.id}-out` : item.id}
+              ref={isOut ? undefined : slideRef}
               role="group"
               aria-roledescription="slide"
               aria-label={labels.slideName(safeIndex + 1, count, item.title)}
               tabIndex={-1}
-              className={cx('ds-focus-view__slide', `ds-focus-view__slide--${direction}`)}
+              className={cx('ds-focus-view__slide', isOut ? `ds-focus-view__slide--out-${outgoing?.direction}` : `ds-focus-view__slide--${direction}`)}
+              {...(isOut ? { inert: '', 'aria-hidden': true } : {})}
             >
               <div className="ds-focus-view__meta">
                 <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} />
@@ -397,28 +426,32 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                 <p className="ds-focus-view__by">{item.decision.missing}</p>
               ) : null}
             </div>
-          ) : (
+            );
+          })}
+          {!item ? (
             <div className="ds-focus-view__empty">
               <p className="ds-focus-view__empty-line">
-                <Icon name="check" size={12} />
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="ds-glyph ds-glyph--12 ds-focus-view__empty-check">
+                  <path d="M4.5 10.5l3.5 3.5 7.5-8" pathLength="1" />
+                </svg>
                 <span>{labels.empty}</span>
               </p>
-              <Button ref={closeRef} variant="quiet" onClick={onClose}>
+              <Button ref={closeRef} variant="quiet" className="ds-fade-in" onClick={onClose}>
                 {labels.close}
               </Button>
             </div>
-          )}
+          ) : null}
         </div>
 
         {item ? (
           <div className="ds-focus-view__foot">
-            {stageUndo ? <ProgressBar drain value={100} label={labels.pending(pending!.action, item)} aria-hidden="true" className="ds-focus-view__undo-bar" /> : null}
+            {stageUndo ? <ProgressBar drain={!reduced} value={100} label={labels.pending(pending!.action, acted.current ?? item)} aria-hidden="true" className="ds-focus-view__undo-bar" /> : null}
             <div className="ds-focus-view__foot-start">
               {showStrip ? (
                 <div className="ds-focus-view__strip">
                   {pending!.stage === 'undo' ? (
                     <>
-                      <span>{labels.pending(pending!.action, item)}</span>
+                      <span>{labels.pending(pending!.action, acted.current ?? item)}</span>
                       <Button size="sm" variant="ghost" onClick={undo}>
                         {labels.undo}
                       </Button>

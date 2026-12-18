@@ -11,5 +11,31 @@
   color: var(--color-text-primary);
   font: var(--font-ui);
   letter-spacing: var(--tracking-ui);
+  /* Enters by opening its height (fold, move) while it fades in (appear). A browser without `interpolate-size`
+     shows the fade only. */
+  interpolate-size: allow-keywords;
+  animation: ds-confirm-bar-open var(--motion-duration-fold) var(--motion-easing-move) both,
+             ds-fade-in var(--motion-duration-fold) var(--motion-easing-appear) both;
+}
+@keyframes ds-confirm-bar-open {
+  from { height: 0; min-height: 0; padding-block: 0; overflow: hidden; }
+  to { height: auto; min-height: calc(var(--size-control-sm) + var(--space-16)); padding-block: var(--space-8); overflow: visible; }
+}
+/* Leaves with exit, then the height closes (fold). A host that keeps the bar mounted while it leaves, as for a menu, adds `is-leaving`. */
+.ds-confirm-bar.is-leaving {
+  animation: ds-confirm-bar-out var(--motion-duration-fast) var(--motion-easing-exit) both,
+             ds-confirm-bar-close var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast) both;
+}
+@keyframes ds-confirm-bar-out {
+  from { opacity: var(--opacity-visible); }
+  to { opacity: var(--opacity-hidden); }
+}
+@keyframes ds-confirm-bar-close {
+  from { height: auto; min-height: calc(var(--size-control-sm) + var(--space-16)); padding-block: var(--space-8); overflow: hidden; }
+  to { height: 0; min-height: 0; padding-block: 0; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-confirm-bar { animation: ds-fade-in var(--motion-duration-frame) linear both; }
+  .ds-confirm-bar.is-leaving { animation: ds-confirm-bar-out var(--motion-duration-frame) linear both; }
 }
 .ds-confirm-bar__text { flex: 1; min-width: 0; }

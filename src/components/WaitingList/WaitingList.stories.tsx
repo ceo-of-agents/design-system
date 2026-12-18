@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
+import { durationMs } from '../_internal/motion';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels } from '../WaitingCard/sample';
@@ -41,7 +43,7 @@ const base: WaitingCardProps = {
   compact: true,
 };
 const cards: Array<WaitingCardProps & { id: string }> = [
-  { ...base, id: '1', primary: true, urgency: 'high', urgencyLabel: 'High' },
+  { ...base, id: '1', primary: true, urgency: 'high', urgencyLabel: 'High', active: true },
   { ...base, id: '2', title: 'Pick a launch date', kind: 'decide', kindLabel: 'Decide', options: [{ key: 'A', label: 'Friday' }, { key: 'B', label: 'Monday' }] },
   { ...base, id: '3', title: 'Send the weekly note', kind: 'task', kindLabel: 'Your task' },
 ];
@@ -80,20 +82,51 @@ export const OldFormat: Story = {
 
 export const ApproveAndLeave: Story = {
   name: 'Approve sequence, card leaves',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The whole sequence. Press Approve: the press scales, the actions give way to "Approving…" with a check that draws and an undo bar that drains linearly over the undo window. Undo restores the card. Otherwise it reads "Sent to Sam", then the card fades out, its height closes while the cards below follow, and the count changes once (a fall crossfades). The last card leaves a still empty state that fades in. Another card can be acted on at any time: each runs its own sequence. "Add a card" shows a new card entering with its violet marker drawing once (a rise pops the count); "Replay" starts again.',
+      },
+    },
+  },
   render: function Render(args) {
-    const [items, setItems] = useState(cards.slice(0, 2));
+    const [items, setItems] = useState(cards);
     const [leaving, setLeaving] = useState<string[]>([]);
+    const [added, setAdded] = useState(0);
+    const left = items.length - leaving.length;
     return (
-      <div style={{ maxWidth: 'var(--size-panel-side)' }}>
-        <WaitingList {...args} count={items.length - leaving.length} countLabel={`${items.length - leaving.length} waiting on you`}>
+      <div style={{ maxWidth: 'var(--size-panel-side)', display: 'grid', gap: 'var(--space-12)' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setAdded((n) => n + 1);
+              setItems((current) => [...current, { ...base, id: `new-${added}`, title: `A new item (${added + 1})`, kind: 'task', kindLabel: 'Your task', active: true }]);
+            }}
+          >
+            Add a card
+          </Button>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => {
+              setItems(cards);
+              setLeaving([]);
+            }}
+          >
+            Replay
+          </Button>
+        </div>
+        <WaitingList {...args} count={left} countLabel={`${left} waiting on you`}>
           {items.map(({ id, ...card }, index) => (
             <WaitingCard
               key={id}
               {...card}
               primary={index === 0}
-              undoWindowMs={1500}
               leaving={leaving.includes(id)}
-              onCommit={() => setLeaving((current) => [...current, id])}
+              // The item leaves the list a moment after it was sent (the chief of staff's turn).
+              onCommit={() => window.setTimeout(() => setLeaving((current) => [...current, id]), durationMs('panel'))}
               onLeft={() => setItems((current) => current.filter((item) => item.id !== id))}
             />
           ))}

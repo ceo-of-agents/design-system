@@ -6,7 +6,8 @@ import { Dot } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useListMotion } from './useListMotion';
 import { TruncationTooltip } from '../_internal/truncation';
 
 export interface DepartmentListProps extends HTMLAttributes<HTMLUListElement> {
@@ -16,12 +17,17 @@ export interface DepartmentListProps extends HTMLAttributes<HTMLUListElement> {
   children: ReactNode;
 }
 
-/** A plain `<ul>` of department rows. */
+/** A plain `<ul>` of department rows. Rows enter staggered, leave with an exit and a closing gap, and glide when they change place (`useListMotion`). */
 export const DepartmentList = forwardRef<HTMLUListElement, DepartmentListProps>(function DepartmentList(
-  { label, className, ...rest },
+  { label, className, children, ...rest },
   ref,
 ) {
-  return <ul {...rest} ref={ref} aria-label={label} className={cx('ds-dept-list', className)} />;
+  const motion = useListMotion<HTMLUListElement>(children);
+  return (
+    <ul {...rest} ref={mergeRefs(ref, motion.ref)} aria-label={label} className={cx('ds-dept-list', className)}>
+      {motion.children}
+    </ul>
+  );
 });
 
 export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
@@ -31,7 +37,7 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   role: string;
   /** Avatar look, icon and picture for the 28 px department avatar. */
   avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials'>;
-  /** An agent is working in this department: a static teal Dot at the right edge. */
+  /** An agent is working in this department: a breathing teal Dot at the right edge. */
   working?: boolean;
   /** Accessible name of the working Dot (for example "Working"). The Dot is hidden from assistive technology without it. */
   workingLabel?: string;
@@ -79,7 +85,7 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
       {...rest}
       ref={ref}
       aria-disabled={disabled || undefined}
-      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
+      className={cx('ds-dept-row', 'ds-enter', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
     >
       <Avatar kind="department" size={28} name={name} decorative {...avatar} />
       <TruncationTooltip content={`${name} (${role})`} watch={`${name}${role}`}>
@@ -87,7 +93,7 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
           <span className="ds-dept-row__name">{name}</span> <span className="ds-dept-row__role">({role})</span>
         </span>
       </TruncationTooltip>
-      {working ? <Dot label={workingLabel} className="ds-dept-row__state" /> : null}
+      {working ? <Dot live label={workingLabel} className="ds-dept-row__state" /> : null}
       {showSkills || showChat ? (
         <span className="ds-dept-row__actions">
           {showSkills ? (

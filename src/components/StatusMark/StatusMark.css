@@ -18,10 +18,7 @@
   from { opacity: var(--opacity-hidden); }
   to { opacity: var(--opacity-visible); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ds-status-mark--fade-0,
-  .ds-status-mark--fade-1 { animation: none; }
-}
+/* Reduced motion: the global rule (base.css) makes this fade one frame long. */
 .ds-status-mark__mark {
   display: grid;
   place-items: center;
@@ -51,8 +48,16 @@
   box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-control);
 }
 
-/* Working: the teal dot, live work only. */
+/* Working: the teal dot, live work only. It stays steady at full colour; a teal halo (ds-live-halo on the mark, base.css)
+   breathes around it. The halo is sized to the dot, not to the 12 px mark box. */
 .ds-status-mark--working { color: var(--color-live-fg); }
+.ds-status-mark--working .ds-status-mark__mark::after {
+  inset: 0;
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  margin: auto;
+  border-radius: 50%;
+}
 .ds-status-mark--working .ds-status-mark__mark::before {
   content: "";
   width: var(--size-dot-md);
@@ -90,9 +95,11 @@
   background: var(--color-live-fg);
   opacity: var(--opacity-hidden);
   animation: ds-status-mark-fill var(--motion-duration-loop) var(--motion-easing-move) infinite;
+  animation-delay: var(--ds-live-phase, calc(var(--motion-duration-frame) * 0));
 }
-.ds-status-mark__ring:nth-child(2)::after { animation-delay: calc(var(--motion-duration-loop) / 4); }
-.ds-status-mark__ring:nth-child(3)::after { animation-delay: calc(var(--motion-duration-loop) / 2); }
+.ds-status-mark__ring:nth-child(2)::after { animation-delay: calc(var(--ds-live-phase, calc(var(--motion-duration-frame) * 0)) + var(--motion-duration-loop) / 4); }
+.ds-status-mark__ring:nth-child(3)::after { animation-delay: calc(var(--ds-live-phase, calc(var(--motion-duration-frame) * 0)) + var(--motion-duration-loop) / 2); }
+:root[data-ds-hidden] .ds-status-mark__ring::after { animation-play-state: paused; }
 @keyframes ds-status-mark-fill {
   0%, 60%, 100% { opacity: var(--opacity-hidden); }
   25% { opacity: var(--opacity-visible); }

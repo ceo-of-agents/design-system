@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { cx } from '../_internal/refs';
+import { useLivePhase } from '../_internal/motion';
+import { cx, mergeRefs } from '../_internal/refs';
 
 export type SkeletonVariant = 'line' | 'title' | 'block' | 'circle';
 
@@ -13,19 +14,23 @@ export interface SkeletonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'ch
   height?: string;
 }
 
-/** A placeholder while content loads. Static: it does not shimmer. Mark the loading region with `aria-busy` where it is announced. */
+/**
+ * A placeholder while content loads. A band shimmers across it on the shared live rhythm (static under reduced motion).
+ * Mark the loading region with `aria-busy` where it is announced.
+ */
 export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skeleton(
   { variant = 'line', width, height, className, style, ...rest },
   ref,
 ) {
+  const phase = useLivePhase<HTMLSpanElement>();
   const sized: CSSProperties = { ...(width ? { width } : null), ...(height ? { height } : null), ...style };
   return (
     <span
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, phase)}
       aria-hidden="true"
       style={sized}
-      className={cx('ds-skeleton', `ds-skeleton--${variant}`, className)}
+      className={cx('ds-skeleton', 'ds-skeleton-shimmer', `ds-skeleton--${variant}`, className)}
     />
   );
 });

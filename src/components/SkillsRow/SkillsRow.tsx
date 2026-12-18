@@ -6,7 +6,8 @@ import { Chip } from '../Chip/Chip';
 import type { ChipTone } from '../Chip/Chip';
 import type { IconName } from '../Icon/icons';
 import { Skeleton } from '../Skeleton/Skeleton';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useListMotion } from '../DepartmentRow/useListMotion';
 
 /** `select`: the list selects a skill (listbox, options). `open`: each row only opens something (a list of button rows). */
 export type SkillsListMode = 'select' | 'open';
@@ -36,8 +37,9 @@ export const SkillsList = forwardRef<HTMLUListElement, SkillsListProps>(function
   ref,
 ) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const motion = useListMotion<HTMLUListElement>(children);
   const listbox = mode === 'select' && !loading;
-  const options = (list: HTMLElement) => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+  const options = (list: HTMLElement) => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]')).filter((o) => !o.closest('[inert]'));
 
   const handleFocus = useCallback(
     (event: FocusEvent<HTMLUListElement>) => {
@@ -79,7 +81,7 @@ export const SkillsList = forwardRef<HTMLUListElement, SkillsListProps>(function
     <SkillsListContext.Provider value={{ mode, activeId, setActiveId }}>
       <ul
         {...rest}
-        ref={ref}
+        ref={mergeRefs(ref, motion.ref)}
         role={listbox ? 'listbox' : undefined}
         tabIndex={listbox ? 0 : undefined}
         aria-label={label}
@@ -89,7 +91,7 @@ export const SkillsList = forwardRef<HTMLUListElement, SkillsListProps>(function
         onKeyDown={handleKeyDown}
         className={cx('ds-skills-list', className)}
       >
-        {children}
+        {motion.children}
       </ul>
     </SkillsListContext.Provider>
   );
@@ -186,6 +188,7 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
       role={mode === 'select' ? 'presentation' : undefined}
       className={cx(
         'ds-skills-row',
+        'ds-enter',
         selected && 'ds-skills-row--selected',
         mode === 'select' && activeId === id && 'ds-skills-row--active',
         className,
@@ -211,13 +214,13 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
   );
 });
 
-/** A placeholder row with the same height as a skills row. Static. Put it in a `SkillsList` with `loading`. */
+/** A placeholder row with the same height as a skills row. Its lines shimmer (Skeleton). Put it in a `SkillsList` with `loading`. */
 export const SkillsRowSkeleton = forwardRef<HTMLLIElement, HTMLAttributes<HTMLLIElement>>(function SkillsRowSkeleton(
   { className, ...rest },
   ref,
 ) {
   return (
-    <li {...rest} ref={ref} role="presentation" aria-hidden="true" className={cx('ds-skills-row', 'ds-skills-row--skeleton', className)}>
+    <li {...rest} ref={ref} role="presentation" aria-hidden="true" className={cx('ds-skills-row', 'ds-skills-row--skeleton', 'ds-enter', className)}>
       <div className="ds-skills-row__main">
         <span className="ds-skills-row__text">
           <span className="ds-skills-row__name ds-skills-row__ph">

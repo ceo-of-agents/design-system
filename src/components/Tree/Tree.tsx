@@ -5,6 +5,7 @@ import type { AvatarProps } from '../Avatar/Avatar';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { staggerStyle } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 export interface FileTreeNode {
@@ -42,7 +43,7 @@ function FileNodes({ nodes, depth, scriptLabel, onToggle, onSelect }: Omit<FileT
           role="treeitem"
           aria-expanded={node.folder ? Boolean(node.open) : undefined}
           aria-selected={node.folder ? undefined : Boolean(node.selected)}
-          className="ds-tree__item"
+          className="ds-tree__item ds-enter"
         >
           <button
             type="button"
@@ -242,7 +243,8 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
                 aria-checked={role.checked}
                 aria-disabled={disabled || undefined}
                 tabIndex={tabbable === key ? 0 : -1}
-                className={cx('ds-tree__row', 'is-role')}
+                className={cx('ds-tree__row', 'is-role', 'ds-enter')}
+                style={staggerStyle(roleIndex)}
                 onClick={() => !disabled && onToggle?.(role.id, org.id)}
                 onFocus={() => setCurrent(key)}
               >

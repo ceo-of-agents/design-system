@@ -2,8 +2,9 @@ import { forwardRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
+import { useLivePhase } from '../_internal/motion';
 import { SpinnerGlyph } from '../_internal/spinner';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
 
 /**
  * Status marks: `done`, `working`, `waiting`, `action` (needs action), `failed`.
@@ -33,7 +34,11 @@ const icons: Partial<Record<StatusTone, IconName>> = {
   fine: 'check',
 };
 
-/** A 12 px mark and a word. The word always shows: colour is never the only cue, and green appears only on `done`. */
+/**
+ * A 12 px mark and a word. The word always shows: colour is never the only cue, and green appears only on `done`.
+ * Motion: `working` breathes like the live Dot (steady dot, teal halo, shared 1600 ms phase); a `done` check pops once;
+ * `failed` and `action` only fade in; a change of tone crossfades. Reduced motion: steady mark, one-frame fade, no pop.
+ */
 export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function StatusMark(
   { tone, announce = false, className, children, ...rest },
   ref,
@@ -43,9 +48,10 @@ export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function 
   const [fade, setFade] = useState({ tone, count: 0 });
   if (fade.tone !== tone) setFade({ tone, count: fade.count + 1 });
   const icon = icons[tone];
+  const phase = useLivePhase<HTMLSpanElement>();
   return (
-    <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, `ds-status-mark--fade-${fade.count % 2}`, className)}>
-      <span className="ds-status-mark__mark" aria-hidden="true">
+    <span {...rest} ref={mergeRefs(ref, phase)} className={cx('ds-status-mark', `ds-status-mark--${tone}`, `ds-status-mark--fade-${fade.count % 2}`, className)}>
+      <span className={cx('ds-status-mark__mark', tone === 'working' && 'ds-live-halo', tone === 'done' && 'ds-pop')} aria-hidden="true">
         {icon ? (
           <Icon name={icon} size={12} />
         ) : tone === 'syncing' ? (

@@ -78,6 +78,39 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
     }
   });
   const vertical = variant === 'list';
+
+  // The selected background slides to the new tab. A single indicator is placed under the selected tab (or its wrap);
+  // `data-slide` says it is measured ("on") and then that it may animate ("ready", one frame later, so first paint never slides).
+  const indicator = useRef<HTMLSpanElement | null>(null);
+  const slides = variant !== 'underline';
+  useLayoutEffect(() => {
+    const listEl = list.current;
+    const mark = indicator.current;
+    if (!slides || !listEl || !mark) return undefined;
+    const place = () => {
+      const selected = listEl.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      const target = selected?.closest<HTMLElement>('.ds-tab-wrap') ?? selected;
+      if (!target) {
+        listEl.removeAttribute('data-slide');
+        return;
+      }
+      mark.style.setProperty('--_x', `${target.offsetLeft}px`);
+      mark.style.setProperty('--_y', `${target.offsetTop}px`);
+      mark.style.setProperty('--_w', `${target.offsetWidth}px`);
+      mark.style.setProperty('--_h', `${target.offsetHeight}px`);
+      if (!listEl.hasAttribute('data-slide')) listEl.setAttribute('data-slide', 'on');
+    };
+    place();
+    const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => {
+      if (listEl.hasAttribute('data-slide')) listEl.setAttribute('data-slide', 'ready');
+    }) : undefined;
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : undefined;
+    observer?.observe(listEl);
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  });
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
@@ -110,6 +143,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
       onKeyDown={handleKeyDown}
       className={cx('ds-tabs', `ds-tabs--${variant}`, className)}
     >
+      {slides ? <span ref={indicator} aria-hidden="true" className="ds-tabs__indicator" /> : null}
       {children}
     </div>
   );
@@ -157,7 +191,7 @@ export const Tab = forwardRef<HTMLButtonElement, TabProps>(function Tab(
       }}
       className={cx('ds-tab', `ds-tab--${variant}`, conversation && onClose && 'ds-tab--closable', className)}
     >
-      {conversation && busy ? <Dot size="sm" label={busyLabel} /> : null}
+      {conversation && busy ? <Dot size="sm" live label={busyLabel} /> : null}
       <span className="ds-tab__label">{children}</span>
     </button>
   );

@@ -8,7 +8,7 @@ import { Icon } from '../Icon/Icon';
 import { ProgressBar } from '../ProgressBar/ProgressBar';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs } from '../_internal/motion';
+import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from './useUndoSequence';
 
@@ -103,6 +103,17 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   onLeft?: () => void;
   /** Undo window in ms (default `motion.duration.undo`). */
   undoWindowMs?: number;
+  /** The card that has the person's attention: a violet marker on its leading edge draws on once (fold, draw) and never loops. */
+  active?: boolean;
+}
+
+/** The 12 px check of the pending row: the stroke draws on once (fast, draw); under reduced motion it shows complete. */
+function PendingCheck() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="ds-glyph ds-glyph--12 ds-waiting-card__check">
+      <path d="M4.5 10.5l3.5 3.5 7.5-8" pathLength="1" />
+    </svg>
+  );
 }
 
 const pendingLabel = (action: WaitingSequenceAction, labels: WaitingCardLabels) => {
@@ -144,11 +155,13 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     leaving = false,
     onLeft,
     undoWindowMs,
+    active = false,
     className,
     ...rest
   },
   ref,
 ) {
+  const reduced = usePrefersReducedMotion();
   const titleId = useId();
   const bodyId = useId();
   const groupId = useId();
@@ -193,9 +206,9 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   // Leaving: content fades out (fast), then the slot closes (fold).
   useEffect(() => {
     if (!leaving || !onLeft) return undefined;
-    const timer = setTimeout(onLeft, durationMs('fast') + durationMs('fold'));
+    const timer = setTimeout(onLeft, reduced ? durationMs('frame') : durationMs('fast') + durationMs('fold'));
     return () => clearTimeout(timer);
-  }, [leaving, onLeft]);
+  }, [leaving, onLeft, reduced]);
 
   const begin = (action: WaitingSequenceAction) => {
     lastActionKey.current = actionKey(action);
@@ -243,6 +256,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
         onOpen?.();
       }}
     >
+      {active && !leaving ? <span className="ds-waiting-card__marker" aria-hidden="true" /> : null}
       <div className="ds-waiting-card__inner">
         <div className="ds-waiting-card__head">
           <Avatar size={20} decorative kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} />
@@ -342,7 +356,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
               <div role="status" className="ds-waiting-card__pending">
                 {pending.stage === 'undo' ? (
                   <>
-                    {pending.action.type !== 'decline' ? <Icon name="check" size={12} className="ds-waiting-card__check" /> : null}
+                    {pending.action.type !== 'decline' ? <PendingCheck /> : null}
                     <span>{pendingLabel(pending.action, labels)}</span>
                     <Button ref={undoRef} size="sm" variant="ghost" onClick={undo}>
                       {labels.undo}
@@ -374,7 +388,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
           </div>
         )}
       </div>
-      {stageUndo ? <ProgressBar drain value={100} label={pendingLabel(pending!.action, labels)} aria-hidden="true" className="ds-waiting-card__undo-bar" /> : null}
+      {stageUndo ? <ProgressBar drain={!reduced} value={100} label={pendingLabel(pending!.action, labels)} aria-hidden="true" className="ds-waiting-card__undo-bar" /> : null}
     </article>
   );
 });

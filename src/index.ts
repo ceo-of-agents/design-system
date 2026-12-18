@@ -209,3 +209,4 @@ export { RoleSkillsPanel } from './components/RoleSkillsPanel/RoleSkillsPanel';
 export type { RoleSkillsPanelProps, RoleSkillMode, RoleSkillRow, RoleSkillCandidate } from './components/RoleSkillsPanel/RoleSkillsPanel';
 export { ConnectorsGroup, ConnectorsList, ConnectorsNote, CatalogRow, LocalConnectorRow, ChatConnectorRow, TurnedOffRow, PatternList, AddConnectorForm, DepartmentConnectors, RequestConnectorForm, ConnectorConfirmDialog, PermissionRuleGroup } from './components/SettingsConnectors/SettingsConnectors';
 export type { CatalogRowProps, LocalConnectorRowProps, ChatConnectorRowProps, ChatConnectorAction, TurnedOffRowProps, AddConnectorFormProps, DepartmentConnectorsProps, GrantedConnector, RequestConnectorFormProps, ConnectorConfirmDialogProps, PermissionRule } from './components/SettingsConnectors/SettingsConnectors';
+export { usePrefersReducedMotion, useLivePhase, livePhaseStyle, staggerIndex, staggerStyle } from './components/_internal/motion';

@@ -198,7 +198,10 @@ export interface ImageAttachmentProps extends AttachmentCommon, Omit<HTMLAttribu
   openLabel?: string;
 }
 
-/** An image attachment: a thumbnail with a corner remove button in the composer, a grid tile in a message. The `img` alt is the file name. */
+/**
+ * An image attachment: a thumbnail with a corner remove button in the composer, a grid tile in a message. The `img` alt is the file name.
+ * A thumbnail that is dropped in pops once (base, pop; a one-frame fade under reduced motion).
+ */
 export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(function ImageAttachment(
   { name, src, status = 'ready', placement = 'composer', removeLabel, onRemove, uploadingLabel, errorLabel, onOpen, openLabel, className, ...rest },
   ref,
@@ -224,7 +227,7 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
     );
   }
   return (
-    <li {...rest} ref={merged} aria-busy={uploading || undefined} className={cx('ds-attachment-item', 'ds-image-attachment', className)}>
+    <li {...rest} ref={merged} aria-busy={uploading || undefined} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-pop', className)}>
       {image}
       {uploading ? (
         <span className="ds-image-attachment__busy">

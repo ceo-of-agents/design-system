@@ -21,14 +21,11 @@
 .ds-reply-quote__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-reply-quote--fold { border-inline-start: 0; padding-inline-start: 0; }
 
-/* Streaming: new pieces fade in and never slide. */
-.ds-stream__piece { animation: ds-stream-in var(--motion-duration-base) var(--motion-easing-appear) both; }
-@keyframes ds-stream-in {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
+/* Streaming: each new piece fades in (the shared .ds-fade-in: opacity only, base, appear) and never slides; text already
+   shown never moves. Under reduced motion the piece has no fade class and the text keeps its pace. */
+.ds-stream__piece { display: inline; }
 @media (prefers-reduced-motion: reduce) {
-  .ds-stream__piece { animation: none; }
+  .ds-stream__piece.ds-fade-in { animation: none; }
 }
 
 /*
@@ -82,7 +79,7 @@ button.ds-topic-line__title.is-hover { text-decoration: underline; text-underlin
 button.ds-topic-line__title:focus-visible,
 button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
 /* A topic change: the new text fades in over the old, which fades out on its own layer. Never a slide. */
-.ds-topic-line__text.is-entering { animation: ds-topic-line-in var(--motion-duration-fast) var(--motion-easing-appear); }
+.ds-topic-line__text.is-entering { animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
 .ds-topic-line__text--leaving {
   position: absolute;
   inset: 0;
@@ -91,7 +88,6 @@ button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--c
   animation: ds-topic-line-out var(--motion-duration-fast) var(--motion-easing-exit) forwards;
 }
 .ds-topic-line__text--leaving .ds-topic-line__title { padding-inline: var(--space-4); }
-@keyframes ds-topic-line-in { from { opacity: 0; } to { opacity: var(--opacity-visible); } }
 @keyframes ds-topic-line-out { from { opacity: var(--opacity-visible); } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .ds-topic-line__text.is-entering,

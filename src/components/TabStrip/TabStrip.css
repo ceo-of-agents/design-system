@@ -25,6 +25,17 @@
   from { max-width: 0; }
   to { max-width: var(--size-tab-max); }
 }
+/* A closed tab collapses its width (fold) and fades; it takes no input while it goes. */
+.ds-tab-wrap:has(.ds-tabstrip__leaving) {
+  overflow: hidden;
+  pointer-events: none;
+  animation: ds-tabstrip-collapse var(--motion-duration-fold) var(--motion-easing-move) both;
+}
+@keyframes ds-tabstrip-collapse {
+  from { max-width: var(--size-tab-max); opacity: var(--opacity-visible); }
+  to { max-width: 0; opacity: var(--opacity-hidden); }
+}
 @media (prefers-reduced-motion: reduce) {
   .ds-tab-wrap:has(.ds-tabstrip__new) { animation: none; }
+  .ds-tab-wrap:has(.ds-tabstrip__leaving) { animation: none; display: none; }
 }

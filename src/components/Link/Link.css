@@ -5,6 +5,7 @@
   text-decoration-thickness: var(--border-width-hairline);
   text-underline-offset: var(--space-4);
   cursor: pointer;
+  transition: text-decoration-thickness var(--motion-duration-fast) var(--motion-easing-move);
 }
 /* No visited style: a visited link looks like any other. */
 .ds-link:visited { color: var(--color-you-fg); }

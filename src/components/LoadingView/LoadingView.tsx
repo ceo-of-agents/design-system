@@ -1,5 +1,6 @@
 import { Logo } from '../Logo/Logo';
 import { Skeleton } from '../Skeleton/Skeleton';
+import { staggerStyle } from '../_internal/motion';
 
 export type LoadingLayout = 'side-panel' | 'thread' | 'org-chart' | 'rows';
 
@@ -43,7 +44,7 @@ function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
   return (
     <>
       {Array.from({ length: count }, (_, n) => (
-        <div key={n} className="ds-loading__row">
+        <div key={n} className="ds-loading__row ds-enter" style={staggerStyle(n)}>
           <Skeleton variant="line" width="40%" />
           <Skeleton variant="line" width="70%" />
         </div>
@@ -53,7 +54,8 @@ function Shapes({ layout, count }: { layout: LoadingLayout; count: number }) {
 }
 
 /**
- * Skeleton shapes in the dimensions of the real layout, for a full view that loads. The region is a status, busy
+ * Skeleton shapes in the dimensions of the real layout, for a full view that loads. The shapes shimmer on the shared live
+ * rhythm (each `Skeleton` does), and the rows of the `rows` layout enter one after the other (at most 6 steps). The region is a status, busy
  * until the content lands, with a hidden label. A load that fails must become a danger Banner or the error Empty
  * state with a retry: never an endless skeleton. A Spinner is for work in place, not for this.
  */

@@ -7,6 +7,9 @@
 .ds-textarea--autosize {
   resize: none;
   overflow: hidden;
+  /* The height grows with fold, move (the border colour keeps its own fast transition). */
+  transition: border-color var(--motion-duration-fast) var(--motion-easing-move),
+              height var(--motion-duration-fold) var(--motion-easing-move);
 }
 /* Composer: no box of its own, the shell around it shows the border and the focus. Eight lines, then scroll. */
 .ds-textarea.ds-textarea--composer {

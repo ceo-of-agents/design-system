@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
+import { Button } from '../Button/Button';
+import { durationMs } from '../_internal/motion';
 import { QuestionCard } from './QuestionCard';
 
 const meta: Meta<typeof QuestionCard> = {
@@ -71,4 +74,56 @@ export const Several: Story = {
     ],
   },
 };
-export const Sending: Story = { args: { sending: true } };
+export const Sending: Story = { args: { sending: true, sendingLabel: 'Sending' } };
+export const Refused: Story = { args: { error: 'The answer was not accepted. Check it and send it again.' } };
+
+export const SendResolveAndLeave: Story = {
+  name: 'Send, refuse, resolve',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'No undo window. Send answer disables the button by a colour step and, if the answer takes longer than a moment, a Spinner fades in beside it; the label does not change. The first answer is refused: the text enters and Send works again. The second is accepted: the card fades out and its slot closes. "Replay" starts again.',
+      },
+    },
+  },
+  render: function Render(args) {
+    const [phase, setPhase] = useState<'idle' | 'sending' | 'refused' | 'gone'>('idle');
+    const [tries, setTries] = useState(0);
+    const [shown, setShown] = useState(true);
+    return (
+      <div style={{ display: 'grid', gap: 'var(--space-12)' }}>
+        <div>
+          <Button
+            size="sm"
+            variant="quiet"
+            onClick={() => {
+              setPhase('idle');
+              setTries(0);
+              setShown(true);
+            }}
+          >
+            Replay
+          </Button>
+        </div>
+        {shown ? (
+          <QuestionCard
+            {...args}
+            sending={phase === 'sending'}
+            sendingLabel="Sending"
+            error={phase === 'refused' ? 'The answer was not accepted. Check it and send it again.' : undefined}
+            leaving={phase === 'gone'}
+            onLeft={() => setShown(false)}
+            onSend={() => {
+              setPhase('sending');
+              window.setTimeout(() => {
+                setTries((n) => n + 1);
+                setPhase(tries === 0 ? 'refused' : 'gone');
+              }, durationMs('panel') * 2);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  },
+};

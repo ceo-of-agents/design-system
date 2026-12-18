@@ -11,8 +11,10 @@
 .ds-wizard__stage.is-current .ds-wizard__num { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-text-primary); }
 .ds-wizard__stage.is-done { color: var(--color-text-secondary); }
 .ds-wizard__duration { flex: none; font: var(--font-small); letter-spacing: var(--tracking-small); }
-.ds-wizard__stage.is-done .ds-wizard__num { animation: ds-wizard-pop var(--motion-duration-base) var(--motion-easing-pop); }
-@keyframes ds-wizard-pop { from { scale: 0.6; } to { scale: 1; } }
+/* Every completed step's check pops once (the shared ds-pop, base.css); it plays when the check is drawn. */
+.ds-wizard__stage.is-done .ds-wizard__num { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
+.ds-wizard__mark:not(.ds-wizard__attention) { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
+.ds-wizard-mark:not(.is-action):not(.is-failed) { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
 
 .ds-wizard__body { display: flex; flex: 1; min-height: 0; }
 .ds-wizard__steps { box-sizing: border-box; flex: none; width: var(--size-settings-column); padding: var(--space-16) var(--space-12); overflow-y: auto; background: var(--color-bg-side); border-right: var(--border-width-hairline) solid var(--color-border-separator); }
@@ -60,10 +62,12 @@
 .ds-wizard-run__list li { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-muted); font: var(--font-ui); letter-spacing: var(--tracking-ui); }
 .ds-wizard-run__list li.is-done { color: var(--color-text-primary); }
 .ds-wizard-run__mark { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; width: var(--size-icon-16); height: var(--size-icon-16); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-capsule); color: var(--color-text-secondary); }
-.ds-wizard-run__list li.is-done .ds-wizard-run__mark { border-color: var(--color-bg-transparent); animation: ds-wizard-pop var(--motion-duration-base) var(--motion-easing-pop); }
+.ds-wizard-run__list li.is-done .ds-wizard-run__mark { border-color: var(--color-bg-transparent); animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-wizard__stage.is-done .ds-wizard__num,
+  .ds-wizard__mark:not(.ds-wizard__attention),
+  .ds-wizard-mark:not(.is-action):not(.is-failed),
   .ds-wizard-run__list li.is-done .ds-wizard-run__mark { animation: none; }
 }
 

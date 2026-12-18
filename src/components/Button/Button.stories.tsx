@@ -13,7 +13,7 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component:
-          'One filled ink button (`primary`) per view; every other action is `quiet` (default) or `ghost`. `destructive` is quiet with a danger label. `danger` is a red solid fill and is only the primary of a destructive confirm dialog. `option` is a full-width decision row with a letter. Loading puts the shared spinner before the label. Hover and pressed step one shade; disabled uses the disabled tokens, never opacity.',
+          'One filled ink button (`primary`) per view; every other action is `quiet` (default) or `ghost`. `destructive` is quiet with a danger label. `danger` is a red solid fill and is only the primary of a destructive confirm dialog. `option` is a full-width decision row with a letter. Loading puts the shared spinner before the label; it fades in as it starts to turn. Hover and pressed step one shade, and the button scales to 0.97 while pressed and returns in 140 ms (colour step only, no scale, with reduced motion); disabled uses the disabled tokens, never opacity.',
       },
     },
   },

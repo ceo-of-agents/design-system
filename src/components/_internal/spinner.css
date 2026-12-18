@@ -12,6 +12,8 @@
 }
 .ds-spinner .ds-spinner__track { opacity: var(--opacity-faint); }
 @keyframes ds-spin { to { transform: rotate(1turn); } }
+/* The spinner turns at a constant speed (an easing would misstate progress) and pauses while the window is hidden. */
+:root[data-ds-hidden] .ds-spinner { animation-play-state: paused; }
 
 /* Reduced motion: a still ring with a three-quarter arc. */
 @media (prefers-reduced-motion: reduce) {

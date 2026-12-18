@@ -6,6 +6,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Motion v2: motion answers every action and live work moves on one shared rhythm.
+  - Shared live phase, halo, shimmer, enter, pop and draw layer (`usePrefersReducedMotion`, `useLivePhase`, `livePhaseStyle`, `staggerIndex`, `staggerStyle` are exported).
+  - Press scale on buttons, icon buttons and openable cards; the live `Dot` breathes.
+  - Tabs fill slides; folds; checkbox and waiting-card check draw; skeleton shimmer.
+  - Chat: thread enter, status shimmer, streamed pieces fade, done check pop.
+  - Waiting card approve sequence: press, check draw, undo bar, undo restores, leave, gap closes, count update, empty state fades in.
+  - List rows enter (stagger at most 6), leave and reorder; org chart node pop and edge draw; `Banner` `open`.
+  - New props: `WaitingCard` `active`, `TurnActivity` `justDone`, `QuestionCard` `sendingLabel`, `error`, `leaving` and `onLeft`, `Dot` `live`.
+  - Reduced motion stops every loop and turns transitions into instant or one-frame fades.
 - Org chart skills layer with several rows of departments: each row gets its own pill band space.24 below its lowest count label, links run only down to their own row's band, a skill used in several rows has one pill per row (hover or focus on a copy lights all copies and their roles; the tooltip lists every role), the chief of staff pills sit in the first band, the trunk keeps a clear lane through each band and "+n more skills" ends the last band only. The pills are one keyboard group with one tab stop (Left/Right, Up/Down between pill rows across bands, Home/End). New helper `orgSkillCount` counts distinct skills for the "Skills shown" announcement. One row of departments looks as before.
 
 ### Fixed

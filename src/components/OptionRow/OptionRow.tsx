@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode } f
 import { Chip } from '../Chip/Chip';
 import { TextInput } from '../TextInput/TextInput';
 import type { TextInputProps } from '../TextInput/TextInput';
-import { Glyph } from '../_internal/glyphs';
+import { CheckMark } from '../Checkbox/Checkbox';
 import { cx, mergeRefs } from '../_internal/refs';
 import { rovingTarget } from '../_internal/roving';
 
@@ -156,7 +156,7 @@ export const OptionRow = forwardRef<HTMLButtonElement, OptionRowProps>(function 
   ) : (
     <span className={cx('ds-checkbox', checked && 'is-on')}>
       <span className="ds-checkbox__box">
-        <Glyph name="check" size={12} className="ds-checkbox__check" />
+        <CheckMark />
       </span>
     </span>
   );

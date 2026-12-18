@@ -9,7 +9,7 @@ const meta: Meta<typeof Skeleton> = {
     layout: 'padded',
     docs: {
       description: {
-        component: 'A static placeholder on the soft fill while content loads. It does not shimmer: nothing animates on its own except the spinner.',
+        component: 'A placeholder on the soft fill while content loads. A band in the hover fill sweeps across it once per live loop (1600 ms, move curve), on the one phase shared by every live element; only the band moves, never the shape or its opacity. With reduced motion it is static.',
       },
     },
   },

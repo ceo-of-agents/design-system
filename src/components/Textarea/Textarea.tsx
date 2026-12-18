@@ -25,8 +25,16 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const fit = useCallback(() => {
     const el = innerRef.current;
     if (!autosize || !el) return;
+    // Measure at `auto`, then put the current height back and set the new one after a reflow, so the CSS transition
+    // (fold, move) grows the field from where it is instead of jumping. The first fit has no height to come from.
+    const from = el.offsetHeight;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight + (el.offsetHeight - el.clientHeight)}px`;
+    const to = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+    if (from > 0 && from !== to) {
+      el.style.height = `${from}px`;
+      void el.offsetHeight;
+    }
+    el.style.height = `${to}px`;
   }, [autosize]);
 
   useLayoutEffect(fit, [fit, value]);

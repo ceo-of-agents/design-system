@@ -32,13 +32,15 @@ export interface PrereqBannerProps {
   checkAgainLabel: string;
   onCheckAgain?: () => void;
   checkingAgain?: boolean;
+  /** Whether the banner is shown (default true). It opens its height on entering and closes it after a fade on leaving (see `Banner`). */
+  open?: boolean;
 }
 
 /**
  * Shown inside the org body, between the top bar and the content, only for an org that passed the checks before and now
  * fails one. A first-time failure shows the Get ready screen instead. Every row pairs the problem with its fix.
  */
-export function PrereqBanner({ title, checks, checkAgainLabel, onCheckAgain, checkingAgain = false }: PrereqBannerProps) {
+export function PrereqBanner({ title, checks, checkAgainLabel, onCheckAgain, checkingAgain = false, open = true }: PrereqBannerProps) {
   // One problem: its fix and "Check again" sit together on the title line, the fix first. Several problems: each fix stays
   // in its own list row and "Check again" is the only action on the title line.
   const single = checks.length === 1 ? checks[0] : undefined;
@@ -54,7 +56,7 @@ export function PrereqBanner({ title, checks, checkAgainLabel, onCheckAgain, che
       }
     : { actionLabel: checkAgainLabel, onAction: onCheckAgain, actionBusy: checkingAgain };
   return (
-    <Banner role="alert" className="ds-prereq" heading={title} {...titleAction}>
+    <Banner role="alert" className="ds-prereq" heading={title} open={open} {...titleAction}>
       <ul className="ds-prereq__list">
         {checks.map((check) => (
           <li key={check.id} className="ds-prereq__row">

@@ -72,8 +72,17 @@
   background: var(--color-bg-raised);
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
   color: var(--color-text-secondary);
+  /* The hover border fades (fast). A node never scales when pressed; a new node pops in (.ds-pop, base.css) and a removed one fades out. */
   transition: box-shadow var(--motion-duration-fast) var(--motion-easing-move);
-  animation: ds-org-pop var(--motion-duration-base) var(--motion-easing-pop);
+}
+.ds-org-node.is-leaving { opacity: var(--opacity-hidden); pointer-events: none; transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
+/* The edge into a new node draws on after the node has popped in (fold, draw). */
+.ds-org-chart__cell.is-new::before {
+  animation: ds-org-edge-draw var(--motion-duration-fold) var(--motion-easing-draw) var(--motion-duration-base) both;
+}
+@keyframes ds-org-edge-draw {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
 }
 .ds-org-node:hover { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control); }
 .ds-org-node:not(.is-inert) { cursor: pointer; }
@@ -214,10 +223,8 @@
   border-radius: var(--radius-capsule);
 }
 
-@keyframes ds-org-pop {
-  from { opacity: var(--opacity-hidden); }
-  to { opacity: var(--opacity-visible); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ds-org-node { animation-duration: var(--motion-duration-frame); animation-timing-function: linear; transition: none; }
+  .ds-org-node { transition: none; }
+  .ds-org-node.is-leaving { opacity: var(--opacity-hidden); }
+  .ds-org-chart__cell.is-new::before { animation: none; }
 }

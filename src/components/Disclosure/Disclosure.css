@@ -21,6 +21,23 @@
 .ds-disclosure[open] > .ds-disclosure__summary .ds-disclosure__chevron { transform: none; }
 .ds-disclosure__body { padding-top: var(--space-8); padding-inline-start: calc(var(--size-icon-16) + var(--space-4)); }
 
+/* The fold: the content's height opens and closes over fold with move, and the chevron turns with it. This uses the
+   `::details-content` slot and `interpolate-size`; a browser without them opens and closes at once (the state is the
+   same, only the glide is missing). */
+@supports selector(::details-content) {
+  .ds-disclosure {
+    interpolate-size: allow-keywords;
+  }
+  .ds-disclosure::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size var(--motion-duration-fold) var(--motion-easing-move),
+                content-visibility var(--motion-duration-fold) var(--motion-easing-move) allow-discrete;
+  }
+  .ds-disclosure[open]::details-content { block-size: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-disclosure__chevron { transition-duration: var(--motion-duration-frame); }
+  .ds-disclosure::details-content { transition: none; }
 }

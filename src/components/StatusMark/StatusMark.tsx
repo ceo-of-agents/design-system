@@ -8,18 +8,22 @@ import { cx } from '../_internal/refs';
 /**
  * Status marks: `done`, `working`, `waiting`, `action` (needs action), `failed`.
  * `live` is the 32 x 12 "Working" mark of a turn's live line: three rings that fill in turn (the middle one stays filled under reduced motion).
+ * Dispatch marks: `stopped` (a neutral square) and `unknown` (a neutral question mark); `working`, `done` and `failed` are shared.
  * Health marks: `fine` (a muted check, no colour), `syncing` (the spinner). For a health problem use `action`
  * (warning) or `failed` (danger) with a label such as "Needs sync" or "Problem".
  */
-export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing' | 'live';
+export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing' | 'live' | 'stopped' | 'unknown';
 
 export interface StatusMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Which mark to draw: a status or a health mark. */
   tone: StatusTone;
   /** Makes the label a polite live region (`role="status"`), so a change is announced. Use it for health. */
   announce?: boolean;
-  /** The word beside the mark (for example "Done", "Needs action"). It is the accessible name: the mark is hidden. */
-  children: ReactNode;
+  /**
+   * The word beside the mark (for example "Done", "Needs action"). It is the accessible name: the mark is hidden.
+   * Leave it out only where the row already says the state in words (a dispatch row); the mark is then decorative.
+   */
+  children?: ReactNode;
 }
 
 const icons: Partial<Record<StatusTone, IconName>> = {
@@ -52,11 +56,15 @@ export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function 
             <span className="ds-status-mark__ring" />
             <span className="ds-status-mark__ring" />
           </>
+        ) : tone === 'unknown' ? (
+          '?'
         ) : null}
       </span>
-      <span className="ds-status-mark__label" role={announce ? 'status' : undefined}>
-        {children}
-      </span>
+      {children != null ? (
+        <span className="ds-status-mark__label" role={announce ? 'status' : undefined}>
+          {children}
+        </span>
+      ) : null}
     </span>
   );
 });

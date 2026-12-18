@@ -14,6 +14,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Switch } from '../Switch/Switch';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { spacePx } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 /** The one status line under a node's name. Colour is never the only signal: every status has words. */
@@ -27,12 +28,29 @@ export type OrgNodeStatus =
   | { kind: 'open'; text: string }
   | { kind: 'dispatch'; text: string };
 
+/** What a skill pill flags: it needs a check, needs tools or plugin files, its original changed, or this org adapted it. */
+export type OrgSkillMarkerKind = 'needs-check' | 'needs-tools' | 'changed' | 'adapted';
+
+export interface OrgSkillMarker {
+  kind: OrgSkillMarkerKind;
+  /** The words of the marker ("Needs a check"). They are in the pill's tooltip and accessible description. */
+  label: string;
+}
+
 export interface OrgSkillPill {
   id: string;
   /** The skill name. */
   name: string;
   /** Plugin name, shown first in secondary text. */
   plugin?: string;
+  /** Markers drawn at the end of the pill, each a 12 px icon (the "changed" marker is a neutral dot). */
+  markers?: OrgSkillMarker[];
+  /** Set when the chief of staff also uses the skill: the pill ends in the chief of staff badge. The text is "Also used by {name}". */
+  usedByCosLabel?: string;
+  /** Ids of the other roles that use the skill; a dashed link is drawn from each. The role whose `skills` holds the pill is always linked. */
+  alsoUsedBy?: string[];
+  /** Tooltip body; by default the marker words and the chief of staff line. */
+  tooltip?: ReactNode;
 }
 
 export interface OrgNodeSkills {
@@ -52,6 +70,8 @@ export interface OrgNodeWorkers {
   model?: string;
   /** Agent file names, one chip each. */
   names: string[];
+  /** First sentence of each agent's description, by agent file name: the chip's tooltip (default: the name). */
+  descriptions?: Record<string, string>;
   /** Chips shown before the rest fold into a "+{n}" chip. Default and highest value 2. */
   maxChips?: number;
 }
@@ -90,6 +110,12 @@ export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   menuButtonLabel: string;
   /** Accessible name of the node menu. */
   menuLabel: string;
+  /** Tooltip of the "+{n}" chip, listing the folded worker names ("+2 more: gamma-checker, delta-writer"). */
+  workersMoreLabel: (count: number, names: string[]) => string;
+  /** Skills layer: this node is part of the lit set. */
+  lit?: boolean;
+  /** Skills layer: another set is lit; the node's text and border go muted (never opacity). */
+  dimmed?: boolean;
   /** Called on Enter, Space or click, unless the node is inert. */
   onActivate?: () => void;
 }
@@ -111,7 +137,7 @@ function statusMark(status: OrgNodeStatus): ReactNode {
     case 'handoff':
       return (
         <span className="ds-org-node__status-line">
-          <Icon name="reply" size={12} />
+          <Icon name="transfer" size={12} />
           {status.text}
         </span>
       );
@@ -168,7 +194,7 @@ export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, to
 
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
-  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, onActivate, className, onKeyDown, onClick, ...rest },
+  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, onActivate, className, onKeyDown, onClick, ...rest },
   ref,
 ) {
   const names = node.workers?.names ?? [];
@@ -212,7 +238,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-label={orgNodeName(node, helpersLabel)}
       aria-description={node.skills?.countLabel}
       data-node-id={node.id}
-      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', className)}
+      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', className)}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.target !== event.currentTarget) return;
@@ -241,7 +267,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
       </div>
       {node.skills ? (
-        <span className="ds-org-node__skills" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+        <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="sm" aria-label={node.skills.ariaLabel} onClick={node.skills.onOpen}>
             {node.skills.countLabel}
           </Button>
@@ -264,25 +290,23 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
     </div>
   );
   return (
-    <div className="ds-org-node-wrap">
+    <div className={cx('ds-org-node-wrap', node.skills && 'has-skills')}>
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
       {node.workers ? (
-        <div ref={workersRow} role="group" aria-label={helpersLabel} className="ds-org-node__workers">
+        // The row is visual only: the node's accessible name already lists the helpers and their model.
+        <div ref={workersRow} aria-hidden="true" data-workers-for={node.id} className="ds-org-node__workers">
           {node.workers.model ? <span className="ds-org-node__worker-model">{node.workers.model}</span> : null}
           {shown.map((name) => (
-            <Chip key={name} tone="outline" compact title={name} className="ds-org-node__chip">
-              <span className="ds-org-node__chip-text">{name}</span>
-            </Chip>
+            <Tooltip key={name} placement="bottom" content={node.workers?.descriptions?.[name] ?? name} className="ds-org-node__chip-anchor">
+              <Chip tone="outline" compact className="ds-org-node__chip">
+                <span className="ds-org-node__chip-text">{name}</span>
+              </Chip>
+            </Tooltip>
           ))}
           {folded.length > 0 ? (
-            <Chip
-              tone="outline"
-              compact
-              role="group"
-              aria-label={`+${folded.length} more: ${folded.join(', ')}`}
-              title={folded.join(', ')}
-              className="ds-org-node__more"
-            >{`+${folded.length}`}</Chip>
+            <Tooltip placement="bottom" content={workersMoreLabel(folded.length, folded)} className="ds-org-node__more-anchor">
+              <Chip tone="outline" compact className="ds-org-node__more">{`+${folded.length}`}</Chip>
+            </Tooltip>
           ) : null}
         </div>
       ) : null}
@@ -304,6 +328,86 @@ export function orgRows<T>(items: T[], columns: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
   return out;
+}
+
+/** Legend sample: a short solid line, as the edges of the chart. */
+export function OrgLineSample() {
+  return <span className="ds-org-chart__sample-line" />;
+}
+
+/** Legend sample: a small dashed capsule, as the "+{n}" skill pills. */
+export function OrgDashedPillSample() {
+  return <span className="ds-org-chart__sample-pill" />;
+}
+
+/** Legend sample: the chief of staff badge that ends a skill pill the chief of staff also uses. */
+export function OrgCosBadge({ avatar, name = '' }: { avatar?: OrgNodeData['avatar']; name?: string }) {
+  return (
+    <span className="ds-org-pill__badge">
+      <Avatar kind="cos" size={20} name={name} decorative {...avatar} />
+    </span>
+  );
+}
+
+const markerIcons = { 'needs-check': 'alert', 'needs-tools': 'wrench', adapted: 'git-fork' } as const;
+
+interface OrgPillViewProps {
+  pill: OrgSkillPill;
+  dataKey: string;
+  lit: boolean;
+  dimmed: boolean;
+  badgeAvatar?: OrgNodeData['avatar'];
+  badgeName?: string;
+}
+
+/** One skill pill: an outlined capsule with the plugin name, the skill name, markers and the chief of staff badge. */
+function OrgPillView({ pill, dataKey, lit, dimmed, badgeAvatar, badgeName }: OrgPillViewProps) {
+  const words = [...(pill.markers ?? []).map((m) => m.label), pill.usedByCosLabel].filter(Boolean).join('. ');
+  const button = (
+    <button
+      type="button"
+      data-pill-id={dataKey}
+      aria-description={words || undefined}
+      className={cx('ds-org-pill', lit && 'is-lit', dimmed && 'is-dimmed')}
+    >
+      {pill.plugin ? <span className="ds-org-pill__plugin">{pill.plugin} </span> : null}
+      <span className="ds-org-pill__name">{pill.name}</span>
+      {(pill.markers ?? []).map((m) => (
+        <span key={m.kind} className={cx('ds-org-pill__marker', `ds-org-pill__marker--${m.kind}`)} aria-hidden="true">
+          {m.kind === 'changed' ? <span className="ds-org-pill__dot" /> : <Icon name={markerIcons[m.kind]} size={12} />}
+        </span>
+      ))}
+      {pill.usedByCosLabel ? <OrgCosBadge avatar={badgeAvatar} name={badgeName} /> : null}
+    </button>
+  );
+  const tip = pill.tooltip ?? (words || null);
+  return tip ? <Tooltip content={tip} placement="bottom">{button}</Tooltip> : button;
+}
+
+interface OrgLink {
+  d: string;
+  kind: 'stub' | 'skill';
+  dimmed: boolean;
+}
+
+/** Dash pattern of the worker stubs and the skill links: 4 on, 3 off. */
+const LINK_DASH = '4 3';
+
+export interface OrgLooksNote {
+  /** `warning` for problems; `neutral` when only the old look file was ignored. */
+  tone: 'warning' | 'neutral';
+  /** The sentences of the problems. */
+  text: string;
+  /** "Ask {cosName} to fix". Leave out for the neutral note. */
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+export interface OrgHighlight {
+  /** Light this role and its pills. */
+  nodeId?: string;
+  /** Light this pill (by its `id`) and the roles that use it. */
+  pillId?: string;
 }
 
 export interface OrgLegendItem {
@@ -352,6 +456,14 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   legend?: OrgLegendItem[];
   /** Polite live region text ("Org chart updated: Sam added."). */
   liveMessage?: string;
+  /** Tooltip of a "+{n}" worker chip, listing the folded names ("+2 more: a, b"). */
+  workersMoreLabel: (count: number, names: string[]) => string;
+  /** Skills layer, static: light a role or a pill and its related set; the rest turns muted (text and borders, never opacity). */
+  highlight?: OrgHighlight;
+  /** Skills layer: the "+{n} more skills" pill (more skills in the org), drawn after the last pill. */
+  moreSkillsLabel?: string;
+  /** Under the chart: the looks file note (`role="status"`). */
+  looksNote?: OrgLooksNote;
 }
 
 /**
@@ -362,7 +474,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   {
     label, ceo, cos, departments, state = 'ready', loadingLabel, error, staleError, columns, backLabel, onBack, skillsSwitchLabel,
     showSkills = false, onShowSkillsChange, skillsStatus, emptyTitle, emptyText, helpersLabel, menuButtonLabel, menuLabel,
-    onActivate, onEscape, legend, liveMessage, className, ...rest
+    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, looksNote, className, ...rest
   },
   ref,
 ) {
@@ -407,6 +519,77 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     }
   };
 
+  const skillsOn = Boolean(showSkills && skillsSwitchLabel);
+  const roles = [cos, ...departments];
+  const pillRows = roles.flatMap((n) =>
+    (n.skills?.pills ?? []).map((p) => ({ pill: p, owner: n, key: `${n.id}-${p.id}`, users: [n.id, ...(p.alsoUsedBy ?? [])] })),
+  );
+  // The related set of a lit role (its pills) or a lit pill (the roles that use it). Everything else is dimmed.
+  const dimming = Boolean(highlight && (highlight.nodeId || highlight.pillId));
+  const litNodes = new Set<string>();
+  const litPills = new Set<string>();
+  if (highlight?.nodeId) {
+    litNodes.add(highlight.nodeId);
+    pillRows.filter((r) => r.users.includes(highlight.nodeId!)).forEach((r) => litPills.add(r.key));
+  }
+  if (highlight?.pillId) {
+    pillRows.filter((r) => r.pill.id === highlight.pillId).forEach((r) => {
+      litPills.add(r.key);
+      r.users.forEach((u) => litNodes.add(u));
+    });
+  }
+
+  const stage = useRef<HTMLDivElement | null>(null);
+  const [links, setLinks] = useState<OrgLink[]>([]);
+  // Stubs and skill links are SVG drawn over the stage from the measured boxes; they follow the layout.
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return undefined;
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const next: OrgLink[] = [];
+      if (box.width > 0) {
+        const rel = (e: Element) => {
+          const r = e.getBoundingClientRect();
+          return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top };
+        };
+        const inset = spacePx('8');
+        for (const n of roles) {
+          const nodeEl = el.querySelector(`[data-node-id="${n.id}"]`);
+          const rowEl = el.querySelector(`[data-workers-for="${n.id}"]`);
+          if (!nodeEl || !rowEl) continue;
+          const a = rel(nodeEl);
+          const b = rel(rowEl);
+          const y1 = (a.top + a.bottom) / 2;
+          const y2 = (b.top + b.bottom) / 2;
+          next.push({ d: `M${a.left} ${y1}h${-inset}V${y2}H${b.left}`, kind: 'stub', dimmed: dimming && !litNodes.has(n.id) });
+        }
+        if (skillsOn) {
+          for (const r of pillRows) {
+            const pillEl = el.querySelector(`[data-pill-id="${r.key}"]`);
+            if (!pillEl) continue;
+            const p = rel(pillEl);
+            for (const u of r.users) {
+              const from = el.querySelector(`[data-skills-for="${u}"]`) ?? el.querySelector(`[data-node-id="${u}"]`);
+              if (!from) continue;
+              const f = rel(from);
+              const x1 = (f.left + f.right) / 2;
+              const x2 = (p.left + p.right) / 2;
+              const mid = (f.bottom + p.top) / 2;
+              next.push({ d: `M${x1} ${f.bottom}C${x1} ${mid} ${x2} ${mid} ${x2} ${p.top}`, kind: 'skill', dimmed: dimming && !(litPills.has(r.key) && litNodes.has(u)) });
+            }
+          }
+        }
+      }
+      setLinks((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
   const nodeProps = (node: OrgNodeData, level: 1 | 2 | 3, pos?: number) => ({
     node,
     level,
@@ -416,11 +599,13 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     helpersLabel,
     menuButtonLabel: menuButtonLabel(node.name),
     menuLabel: menuLabel(node.name),
+    workersMoreLabel,
+    lit: litNodes.has(node.id),
+    dimmed: dimming && !litNodes.has(node.id),
     onFocus: () => setStop(node.id),
     onActivate: () => onActivate?.(node),
   });
 
-  const skillsOn = showSkills && skillsSwitchLabel;
   return (
     <div {...rest} ref={ref} className={cx('ds-org-chart', className)}>
       <div className="ds-org-chart__top">
@@ -465,56 +650,79 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       ) : null}
 
       {state === 'ready' ? (
-        <div
-          ref={canvas}
-          role="tree"
-          aria-label={label}
-          className={cx('ds-org-chart__canvas', skillsOn && 'has-pills')}
-          onKeyDown={onTreeKey}
-        >
-          <div role="group" className="ds-org-chart__tier">
-            <OrgChartNode {...nodeProps(ceo, 1)} />
-          </div>
-          <span className="ds-org-chart__edge" aria-hidden="true" />
-          <div role="group" className="ds-org-chart__tier">
-            <OrgChartNode {...nodeProps(cos, 2)} />
-          </div>
-          {departments.length === 0 ? (
-            <>
-              <span className="ds-org-chart__edge" aria-hidden="true" />
-              <div className="ds-org-chart__empty">
-                <strong>{emptyTitle}</strong>
-                <span>{emptyText}</span>
-              </div>
-            </>
-          ) : (
-            rows.map((row, r) => (
-              <div key={r} className="ds-org-chart__row-block">
+        <div ref={stage} className="ds-org-chart__stage">
+          <svg className="ds-org-chart__links" aria-hidden="true" focusable="false">
+            {links.map((l, i) => (
+              <path key={i} d={l.d} strokeDasharray={LINK_DASH} className={cx('ds-org-chart__link', l.dimmed && 'is-dimmed')} />
+            ))}
+          </svg>
+          <div
+            ref={canvas}
+            role="tree"
+            aria-label={label}
+            className={cx('ds-org-chart__canvas', skillsOn && 'has-pills')}
+            onKeyDown={onTreeKey}
+          >
+            <div role="group" className="ds-org-chart__tier">
+              <OrgChartNode {...nodeProps(ceo, 1)} />
+            </div>
+            <span className="ds-org-chart__edge" aria-hidden="true" />
+            <div role="group" className="ds-org-chart__tier">
+              <OrgChartNode {...nodeProps(cos, 2)} />
+            </div>
+            {departments.length === 0 ? (
+              <>
                 <span className="ds-org-chart__edge" aria-hidden="true" />
-                <div role="group" className="ds-org-chart__row">
-                  <span className="ds-org-chart__bus" aria-hidden="true" />
-                  {row.map((node, c) => (
-                    <div key={node.id} className="ds-org-chart__cell">
-                      <OrgChartNode {...nodeProps(node, 3, r * rows[0]!.length + c + 1)} />
-                    </div>
-                  ))}
+                <div className="ds-org-chart__empty">
+                  <strong>{emptyTitle}</strong>
+                  <span>{emptyText}</span>
                 </div>
-              </div>
-            ))
-          )}
+              </>
+            ) : (
+              rows.map((row, r) => (
+                <div key={r} className="ds-org-chart__row-block">
+                  <span className="ds-org-chart__edge" aria-hidden="true" />
+                  <div role="group" className="ds-org-chart__row">
+                    <span className="ds-org-chart__bus" aria-hidden="true" />
+                    {row.map((node, c) => (
+                      <div key={node.id} className="ds-org-chart__cell">
+                        <OrgChartNode {...nodeProps(node, 3, r * rows[0]!.length + c + 1)} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          {skillsOn ? (
+            <div role="group" aria-label={skillsSwitchLabel} className="ds-org-chart__pills">
+              {roles.flatMap((n) => {
+                const mine = pillRows.filter((r) => r.owner.id === n.id);
+                const roleDimmed = dimming && !litNodes.has(n.id);
+                return [
+                  ...mine.map((r) => (
+                    <OrgPillView
+                      key={r.key}
+                      pill={r.pill}
+                      dataKey={r.key}
+                      lit={litPills.has(r.key)}
+                      dimmed={dimming && !litPills.has(r.key)}
+                      badgeAvatar={cos.avatar}
+                      badgeName={cos.name}
+                    />
+                  )),
+                  ...(n.skills?.moreLabel ? [<span key={`${n.id}-more`} className={cx('ds-org-pill', 'ds-org-pill--more', roleDimmed && 'is-dimmed')}>{n.skills.moreLabel}</span>] : []),
+                ];
+              })}
+              {moreSkillsLabel ? <span className={cx('ds-org-pill', 'ds-org-pill--more', dimming && 'is-dimmed')}>{moreSkillsLabel}</span> : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
-      {skillsOn ? (
-        <div role="group" aria-label={skillsSwitchLabel} className="ds-org-chart__pills">
-          {[cos, ...departments].flatMap((n) =>
-            (n.skills?.pills ?? []).map((p) => (
-              <button key={`${n.id}-${p.id}`} type="button" className="ds-org-pill">
-                {p.plugin ? <span className="ds-org-pill__plugin">{p.plugin} </span> : null}
-                {p.name}
-              </button>
-            )),
-          )}
-        </div>
+      {state === 'ready' && looksNote ? (
+        <Banner tone={looksNote.tone} role="status" actionLabel={looksNote.actionLabel} onAction={looksNote.onAction}>
+          {looksNote.text}
+        </Banner>
       ) : null}
 
       {state === 'ready' && legend && legend.length > 0 ? (

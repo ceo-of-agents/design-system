@@ -82,3 +82,10 @@
 @import "./components/SkillsArea/SkillsArea.css";
 @import "./components/ChangeLookModal/ChangeLookModal.css";
 @import "./components/CreateOrgWizard/CreateOrgWizard.css";
+@import "./components/Slider/Slider.css";
+@import "./components/WelcomeScreen/WelcomeScreen.css";
+@import "./components/Tree/Tree.css";
+@import "./components/SkillDetail/SkillDetail.css";
+@import "./components/ConnectSkillDialog/ConnectSkillDialog.css";
+@import "./components/RoleSkillsPanel/RoleSkillsPanel.css";
+@import "./components/SettingsConnectors/SettingsConnectors.css";

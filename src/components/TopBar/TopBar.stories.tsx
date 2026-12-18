@@ -38,7 +38,7 @@ const base: TopBarProps = {
   plugin: { text: 'ceo-of-agents v0.45.2, up to date' },
   usage,
   health,
-  orgChart: { label: 'Open org chart', icon: <Icon name="expand" size={16} />, pressed: false },
+  orgChart: { label: 'Open org chart', icon: <Icon name="org-chart" size={16} />, pressed: false },
   sidePanel: { label: 'Show side panel', icon: <Icon name="chat" size={16} />, expanded: false, waiting: 3, waitingLabel: '3 waiting on you' },
 };
 

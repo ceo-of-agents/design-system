@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
-import { OrgChart } from './OrgChart';
+import { Icon } from '../Icon/Icon';
+import { OrgChart, OrgCosBadge, OrgDashedPillSample, OrgLineSample } from './OrgChart';
+import type { OrgLegendItem, OrgNodeData } from './OrgChart';
 import { ceo, cos, departments, legend } from './sample';
 
 const meta: Meta<typeof OrgChart> = {
@@ -29,6 +31,7 @@ const meta: Meta<typeof OrgChart> = {
     menuButtonLabel: (n: string) => `More about ${n}`,
     menuLabel: (n: string) => `Actions for ${n}`,
     legend,
+    workersMoreLabel: (n: number, names: string[]) => `+${n} more: ${names.join(', ')}`,
   },
 };
 export default meta;
@@ -64,3 +67,68 @@ export const StaleError: Story = {
   name: 'Stale error',
   args: { staleError: 'Could not read org.yaml. Showing the org as of 10:42.' },
 };
+
+// The skills layer, static: pills with markers, "+n" pills, dashed links, lit and dimmed sets.
+const skillDepartments: OrgNodeData[] = [
+  {
+    ...departments[0]!,
+    workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'], descriptions: { 'sam-reader': 'Reads code and answers questions about it.' } },
+    skills: {
+      countLabel: '3 skills, one needs a check',
+      ariaLabel: '3 for Sam, one needs a check. Open skills.',
+      moreLabel: '+1',
+      pills: [
+        { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des'] },
+        { id: 'release', name: 'release', plugin: 'ship', markers: [{ kind: 'needs-tools', label: 'Needs tools or plugin files' }, { kind: 'adapted', label: 'Adapted by this org' }] },
+      ],
+    },
+  },
+  {
+    ...departments[1]!,
+    skills: {
+      countLabel: '2 skills',
+      ariaLabel: '2 for Lee. Open skills.',
+      pills: [{ id: 'brand', name: 'brand-voice', markers: [{ kind: 'changed', label: 'The original changed' }] }],
+    },
+  },
+  departments[3]!,
+];
+const skillsArgs = {
+  departments: skillDepartments,
+  skillsSwitchLabel: 'Show skills',
+  showSkills: true,
+  moreSkillsLabel: '+4 more skills',
+  skillsStatus: 'Skills shown: 6',
+  columns: 3,
+};
+
+export const SkillsLayer: Story = { name: 'Skills layer', args: skillsArgs };
+export const SkillsLit: Story = {
+  name: 'Skills layer, one department lit, others dimmed',
+  args: { ...skillsArgs, highlight: { nodeId: 'eng' } },
+};
+export const SkillLit: Story = {
+  name: 'Skills layer, one pill lit',
+  args: { ...skillsArgs, highlight: { pillId: 'review' } },
+};
+export const HandoffWaiting: Story = {
+  name: 'Handoff waiting',
+  args: { departments: [{ ...departments[1]!, status: { kind: 'handoff', text: '2 handoffs waiting' } }], columns: 1 },
+};
+export const LooksFileNote: Story = {
+  name: 'Looks file note',
+  args: { looksNote: { tone: 'warning', text: 'The look of Sam has a problem: the colour is not allowed.', actionLabel: 'Ask Robin to fix' } },
+};
+export const LooksFileNoteOldFile: Story = {
+  name: 'Looks file note, old file ignored',
+  args: { looksNote: { tone: 'neutral', text: 'Old look file ignored.' } },
+};
+
+const fullLegend: OrgLegendItem[] = [
+  { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
+  { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A department chat ends with a handoff: a note in the hq inbox that Robin picks up.' },
+  { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers each agent can hand tasks to, and the model they run on.' },
+  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} />, text: 'Also used by Robin' },
+  { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
+];
+export const Legend: Story = { name: 'Legend, all rows', args: { legend: fullLegend } };

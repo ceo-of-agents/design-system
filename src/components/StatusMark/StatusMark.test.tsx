@@ -4,7 +4,7 @@ import type { StatusTone } from './StatusMark';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { readSrc, rule } from '../../../test/css-helpers';
 
-const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing', 'live'];
+const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing', 'live', 'stopped', 'unknown'];
 
 describe('StatusMark', () => {
   it.each(tones)('says %s in text and hides the mark', (tone) => {
@@ -40,6 +40,23 @@ describe('StatusMark', () => {
     expect(container.querySelectorAll('.ds-status-mark__ring')).toHaveLength(3);
     expect(container.querySelector('.ds-status-mark__mark')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('draws a question mark for unknown and no icon for stopped (a square is drawn by CSS)', () => {
+    const { container } = render(
+      <>
+        <StatusMark tone="unknown">Unknown</StatusMark>
+        <StatusMark tone="stopped">Stopped</StatusMark>
+      </>,
+    );
+    expect(container.querySelector('.ds-status-mark--unknown .ds-status-mark__mark')).toHaveTextContent('?');
+    expect(container.querySelector('.ds-status-mark--stopped .ds-status-mark__mark')).toBeEmptyDOMElement();
+  });
+
+  it('draws only a decorative mark when it has no word', () => {
+    const { container } = render(<StatusMark tone="stopped" />);
+    expect(container.querySelector('.ds-status-mark__label')).toBeNull();
+    expect(container.querySelector('.ds-status-mark__mark')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('can announce its label politely', () => {

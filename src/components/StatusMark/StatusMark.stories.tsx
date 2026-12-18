@@ -17,7 +17,7 @@ const meta: Meta<typeof StatusMark> = {
     },
   },
   args: { tone: 'done', children: 'Done' },
-  argTypes: { tone: { control: 'inline-radio', options: ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing'] } },
+  argTypes: { tone: { control: 'inline-radio', options: ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing', 'live', 'stopped', 'unknown'] } },
 };
 export default meta;
 type Story = StoryObj<typeof StatusMark>;
@@ -31,6 +31,8 @@ const rows: Array<[string, StatusTone, string]> = [
   ['Waiting', 'waiting', 'Waiting'],
   ['Needs action', 'action', 'Needs action'],
   ['Failed', 'failed', 'Failed'],
+  ['Stopped (neutral square)', 'stopped', 'Stopped'],
+  ['Unknown (neutral question mark)', 'unknown', 'Unknown'],
   ['Health, fine', 'fine', 'hq OK'],
   ['Health, syncing', 'syncing', 'Syncing'],
   ['Health, warning', 'action', 'Needs sync'],

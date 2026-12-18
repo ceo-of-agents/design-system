@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
+import { BackfillDialog, ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const periods = [
@@ -101,5 +101,45 @@ describe('ChapterCard', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Still open' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
     expect(onResume).toHaveBeenCalled();
+  });
+});
+
+describe('BackfillDialog', () => {
+  const dialog = (extra = {}) => (
+    <BackfillDialog
+      open
+      inline
+      onClose={() => undefined}
+      title="Find chapters in your earlier chat"
+      closeLabel="Close"
+      rangeLabel="What to read"
+      ranges={[{ value: '30', label: 'Last 30 days' }, { value: 'all', label: 'The whole chat' }]}
+      range="30"
+      estimate="About 240 messages in 3 calls."
+      rangeText="From 14 Nov to 14 Dec."
+      dontAskLabel="Don't ask again"
+      notNowLabel="Not now"
+      startLabel="Start"
+      {...extra}
+    />
+  );
+
+  it('has a named radio group, a polite estimate and one primary', () => {
+    render(dialog());
+    expect(screen.getByRole('radiogroup', { name: 'What to read' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Last 30 days' })).toBeChecked();
+    expect(screen.getByRole('status')).toHaveTextContent('About 240 messages in 3 calls.');
+    expect(screen.getByRole('status')).toHaveTextContent('From 14 Nov to 14 Dec.');
+  });
+
+  it('disables Start until the estimate has messages and shows a problem as an alert', () => {
+    render(dialog({ startDisabled: true, problem: 'The estimate could not be worked out.' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('The estimate could not be worked out.');
+  });
+
+  it('leaves out Don\'t ask again in a pass', () => {
+    render(dialog({ dontAskLabel: undefined }));
+    expect(screen.queryByRole('button', { name: "Don't ask again" })).toBeNull();
   });
 });

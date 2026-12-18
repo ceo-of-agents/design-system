@@ -110,3 +110,15 @@
 .ds-button[aria-busy="true"] { cursor: progress; }
 /* The spinner is 12 px in a button, so it fits the 24 and 28 px heights. */
 .ds-button .ds-spinner { width: var(--size-spinner-sm); height: var(--size-spinner-sm); }
+
+/* Loading without a leading icon: the label keeps its place (so the width does not change) and is drawn transparent;
+   the spinner is centred over it. The label stays in the accessibility tree as the button's name. */
+.ds-button--loading-overlay { position: relative; }
+.ds-button--loading-overlay .ds-button__label { color: transparent; }
+.ds-button--loading-overlay > .ds-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: var(--_fg);
+}

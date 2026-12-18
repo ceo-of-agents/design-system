@@ -101,3 +101,14 @@
   .ds-status-mark__ring::after { animation: none; }
   .ds-status-mark__ring:nth-child(2)::after { opacity: var(--opacity-visible); }
 }
+
+/* Stopped: a neutral square. Unknown: a neutral question mark. Both stay quiet; the word carries the meaning. */
+.ds-status-mark--stopped .ds-status-mark__mark,
+.ds-status-mark--unknown .ds-status-mark__mark { color: var(--color-text-muted); }
+.ds-status-mark--stopped .ds-status-mark__mark::before {
+  content: "";
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  background: currentColor;
+}
+.ds-status-mark--unknown .ds-status-mark__mark { font: var(--font-caption); }

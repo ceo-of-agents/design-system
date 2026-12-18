@@ -339,7 +339,7 @@ export const HandoffCard = forwardRef<HTMLElement, HandoffCardProps>(function Ha
   return (
     <article {...rest} ref={ref} aria-label={title} className={cx('ds-handoff-card', className)}>
       <Avatar size={24} kind="department" name={department} decorative look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
-      <Icon name="swap" size={16} className="ds-handoff-card__icon" />
+      <Icon name="transfer" size={16} className="ds-handoff-card__icon" />
       <div className="ds-handoff-card__text">
         <p className="ds-handoff-card__title">{title}</p>
         {note ? <p className="ds-handoff-card__note">{note}</p> : null}

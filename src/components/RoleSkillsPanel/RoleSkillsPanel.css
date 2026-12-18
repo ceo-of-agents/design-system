@@ -1,0 +1,17 @@
+.ds-role-skills { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-role-skills p { margin: 0; }
+.ds-role-skills__mode { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: 0; padding: 0; border: 0; }
+.ds-role-skills__section { display: flex; flex-direction: column; gap: var(--space-8); }
+.ds-role-skills__h { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
+.ds-role-skills__muted { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-role-skills__list { margin: 0; padding: 0; list-style: none; }
+.ds-role-skills__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  column-gap: var(--space-16);
+  min-height: var(--size-control-md);
+  padding: var(--space-4) 0;
+}
+.ds-role-skills__row + .ds-role-skills__row { border-top: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-role-skills__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,9 +1,9 @@
 import { forwardRef, useId, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Dot } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
+import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../_internal/refs';
 import { trapTab, useFocusTrap, useInertBackground } from '../_internal/focus-trap';
@@ -22,18 +22,6 @@ export interface DispatchItem {
   time: string;
   /** Tooltip words; for Unknown, say the app lost track and what to do. */
   tooltip?: ReactNode;
-}
-
-/** The dispatch mark: working is the teal Dot (breathing), done a check, failed an alert, stopped a square, unknown a question mark. Always beside its word. */
-export function DispatchMark({ state, className }: { state: DispatchState; className?: string }) {
-  if (state === 'working') return <Dot className={cx('ds-dispatch-mark', className)} />;
-  return (
-    <span aria-hidden="true" className={cx('ds-dispatch-mark', `ds-dispatch-mark--${state}`, className)}>
-      {state === 'done' ? <Icon name="check" size={12} /> : null}
-      {state === 'failed' ? <Icon name="alert" size={12} /> : null}
-      {state === 'unknown' ? '?' : null}
-    </span>
-  );
 }
 
 export interface DispatchListProps extends Omit<HTMLAttributes<HTMLUListElement>, 'children'> {
@@ -62,7 +50,7 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
         );
         return (
           <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`)}>
-            <DispatchMark state={item.state} />
+            <StatusMark tone={item.state} />
             {item.tooltip ? <Tooltip content={item.tooltip}>{button}</Tooltip> : button}
           </li>
         );
@@ -76,7 +64,7 @@ export interface HelpersBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   label: string;
   /** The head line ("Robin: 2 helpers working"). It is a polite status. */
   head: string;
-  /** Whether any helper still works (the mark is the Dot, else a check). */
+  /** Whether any helper still works (the mark is Working, else Done). */
   working?: boolean;
   items: DispatchItem[];
   onOpen?: (item: DispatchItem) => void;
@@ -92,7 +80,7 @@ export const HelpersBlock = forwardRef<HTMLElement, HelpersBlockProps>(function 
   return (
     <section {...rest} ref={ref} aria-label={label} className={cx('ds-helpers', className)}>
       <p role="status" className="ds-helpers__head">
-        <DispatchMark state={working ? 'working' : 'done'} />
+        <StatusMark tone={working ? 'working' : 'done'} />
         <span>{head}</span>
       </p>
       <DispatchList label={listLabel} items={items} onOpen={onOpen} />

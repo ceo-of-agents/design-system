@@ -1,9 +1,9 @@
-import { cloneElement, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, Ref } from 'react';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { useOpenState } from '../_internal/controllable';
-import { usePresence } from '../_internal/motion';
+import { spacePx, usePresence } from '../_internal/motion';
 import { useAnchoredPosition } from '../_internal/position';
 import type { Align, AnchorBox } from '../_internal/position';
 import { cx, mergeRefs } from '../_internal/refs';
@@ -36,6 +36,37 @@ export type MenuEntry = MenuItemData | MenuSeparatorData;
 
 const isSeparator = (entry: MenuEntry): entry is MenuSeparatorData => 'separator' in entry;
 
+/** Where the menu opens: `below` the trigger (default), or to the `right` of it, top aligned. */
+export type MenuPlacement = 'below' | 'right';
+
+/**
+ * Places a menu to the right of its anchor, top aligned, `space.8` away, and keeps it `space.8` inside the window.
+ * Re-measures when the window resizes or scrolls.
+ */
+function useRightPosition(open: boolean, getAnchor: () => AnchorBox | null, element: HTMLElement | null) {
+  const [style, setStyle] = useState<CSSProperties>({ top: 0, left: 0 });
+  const place = useCallback(() => {
+    const anchor = getAnchor();
+    if (!element || !anchor) return;
+    const rect = element.getBoundingClientRect();
+    const gap = spacePx('8');
+    const top = Math.max(gap, Math.min(anchor.top, window.innerHeight - gap - rect.height));
+    const left = Math.min(anchor.right + gap, Math.max(gap, window.innerWidth - gap - rect.width));
+    setStyle((prev) => (prev.top === top && prev.left === left ? prev : { top, left }));
+  }, [getAnchor, element]);
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open, place]);
+  return style;
+}
+
 export interface MenuProps {
   /** Items and separators, in order. */
   items: MenuEntry[];
@@ -56,6 +87,11 @@ export interface MenuProps {
   onOpenChange?: (open: boolean) => void;
   /** Aligns to the trigger's start edge (default) or its end edge (triggers in the top bar). It flips to stay inside the window. */
   align?: Align;
+  /**
+   * Where the menu opens. `below` (default) uses `align`; `right` opens to the right of the trigger, top aligned with it,
+   * `space.8` away (the org rail add tile).
+   */
+  placement?: MenuPlacement;
   /** Draws the open menu in place, with no trigger and no positioning. For documentation grids. */
   inline?: boolean;
   /** Extra class on the menu surface. */
@@ -206,6 +242,7 @@ export function Menu({
   defaultOpen = false,
   onOpenChange,
   align = 'start',
+  placement = 'below',
   inline = false,
   className,
 }: MenuProps) {
@@ -224,7 +261,9 @@ export function Menu({
     const rect = triggerRef.current?.getBoundingClientRect();
     return rect ? { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right } : null;
   }, []);
-  const position = useAnchoredPosition(mounted && !inline, getAnchor, panel, align);
+  const below = useAnchoredPosition(mounted && !inline && placement === 'below', getAnchor, panel, align);
+  const rightStyle = useRightPosition(mounted && !inline && placement === 'right', getAnchor, panel);
+  const position = placement === 'right' ? { style: rightStyle, side: 'right' as const, align: 'start' as const } : below;
 
   // Close on a press outside; the trigger handles its own press.
   useEffect(() => {

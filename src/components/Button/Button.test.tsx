@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Button } from './Button';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { readSrc, rule } from '../../../test/css-helpers';
 
 describe('Button', () => {
   it('is a native button named by its text, type="button" by default', () => {
@@ -70,6 +71,21 @@ describe('Button', () => {
     expect(screen.queryByTestId('icon')).toBeNull();
     expect(container.querySelectorAll('.ds-spinner')).toHaveLength(1);
     expect(screen.getByRole('button')).toHaveClass('ds-button--icon-start');
+  });
+
+  it('loading without a leading icon keeps the label in layout and lays the spinner over it', () => {
+    const { container } = render(<Button loading>Save changes</Button>);
+    const button = screen.getByRole('button', { name: 'Save changes' });
+    expect(button).toHaveClass('ds-button--loading-overlay');
+    expect(button).not.toHaveClass('ds-button--icon-start');
+    expect(container.querySelector('.ds-button__label')).toHaveTextContent('Save changes');
+    expect(container.querySelectorAll('.ds-spinner')).toHaveLength(1);
+  });
+
+  it('keeps the loading overlay in the stylesheet (label transparent, spinner positioned)', () => {
+    const css = readSrc('components/Button/Button.css');
+    expect(rule(css, '.ds-button--loading-overlay .ds-button__label')).toContain('color: transparent');
+    expect(rule(css, '.ds-button--loading-overlay > .ds-spinner')).toContain('position: absolute');
   });
 
   it('option variant shows its letter and can fill the width', () => {

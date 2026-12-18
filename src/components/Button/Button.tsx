@@ -52,6 +52,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     onClick?.(event);
   };
 
+  // Loading with no leading icon: the label stays in layout (transparent, still its accessible name) and the spinner
+  // is laid over it, so the button keeps its width.
+  const overlay = loading && !leadingIcon && Boolean(children);
+
   return (
     <button
       {...rest}
@@ -63,7 +67,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'ds-button',
         `ds-button--${variant}`,
         `ds-button--${size}`,
-        Boolean((leadingIcon || loading) && children) && 'ds-button--icon-start',
+        Boolean((leadingIcon || loading) && children && !overlay) && 'ds-button--icon-start',
+        overlay && 'ds-button--loading-overlay',
         block && 'ds-button--block',
         className,
       )}
@@ -71,7 +76,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {/* The glyph has no delay: the spinner answers the user's own click, so it shows at once. */}
       {loading ? <SpinnerGlyph /> : leadingIcon}
       {variant === 'option' && letter ? <><span className="ds-button__letter">{letter}</span>{' '}</> : null}
-      {children}
+      {overlay ? <span className="ds-button__label">{children}</span> : children}
     </button>
   );
 });

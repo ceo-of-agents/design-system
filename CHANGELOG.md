@@ -9,6 +9,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Tokens synced with the spec: `size.control.md` 36 to 28, `size.control.sm` 28 to 24, `size.chip` 24 to 20, `size.spinner.md` 16 to 20, `size.node.width` 208 to 200 (a node and its 16 px gap give the 216 px column pitch). Added `size.spinner.xs`, `size.logo.mark-md`, `size.logo.mark-welcome`, `size.search.timeline`, `size.slider.*`, `size.scrollbar.*`, `size.avatar.glyph.*`, `size.avatar.badge`, `size.dot.lg`, `size.dot.busy`, `size.dot.busy-ring`, `space.2`, `space.48`, `space.dot.busy-offset`, `space.badge.offset`, `z.view`, `color.scrollbar.*`, `color.bg.selected.hover`, `focus.offset.inset`; primitives `dimension.3` and `dimension.10`. Token descriptions follow the spec.
 - Buttons show a 12 px spinner while loading, and worker chips in an org node shrink to fit the 200 px node instead of hiding the folded count.
 
+- Org chart skills layer: under a department the order is the node, the worker chips, the count label, then the skill links, with the pill band 24 px below the lowest count label. Gate ids in the create-org wizard use the code font. Script rows in the file tree show their file name (long names end in an ellipsis with a Tooltip). The timeline overlay fills the centre column's full height and its story shows the docked rail.
+
 ### Removed
 
 - The light theme. The system is dark only: one value per token, no `data-theme` attribute, no system-preference branch, no theme toolbar in Storybook, no light stories, and contrast is checked on the dark set only. `tokens.css` declares everything on `:root` with `color-scheme: dark`. The typed `tokens` leaves are now `{ var, value }` (was `{ var, light, dark }`) and the `Theme` type and the `measure` theme argument are gone. Dark values are unchanged. The `--p-look-*-light` and `--p-look-*-dark` primitives are now `--p-look-*-base`.
@@ -24,6 +26,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Added: Slider atom; Welcome screen; create org screens (summary, folder, approval gates, entry cards, asking, done, failed); Tree (files and tri-state); skill detail and editor; Connect skill dialog; Role skills panel; Settings connectors and permission rule groups; Change look colour wheel and picture crop; Timeline overlay at 960 and backfill dialog.
+- Added: StatusMark `stopped` and `unknown` tones, Menu right placement, `transfer` and new icons, Org chart static skills layer and Tooltip on worker chips.
+- Changed (breaking): `DispatchMark` is removed (use StatusMark); the icon `swap` is renamed `transfer`; the Org chart prop `workersMoreLabel` is now required.
+- Changed: Button loading keeps its width.
 - Added organisms: Departments section and tip box, Org chart (nodes, grid, skills counts and pills, legend, loading and error states), Timeline (rail, panel, search hit, chapter card), Dispatch indicator (dispatch rows, Helpers block, running work sheet).
 - Added organisms: Settings panel (apply bar, About facts), Skills area, Get ready screen with command box, prereq banner, loading views, Change look modal, Create org wizard (stage bar, step list, choice cards, run milestones, discard and stop dialogs).
 - Added: permission card, question card, reply quotes, streaming text, topic line, department thread head, inbox and backfill banners, error plate, Markdown body (styled container), decision record dialog.

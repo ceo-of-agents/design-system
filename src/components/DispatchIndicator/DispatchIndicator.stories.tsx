@@ -112,3 +112,35 @@ export const SheetNoDescription: Story = {
     />
   ),
 };
+
+export const LongLineNarrow: Story = {
+  name: 'Long line in a narrow panel',
+  parameters: { docs: { description: { story: 'The text cell is one line with an ellipsis and may shrink; the full line is in the row Tooltip on hover and focus. Nothing scrolls sideways.' } } },
+  render: () => (
+    <div style={{ width: 'var(--size-panel-side)', overflow: 'hidden' }}>
+      <HelpersBlock
+        label="Helpers of Robin"
+        head="Robin: 2 helpers working"
+        listLabel="Helpers"
+        items={[
+          { id: 'l1', state: 'working', stateLabel: 'Working', description: 'Read the app code for the setting that decides where the side panel scrolls', time: '2 min' },
+          { id: 'l2', state: 'done', stateLabel: 'Done', description: 'Update the pricing page' },
+        ]}
+      />
+    </div>
+  ),
+};
+
+export const UnknownTime: Story = {
+  name: 'Time unknown',
+  render: () => <DispatchList label="Tasks dispatched to Sam" items={[{ id: 'u', state: 'unknown', stateLabel: 'Unknown', description: 'Update the docs', tooltip: 'The app lost track of this task.' }]} style={{ width: 'var(--size-panel-side)' }} />,
+};
+
+export const SheetTestIds: Story = {
+  name: 'Running work sheet with test ids',
+  parameters: { layout: 'fullscreen', docs: { description: { story: '`testId="work"` adds `data-testid` to the dialog and to `work-task`, `work-now`, `work-facts` and `work-close`.' } } },
+  render: () => (
+    <RunningWorkSheet open inline testId="work" onClose={() => {}} title="Running work" backLabel="Back" taskHeading="Task" task="Fix the login bug." nowHeading="Now" now="Reading the test output."
+      facts={[{ term: 'Who', value: 'Robin' }, { term: 'State', value: 'Working' }]} />
+  ),
+};

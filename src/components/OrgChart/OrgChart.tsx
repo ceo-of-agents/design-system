@@ -59,10 +59,10 @@ export interface OrgSkillPill {
 }
 
 export interface OrgNodeSkills {
-  /** Label of the count button ("3 skills" or "No skills"). */
-  countLabel: string;
+  /** Label of the count button ("3 skills" or "No skills"). Leave it out to draw no count line (for example when skills are off): the pills and the "+n" pill still draw. */
+  countLabel?: string;
   /** Accessible name of the count button ("3 for Sam, one needs a check. Open skills."). The note lives here, not in the visible label. */
-  ariaLabel: string;
+  ariaLabel?: string;
   /** The most urgent marker among the role's skills: its 12 px icon follows the count label. Words belong in `ariaLabel`. */
   marker?: OrgSkillMarkerKind;
   onOpen?: () => void;
@@ -99,8 +99,12 @@ export interface OrgNodeData {
   skills?: OrgNodeSkills;
   /** Tooltip body of the node (lines). */
   tooltip?: ReactNode;
-  /** Items of the "More about {name}" menu. */
+  /** Items of the "More about {name}" menu. With items, the menu also opens on a right click and on the Menu key or Shift+F10 while the node has focus. */
   menu?: MenuEntry[];
+  /** With `avatarLabel`: the node's avatar becomes a button that calls this (it does not activate the node). */
+  onAvatarClick?: () => void;
+  /** Accessible name of the avatar button ("Open Sam's look"). */
+  avatarLabel?: string;
 }
 
 export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
@@ -205,9 +209,12 @@ export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, to
 
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
-  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, onActivate, className, onKeyDown, onClick, ...rest },
+  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, onActivate, className, onKeyDown, onClick, onContextMenu, ...rest },
   ref,
 ) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const hasMenu = Boolean(node.menu && node.menu.length > 0);
+  const hasCount = Boolean(node.skills?.countLabel);
   const names = node.workers?.names ?? [];
   const max = Math.min(node.workers?.maxChips ?? ORG_MAX_CHIPS, ORG_MAX_CHIPS, names.length);
   const workersKey = `${node.workers?.model ?? ''}|${max}|${names.join('\u0000')}`;
@@ -249,11 +256,16 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-label={orgNodeName(node, helpersLabel)}
       aria-description={node.skills?.countLabel}
       data-node-id={node.id}
-      className={cx('ds-org-node', node.inert && 'is-inert', node.skills && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
+      className={cx('ds-org-node', node.inert && 'is-inert', hasCount && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
       {...(leaving ? { inert: '' } : {})}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.target !== event.currentTarget) return;
+        if (hasMenu && (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey))) {
+          event.preventDefault();
+          setMenuOpen(true);
+          return;
+        }
         if ((event.key === 'Enter' || event.key === ' ') && !node.inert) {
           event.preventDefault();
           onActivate?.();
@@ -263,6 +275,12 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         onClick?.(event);
         if (!event.defaultPrevented && !node.inert) onActivate?.();
       }}
+      onContextMenu={(event) => {
+        onContextMenu?.(event);
+        if (event.defaultPrevented || !hasMenu || leaving) return;
+        event.preventDefault();
+        setMenuOpen(true);
+      }}
     >
       <Avatar
         kind={node.kind === 'ceo' ? 'person' : node.kind === 'cos' ? 'cos' : 'department'}
@@ -270,6 +288,11 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         name={node.name}
         decorative
         {...node.avatar}
+        onClick={node.onAvatarClick ? (event) => {
+          event.stopPropagation();
+          node.onAvatarClick?.();
+        } : undefined}
+        label={node.onAvatarClick ? node.avatarLabel : undefined}
       />
       <div className="ds-org-node__text">
         <span className="ds-org-node__name">{node.name}</span>
@@ -278,7 +301,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         ) : null}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
       </div>
-      {node.skills ? (
+      {node.skills && hasCount ? (
         <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="sm" aria-label={node.skills.ariaLabel} onClick={node.skills.onOpen}>
             {node.skills.countLabel}
@@ -296,6 +319,8 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
             items={node.menu}
             label={menuLabel}
             align="end"
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
             trigger={
               <IconButton size="xs" label={menuButtonLabel} tabIndex={-1} aria-haspopup="menu">
                 <Icon name="more" />
@@ -307,7 +332,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
     </div>
   );
   return (
-    <div className={cx('ds-org-node-wrap', node.skills && 'has-skills')}>
+    <div className={cx('ds-org-node-wrap', hasCount && 'has-skills')}>
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
       {node.workers ? (
         // The row is visual only: the node's accessible name already lists the helpers and their model.
@@ -366,6 +391,26 @@ export function OrgCosBadge({ avatar, name = '' }: { avatar?: OrgNodeData['avata
   );
 }
 
+/** What a skill pill menu item asks for. */
+export type OrgSkillMenuAction = 'open' | 'open-role-skills' | 'check-first';
+
+/** Visible text of the skill pill menu. Defaults are English. */
+export interface OrgSkillMenuLabels {
+  /** Accessible name of the menu ("Actions for {skill name}"). */
+  menu: (skillName: string) => string;
+  open: string;
+  /** "Open {role}'s skills"; the argument is the owner's name. */
+  openRoleSkills: (ownerName: string) => string;
+  checkFirst: string;
+}
+
+const defaultSkillMenuLabels: OrgSkillMenuLabels = {
+  menu: (name) => `Actions for ${name}`,
+  open: 'Open',
+  openRoleSkills: (owner) => `Open ${owner}'s skills`,
+  checkFirst: 'Check first',
+};
+
 const markerIcons = { 'needs-check': 'alert', 'needs-tools': 'wrench', adapted: 'git-fork' } as const;
 
 interface OrgPillViewProps {
@@ -384,10 +429,15 @@ interface OrgPillViewProps {
   badgeName?: string;
   onEnter: () => void;
   onLeave: () => void;
+  onOpen?: () => void;
+  /** Set: the pill opens the Menu "Actions for {name}" on right click, the Menu key and Shift+F10. */
+  onMenu?: (action: OrgSkillMenuAction) => void;
+  menuLabels: OrgSkillMenuLabels;
+  ownerName: string;
 }
 
 /** One skill pill: an outlined capsule with the plugin name, the skill name, markers and the chief of staff badge. */
-function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos, roleNames, badgeAvatar, badgeName, onEnter, onLeave }: OrgPillViewProps) {
+function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos, roleNames, badgeAvatar, badgeName, onEnter, onLeave, onOpen, onMenu, menuLabels, ownerName }: OrgPillViewProps) {
   const words = [...(pill.markers ?? []).map((m) => m.label), pill.usedByCosLabel].filter(Boolean).join('. ');
   const button = (
     <button
@@ -401,6 +451,7 @@ function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos,
       onMouseLeave={onLeave}
       onFocus={onEnter}
       onBlur={onLeave}
+      onClick={onOpen}
     >
       {pill.plugin ? <span className="ds-org-pill__plugin">{pill.plugin} </span> : null}
       <span className="ds-org-pill__name">{pill.name}</span>
@@ -425,7 +476,21 @@ function OrgPillView({ pill, dataKey, skillKey, lit, dimmed, tabStop, usedByCos,
     ) : (
       (lines[0] ?? null)
     );
-  return content ? <Tooltip content={content} placement="bottom">{button}</Tooltip> : button;
+  const trigger = onMenu ? (
+    <Menu
+      contextMenu
+      label={menuLabels.menu(pill.name)}
+      trigger={button}
+      items={[
+        { id: 'open', label: menuLabels.open, onSelect: () => onMenu('open') },
+        { id: 'open-role-skills', label: menuLabels.openRoleSkills(ownerName), onSelect: () => onMenu('open-role-skills') },
+        { id: 'check-first', label: menuLabels.checkFirst, onSelect: () => onMenu('check-first') },
+      ]}
+    />
+  ) : (
+    button
+  );
+  return content ? <Tooltip content={content} placement="bottom">{trigger}</Tooltip> : trigger;
 }
 
 /**
@@ -553,6 +618,14 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   highlight?: OrgHighlight;
   /** Skills layer: the "+{n} more skills" pill (more skills in the org), drawn after the last pill. */
   moreSkillsLabel?: string;
+  /** A skill pill was opened (click, Enter or Space). `owner` is the role whose `skills` holds the pill. */
+  onSkillOpen?: (pill: OrgSkillPill, owner: OrgNodeData) => void;
+  /** Set: right click, the Menu key or Shift+F10 on a pill opens the Menu "Actions for {skill name}" ("Open", "Open {role}'s skills", "Check first"); choosing an item calls this with the action. Escape closes it and returns focus to the pill. */
+  onSkillMenu?: (pill: OrgSkillPill, owner: OrgNodeData, action: OrgSkillMenuAction) => void;
+  /** Texts of the skill pill menu. Default: English ("Actions for {name}", "Open", "Open {role}'s skills", "Check first"). */
+  skillMenuLabels?: Partial<OrgSkillMenuLabels>;
+  /** A "+n" pill (`owner` is its role) or the "+n more skills" pill (`owner` is `null`) was opened. While set, they are buttons in the pills' keyboard group. */
+  onMoreSkillsOpen?: (owner: OrgNodeData | null) => void;
   /** Under the chart: the looks file note (`role="status"`). */
   looksNote?: OrgLooksNote;
 }
@@ -565,7 +638,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   {
     label, ceo, cos, departments, state = 'ready', loadingLabel, error, staleError, columns, backLabel, onBack, skillsSwitchLabel,
     showSkills = false, onShowSkillsChange, skillsStatus, emptyTitle, emptyText, helpersLabel, menuButtonLabel, menuLabel,
-    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, looksNote, className, ...rest
+    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, looksNote, className, ...rest
   },
   ref,
 ) {
@@ -711,7 +784,8 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   // `widths` holds the measured width of each pill, by key: a band splits its two clusters by width, not by count.
   const [bandBox, setBandBox] = useState<{ heights: number[]; tops: number[]; widths: Record<string, number> }>({ heights: [], tops: [], widths: {} });
   const [pillStop, setPillStop] = useState<string | null>(null);
-  const stopKey = pillRows.some((r) => r.key === pillStop) ? pillStop : (pillRows[0]?.key ?? null);
+  const moreKeys = onMoreSkillsOpen ? [...roles.filter((n) => n.skills?.moreLabel).map((n) => `${n.id}-more`), ...(moreSkillsLabel ? ['more-skills'] : [])] : [];
+  const stopKey = pillRows.some((r) => r.key === pillStop) || (pillStop !== null && moreKeys.includes(pillStop)) ? pillStop : (pillRows[0]?.key ?? moreKeys[0] ?? null);
   // Stubs and skill links are SVG drawn over the stage from the measured boxes; they follow the layout.
   useLayoutEffect(() => {
     const el = stage.current;
@@ -835,20 +909,38 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
           setPillStop(r.key);
         }}
         onLeave={() => setHover(null)}
+        onOpen={onSkillOpen ? () => onSkillOpen(r.pill, r.owner) : undefined}
+        onMenu={onSkillMenu ? (action) => onSkillMenu(r.pill, r.owner, action) : undefined}
+        menuLabels={{ ...defaultSkillMenuLabels, ...skillMenuLabels }}
+        ownerName={r.owner.name}
       />
     );
-    const more = (key: string, text: ReactNode, off: boolean) => (
-      <span key={key} data-more-key={key} className={cx('ds-org-pill', 'ds-org-pill--more', off && 'is-dimmed')}>{text}</span>
-    );
+    const more = (key: string, text: ReactNode, off: boolean, owner: OrgNodeData | null) =>
+      onMoreSkillsOpen ? (
+        <button
+          key={key}
+          type="button"
+          data-more-key={key}
+          data-pill-id={key}
+          tabIndex={stopKey === key ? 0 : -1}
+          className={cx('ds-org-pill', 'ds-org-pill--more', 'is-button', off && 'is-dimmed')}
+          onFocus={() => setPillStop(key)}
+          onClick={() => onMoreSkillsOpen(owner)}
+        >
+          {text}
+        </button>
+      ) : (
+        <span key={key} data-more-key={key} className={cx('ds-org-pill', 'ds-org-pill--more', off && 'is-dimmed')}>{text}</span>
+      );
     const items: { key: string; node: ReactNode }[] = [
       ...roles
         .filter((n) => (rowOf.get(n.id) ?? 0) === b)
         .flatMap((n) => [
           ...pillRows.filter((r) => r.band === b && !r.copy && r.owner.id === n.id).map((r) => ({ key: r.key, node: own(r) })),
-          ...(n.skills?.moreLabel ? [{ key: `${n.id}-more`, node: more(`${n.id}-more`, n.skills.moreLabel, dimming && !litNodes.has(n.id)) }] : []),
+          ...(n.skills?.moreLabel ? [{ key: `${n.id}-more`, node: more(`${n.id}-more`, n.skills.moreLabel, dimming && !litNodes.has(n.id), n) }] : []),
         ]),
       ...pillRows.filter((r) => r.band === b && r.copy).map((r) => ({ key: r.key, node: own(r) })),
-      ...(lastBand && moreSkillsLabel ? [{ key: 'more-skills', node: more('more-skills', moreSkillsLabel, dimming) }] : []),
+      ...(lastBand && moreSkillsLabel ? [{ key: 'more-skills', node: more('more-skills', moreSkillsLabel, dimming, null) }] : []),
     ];
     const style = { top: bandBox.tops[b] ?? 0 };
     if (lastBand) {

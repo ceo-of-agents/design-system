@@ -160,3 +160,57 @@ describe('FocusView', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('FocusView optional props (#43)', () => {
+  const decide = (decision: Partial<NonNullable<FocusItem['decision']>> = {}): FocusItem => ({
+    id: 'd', kind: 'decide', title: 'Pick one', avatar: { name: 'Robin' }, text: <span>Read <a href="#x">the note</a></span>,
+    decision: { contextHeading: 'Context', context: 'Because', optionsHeading: 'Options', recommendationHeading: 'Recommendation', recommendation: 'Go', proposedBy: 'Proposed by Robin', ...decision },
+  });
+
+  it('draws item.text as given when it is rendered content', () => {
+    render(<Host items={[decide()]} />);
+    expect(screen.getByRole('link', { name: 'the note' })).toBeInTheDocument();
+  });
+
+  it('titleContent replaces the visible title; the slide keeps the plain title as its name', () => {
+    render(<Host items={[{ ...decide(), titleContent: <>Pick <strong>one</strong> and <code>ship</code></> }]} />);
+    const heading = screen.getByRole('heading', { level: 3 });
+    expect(heading.querySelector('strong')).toHaveTextContent('one');
+    expect(heading.querySelector('code')).toHaveTextContent('ship');
+    expect(screen.getByRole('group', { name: /Pick one/ })).toBeInTheDocument();
+  });
+
+  it('hides the context and recommendation headings when their content is empty', () => {
+    render(<Host items={[decide({ context: '', recommendation: null })]} />);
+    expect(screen.queryByRole('heading', { name: 'Context' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Recommendation' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Options' })).toBeInTheDocument();
+  });
+
+  it('calls onAnswer for Answer and onReply for Reply; Answer falls back to onReply', async () => {
+    const onAnswer = vi.fn();
+    const onReply = vi.fn();
+    const { unmount } = render(<Host items={[decide()]} onAnswer={onAnswer} onReply={onReply} />);
+    await userEvent.click(screen.getByRole('button', { name: sampleLabels.answer }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onReply).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: sampleLabels.reply }));
+    expect(onReply).toHaveBeenCalledTimes(1);
+    unmount();
+    const onReply2 = vi.fn();
+    render(<Host items={[decide()]} onReply={onReply2} />);
+    await userEvent.click(screen.getByRole('button', { name: sampleLabels.answer }));
+    expect(onReply2).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws a Close icon button on the title line only with closeButton', async () => {
+    const onClose = vi.fn();
+    const { unmount } = render(<Host onClose={onClose} />);
+    expect(screen.queryByRole('button', { name: sampleLabels.close })).toBeNull();
+    unmount();
+    const { baseElement } = render(<Host onClose={onClose} closeButton />);
+    await userEvent.click(screen.getByRole('button', { name: sampleLabels.close }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await expectNoA11yViolations(baseElement);
+  });
+});

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { Button } from '../Button/Button';
+import { Link } from '../Link/Link';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
 import { sampleLabels } from './sample';
@@ -91,6 +93,36 @@ export const Leaving: Story = {
   },
   parameters: { docs: { description: { story: 'The content fades out (fast, exit), then the slot closes (fold, move) and the cards below follow.' } } },
 };
+export const RichText: Story = {
+  args: {
+    body: undefined,
+    bodyContent: (
+      <>
+        Read <a href="https://example.com/spec">the launch spec</a>, check the <strong>second paragraph</strong> and tell me if it can go out.
+      </>
+    ),
+  },
+  decorators: [narrow],
+};
+export const InlineMarkdown: Story = {
+  parameters: { docs: { description: { story: '`titleContent` and `bodyContent` take `<MarkdownBody inline>`: bold, inline code and links flow in the line, and the body keeps its three-line clamp.' } } },
+  args: {
+    titleContent: (
+      <MarkdownBody inline>
+        Approve the <strong>launch</strong> copy in <code>notes.md</code>
+      </MarkdownBody>
+    ),
+    body: undefined,
+    bodyContent: (
+      <MarkdownBody inline>
+        <p>
+          Read <Link href="https://example.com/spec">the launch spec</Link>, check the <strong>second paragraph</strong>, run <code>npm test</code> and <em>tell me</em> if it can go out. The draft of the note is ready for a last read before it goes out to everyone on the list, and the checklist below still has two open items.
+        </p>
+      </MarkdownBody>
+    ),
+  },
+  decorators: [narrow],
+};
 export const Disabled: Story = { args: { disabledReason: 'Waiting for the department to finish.' }, decorators: [narrow] };
 
 const child = (title: string): WaitingCardProps => ({ ...(meta.args as WaitingCardProps), title, body: undefined, status: undefined, primary: false });
@@ -105,6 +137,22 @@ export const Group: Story = {
       <>
         <WaitingCard {...child('Approve the launch copy')} />
         <WaitingCard {...child('Approve the pricing page')} kind="approve" />
+      </>
+    ),
+  },
+  decorators: [narrow],
+};
+export const GroupClosed: Story = {
+  args: { ...(Group.args as WaitingCardProps), groupDefaultOpen: false },
+  decorators: [narrow],
+};
+export const NestedUnderActions: Story = {
+  args: {
+    groupCount: 2,
+    groupItems: (
+      <>
+        <WaitingCard {...child('Check the headline')} kind="task" />
+        <WaitingCard {...child('Check the links')} kind="task" />
       </>
     ),
   },

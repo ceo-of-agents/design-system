@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import type { AvatarProps } from '../Avatar/Avatar';
 import { Dot } from '../Badge/Badge';
@@ -51,6 +51,10 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   onChat?: () => void;
   /** Always show the actions (not only on hover or focus), in the row's flow. Use it where every control must stay visible, such as the side panel list. Default false. */
   actionsAlwaysVisible?: boolean;
+  /** Set: the avatar is a button named "Change look: {name}" that calls this (and does not trigger the row's own click). */
+  onLookClick?: () => void;
+  /** Accessible name of the look button. Default "Change look: {name}". Used with `onLookClick`. */
+  lookLabel?: string;
   /** Disabled: no actions, muted text. */
   disabled?: boolean;
 }
@@ -72,6 +76,8 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
     chatLabel,
     onChat,
     actionsAlwaysVisible = false,
+    onLookClick,
+    lookLabel,
     disabled = false,
     className,
     ...rest
@@ -87,7 +93,22 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
       aria-disabled={disabled || undefined}
       className={cx('ds-dept-row', 'ds-enter', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
     >
-      <Avatar kind="department" size={28} name={name} decorative {...avatar} />
+      <Avatar
+        kind="department"
+        size={28}
+        name={name}
+        decorative
+        {...avatar}
+        {...(onLookClick && !disabled
+          ? {
+              onClick: (event: MouseEvent<HTMLElement>) => {
+                event.stopPropagation();
+                onLookClick();
+              },
+              label: lookLabel ?? `Change look: ${name}`,
+            }
+          : {})}
+      />
       <TruncationTooltip content={`${name} (${role})`} watch={`${name}${role}`}>
         <span className="ds-dept-row__label">
           <span className="ds-dept-row__name">{name}</span> <span className="ds-dept-row__role">({role})</span>

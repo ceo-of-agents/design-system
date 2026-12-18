@@ -56,8 +56,10 @@ export interface FocusItem {
   slotLabel?: string;
   /** "Part of {parent title}". */
   parentLabel?: string;
-  /** The item text. */
-  text?: string;
+  /** Rich title (inline Markdown, links) shown instead of `title`. `title` stays the plain text for the slide's accessible name. */
+  titleContent?: ReactNode;
+  /** The item text; rendered content (inline Markdown, links) is drawn as given. */
+  text?: ReactNode;
   /** "3 items under this one, next in this view". */
   childrenNote?: string;
   /** "Status: {status}". */
@@ -122,6 +124,10 @@ export interface FocusViewProps {
   onUndo?: (item: FocusItem, action: WaitingSequenceAction) => void;
   /** Answer and Reply close the sheet and open the chat with the item as a reply chip. */
   onReply?: (item: FocusItem) => void;
+  /** The Answer button alone (a decision without option rows). Falls back to `onReply` while unset. */
+  onAnswer?: (item: FocusItem) => void;
+  /** Draws a close button (icon, `labels.close`) at the top right of the title line; it calls `onClose`. */
+  closeButton?: boolean;
   onOpenLink?: (link: FocusLink) => void;
   /** Draws the open sheet in place: no portal, no focus trap, no inert background. For documentation. */
   inline?: boolean;
@@ -130,9 +136,15 @@ export interface FocusViewProps {
   undoWindowMs?: number;
 }
 
+function hasContent(node: ReactNode): boolean {
+  if (node === null || node === undefined || typeof node === 'boolean') return false;
+  if (typeof node === 'string') return node.trim() !== '';
+  return true;
+}
+
 /** The "Waiting on you" focus view: a sheet with one slide per item and the item's actions in the footer. */
 export const FocusView = forwardRef<HTMLDivElement, FocusViewProps>(function FocusView(
-  { open, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onOpenLink, inline = false, fallbackFocus, undoWindowMs },
+  { open, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton = false, onOpenLink, inline = false, fallbackFocus, undoWindowMs },
   ref,
 ) {
   const { mounted, leaving } = usePresence(open);
@@ -150,6 +162,8 @@ export const FocusView = forwardRef<HTMLDivElement, FocusViewProps>(function Foc
       onCommit={onCommit}
       onUndo={onUndo}
       onReply={onReply}
+      onAnswer={onAnswer}
+      closeButton={closeButton}
       onOpenLink={onOpenLink}
       inline={inline}
       fallbackFocus={fallbackFocus}
@@ -163,7 +177,7 @@ interface SheetProps extends Omit<FocusViewProps, 'open'> {
 }
 
 const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusViewSheet(
-  { leaving, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onOpenLink, inline, fallbackFocus, undoWindowMs },
+  { leaving, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton, onOpenLink, inline, fallbackFocus, undoWindowMs },
   ref,
 ) {
   const titleId = useId();
@@ -287,7 +301,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
         </Button>
       ) : null}
       {kind === 'decide' && !optionRows ? (
-        <Button variant="primary" onClick={() => onReply?.(item)}>
+        <Button variant="primary" onClick={() => (onAnswer ?? onReply)?.(item)}>
           {labels.answer}
         </Button>
       ) : null}
@@ -334,6 +348,11 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
               <Icon name="chevron-right" size={20} />
             </IconButton>
           </div>
+          {closeButton ? (
+            <IconButton size="md" label={labels.close} onClick={onClose} className="ds-focus-view__close">
+              <Icon name="close" size={20} />
+            </IconButton>
+          ) : null}
         </div>
 
         <div className="ds-focus-view__body">
@@ -359,9 +378,9 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                 {item.urgency === 'low' && item.urgencyLabel ? <span className="ds-focus-view__low">{item.urgencyLabel}</span> : null}
                 {item.slotLabel ? <span className="ds-focus-view__slot">{item.slotLabel}</span> : null}
               </div>
-              <h3 className="ds-focus-view__item-title">{item.title}</h3>
+              <h3 className="ds-focus-view__item-title">{item.titleContent ?? item.title}</h3>
               {item.parentLabel ? <p className="ds-focus-view__by">{item.parentLabel}</p> : null}
-              {item.text ? <p className="ds-focus-view__text">{item.text}</p> : null}
+              {hasContent(item.text) ? <p className="ds-focus-view__text">{item.text}</p> : null}
               {item.childrenNote ? <p className="ds-focus-view__by">{item.childrenNote}</p> : null}
               {item.status ? <p className="ds-focus-view__by">{item.status}</p> : null}
               {item.oldFormatHint ? <p className="ds-focus-view__by">{item.oldFormatHint}</p> : null}
@@ -381,10 +400,12 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
               ) : null}
               {item.kind === 'decide' && item.decision ? (
                 <div className="ds-focus-view__decision">
-                  <section className="ds-focus-view__section">
-                    <h4>{item.decision.contextHeading}</h4>
-                    <div className="ds-focus-view__text">{item.decision.context}</div>
-                  </section>
+                  {hasContent(item.decision.context) ? (
+                    <section className="ds-focus-view__section">
+                      <h4>{item.decision.contextHeading}</h4>
+                      <div className="ds-focus-view__text">{item.decision.context}</div>
+                    </section>
+                  ) : null}
                   <section className="ds-focus-view__section">
                     <h4>{item.decision.optionsHeading}</h4>
                     {optionRows ? (
@@ -408,10 +429,12 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                       </ul>
                     )}
                   </section>
-                  <section className="ds-focus-view__section">
-                    <h4>{item.decision.recommendationHeading}</h4>
-                    <div className="ds-focus-view__text">{item.decision.recommendation}</div>
-                  </section>
+                  {hasContent(item.decision.recommendation) ? (
+                    <section className="ds-focus-view__section">
+                      <h4>{item.decision.recommendationHeading}</h4>
+                      <div className="ds-focus-view__text">{item.decision.recommendation}</div>
+                    </section>
+                  ) : null}
                   <p className="ds-focus-view__by">
                     {item.decision.proposedBy}
                     {item.decision.escalatedLabel ? (

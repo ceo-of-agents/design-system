@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -545,5 +545,129 @@ describe('OrgChart motion', () => {
     rerender(chart({ departments: [...departments.slice(1), { ...departments[0]!, id: 'new-dept', name: 'Newcomer' }] }));
     expect(container.querySelector('.ds-org-chart__cell.is-new')).toBeNull();
     expect(container.querySelector('.is-leaving')).toBeNull();
+  });
+});
+
+describe('OrgChart optional hooks (#42)', () => {
+  const skilled = (extra = {}, countLabel: string | null = '2 skills') => {
+    const deps: OrgNodeData[] = [
+      { ...departments[0]!, skills: { countLabel: countLabel ?? undefined, ariaLabel: countLabel ? '2 for Sam. Open skills.' : undefined, moreLabel: '+2', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release' }] } },
+      departments[1]!,
+    ];
+    return chart({ departments: deps, skillsSwitchLabel: 'Show skills', showSkills: true, moreSkillsLabel: '+4 more skills', ...extra });
+  };
+
+  it('opens a pill with Enter and Space and passes the pill and its role', async () => {
+    const onSkillOpen = vi.fn();
+    render(skilled({ onSkillOpen }));
+    const pill = screen.getByRole('button', { name: /code-review/ });
+    pill.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onSkillOpen).toHaveBeenCalledTimes(2);
+    expect(onSkillOpen.mock.calls[0]![0]).toMatchObject({ id: 'a' });
+    expect(onSkillOpen.mock.calls[0]![1]).toMatchObject({ id: departments[0]!.id });
+  });
+
+  it('opens the pill menu "Actions for {skill}" on right click, the Menu key and Shift+F10', async () => {
+    const onSkillMenu = vi.fn();
+    const { container } = render(skilled({ onSkillMenu }));
+    const pill = screen.getByRole('button', { name: /code-review/ });
+    await userEvent.pointer({ keys: '[MouseRight]', target: pill });
+    const menu = await screen.findByRole('menu', { name: 'Actions for code-review' });
+    const owner = departments[0]!.name;
+    expect(within(menu).getAllByRole('menuitem').map((e) => e.textContent)).toEqual(['Open', `Open ${owner}'s skills`, 'Check first']);
+    await expectNoA11yViolations(container);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(pill).toHaveFocus();
+    await userEvent.keyboard('{ContextMenu}');
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}');
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(onSkillMenu).not.toHaveBeenCalled();
+  });
+
+  it('calls onSkillMenu with the action, the pill and its role', async () => {
+    const onSkillMenu = vi.fn();
+    render(skilled({ onSkillMenu }));
+    const pill = screen.getByRole('button', { name: /code-review/ });
+    for (const [label, action] of [['Open', 'open'], [`Open ${departments[0]!.name}'s skills`, 'open-role-skills'], ['Check first', 'check-first']] as const) {
+      pill.focus();
+      await userEvent.keyboard('{ContextMenu}');
+      await userEvent.click(await screen.findByRole('menuitem', { name: label }));
+      expect(onSkillMenu).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'a' }), expect.objectContaining({ id: departments[0]!.id }), action);
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    }
+    expect(onSkillMenu).toHaveBeenCalledTimes(3);
+  });
+
+  it('takes the menu texts from skillMenuLabels and opens no menu while onSkillMenu is unset', async () => {
+    const { unmount } = render(skilled({ onSkillMenu: vi.fn(), skillMenuLabels: { menu: (n: string) => `Azioni per ${n}`, open: 'Apri', checkFirst: 'Controlla prima' } }));
+    screen.getByRole('button', { name: /code-review/ }).focus();
+    await userEvent.keyboard('{ContextMenu}');
+    const menu = await screen.findByRole('menu', { name: 'Azioni per code-review' });
+    expect(within(menu).getByRole('menuitem', { name: 'Apri' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Controlla prima' })).toBeInTheDocument();
+    unmount();
+    render(skilled());
+    screen.getByRole('button', { name: /code-review/ }).focus();
+    await userEvent.keyboard('{ContextMenu}');
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('makes the "+n" pills buttons in the pill group while onMoreSkillsOpen is set', async () => {
+    const onMoreSkillsOpen = vi.fn();
+    const { container } = render(skilled({ onMoreSkillsOpen }));
+    await userEvent.click(screen.getByRole('button', { name: '+2' }));
+    expect(onMoreSkillsOpen).toHaveBeenLastCalledWith(expect.objectContaining({ id: departments[0]!.id }));
+    await userEvent.click(screen.getByRole('button', { name: '+4 more skills' }));
+    expect(onMoreSkillsOpen).toHaveBeenLastCalledWith(null);
+    expect(container.querySelectorAll('button.ds-org-pill--more')).toHaveLength(2);
+    await expectNoA11yViolations(container);
+  });
+
+  it('keeps the "+n" pills plain text while onMoreSkillsOpen is unset', () => {
+    const { container } = render(skilled());
+    expect(container.querySelectorAll('button.ds-org-pill--more')).toHaveLength(0);
+  });
+
+  it('draws no count line when countLabel is absent, and still draws the pills', () => {
+    const { container } = render(skilled({}, null));
+    expect(container.querySelector(`[data-skills-for="${departments[0]!.id}"]`)).toBeNull();
+    expect(container.querySelector(`[data-skills-for="${departments[1]!.id}"]`)).not.toBeNull();
+    expect(screen.getByRole('button', { name: /code-review/ })).toBeInTheDocument();
+  });
+
+  it('draws no count line when the node has no skills prop at all (skills not read)', () => {
+    const deps: OrgNodeData[] = departments.map((d) => ({ ...d, skills: undefined }));
+    const { container } = render(chart({ departments: deps }));
+    expect(container.querySelector('[data-skills-for]')).toBeNull();
+    expect(container.querySelector('.ds-org-node.has-skills')).toBeNull();
+  });
+
+  it('opens the node menu on right click and on the Menu key', async () => {
+    const deps: OrgNodeData[] = [{ ...departments[0]!, menu: [{ id: 'rename', label: 'Rename', onSelect: () => undefined }] }, departments[1]!];
+    render(chart({ departments: deps }));
+    const node = screen.getByRole('treeitem', { name: new RegExp(`^${departments[0]!.name}`) });
+    await userEvent.pointer({ keys: '[MouseRight]', target: node });
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    node.focus();
+    await userEvent.keyboard('{ContextMenu}');
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+  });
+
+  it('makes the node avatar a button that does not activate the node', async () => {
+    const onAvatarClick = vi.fn();
+    const onActivate = vi.fn();
+    const deps: OrgNodeData[] = [{ ...departments[0]!, onAvatarClick, avatarLabel: 'Open the look' }, departments[1]!];
+    render(chart({ departments: deps, onActivate }));
+    await userEvent.click(screen.getByRole('button', { name: 'Open the look' }));
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+    expect(onActivate).not.toHaveBeenCalled();
   });
 });

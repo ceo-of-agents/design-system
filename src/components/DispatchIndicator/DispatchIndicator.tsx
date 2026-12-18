@@ -19,8 +19,8 @@ export interface DispatchItem {
   stateLabel: string;
   /** What the task is. */
   description: string;
-  /** Elapsed or ended time ("2 min"). */
-  time: string;
+  /** Elapsed or ended time ("2 min"). Leave it out when unknown: the row then ends without ", ". */
+  time?: string;
   /** Tooltip words; for Unknown, say the app lost track and what to do. */
   tooltip?: ReactNode;
 }
@@ -40,16 +40,29 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
   ref,
 ) {
   const rows = items.map((item) => {
+    const lead = [item.stateLabel, item.description].filter(Boolean).join(': ');
+    const full = [lead, item.time].filter(Boolean).join(', ');
     const button = (
       <button type="button" className="ds-dispatch-row__button" onClick={() => onOpen?.(item)}>
-        <span className="ds-dispatch-row__text">{`${item.stateLabel}: ${item.description}`}</span>
-        <span className="ds-dispatch-row__time">{`, ${item.time}`}</span>
+        <span className="ds-dispatch-row__text">{lead}</span>
+        {item.time ? <span className="ds-dispatch-row__time">{`, ${item.time}`}</span> : null}
       </button>
+    );
+    // The full line is always in the Tooltip (hover and focus), because the text cell is one line cut with an ellipsis.
+    const tip = item.tooltip ? (
+      <>
+        <span className="ds-dispatch-row__tip-line">{full}</span>
+        <span className="ds-dispatch-row__tip-line">{item.tooltip}</span>
+      </>
+    ) : (
+      full
     );
     return (
       <li key={item.id} className={cx('ds-dispatch-row', 'ds-enter', `ds-dispatch-row--${item.state}`)}>
         <StatusMark tone={item.state} />
-        {item.tooltip ? <Tooltip content={item.tooltip}>{button}</Tooltip> : button}
+        <Tooltip content={tip} className="ds-dispatch-row__anchor">
+          {button}
+        </Tooltip>
       </li>
     );
   });
@@ -107,6 +120,8 @@ export interface RunningWorkSheetProps {
   now?: string;
   /** The facts list: Who, State, Elapsed. Leave Elapsed out when not known. */
   facts: Array<{ term: string; value: ReactNode }>;
+  /** Stable `data-testid` of the dialog; the parts get `{testId}-task`, `-now`, `-facts` and `-close`. Nothing is added while unset. */
+  testId?: string;
   /** Draw in place without trap or portal, for documentation. */
   inline?: boolean;
   fallbackFocus?: RefObject<HTMLElement | null>;
@@ -120,7 +135,7 @@ export function RunningWorkSheet({ open, ...props }: RunningWorkSheetProps) {
 }
 
 function Sheet({
-  onClose, title, backLabel, taskHeading, task, nowHeading, now, facts, inline = false, fallbackFocus, leaving,
+  onClose, title, backLabel, taskHeading, task, nowHeading, now, facts, testId, inline = false, fallbackFocus, leaving,
 }: Omit<RunningWorkSheetProps, 'open'> & { leaving: boolean }) {
   const titleId = useId();
   const layer = useRef<HTMLDivElement | null>(null);
@@ -150,10 +165,11 @@ function Sheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         className="ds-work-sheet"
+        data-testid={testId}
         onKeyDown={onKeyDown}
       >
         <div className="ds-work-sheet__head">
-          <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onClose}>
+          <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onClose} data-testid={testId ? `${testId}-close` : undefined}>
             {backLabel}
           </Button>
           <h2 id={titleId} className="ds-work-sheet__title">
@@ -161,17 +177,17 @@ function Sheet({
           </h2>
         </div>
         <div className="ds-work-sheet__body">
-          <section>
+          <section data-testid={testId ? `${testId}-task` : undefined}>
             <h3 className="ds-work-sheet__h">{taskHeading}</h3>
             <p>{task}</p>
           </section>
           {nowHeading && now ? (
-            <section>
+            <section data-testid={testId ? `${testId}-now` : undefined}>
               <h3 className="ds-work-sheet__h">{nowHeading}</h3>
               <p>{now}</p>
             </section>
           ) : null}
-          <dl className="ds-work-sheet__facts">
+          <dl className="ds-work-sheet__facts" data-testid={testId ? `${testId}-facts` : undefined}>
             {facts.map((f) => (
               <div key={f.term} className="ds-work-sheet__fact">
                 <dt>{f.term}</dt>

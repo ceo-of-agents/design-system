@@ -103,6 +103,18 @@ describe('FormField', () => {
     expect(container.querySelector('.ds-field__feedback')).toBeNull();
   });
 
+  it('read-only: draws the error and links it to the value', () => {
+    const { container } = render(
+      <FormField variant="readonly" label="Folder" error="This folder is not empty.">
+        /Users/sam/acme
+      </FormField>,
+    );
+    expect(container.firstElementChild).toHaveClass('is-invalid');
+    expect(container.querySelector('.ds-field__error')).toHaveTextContent('This folder is not empty.');
+    const errorId = container.querySelector('.ds-field__error')?.id;
+    expect(container.querySelector('dd')).toHaveAttribute('aria-describedby', errorId);
+  });
+
   it('forwards the ref and class names', () => {
     const { container } = render(
       <FormField label="Name" className="extra">

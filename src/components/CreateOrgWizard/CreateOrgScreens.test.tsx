@@ -211,6 +211,38 @@ describe('CreateOrgAsking', () => {
   });
 });
 
+describe('CreateOrgAsking slots', () => {
+  const base = { title: 't', message: <p>Q</p>, replyLabel: 'Your reply', replyHint: 'h', sendLabel: 'Send', value: '', onChange: () => {} };
+
+  it('draws no Stop, slot or details by default', () => {
+    const { container } = render(<CreateOrgAsking {...base} />);
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+    expect(container.querySelector('.ds-wizard-asking__slot')).toBeNull();
+    expect(container.querySelector('.ds-disclosure')).toBeNull();
+  });
+
+  it('draws a quiet Stop that calls onStop, and a busy one is aria-busy and ignores clicks', async () => {
+    const onStop = vi.fn();
+    const { rerender } = render(<CreateOrgAsking {...base} stopLabel="Stop" onStop={onStop} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+    rerender(<CreateOrgAsking {...base} stopLabel="Stop" onStop={onStop} stopBusy />);
+    await userEvent.click(screen.getByRole('button', { name: /Stop/ }));
+    expect(screen.getByRole('button', { name: /Stop/ })).toHaveAttribute('aria-busy', 'true');
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws children and a details disclosure', () => {
+    render(
+      <CreateOrgAsking {...base} detailsLabel="Show details" details={<p>Raw output</p>}>
+        <p>Permission card</p>
+      </CreateOrgAsking>,
+    );
+    expect(screen.getByText('Permission card')).toBeInTheDocument();
+    expect(screen.getByText('Show details')).toBeInTheDocument();
+  });
+});
+
 describe('CreateOrgDone', () => {
   const skills = { title: 'Bring your skills', hint: 'Optional.', importFolderLabel: 'Import from a folder…', importLinkLabel: 'Import from a link…' };
 
@@ -235,9 +267,32 @@ describe('CreateOrgDone', () => {
     expect(screen.getByRole('button', { name: 'Open your chief of staff' })).toBeInTheDocument();
   });
 
+  it('draws no skills section when skills is unset', () => {
+    render(<CreateOrgDone title="t" checklistLabel="l" items={[]} openLabel="Open" detailsLabel="d" />);
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
+  it('draws a node as details, and a string in a code block', async () => {
+    const { container, rerender } = render(
+      <CreateOrgDone title="t" checklistLabel="l" items={[]} openLabel="Open" detailsLabel="Show details" details={<p>Rendered note</p>} />,
+    );
+    await userEvent.click(screen.getByText('Show details'));
+    expect(screen.getByText('Rendered note')).toBeInTheDocument();
+    expect(container.querySelector('pre')).toBeNull();
+    rerender(<CreateOrgDone title="t" checklistLabel="l" items={[]} openLabel="Open" detailsLabel="Show details" details="plain text" />);
+    expect(container.querySelector('pre')).toHaveTextContent('plain text');
+  });
+
   it('shows the opening failure line', () => {
     render(<CreateOrgDone title="t" checklistLabel="l" items={[]} skills={skills} openLabel="Open" openError="The org could not be added to the app." detailsLabel="d" />);
     expect(screen.getByRole('alert')).toHaveTextContent('could not be added');
+  });
+});
+
+describe('WizardFolder error', () => {
+  it('draws the error under the chosen path', () => {
+    render(<WizardFolder text="Pick" chooseLabel="Choose" changeLabel="Change" path="/x" pathLabel="Folder" error="Not empty." />);
+    expect(screen.getByText('Not empty.')).toBeInTheDocument();
   });
 });
 
@@ -277,5 +332,105 @@ describe('wizard dialogs', () => {
     const buttons = within(dialog).getAllByRole('button');
     expect(buttons[0]).toHaveTextContent('Keep going');
     expect(buttons[0]).toHaveFocus();
+  });
+});
+
+describe('WizardGates and WizardSummary error and heading', () => {
+  const gateProps = { mode: { legend: 'Mode', options: [{ id: 'a', title: 'Accept' }], value: ['a'], onChange: () => {} }, groups: [], actionHeader: 'Action', meaningHeader: 'Meaning' };
+
+  it('draws no error and no invalid state by default', () => {
+    const { container } = render(<WizardGates {...gateProps} />);
+    expect(container.querySelector('.ds-field__error')).toBeNull();
+    expect(container.querySelector('.ds-wizard-gates')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('WizardGates draws its error with the field error look and links it', () => {
+    const { container } = render(<WizardGates {...gateProps} error="Choose how to continue." />);
+    const group = container.querySelector('.ds-wizard-gates') as HTMLElement;
+    const message = screen.getByText('Choose how to continue.');
+    expect(message.closest('.ds-field__error')).not.toBeNull();
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(group.getAttribute('aria-describedby')).toBe(message.closest('.ds-field__error')?.id);
+  });
+
+  const summary = { laterLabel: 'Later', laterNote: 'n', sections: [{ id: 's', title: 'Name', editLabel: 'Edit', editAriaLabel: 'Edit: Name', items: [] }] };
+
+  it('WizardSummary draws a group heading and drops the section titles a level', () => {
+    render(<WizardSummary {...summary} heading="Your answers" />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Your answers' })).toHaveClass('ds-wizard-subhead');
+    expect(screen.getByRole('heading', { level: 4, name: 'Name' })).toBeInTheDocument();
+  });
+
+  it('WizardSummary keeps h3 sections without a heading, and draws its error', () => {
+    const { container, rerender } = render(<WizardSummary {...summary} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Name' })).toBeInTheDocument();
+    expect(container.querySelector('.ds-field__error')).toBeNull();
+    rerender(<WizardSummary {...summary} error="Fix the answers." />);
+    expect(container.querySelector('.ds-wizard-summary')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText('Fix the answers.').closest('.ds-field__error')).not.toBeNull();
+  });
+});
+
+describe('WizardGateChanges per-gate mode', () => {
+  it('draws one Select per gate labelled "{id} ({tier})" and reports the change', async () => {
+    const onGateChange = vi.fn();
+    render(
+      <WizardGateChanges
+        gates={[
+          { id: 'merge', currentTier: 'notice', options: [{ value: 'ok', label: 'Only with your OK' }] },
+          { id: 'deploy', currentTier: 'ok', options: [{ value: 'notice', label: 'Tell me first' }] },
+        ]}
+        values={{ merge: '', deploy: 'notice' }}
+        onGateChange={onGateChange}
+        gatePlaceholder="Keep as is"
+      />,
+    );
+    expect(screen.getAllByRole('combobox')).toHaveLength(2);
+    expect(screen.getByRole('combobox', { name: 'deploy (ok)' })).toHaveValue('notice');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'merge (notice)' }), 'ok');
+    expect(onGateChange).toHaveBeenCalledWith('merge', 'ok');
+  });
+});
+
+describe('CreateOrgAsking Stop placement', () => {
+  it('puts Stop in a footer after the reply box and details, as the run does', () => {
+    const base = { title: 't', message: <p>Q</p>, replyLabel: 'Your reply', replyHint: 'h', sendLabel: 'Send', value: '', onChange: () => {} };
+    const { container } = render(<CreateOrgAsking {...base} stopLabel="Stop" onStop={() => {}} />);
+    const footers = container.querySelectorAll('footer.ds-wizard__footer');
+    const last = footers[footers.length - 1] as HTMLElement;
+    expect(within(last).getByRole('button', { name: 'Stop' })).toBeInTheDocument();
+    expect(container.querySelector('.ds-wizard__footer:not(footer)')).not.toContainElement(screen.getByRole('button', { name: 'Stop' }));
+  });
+});
+
+describe('status marks', () => {
+  it('Failed: the cross is the title icon size (20) and sits in the mark box on the title line', () => {
+    const { container } = render(<CreateOrgFailed bannerText="b" title="The org was not created" message="m" keptLine="k" backLabel="Back" detailsLabel="d" />);
+    const mark = container.querySelector('.ds-wizard-failed__head > .ds-wizard-mark') as HTMLElement;
+    expect(mark.querySelector('.ds-icon--20')).not.toBeNull();
+  });
+
+  it('Done: check and alert marks use the 20 icon size', () => {
+    const { container } = render(
+      <CreateOrgDone title="t" checklistLabel="l" items={[{ id: 'a', tone: 'done', stateWord: 'Done', text: 'x' }, { id: 'b', tone: 'action', stateWord: 'Needs', text: 'y' }]} openLabel="Open" detailsLabel="d" />,
+    );
+    expect(container.querySelectorAll('.ds-wizard-mark .ds-icon--20')).toHaveLength(2);
+  });
+
+  it('Run: the done check has the ring size (16) and the waiting ring is an empty mark box', () => {
+    const { container } = render(
+      <CreateOrgRun
+        title="t"
+        phase="p"
+        elapsed="0:01"
+        elapsedLabel="e"
+        milestonesLabel="m"
+        stopLabel="Stop"
+        milestones={[{ id: 'a', label: 'A', done: true, stateWord: 'Done' }, { id: 'b', label: 'B', done: false, stateWord: 'Waiting' }]}
+      />,
+    );
+    const marks = container.querySelectorAll('.ds-wizard-run__mark');
+    expect(marks[0]?.querySelector('.ds-icon--16')).not.toBeNull();
+    expect(marks[1]).toBeEmptyDOMElement();
   });
 });

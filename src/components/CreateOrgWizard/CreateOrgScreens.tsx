@@ -11,6 +11,7 @@ import { Select } from '../Select/Select';
 import { Textarea } from '../Textarea/Textarea';
 import { cx } from '../_internal/refs';
 import { ChoiceCards } from './CreateOrgWizard';
+import { WizardFieldError, WizardSubhead, hasContent } from './WizardParts';
 import type { ChoiceCardsProps } from './CreateOrgWizard';
 
 /* ---- Shared parts ---- */
@@ -74,19 +75,27 @@ export interface WizardSummaryProps {
   todos?: SummaryTodos;
   /** A choice for the add-on, drawn after the sections. */
   addon?: ChoiceCardsProps;
+  /** A group heading drawn as a subhead above the sections. The section titles then drop one heading level. */
+  heading?: ReactNode;
+  /** An error line under the summary, with the field error look. Sets `aria-invalid` and links the message. */
+  error?: ReactNode;
 }
 
 /** The "Check your answers" screen: one section per step, each with an Edit button and a `<dl>` of question and answer. */
-export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, addon }: WizardSummaryProps) {
+export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, addon, heading, error }: WizardSummaryProps) {
+  const errorId = useId();
+  const hasError = hasContent(error);
+  const Section = heading ? 'h4' : 'h3';
   return (
-    <div className="ds-wizard-summary">
+    <div className="ds-wizard-summary" role="group" aria-invalid={hasError || undefined} aria-describedby={hasError ? errorId : undefined}>
+      {heading ? <WizardSubhead>{heading}</WizardSubhead> : null}
       {intro ? <p className="ds-wizard-summary__intro">{intro}</p> : null}
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`ds-sum-${section.id}`} className="ds-wizard-summary__section">
           <div className="ds-wizard-summary__head">
-            <h3 id={`ds-sum-${section.id}`} className="ds-wizard-subhead">
+            <Section id={`ds-sum-${section.id}`} className="ds-wizard-subhead">
               {section.title}
-            </h3>
+            </Section>
             <Button variant="ghost" size="sm" aria-label={section.editAriaLabel} onClick={section.onEdit}>
               {section.editLabel}
             </Button>
@@ -119,7 +128,9 @@ export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, a
               {todos.levels.map((level) => (
                 <li key={level.id} className="ds-wizard-summary__todo">
                   {level.urgency === 'high' ? (
-                    <Chip tone="warning" icon="alert">{level.urgencyLabel}</Chip>
+                    <Chip tone="warning" icon="alert">
+                      {level.urgencyLabel}
+                    </Chip>
                   ) : (
                     <span className="ds-wizard-summary__urgency">{level.urgencyLabel}</span>
                   )}
@@ -133,6 +144,7 @@ export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, a
         </section>
       ) : null}
       {addon ? <ChoiceCards {...addon} columns={2} /> : null}
+      {hasError ? <WizardFieldError id={errorId}>{error}</WizardFieldError> : null}
     </div>
   );
 }
@@ -217,31 +229,75 @@ export interface GateChange {
   onChange: (value: string) => void;
 }
 
-export interface WizardGateChangesProps {
-  /** "Make something stricter": an action that asks for more approval. */
-  stricter: GateChange;
-  /** "Make something looser": an action that asks for less. */
-  looser: GateChange;
+/** One gate in the per-gate list: its id, its current tier and the tiers it can move to. */
+export interface GateRow {
+  /** The action id (`merge`). */
+  id: string;
+  /** The current tier, in the words shown ("notice"). The Select is labelled "{id} ({currentTier})". */
+  currentTier: string;
+  /** The stricter or looser tiers it can move to. */
+  options: { value: string; label: string }[];
 }
 
-/** The two Selects of the "Change some of them" state, drawn under the mode cards: stricter first, then looser. */
-export function WizardGateChanges({ stricter, looser }: WizardGateChangesProps) {
+export interface WizardGateChangesProps {
+  /** "Make something stricter": an action that asks for more approval. */
+  stricter?: GateChange;
+  /** "Make something looser": an action that asks for less. */
+  looser?: GateChange;
+  /**
+   * Per-gate mode: one Select per gate, labelled "{id} ({currentTier})", offering the stricter or looser tiers. It replaces
+   * `stricter` and `looser` when set. Controlled by `values` (the chosen tier per gate id, "" for no change) and `onGateChange`.
+   */
+  gates?: GateRow[];
+  values?: Record<string, string>;
+  onGateChange?: (id: string, value: string) => void;
+  /** The empty first option of each gate Select ("Keep as is"). */
+  gatePlaceholder?: string;
+}
+
+/**
+ * The Selects of the "Change some of them" state, drawn under the mode cards: stricter first, then looser, or with `gates`
+ * one Select per gate.
+ */
+export function WizardGateChanges({ stricter, looser, gates, values = {}, onGateChange, gatePlaceholder = '' }: WizardGateChangesProps) {
+  if (gates) {
+    return (
+      <div className="ds-wizard-gates__changes ds-wizard-gates__changes--gates">
+        {gates.map((gate) => (
+          <FormField key={gate.id} label={`${gate.id} (${gate.currentTier})`}>
+            {(control) => (
+              <Select {...control} value={values[gate.id] ?? ''} onChange={(event) => onGateChange?.(gate.id, event.target.value)}>
+                <option value="">{gatePlaceholder}</option>
+                {gate.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="ds-wizard-gates__changes">
-      {[stricter, looser].map((change) => (
-        <FormField key={change.label} label={change.label}>
-          {(control) => (
-            <Select {...control} value={change.value} onChange={(event) => change.onChange(event.target.value)}>
-              <option value="">{change.placeholder}</option>
-              {change.options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-      ))}
+      {[stricter, looser].map((change) =>
+        change ? (
+          <FormField key={change.label} label={change.label}>
+            {(control) => (
+              <Select {...control} value={change.value} onChange={(event) => change.onChange(event.target.value)}>
+                <option value="">{change.placeholder}</option>
+                {change.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        ) : null,
+      )}
     </div>
   );
 }
@@ -259,13 +315,17 @@ export interface WizardGatesProps {
   notice?: string;
   /** "Always refuse them…" and "Ask me every time…". */
   destructive?: ChoiceCardsProps;
+  /** An error line under the step, with the field error look. Sets `aria-invalid` and links the message. */
+  error?: ReactNode;
 }
 
 /** The approval gates step: mode cards, then the gate table in three groups, a notice and the destructive-actions choice. */
-export function WizardGates({ mode, changes, groups, actionHeader, meaningHeader, notice, destructive }: WizardGatesProps) {
+export function WizardGates({ mode, changes, groups, actionHeader, meaningHeader, notice, destructive, error }: WizardGatesProps) {
   const base = useId();
+  const errorId = `${base}-error`;
+  const hasError = hasContent(error);
   return (
-    <div className="ds-wizard-gates">
+    <div className="ds-wizard-gates" role="group" aria-invalid={hasError || undefined} aria-describedby={hasError ? errorId : undefined}>
       <ChoiceCards {...mode} columns={2} />
       {changes}
       {groups.map((group) => (
@@ -295,6 +355,7 @@ export function WizardGates({ mode, changes, groups, actionHeader, meaningHeader
       ))}
       {notice ? <Banner tone="neutral">{notice}</Banner> : null}
       {destructive ? <ChoiceCards {...destructive} /> : null}
+      {hasError ? <WizardFieldError id={errorId}>{error}</WizardFieldError> : null}
     </div>
   );
 }
@@ -366,11 +427,21 @@ export interface CreateOrgAskingProps {
   value: string;
   onChange: (value: string) => void;
   onSend?: () => void;
+  /** A quiet Stop action in the footer at the bottom of the view, where the run puts it, for a setup that can be stopped. Drawn only when both `stopLabel` and `onStop` are set. */
+  stopLabel?: string;
+  onStop?: () => void;
+  /** Shows the Stop button as busy (it ignores clicks) while the setup stops. */
+  stopBusy?: boolean;
+  /** Extra content between the message and the answers, for example permission cards. */
+  children?: ReactNode;
+  /** Extra content under the footer, for example the setup's raw output. With `detailsLabel` it sits in a Disclosure. */
+  details?: ReactNode;
+  detailsLabel?: string;
 }
 
 /** The setup asks something: the message, optional Yes and No, and a reply box. Send stays disabled until there is text. */
 export function CreateOrgAsking(props: CreateOrgAskingProps) {
-  const { title, message, yesLabel, noLabel, onYes, onNo, replyLabel, replyHint, sendLabel, value, onChange, onSend } = props;
+  const { title, message, yesLabel, noLabel, onYes, onNo, replyLabel, replyHint, sendLabel, value, onChange, onSend, stopLabel, onStop, stopBusy, children, details, detailsLabel } = props;
   const ref = useFocusOnMount();
   const yesNo = Boolean(yesLabel && noLabel);
   return (
@@ -381,6 +452,7 @@ export function CreateOrgAsking(props: CreateOrgAskingProps) {
       <div className="ds-wizard-asking__message" role="status">
         {message}
       </div>
+      {children ? <div className="ds-wizard-asking__slot">{children}</div> : null}
       {yesNo ? (
         <div className="ds-wizard-asking__actions">
           <Button variant="primary" onClick={onYes}>
@@ -412,6 +484,14 @@ export function CreateOrgAsking(props: CreateOrgAskingProps) {
           {sendLabel}
         </Button>
       </div>
+      {details ? detailsLabel ? <Disclosure label={detailsLabel}>{details}</Disclosure> : <div className="ds-wizard-asking__details">{details}</div> : null}
+      {stopLabel && onStop ? (
+        <footer className="ds-wizard__footer">
+          <Button variant="quiet" loading={stopBusy} onClick={onStop}>
+            {stopLabel}
+          </Button>
+        </footer>
+      ) : null}
     </section>
   );
 }
@@ -434,7 +514,8 @@ export interface CreateOrgDoneProps {
   title: string;
   checklistLabel: string;
   items: DoneItem[];
-  skills: {
+  /** The optional skills step. When unset the section is not drawn. */
+  skills?: {
     /** The `<h3>`: "Bring your skills". */
     title: string;
     hint: string;
@@ -457,8 +538,8 @@ export interface CreateOrgDoneProps {
   /** "The org could not be added to the app. Its folder is …". */
   openError?: string;
   detailsLabel: string;
-  /** The setup's last message. */
-  details?: string;
+  /** The setup's last message. A string is drawn in a code block; a node (for example rendered Markdown) is drawn as given. */
+  details?: ReactNode;
 }
 
 /** The end of the setup: what was made, the optional skills step, and the one primary that opens the chief of staff. */
@@ -473,7 +554,7 @@ export function CreateOrgDone({ title, checklistLabel, items, skills, openLabel,
         {items.map((item) => (
           <li key={item.id}>
             <span role="img" aria-label={item.stateWord} className={cx('ds-wizard-mark', item.tone === 'action' && 'is-action')}>
-              <Icon name={item.tone === 'done' ? 'check' : 'alert'} size={12} />
+              <Icon name={item.tone === 'done' ? 'check' : 'alert'} size={20} />
             </span>
             <div className="ds-wizard-done__body">
               <p>{item.text}</p>
@@ -482,31 +563,33 @@ export function CreateOrgDone({ title, checklistLabel, items, skills, openLabel,
           </li>
         ))}
       </ul>
-      <section aria-labelledby="ds-done-skills" className="ds-wizard-done__skills">
-        <h3 id="ds-done-skills" className="ds-wizard-subhead">
-          {skills.title}
-        </h3>
-        <p className="ds-wizard-summary__note">{skills.hint}</p>
-        <div className="ds-wizard-done__buttons">
-          <Button variant="quiet" onClick={skills.onImportFolder}>
-            {skills.importFolderLabel}
-          </Button>
-          <Button variant="quiet" onClick={skills.onImportLink}>
-            {skills.importLinkLabel}
-          </Button>
-        </div>
-        {skills.accountLine ? (
-          <div className="ds-wizard-done__account">
-            <p>{skills.accountLine}</p>
-            {skills.connectLabel ? (
-              <Button variant="quiet" onClick={skills.onConnect}>
-                {skills.connectLabel}
-              </Button>
-            ) : null}
+      {skills ? (
+        <section aria-labelledby="ds-done-skills" className="ds-wizard-done__skills">
+          <h3 id="ds-done-skills" className="ds-wizard-subhead">
+            {skills.title}
+          </h3>
+          <p className="ds-wizard-summary__note">{skills.hint}</p>
+          <div className="ds-wizard-done__buttons">
+            <Button variant="quiet" onClick={skills.onImportFolder}>
+              {skills.importFolderLabel}
+            </Button>
+            <Button variant="quiet" onClick={skills.onImportLink}>
+              {skills.importLinkLabel}
+            </Button>
           </div>
-        ) : null}
-        {skills.checkLine ? <p className="ds-wizard-summary__note">{skills.checkLine}</p> : null}
-      </section>
+          {skills.accountLine ? (
+            <div className="ds-wizard-done__account">
+              <p>{skills.accountLine}</p>
+              {skills.connectLabel ? (
+                <Button variant="quiet" onClick={skills.onConnect}>
+                  {skills.connectLabel}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          {skills.checkLine ? <p className="ds-wizard-summary__note">{skills.checkLine}</p> : null}
+        </section>
+      ) : null}
       {openError ? (
         <p role="alert" className="ds-wizard-folder__error">
           <Icon name="alert" size={12} /> {openError}
@@ -517,11 +600,7 @@ export function CreateOrgDone({ title, checklistLabel, items, skills, openLabel,
           {opening && openLoadingLabel ? openLoadingLabel : openLabel}
         </Button>
       </div>
-      {details ? (
-        <Disclosure label={detailsLabel}>
-          <CodeBlock>{details}</CodeBlock>
-        </Disclosure>
-      ) : null}
+      {details ? <Disclosure label={detailsLabel}>{typeof details === 'string' ? <CodeBlock>{details}</CodeBlock> : details}</Disclosure> : null}
     </section>
   );
 }
@@ -561,7 +640,7 @@ export function CreateOrgFailed(props: CreateOrgFailedProps) {
       </Banner>
       <div className="ds-wizard-failed__head">
         <span role="img" aria-label={props.title} className="ds-wizard-mark is-failed">
-          <Icon name="close" size={12} />
+          <Icon name="close" size={20} />
         </span>
         <h2 ref={ref} tabIndex={-1} className="ds-wizard__title">
           {props.title}

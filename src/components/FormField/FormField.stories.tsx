@@ -194,3 +194,11 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const ReadonlyWithError: Story = {
+  render: () => (
+    <FormField variant="readonly" label="Folder" error="This folder is not empty. Pick another one.">
+      /Users/sam/acme
+    </FormField>
+  ),
+};

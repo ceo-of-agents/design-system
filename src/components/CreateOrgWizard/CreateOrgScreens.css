@@ -1,0 +1,2 @@
+.ds-wizard-asking__slot,
+.ds-wizard-asking__details { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }

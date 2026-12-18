@@ -42,4 +42,14 @@ describe('GetReadyScreen', () => {
     expect(screen.getAllByRole('status')[0]).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByRole('list')).toBeNull();
   });
+
+  it('draws every icon mark at the ring size (20) in a box for the first line', () => {
+    const { container } = render(<GetReadyScreen {...props} rows={rows} />);
+    const marks = container.querySelectorAll('.ds-ready__mark');
+    expect(marks.length).toBeGreaterThan(0);
+    marks.forEach((mark) => {
+      const icon = mark.querySelector('.ds-icon');
+      if (icon) expect(icon).toHaveClass('ds-icon--20');
+    });
+  });
 });

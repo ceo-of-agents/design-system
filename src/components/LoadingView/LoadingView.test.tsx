@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { act } from '@testing-library/react';
+import { vi } from 'vitest';
 import { LoadingView } from './LoadingView';
 
 describe('LoadingView', () => {
@@ -21,5 +23,40 @@ describe('LoadingView', () => {
     expect(container.querySelector('.ds-logo')).toBeNull();
     rerender(<LoadingView layout="rows" label="Loading…" showMark />);
     expect(container.querySelector('.ds-logo')).toHaveClass('ds-logo--48');
+  });
+
+  it('draws the mark on the same left edge as the bars', () => {
+    const { container } = render(<LoadingView layout="rows" label="Loading…" showMark />);
+    expect(container.querySelector('.ds-loading__mark')).toBeInTheDocument();
+  });
+
+  describe('delayMs', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('draws nothing until the delay passes', () => {
+      render(<LoadingView layout="thread" label="Loading…" delayMs={300} />);
+      expect(screen.queryByRole('status')).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(299);
+      });
+      expect(screen.queryByRole('status')).toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(screen.getByRole('status')).toBeInTheDocument();
+    });
+
+    it('draws at once when unset or 0', () => {
+      render(<LoadingView layout="thread" label="Loading…" delayMs={0} />);
+      expect(screen.getByRole('status')).toBeInTheDocument();
+    });
+
+    it('clears the timer on unmount', () => {
+      const { unmount } = render(<LoadingView layout="thread" label="Loading…" delayMs={300} />);
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

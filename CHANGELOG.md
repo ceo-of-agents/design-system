@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Wizard shell pieces: `CreateOrgWizard` `variant="stage"`, `titleHidden`, `footerHidden`, `subhead`, `help` and `animateStep` (an enter transition on a step change, a fade under reduced motion); `ChoiceCards` `error`; new `WizardSubhead`, `WizardHelp`, `WizardBody` and `WizardGateMoves` (several actions, each moved to a chosen tier); `WizardGates` and `WizardSummary` `error` (the field error look, `aria-invalid`, linked message); `WizardSummary` `heading` (a subhead above the sections, which drop one heading level); `WizardGateChanges` `gates`, `values`, `onGateChange`, `gatePlaceholder` (one Select per gate, labelled with its id and current tier, offering the stricter or looser tiers). Nothing changes while they are unset (#35, #36).
+- Wizard pieces for the app port: `CreateOrgAsking` `stopLabel`, `onStop`, `stopBusy` (a quiet Stop in the footer at the bottom, where the run puts it), `children` (slot for permission cards), `details` and `detailsLabel`; `CreateOrgDone` `skills` is optional and `details` accepts a node; `LoadingView` `delayMs`; `FormField variant="readonly"` draws `error` (so `WizardFolder` shows its folder error). Nothing changes while they are unset (#36, #37, #38).
 - Skills slots: optional props so an app does not need to inject its own UI. `ConnectSkillDialog` (`failures`, `note`, clash `where` and `name`; `SkillNameClashPlate` is exported), `RoleSkillsPanel` (`titleAvatar`, richer `drift`, `clash`, `large`, `error`, `footerNote`), `SkillsRow` (`aside`, `notConnectedText`, `connectDisabled`, `connectBusy`, `connectAriaLabel`), `SkillsArea` (filter option `action`, `sortHidden`), `SkillEditor` (`error`, `checksHidden`, `accountChecksHidden`) and `SettingsPanel` (org `src`) and the new `SkillSuggestions` part, the skill detail's "Suggested for" list, with its avatar on the title line (#23-#28). Nothing changes while they are unset.
 - Motion v2: motion answers every action and live work moves on one shared rhythm.
   - Shared live phase, halo, shimmer, enter, pop and draw layer (`usePrefersReducedMotion`, `useLivePhase`, `livePhaseStyle`, `staggerIndex`, `staggerStyle` are exported).
@@ -21,6 +23,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Status marks in `GetReadyScreen`, the `CreateOrgRun` checklist and the `CreateOrgDone` checklist: the check, alert and cross use the same size as the ring and spinner of the same list, and every mark is centred on the first text line of its row (a mark box as tall as that line) (#38).
+- `CreateOrgFailed`: the cross next to the title is the largest icon size and is centred on the last line of the title, so it is no longer smaller than the title (#38).
+- `CreateOrgWizard` without a step list centres its content column at its usual width, like the Get ready screen; a `variant="stage"` view is centred the same way unless it brings its own width. With the step list nothing changes (#35).
+- `LoadingView` logo mark shares the left edge of the skeleton bars instead of sitting centred (#38).
 - `Composer` footer hint is never cut with an ellipsis: when it does not fit on its line it is hidden whole (still the text area's description). Story `At 960 px`.
 - Org rail: `space.16` between the app identity button and Settings; the bottom fade of the org list is drawn only while the list overflows (`data-overflowing`). Stories `FewOrgs` and `Foot` added.
 - Tab strip: the handing-over Spinner sits in the same slot as the busy Dot (new `Tab` prop `leading`), so it keeps the same gap from the label.

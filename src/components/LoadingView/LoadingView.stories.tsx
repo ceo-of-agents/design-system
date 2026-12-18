@@ -36,7 +36,7 @@ export const Layouts: Story = {
   ),
 };
 
-// The app-start view fills the window: the mark has room above it and sits centred, never against the top edge.
+// The app-start view fills the window: the mark has room above it and shares the left edge of the bars, never against the top edge.
 export const WithMark: Story = {
   name: 'With the logo mark (first load)',
   parameters: { layout: 'fullscreen' },
@@ -58,4 +58,9 @@ export const WithMark: Story = {
       </div>
     </div>
   ),
+};
+
+// Nothing is drawn for the first 600 ms, so a fast load never flashes a skeleton. Reload the story to see it.
+export const Delayed: Story = {
+  args: { layout: 'rows', delayMs: 600 },
 };

@@ -62,9 +62,9 @@ export interface GetReadyScreenProps {
 
 function Mark({ tone, word }: { tone: ReadyTone; word: string }) {
   let glyph: ReactNode;
-  if (tone === 'done') glyph = <Icon name="check" size={12} />;
-  else if (tone === 'action') glyph = <Icon name="alert" size={12} />;
-  else if (tone === 'failed') glyph = <Icon name="close" size={12} />;
+  if (tone === 'done') glyph = <Icon name="check" size={20} />;
+  else if (tone === 'action') glyph = <Icon name="alert" size={20} />;
+  else if (tone === 'failed') glyph = <Icon name="close" size={20} />;
   else if (tone === 'checking' || tone === 'signing-in') glyph = <SpinnerGlyph />;
   else glyph = null;
   return (

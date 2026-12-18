@@ -274,6 +274,8 @@ export interface SkillEditorProps {
   title: string;
   backLabel: string;
   onBack?: () => void;
+  /** Hides the editor's own back button (and its row), for an app that draws its own back control. Default false. */
+  hideBackButton?: boolean;
   /** Leaving with changes: a warning plate with Keep editing and Leave without saving. */
   leave?: { text: string; keepLabel: string; leaveLabel: string; onKeep?: () => void; onLeave?: () => void };
   filesLabel: string;
@@ -313,11 +315,13 @@ export function SkillEditor(props: SkillEditorProps) {
   const open = props.files.find((file) => file.selected);
   return (
     <div className="ds-skill ds-skill--editor">
-      <div className="ds-skill__row">
-        <Button variant="quiet" leadingIcon={<Icon name="back" size={16} />} onClick={props.onBack}>
-          {props.backLabel}
-        </Button>
-      </div>
+      {props.hideBackButton ? null : (
+        <div className="ds-skill__row">
+          <Button variant="quiet" leadingIcon={<Icon name="back" size={16} />} onClick={props.onBack}>
+            {props.backLabel}
+          </Button>
+        </div>
+      )}
       <h1 className="ds-skill__title">{props.title}</h1>
       {props.leave ? (
         <Banner tone="warning" role="alert">

@@ -6,6 +6,7 @@ import { Chip } from '../Chip/Chip';
 import type { ChipTone } from '../Chip/Chip';
 import type { IconName } from '../Icon/icons';
 import { Skeleton } from '../Skeleton/Skeleton';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useListMotion } from '../DepartmentRow/useListMotion';
 
@@ -135,6 +136,8 @@ export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onS
   onConnect?: () => void;
   /** Disables the connect button. */
   connectDisabled?: boolean;
+  /** Why the connect button is disabled. Shown in a Tooltip on hover and read as the button's description; only when `connectDisabled` is set. */
+  connectDisabledReason?: string;
   /** Puts the connect button in its loading state. */
   connectBusy?: boolean;
   /** Accessible name of the connect button when its text alone is not enough ("Connect Weekly report"). */
@@ -153,7 +156,7 @@ export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onS
 
 /** One skill: name over a one-line description, chips, stacked org tiles and a connect button. Used inside `SkillsList`. */
 export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function SkillsRow(
-  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, connectDisabled, connectBusy, connectAriaLabel, aside, notConnectedText, selected = false, onSelect, rowId, className, ...rest },
+  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, connectDisabled, connectDisabledReason, connectBusy, connectAriaLabel, aside, notConnectedText, selected = false, onSelect, rowId, className, ...rest },
   ref,
 ) {
   const generated = useId();
@@ -217,9 +220,17 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
         <span className="ds-skills-row__aside">
           {aside ?? (notConnectedText ? <span className="ds-skills-row__not-connected">{notConnectedText}</span> : null)}
           {connectLabel && mode === 'open' ? (
-            <Button size="sm" disabled={connectDisabled} loading={connectBusy} aria-label={connectAriaLabel} onClick={onConnect}>
-              {connectLabel}
-            </Button>
+            connectDisabled && connectDisabledReason ? (
+              <Tooltip content={connectDisabledReason} placement="top" describes>
+                <Button size="sm" disabled loading={connectBusy} aria-label={connectAriaLabel} onClick={onConnect}>
+                  {connectLabel}
+                </Button>
+              </Tooltip>
+            ) : (
+              <Button size="sm" disabled={connectDisabled} loading={connectBusy} aria-label={connectAriaLabel} onClick={onConnect}>
+                {connectLabel}
+              </Button>
+            )
           ) : null}
         </span>
       ) : null}

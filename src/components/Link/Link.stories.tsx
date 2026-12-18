@@ -29,9 +29,20 @@ function Grid() {
         { label: 'internal', render: (s: State) => <Link href="#" className={cls(s)}>Read the guide</Link> },
         { label: 'external', render: (s: State) => <Link href="https://example.com" external className={cls(s)}>Read the guide</Link> },
         { label: 'button', render: (s: State) => <LinkButton className={cls(s)}>Show more</LinkButton> },
+        { label: 'reference', render: (s: State) => <LinkButton variant="reference" className={cls(s)}>Reply to the vendor</LinkButton> },
       ]}
     />
   );
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const Reference: Story = {
+  name: 'Reference',
+  parameters: { docs: { description: { story: 'An item, decision or chapter reference inside a message: a link-styled button that shows the title only, never a code. A reference to an item that is no longer pending (`handled`) is plain secondary text with a check and hidden words, not a button.' } } },
+  render: () => (
+    <p style={{ maxWidth: 480 }}>
+      Waiting on <LinkButton variant="reference">Reply to the vendor</LinkButton>, then <LinkButton variant="reference" handled handledLabel="No longer pending">Approve the budget</LinkButton> is done.
+    </p>
+  ),
+};

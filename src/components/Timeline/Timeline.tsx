@@ -120,7 +120,7 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   clearLabel: string;
   /** Polite status line under the search ("3 topics found"). */
   searchStatus?: string;
-  /** Overlay look: edge and shadow, drawn over the chat. */
+  /** Overlay look: edge and shadow, drawn over the chat, with a scrim behind it. A click on the scrim calls `onClose`. */
   overlay?: boolean;
   /** The tree (`Timeline` with `TimelinePeriod`s) or the search hits. */
   children?: ReactNode;
@@ -134,7 +134,7 @@ export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(func
   ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
-  return (
+  const panel = (
     <div
       {...rest}
       ref={ref}
@@ -193,6 +193,13 @@ export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(func
         ) : null}
       </div>
     </div>
+  );
+  if (!overlay) return panel;
+  return (
+    <>
+      <div aria-hidden="true" className="ds-tl-scrim" onClick={() => onClose?.()} />
+      {panel}
+    </>
   );
 });
 

@@ -27,12 +27,14 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(function Timel
 export interface TimelinePeriodProps extends Omit<PanelSectionProps, 'compact' | 'countKind' | 'countLabel' | 'actions'> {
   /** The meta after the title, range and count in words ("14 to 20 Dec, 3 topics"), in caption type and muted. When set, the bare `count` is not drawn. */
   meta?: string;
+  /** A week row under its month: indented by one step. Leave it off for a month or any top-level period. */
+  nested?: boolean;
   /** The topics of this period (`TimelineTopic`). */
   children: ReactNode;
 }
 
 /** A period row: a compact Panel section header (chevron, label, count) with its topics in a list. */
-export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, title, count, className, children, ...rest }, ref) {
+export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, nested = false, title, count, className, children, ...rest }, ref) {
   const motion = useListMotion<HTMLUListElement>(children);
   return (
     <PanelSection
@@ -49,7 +51,7 @@ export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(funct
         )
       }
       count={meta ? undefined : count}
-      className={cx('ds-timeline-period', className)}
+      className={cx('ds-timeline-period', nested && 'ds-timeline-period--nested', className)}
     >
       <ul ref={motion.ref} className="ds-timeline-topics">
         {motion.children}

@@ -41,6 +41,16 @@ export interface CreateOrgWizardProps {
   onStepSelect?: (id: string) => void;
   /** The list is frozen while the setup runs. */
   stepsFrozen?: boolean;
+  /**
+   * The step list is for reading only: items are not buttons and take no focus or click. Off by default.
+   * Each step is marked done, current or upcoming, and the state is also said in words (see `stateWords`).
+   */
+  stepsReadOnly?: boolean;
+  /**
+   * The words for a state ("Done", "Current", "Upcoming"), visually hidden, added after each stage and step label so
+   * the state is not only a mark or a colour. A step's own `stateWord` wins. Unset: no extra words.
+   */
+  stateWords?: Partial<Record<WizardStageState, string>>;
   /** "Step 3 of 13". */
   counter?: string;
   /** The step's name; it is the `<h2>` and takes focus when `stepKey` changes. */
@@ -83,7 +93,7 @@ export interface CreateOrgWizardProps {
  * Cmd or Ctrl+Enter anywhere in the form mean Next. Each screen has one primary: Next.
  */
 export function CreateOrgWizard(props: CreateOrgWizardProps) {
-  const { title, backLabel, onBack, stagesLabel, stages, stepsLabel, steps, onStepSelect, stepsFrozen = false, variant = 'step' } = props;
+  const { title, backLabel, onBack, stagesLabel, stages, stepsLabel, steps, onStepSelect, stepsFrozen = false, stepsReadOnly = false, stateWords, variant = 'step' } = props;
   const stage = variant === 'stage';
   const titleHidden = stage || props.titleHidden === true;
   const footerHidden = stage || props.footerHidden === true;
@@ -128,6 +138,7 @@ export function CreateOrgWizard(props: CreateOrgWizardProps) {
               {stage.state === 'done' ? <Icon name="check" size={12} /> : index + 1}
             </span>
             <span>{stage.label}</span>
+            {stateWords?.[stage.state] ? <span className="ds-visually-hidden">{stateWords[stage.state]}</span> : null}
             {stage.duration ? <span className="ds-wizard__duration">{stage.duration}</span> : null}
           </li>
         ))}
@@ -137,29 +148,42 @@ export function CreateOrgWizard(props: CreateOrgWizardProps) {
           <nav aria-label={stepsLabel} className="ds-wizard__steps">
             <ol>
               {steps.map((step) => {
-                const clickable = !stepsFrozen && step.state !== 'unvisited';
+                const clickable = !stepsFrozen && !stepsReadOnly && step.state !== 'unvisited';
+                const mapped: WizardStageState = step.state === 'done' ? 'done' : step.state === 'current' ? 'current' : 'upcoming';
+                const word = step.stateWord && (step.state === 'done' || step.state === 'attention') ? step.stateWord : step.state === 'attention' ? undefined : stateWords?.[mapped];
+                const inner = (
+                  <>
+                    {step.state === 'done' ? (
+                      <span className="ds-wizard__mark" aria-hidden="true">
+                        <Icon name="check" size={12} />
+                      </span>
+                    ) : null}
+                    {step.state === 'attention' ? (
+                      <span className="ds-wizard__mark ds-wizard__attention" aria-hidden="true">
+                        <Icon name="alert" size={12} />
+                      </span>
+                    ) : null}
+                    <span>{step.label}</span>
+                    {word ? <span className="ds-visually-hidden">{word}</span> : null}
+                  </>
+                );
                 return (
                   <li key={step.id}>
-                    <button
-                      type="button"
-                      className={cx('ds-wizard__step', `is-${step.state}`)}
-                      aria-current={step.state === 'current' ? 'step' : undefined}
-                      aria-disabled={!clickable || undefined}
-                      onClick={() => (clickable ? onStepSelect?.(step.id) : undefined)}
-                    >
-                      {step.state === 'done' ? (
-                        <span className="ds-wizard__mark" aria-hidden="true">
-                          <Icon name="check" size={12} />
-                        </span>
-                      ) : null}
-                      {step.state === 'attention' ? (
-                        <span className="ds-wizard__mark ds-wizard__attention" aria-hidden="true">
-                          <Icon name="alert" size={12} />
-                        </span>
-                      ) : null}
-                      <span>{step.label}</span>
-                      {step.stateWord && (step.state === 'done' || step.state === 'attention') ? <span className="ds-visually-hidden">{step.stateWord}</span> : null}
-                    </button>
+                    {stepsReadOnly ? (
+                      <span className={cx('ds-wizard__step', 'is-readonly', `is-${step.state}`)} aria-current={step.state === 'current' ? 'step' : undefined}>
+                        {inner}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={cx('ds-wizard__step', `is-${step.state}`)}
+                        aria-current={step.state === 'current' ? 'step' : undefined}
+                        aria-disabled={!clickable || undefined}
+                        onClick={() => (clickable ? onStepSelect?.(step.id) : undefined)}
+                      >
+                        {inner}
+                      </button>
+                    )}
                   </li>
                 );
               })}

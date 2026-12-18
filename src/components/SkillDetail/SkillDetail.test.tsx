@@ -86,6 +86,19 @@ describe('SkillDetail', () => {
     expect(screen.queryByText('Header ok.')).toBeNull();
   });
 
+  it('editor: hideBackButton hides its own back button, which shows by default', () => {
+    const props = {
+      title: 'Edit Weekly report', backLabel: 'Back to skills', filesLabel: 'Files', files: [{ path: 'SKILL.md', selected: true }], notSavedLabel: 'Not saved',
+      chooseText: 'Choose a file to edit.', textLabel: 'Text of SKILL.md', value: 'x', saveLabel: 'Save', checksHeading: 'Checks', checks: ['Header ok.'],
+      accountHeading: 'For your account', accountChecks: ['Account ok.'],
+    };
+    const { rerender } = render(<SkillEditor {...props} />);
+    expect(screen.getByRole('button', { name: 'Back to skills' })).toBeInTheDocument();
+    rerender(<SkillEditor {...props} hideBackButton />);
+    expect(screen.queryByRole('button', { name: 'Back to skills' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Edit Weekly report' })).toBeInTheDocument();
+  });
+
   describe('SkillSuggestions', () => {
     const base = { id: 'a', avatar: <span data-testid="av">D</span>, title: 'Design in Harbor Studio', reason: 'It writes visual copy.', actionLabel: 'Connect', actionAriaLabel: 'Connect to Design in Harbor Studio' };
 

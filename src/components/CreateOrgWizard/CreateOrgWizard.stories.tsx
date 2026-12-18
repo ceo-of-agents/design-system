@@ -77,6 +77,11 @@ function Purpose(args: CreateOrgWizardProps) {
 
 export const ChoiceStep: Story = { render: (args) => <Purpose {...args} /> };
 
+export const ReadOnlyProgress: Story = {
+  args: { stepsReadOnly: true, stateWords: { done: 'Done', current: 'Current', upcoming: 'Upcoming' } },
+  render: (args) => <Purpose {...args} />,
+};
+
 export const FormStep: Story = {
   args: { stepTitle: 'Name', stepKey: 'name', counter: 'Step 3 of 6', notice: <Banner tone="neutral">Your purpose changed, so some questions changed. Check the answers on this step.</Banner> },
   render: (args) => (

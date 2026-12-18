@@ -44,13 +44,18 @@
   justify-content: center;
   box-sizing: border-box;
   height: var(--size-topicline);
-  padding-inline: var(--space-16);
+  padding-inline: var(--space-gutter);
   border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
   background: var(--color-bg-page);
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-muted);
 }
+/* The thread's own gutters, so the hairline and the ellipsis line up with the message column: compact below 720 (the host adds `is-compact` on the thread or on the line). */
+.ds-chat-thread.is-compact .ds-topic-line,
+.ds-topic-line.is-compact { padding-inline: var(--space-gutter-compact); }
+.ds-chat-thread.is-compact .ds-topic-line__text--leaving,
+.ds-topic-line.is-compact .ds-topic-line__text--leaving { padding-inline: var(--space-gutter-compact); }
 .ds-topic-line__text { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-width: 0; max-width: 100%; }
 .ds-topic-line__period { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ds-topic-line__slash { flex: none; }
@@ -81,7 +86,7 @@ button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--c
 .ds-topic-line__text--leaving {
   position: absolute;
   inset: 0;
-  padding-inline: var(--space-16);
+  padding-inline: var(--space-gutter);
   pointer-events: none;
   animation: ds-topic-line-out var(--motion-duration-fast) var(--motion-easing-exit) forwards;
 }

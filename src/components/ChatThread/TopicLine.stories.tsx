@@ -40,6 +40,15 @@ export const Hover: Story = {
   ),
 };
 
+/** Under 720 wide the host adds `is-compact`: the line takes the compact gutter, like the thread. */
+export const Compact: Story = {
+  render: (args) => (
+    <div style={column}>
+      <TopicLine {...args} className="is-compact" />
+    </div>
+  ),
+};
+
 /** The ring is drawn inside the 36 px line. */
 export const FocusVisible: Story = {
   name: 'Focus-visible',

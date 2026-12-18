@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `TopicLine` side padding is the thread's gutter (`space.gutter`, `space.gutter.compact` under an `is-compact` thread or line), so the hairline and the ellipsis line up with the message column. A single-problem `PrereqBanner` puts its fix and "Check again" together on the title line (fix first); several problems keep each fix in its row. `Banner` takes `secondaryBusy`. The titled banner stacking threshold is read from `size.chat.min`. Icons story: `space.24` between the intro and the first row.
 - Code type no longer draws ligatures (`=>`, `!=` stay as typed) in code blocks, inline code, command boxes, the code input and the settings, connector and skill code values. Timeline search field height uses `size.search.timeline`. `Tree` org and role rows carry `aria-posinset` and `aria-setsize`. Loading view story with the mark is centred in the window.
 - A titled `Toast`: the close button sits on the title line (top right, centred on it), like the mark. Storybook sidebar: the selected, hovered and focused items use the app's selection look (`color.bg.selected`, `color.bg.selected.hover`, text `color.text.primary`) and stay readable.
 

@@ -34,6 +34,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   secondaryLabel?: string;
   /** Called when the second quiet action is pressed. */
   onSecondary?: () => void;
+  /** Puts the second quiet action in its loading state while it runs. */
+  secondaryBusy?: boolean;
   /** Label of a second action, drawn after the quiet one as the one primary small button ("Install"). Only when the state has a clear next step. */
   primaryLabel?: string;
   /** Called when the primary action is pressed. */
@@ -94,6 +96,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     actionBusy = false,
     secondaryLabel,
     onSecondary,
+    secondaryBusy = false,
     primaryLabel,
     onPrimary,
     primaryBusy = false,
@@ -119,7 +122,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
         </Button>
       ) : null}
       {secondaryLabel ? (
-        <Button size="sm" variant="quiet" onClick={onSecondary}>
+        <Button size="sm" variant="quiet" loading={secondaryBusy} onClick={onSecondary}>
           {secondaryLabel}
         </Button>
       ) : null}

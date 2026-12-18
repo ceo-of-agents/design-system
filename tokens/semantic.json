@@ -38,8 +38,14 @@
         "$value": "{color.transparent}"
       },
       "selected": {
-        "$value": "{color.bg.soft}",
-        "$description": "Selected state: option rows and underline tabs."
+        "default": {
+          "$value": "{color.bg.soft}",
+          "$description": "Selected state: option rows and underline tabs."
+        },
+        "hover": {
+          "$value": "{color.bg.soft.hover}",
+          "$description": "Hover on a selected or current item (timeline rail period, topic in view): one step stronger than the selected fill, never an accent colour."
+        }
       }
     },
     "border": {
@@ -220,7 +226,7 @@
     "live": {
       "fg": {
         "$value": "{color.teal.300}",
-        "$description": "Only: the working dot and the \"Working\" mark, the busy dot on a tab or workspace tile."
+        "$description": "Only: working dot and 'Working' mark, busy dot on a tab or org tile."
       }
     },
     "status": {
@@ -440,6 +446,15 @@
           "$description": "Glyph on a custom hex tile: whichever has the higher WCAG contrast; ink wins ties."
         }
       }
+    },
+    "scrollbar": {
+      "$description": "Custom scrollbar drawn by the app. Thumb is a control shape: 3:1 on page, side, raised and soft (same values as border.control).",
+      "thumb": {
+        "$value": "{color.border.control}"
+      },
+      "thumb-hover": {
+        "$value": "{color.text.muted}"
+      }
     }
   },
   "font": {
@@ -488,7 +503,7 @@
         "fontWeight": "{font.weight.strong}",
         "letterSpacing": "{font.tracking.neg-001}"
       },
-      "$description": "Top bar workspace name, card titles, dialog titles."
+      "$description": "Top bar org name, card titles, dialog titles."
     },
     "body": {
       "$value": {
@@ -562,6 +577,10 @@
     }
   },
   "space": {
+    "2": {
+      "$value": "{dimension.2}",
+      "$description": "Half step: gaps between stacked rows and between rail buttons. The only spacing off the 4 px grid."
+    },
     "4": {
       "$value": "{dimension.4}"
     },
@@ -586,6 +605,10 @@
     "40": {
       "$value": "{dimension.40}"
     },
+    "48": {
+      "$value": "{dimension.48}",
+      "$description": "Large block gap, welcome screen."
+    },
     "56": {
       "$value": "{dimension.56}"
     },
@@ -606,17 +629,30 @@
         "$value": "{dimension.24}",
         "$description": "Region padding when the region is compact."
       }
+    },
+    "dot": {
+      "busy-offset": {
+        "$value": "{dimension.3}",
+        "$description": "How far the busy dot sticks out past the tile's bottom and right edges (the app's -3)."
+      }
+    },
+    "badge": {
+      "offset": {
+        "$value": "{dimension.4}",
+        "$description": "How far the waiting badge sticks out past the tile's top and right edges (the app's -4)."
+      }
     }
   },
   "size": {
     "$type": "dimension",
     "control": {
       "sm": {
-        "$value": "{dimension.28}"
+        "$value": "{dimension.24}",
+        "$description": "Small buttons and inputs, icon buttons sm (the app's 24)."
       },
       "md": {
-        "$value": "{dimension.36}",
-        "$description": "Default buttons and inputs."
+        "$value": "{dimension.28}",
+        "$description": "Default buttons, inputs, selects and icon buttons (the app's 28). Hit target never under size.hit.min."
       }
     },
     "hit": {
@@ -695,6 +731,29 @@
       },
       "96": {
         "$value": "{dimension.96}"
+      },
+      "badge": {
+        "$value": "{dimension.16}",
+        "$description": "Chief of staff badge inside a skill pill."
+      },
+      "glyph": {
+        "20": {
+          "$value": "{dimension.12}"
+        },
+        "24": {
+          "$value": "{dimension.12}"
+        },
+        "28": {
+          "$value": "{dimension.16}"
+        },
+        "40": {
+          "$value": "{dimension.20}"
+        },
+        "96": {
+          "$value": "56px",
+          "$description": "The one glyph larger than the icon grid; stroke scales with it."
+        },
+        "$description": "Glyph (icon) size inside an avatar, about 0.57 of the tile snapped to the icon grid."
       }
     },
     "icon": {
@@ -729,20 +788,39 @@
       },
       "md": {
         "$value": "{dimension.8}"
+      },
+      "lg": {
+        "$value": "{dimension.12}",
+        "$description": "Attention dot on a 96 px avatar."
+      },
+      "busy": {
+        "$value": "{dimension.10}",
+        "$description": "Busy dot on an org rail tile (the app's 10), bottom right."
+      },
+      "busy-ring": {
+        "$value": "{dimension.2}",
+        "$description": "Ring width around the busy dot, drawn in color.bg.side."
       }
     },
     "badge": {
       "$value": "{dimension.18}"
     },
     "chip": {
-      "$value": "{dimension.24}"
+      "$value": "{dimension.20}",
+      "$description": "Chip height (the app's 20). Worker chips in an org node use the same height."
     },
     "spinner": {
       "sm": {
-        "$value": "{dimension.12}"
+        "$value": "{dimension.12}",
+        "$description": "Inline with small text, in a button."
       },
       "md": {
-        "$value": "{dimension.16}"
+        "$value": "{dimension.20}",
+        "$description": "Alone, in a status line or a block."
+      },
+      "xs": {
+        "$value": "{dimension.10}",
+        "$description": "Inside a 12 px status mark."
       }
     },
     "progress": {
@@ -774,7 +852,8 @@
     },
     "node": {
       "width": {
-        "$value": "{dimension.208}"
+        "$value": "{dimension.200}",
+        "$description": "Org chart node width (the app's 200)."
       },
       "min-height": {
         "$value": "{dimension.72}"
@@ -821,7 +900,7 @@
       },
       "clear": {
         "$value": "{dimension.8}",
-        "$description": "Clear space at 32 px: at least 0.21 x 32 = 6.7, up to the grid."
+        "$description": "Clear space at 32 px: at least 0.21 x 32 = 6.7, rounded up to the grid."
       },
       "mark-lg": {
         "$value": "{dimension.64}",
@@ -829,7 +908,15 @@
       },
       "clear-lg": {
         "$value": "{dimension.16}",
-        "$description": "Clear space at 64 px: at least 0.21 x 64 = 13.4, up to the grid."
+        "$description": "Clear space at 64 px: at least 0.21 x 64 = 13.4, rounded up to the grid."
+      },
+      "mark-md": {
+        "$value": "{dimension.40}",
+        "$description": "Logo mark in the create-org strip and the about view."
+      },
+      "mark-welcome": {
+        "$value": "{dimension.48}",
+        "$description": "Logo mark on the welcome screen."
       }
     },
     "breakpoint": {
@@ -858,7 +945,31 @@
     },
     "topicline": {
       "$value": "{dimension.36}",
-      "$description": "The sticky topic line over the thread."
+      "$description": "Height of the sticky topic line at the top of the chief of staff chat."
+    },
+    "search": {
+      "timeline": {
+        "$value": "{dimension.32}",
+        "$description": "Height of the timeline search field (the app's 32)."
+      }
+    },
+    "slider": {
+      "track": {
+        "$value": "{dimension.4}"
+      },
+      "thumb": {
+        "$value": "{dimension.16}"
+      }
+    },
+    "scrollbar": {
+      "width": {
+        "$value": "{dimension.10}",
+        "$description": "Scrollbar box; the thumb is drawn border.width.ring inside it."
+      },
+      "thumb-min": {
+        "$value": "{dimension.32}",
+        "$description": "Shortest thumb."
+      }
     }
   },
   "radius": {
@@ -873,15 +984,15 @@
     },
     "sm": {
       "$value": "{dimension.8}",
-      "$description": "Tooltip, menu item, thumbnail, small avatar."
+      "$description": "Tooltip, menu item, thumbnail, department avatar 28."
     },
     "md": {
       "$value": "{dimension.12}",
-      "$description": "Inputs, select, option rows, workspace tiles, logo tile."
+      "$description": "Inputs, select, option rows, org tiles, logo tile."
     },
     "lg": {
       "$value": "{dimension.16}",
-      "$description": "Cards, popovers, menus, chart nodes, composer inner."
+      "$description": "Cards, popovers, menus, org chart nodes, composer inner."
     },
     "xl": {
       "$value": "{dimension.22}",
@@ -929,7 +1040,14 @@
       "$value": "{border.width.ring}"
     },
     "offset": {
-      "$value": "{dimension.2}"
+      "default": {
+        "$value": "{dimension.2}",
+        "$description": "Ring offset outside the component."
+      },
+      "inset": {
+        "$value": "-2px",
+        "$description": "Ring drawn inside the edge, for rows that have no room outside: list rows, underline tabs, rail buttons."
+      }
     }
   },
   "stroke": {
@@ -1003,6 +1121,10 @@
     },
     "tooltip": {
       "$value": 90
+    },
+    "view": {
+      "$value": 30,
+      "$description": "Full-window views (Settings, create org, skills, focus view) and the timeline overlay panel (the app gives both z-index 30): above sticky (10), below dropdown (40)."
     }
   },
   "opacity": {
@@ -1019,7 +1141,7 @@
     },
     "halo": {
       "$value": 0.4,
-      "$description": "Start opacity of the live halo, fading to 0."
+      "$description": "Start opacity of the live halo (fades to 0 over motion.duration.loop)."
     }
   },
   "motion": {
@@ -1035,15 +1157,15 @@
       },
       "move": {
         "$value": "{easing.move}",
-        "$description": "Panels, position."
+        "$description": "Panels, position, live loops."
       },
       "whip": {
         "$value": "{easing.whip}",
-        "$description": "Promotional video; not used in the UI."
+        "$description": "Brand videos; not used in the UI."
       },
       "draw": {
         "$value": "{easing.draw}",
-        "$description": "Progress."
+        "$description": "Progress, check marks, org-chart edges."
       },
       "exit": {
         "$value": "{easing.exit}",
@@ -1073,7 +1195,7 @@
       },
       "undo": {
         "$value": "{duration.4000}",
-        "$description": "Undo window on an approval."
+        "$description": "Undo window on an approval; also the minimum stay of a toast with an action."
       },
       "frame": {
         "$value": "{duration.16}",
@@ -1081,11 +1203,11 @@
       },
       "loop": {
         "$value": "{duration.1600}",
-        "$description": "One loop of the live shimmer."
+        "$description": "One cycle of every live loop (dot halo, working mark, status text shimmer, skeleton shimmer), shared phase."
       },
       "stagger": {
         "$value": "{duration.30}",
-        "$description": "Delay between neighbouring items in a staggered entrance."
+        "$description": "Delay between list items entering (at most motion.stagger.max items)."
       }
     },
     "distance": {
@@ -1101,50 +1223,50 @@
       "$type": "duration",
       "spinner": {
         "$value": "{duration.300}",
-        "$description": "A spinner waits this long before it shows, so quick work never flashes one."
+        "$description": "Wait before a spinner shows."
       }
     },
     "scale": {
       "$type": "number",
       "press": {
         "$value": 0.97,
-        "$description": "A pressed button."
+        "$description": "Buttons, icon buttons and openable cards while pressed."
       },
       "enter": {
         "$value": 0.98,
-        "$description": "Start scale of an entering surface."
+        "$description": "Start size of dialogs, menus, popovers."
       },
       "pop": {
         "$value": 0.6,
-        "$description": "Start scale of a pop."
+        "$description": "Start size of a pop."
       },
       "halo": {
         "$value": 2.4,
-        "$description": "End scale of the live halo."
+        "$description": "Final size of the live halo relative to the dot."
       }
     },
     "stream": {
       "min": {
         "$type": "number",
         "$value": 40,
-        "$description": "Slowest pace of streamed text, in characters per second."
+        "$description": "Lower clamp of the text release pace, characters per second. Starting value."
       },
       "max": {
         "$type": "number",
         "$value": 400,
-        "$description": "Fastest pace of streamed text, in characters per second."
+        "$description": "Upper clamp of the text release pace, characters per second. Starting value."
       },
       "drain": {
         "$type": "duration",
         "$value": "{duration.300}",
-        "$description": "About how long the buffer takes to catch up."
+        "$description": "Streamed text: the released text catches up with the buffer in about this time. Starting value, engineering tunes it on real streams."
       }
     },
     "stagger": {
       "$type": "number",
       "max": {
         "$value": 6,
-        "$description": "Most items that stagger; later ones enter with the last."
+        "$description": "Cap on staggered items; the rest enter at once."
       }
     }
   }

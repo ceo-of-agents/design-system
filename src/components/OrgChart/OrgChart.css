@@ -95,7 +95,8 @@
 .ds-org-node:focus-within .ds-org-node__menu,
 .ds-org-node__menu:has([aria-expanded="true"]) { opacity: var(--opacity-visible); }
 .ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); overflow: hidden; }
-.ds-org-node__worker-model { color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
+.ds-org-node__workers .ds-chip { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.ds-org-node__worker-model { flex: none; color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
 .ds-org-node.has-skills { margin-block-end: calc(var(--size-control-sm) + var(--space-4)); }
 .ds-org-node__skills {
   position: absolute;

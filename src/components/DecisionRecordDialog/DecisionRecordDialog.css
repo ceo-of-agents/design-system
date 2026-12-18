@@ -1,0 +1,5 @@
+.ds-decision-record__summary {
+  margin: 0 0 var(--space-8);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-secondary);
+}

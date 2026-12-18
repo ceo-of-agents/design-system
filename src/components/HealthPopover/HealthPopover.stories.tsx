@@ -31,6 +31,18 @@ type Story = StoryObj<typeof HealthPopover>;
 
 export const Default: Story = {};
 
+const okProps = { state: 'ok' as const, label: 'hq OK', name: 'hq health: hq OK', lead: 'hq OK: connected to GitHub.', syncLines: ['Last synced 2 min ago'] };
+
+/** All healthy: a muted check and a word, no dot, no green. */
+export const Ok: Story = {
+  render: () => (
+    <StateGrid
+      states={['button', 'popover'] as const}
+      rows={[{ label: 'all healthy', render: (column) => (column === 'button' ? <HealthPopover {...okProps} /> : <HealthPopover {...okProps} inline />) }]}
+    />
+  ),
+};
+
 const states: Record<HealthState, Partial<HealthPopoverProps> & { label: string; lead: string }> = {
   ok: { label: 'hq OK', lead: 'hq OK: connected to GitHub.', syncLines: ['Last synced 2 min ago'] },
   syncing: { label: 'Syncing', lead: 'Syncing: sending and getting changes from GitHub.' },

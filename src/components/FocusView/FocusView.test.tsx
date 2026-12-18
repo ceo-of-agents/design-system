@@ -64,6 +64,12 @@ describe('FocusView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves urgency out of the announcement when it is normal', () => {
+    const [, normal] = sampleItems;
+    expect(normal?.urgency === 'high' || normal?.urgency === 'low').toBe(false);
+    expect(sampleLabels.announce(2, 3, normal!)).toBe(`2 of 3. ${normal?.kindLabel}, ${normal?.title}.`);
+  });
+
   it('an Approve item has Approve (primary), Decline (quiet) and Reply (ghost) in the footer and one primary', () => {
     render(<Host />);
     expect(screen.getByRole('button', { name: 'Approve' })).toHaveClass('ds-button--primary');

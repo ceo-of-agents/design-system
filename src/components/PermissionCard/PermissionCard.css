@@ -1,0 +1,23 @@
+.ds-permission-card .ds-card__body { display: grid; gap: var(--space-12); justify-items: start; }
+.ds-permission-card__text { margin: 0; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.ds-permission-card__rule { display: grid; gap: var(--space-4); align-self: stretch; }
+.ds-permission-card__rule-label { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); }
+.ds-permission-card__buttons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.ds-permission-card__change { font: var(--font-small); letter-spacing: var(--tracking-small); }
+
+/* Resolved: the card gives way to a system line. */
+.ds-permission-resolved {
+  margin: 0;
+  text-align: center;
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+  animation: ds-permission-resolved-in var(--motion-duration-fast) var(--motion-easing-appear);
+}
+@keyframes ds-permission-resolved-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-permission-resolved { animation: none; }
+}

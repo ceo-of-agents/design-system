@@ -27,6 +27,7 @@ export const Playground: Story = {};
 const rows: Array<[string, StatusTone, string]> = [
   ['Done', 'done', 'Done'],
   ['Working', 'working', 'Working'],
+  ['Working, live line (32 x 12)', 'live', 'Reading notes.md'],
   ['Waiting', 'waiting', 'Waiting'],
   ['Needs action', 'action', 'Needs action'],
   ['Failed', 'failed', 'Failed'],

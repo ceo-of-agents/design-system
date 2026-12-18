@@ -154,6 +154,26 @@
 .ds-turn-activity { display: grid; gap: var(--space-8); font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); }
 .ds-turn-activity--live { display: flex; align-items: center; gap: var(--space-8); }
 .ds-turn-activity--live .ds-status-mark { color: var(--color-text-secondary); }
+/* The phase text shimmers: `text.secondary` with a `text.primary` band over `motion.duration.loop`, never below
+   `text.secondary`. Plain under reduced motion. */
+.ds-turn-activity--live .ds-status-mark__label {
+  background: linear-gradient(90deg, var(--color-text-secondary) 0 35%, var(--color-text-primary) 50%, var(--color-text-secondary) 65% 100%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ds-turn-shimmer var(--motion-duration-loop) var(--motion-easing-move) infinite;
+}
+@keyframes ds-turn-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-turn-activity--live .ds-status-mark__label {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+}
 .ds-turn-activity__timer { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .ds-turn-activity__toggle {
   display: inline-flex;

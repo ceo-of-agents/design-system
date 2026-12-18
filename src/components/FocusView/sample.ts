@@ -18,7 +18,9 @@ export const sampleLabels: FocusViewLabels = {
   empty: 'Nothing waiting on you',
   position: (index, count) => `${index} of ${count}`,
   slideName: (index, count, title) => `${index} of ${count}: ${title}`,
-  announce: (index, count, item) => `${index} of ${count}. ${item.kindLabel ?? ''}, ${item.title}, ${item.urgencyLabel ?? 'Normal'}.`,
+  // Urgency is said only when it is high or low: a normal item leaves it out.
+  announce: (index, count, item) =>
+    `${index} of ${count}. ${[item.kindLabel, item.title, item.urgency === 'high' || item.urgency === 'low' ? item.urgencyLabel : undefined].filter(Boolean).join(', ')}.`,
   pending: (action, item) => {
     const verb = action.type === 'approve' ? 'Approving' : action.type === 'decline' ? 'Declining' : action.type === 'done' ? 'Marking done' : `Sending option ${action.key}`;
     return `${verb} ${item.title}…`;

@@ -7,6 +7,7 @@ const meta: Meta<typeof ChatThread> = {
   title: 'Organisms/ChatThread',
   tags: ['autodocs'],
   component: ChatThread,
+  globals: { theme: 'dark' },
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -90,6 +91,7 @@ export const StopAndReplaceBar: Story = {
       <div style={{ padding: 'var(--space-24)', maxWidth: 'var(--size-chat-max)' }}>
         {open ? (
           <ConfirmBar
+            role="alertdialog"
             question="This stops what the agent is doing now and withdraws every message it has not taken in yet, not only this one. Their text comes back into the box."
             confirmLabel="Stop and withdraw"
             cancelLabel="Keep waiting"

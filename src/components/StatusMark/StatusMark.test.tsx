@@ -4,7 +4,7 @@ import type { StatusTone } from './StatusMark';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { readSrc, rule } from '../../../test/css-helpers';
 
-const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing'];
+const tones: StatusTone[] = ['done', 'working', 'waiting', 'action', 'failed', 'fine', 'syncing', 'live'];
 
 describe('StatusMark', () => {
   it.each(tones)('says %s in text and hides the mark', (tone) => {
@@ -33,6 +33,13 @@ describe('StatusMark', () => {
     expect(container.querySelector('svg')).toBeNull();
     rerender(<StatusMark tone="syncing">Syncing</StatusMark>);
     expect(container.querySelector('svg.ds-spinner')).not.toBeNull();
+  });
+
+  it('draws the 32 x 12 live mark as three rings, hidden from assistive technology', () => {
+    const { container } = render(<StatusMark tone="live">Reading notes.md</StatusMark>);
+    expect(container.querySelectorAll('.ds-status-mark__ring')).toHaveLength(3);
+    expect(container.querySelector('.ds-status-mark__mark')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it('can announce its label politely', () => {

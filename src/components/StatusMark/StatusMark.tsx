@@ -7,10 +7,11 @@ import { cx } from '../_internal/refs';
 
 /**
  * Status marks: `done`, `working`, `waiting`, `action` (needs action), `failed`.
+ * `live` is the 32 x 12 "Working" mark of a turn's live line: three rings that fill in turn (the middle one stays filled under reduced motion).
  * Health marks: `fine` (a muted check, no colour), `syncing` (the spinner). For a health problem use `action`
  * (warning) or `failed` (danger) with a label such as "Needs sync" or "Problem".
  */
-export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing';
+export type StatusTone = 'done' | 'working' | 'waiting' | 'action' | 'failed' | 'fine' | 'syncing' | 'live';
 
 export interface StatusMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** Which mark to draw: a status or a health mark. */
@@ -41,7 +42,17 @@ export const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(function 
   return (
     <span {...rest} ref={ref} className={cx('ds-status-mark', `ds-status-mark--${tone}`, `ds-status-mark--fade-${fade.count % 2}`, className)}>
       <span className="ds-status-mark__mark" aria-hidden="true">
-        {icon ? <Icon name={icon} size={12} /> : tone === 'syncing' ? <SpinnerGlyph /> : null}
+        {icon ? (
+          <Icon name={icon} size={12} />
+        ) : tone === 'syncing' ? (
+          <SpinnerGlyph />
+        ) : tone === 'live' ? (
+          <>
+            <span className="ds-status-mark__ring" />
+            <span className="ds-status-mark__ring" />
+            <span className="ds-status-mark__ring" />
+          </>
+        ) : null}
       </span>
       <span className="ds-status-mark__label" role={announce ? 'status' : undefined}>
         {children}

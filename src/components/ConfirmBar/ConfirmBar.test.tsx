@@ -42,6 +42,11 @@ describe('ConfirmBar', () => {
     expect(screen.getByRole('button', { name: 'Switch to Auto mode' })).toHaveClass('ds-button--quiet', 'ds-button--sm');
   });
 
+  it('can be an alertdialog named by its text, for a bar that stops running work', () => {
+    render(<ConfirmBar role="alertdialog" question="This stops what the agent is doing." confirmLabel="Stop and withdraw" cancelLabel="Keep waiting" onConfirm={() => undefined} onCancel={() => undefined} />);
+    expect(screen.getByRole('alertdialog', { name: 'This stops what the agent is doing.' })).toHaveClass('ds-confirm-bar');
+  });
+
   it('can make the confirm button primary where the view has no other filled button', async () => {
     const user = userEvent.setup();
     render(<Host confirmVariant="primary" />);

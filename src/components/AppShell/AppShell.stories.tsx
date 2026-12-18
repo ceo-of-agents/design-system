@@ -23,6 +23,7 @@ type Story = StoryObj<typeof AppShell>;
 
 const box = (name: string) => <div style={{ padding: 'var(--space-16)', color: 'var(--color-text-muted)', font: 'var(--font-small)' }}>{name}</div>;
 const frame = { height: 'var(--size-modal-sm)', width: '100%' } as const;
+const fill = { height: 'var(--size-viewport)', maxHeight: '100vh', width: '100%' } as const;
 const slots = {
   rail: <div style={{ height: '100%', background: 'var(--color-bg-side)' }} />,
   topBar: <header style={{ height: 'var(--size-topbar)', borderBottom: 'var(--border-width-hairline) solid var(--color-border-separator)' }}>{box('Top bar')}</header>,
@@ -30,9 +31,9 @@ const slots = {
   side: box('Side panel'),
 };
 
-function Shell(props: Partial<AppShellProps>) {
+function Shell({ full, width, ...props }: Partial<AppShellProps> & { full?: boolean; width?: string }) {
   return (
-    <div style={frame}>
+    <div style={full ? { ...fill, width: width ?? fill.width } : frame}>
       <AppShell {...slots} announcements={{ waiting: '3 waiting on you' }} {...props}>
         {box('Centre column')}
       </AppShell>
@@ -40,7 +41,11 @@ function Shell(props: Partial<AppShellProps>) {
   );
 }
 
-export const Default: Story = { render: () => <Shell sideOpen /> };
+/** Fills the viewport height, as the app does. */
+export const Default: Story = { render: () => <Shell sideOpen full /> };
+
+/** The 960 px wide window: the timeline overlays the chat, the side panel keeps its width. */
+export const Width960: Story = { name: 'At 960 wide', render: () => <Shell sideOpen timelineOpen timelineMode="overlay" full width="var(--size-window-min)" /> };
 
 export const States: Story = {
   render: () => (

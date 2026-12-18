@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { Timeline as TimelineList, TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
+import { ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
+
+const meta: Meta<typeof TimelinePanel> = {
+  title: 'Organisms/Timeline',
+  tags: ['autodocs'],
+  component: TimelinePanel,
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'The chat timeline: a 56 px rail of period buttons (plain text, the current period on a selected fill), the 360 px panel (head, search, periods and topics, passes) and the chapter card dialog. Periods and topics reuse the Timeline row molecules.',
+      },
+    },
+  },
+};
+export default meta;
+type Story = StoryObj<typeof TimelinePanel>;
+
+const periods = [
+  { id: 'w', label: ['14', 'Dec'] as [string, string], ariaLabel: '14 Dec, 3 topics. Open the timeline on this period', current: true },
+  { id: 'w2', label: ['7', 'Dec'] as [string, string], ariaLabel: '7 Dec, 2 topics. Open the timeline on this period' },
+  { id: 'n', label: ['Nov'] as [string], ariaLabel: 'Nov, 5 topics. Open the timeline on this period' },
+  { id: 'q', label: ['Q3', '2026'] as [string, string], ariaLabel: 'Q3 2026, 9 topics. Open the timeline on this period' },
+  { id: 'o', label: ['up to', '2025'] as [string, string], ariaLabel: 'Up to 2025, 4 topics. Open the timeline on this period' },
+];
+
+function Tree() {
+  return (
+    <TimelineList>
+      <TimelinePeriod title="This week" count={3} defaultOpen>
+        <TimelineTopic title="Launch checklist" summary="Planning the launch steps and who owns each." here />
+        <TimelineTopic title="Budget plan" summary="Compared two options for the quarter." asOf="As of 3 Dec" />
+        <TimelineTopic title="Team offsite" summary="Picked a date and a venue." />
+      </TimelinePeriod>
+      <TimelinePeriod title="Last week" count={2} defaultOpen={false}>
+        <TimelineTopic title="Hiring" summary="Wrote the job post." />
+        <TimelineTopic title="Roadmap" summary="Reordered the next three items." />
+      </TimelinePeriod>
+    </TimelineList>
+  );
+}
+
+function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query?: string }) {
+  const [open, setOpen] = useState(initial);
+  const [query, setQuery] = useState(q);
+  return (
+    <div style={{ display: 'flex', height: '32rem', position: 'relative' }}>
+      <TimelineRail
+        label="Chat timeline"
+        periods={periods}
+        expandLabel="Open the timeline (Cmd+J)"
+        expandShortcut="Meta+J"
+        panelId="tl-panel"
+        panelOpen={open}
+        onOpen={() => setOpen(true)}
+        onExpand={() => setOpen(true)}
+      />
+      {open ? (
+        <TimelinePanel
+          id="tl-panel"
+          label="Timeline"
+          title="Timeline"
+          closeLabel="Close timeline"
+          shortcut="Cmd+J"
+          searchLabel="Search the whole chat"
+          query={query}
+          onQueryChange={setQuery}
+          clearLabel="Clear search"
+          searchStatus={query ? '1 topic found' : ''}
+          onClose={() => setOpen(false)}
+          passes={query ? undefined : [{ id: 'redo', label: 'Redo topics with the new rules' }, { id: 'lines', label: 'Write missing lines' }]}
+        >
+          {query ? (
+            <TimelineHit
+              title={<><mark>Budget</mark> plan</>}
+              where="Chat, 12 Dec"
+              snippet={<><strong>You:</strong> Let us compare the two <mark>budget</mark> options before Friday.</>}
+            />
+          ) : (
+            <Tree />
+          )}
+        </TimelinePanel>
+      ) : null}
+    </div>
+  );
+}
+
+export const RailOnly: Story = { name: 'Rail', render: () => <Frame /> };
+export const PanelOpen: Story = { name: 'Panel open', render: () => <Frame open /> };
+export const SearchHits: Story = { name: 'Search hits', render: () => <Frame open query="budget" /> };
+
+export const Chapter: Story = {
+  name: 'Chapter card',
+  render: () => (
+    <ChapterCard
+      open
+      inline
+      onClose={() => {}}
+      title="Launch checklist"
+      closeLabel="Close"
+      meta={['Opened 3 Dec', 'Updated 14 Dec']}
+      summary="Planning the launch steps and who owns each one."
+      standsHeading="Where it stands"
+      stands="The copy is ready and the owners are named."
+      openHeading="Still open"
+      stillOpen={['Pick a launch date', 'Confirm the support rota']}
+      showLabel="Show in chat"
+      resumeLabel="Resume"
+    />
+  ),
+};
+
+export const ChapterProblems: Story = {
+  name: 'Chapter card, empty and with problems',
+  render: () => (
+    <ChapterCard
+      open
+      inline
+      onClose={() => {}}
+      title="Untitled chapter"
+      closeLabel="Close"
+      meta={['Opened 3 Dec']}
+      summary="No summary is saved for this chapter yet."
+      problemsLabel="This card has problems:"
+      problems={['The card has no title.']}
+      resumeLabel="Resume"
+    />
+  ),
+};

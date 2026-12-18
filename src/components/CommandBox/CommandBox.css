@@ -1,0 +1,15 @@
+/* A command on a soft surface; the two text buttons sit under it. */
+.ds-command-box { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.ds-command-box__code {
+  margin: 0;
+  padding: var(--space-12);
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ds-command-box__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }

@@ -1,0 +1,46 @@
+.ds-departments__empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+
+/* Tip box: a section, not a card. No fill, no edge. */
+.ds-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+}
+.ds-tip__head {
+  margin: 0;
+  min-height: var(--size-control-md);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-8);
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui);
+}
+.ds-tip__body { padding: 0 var(--space-8); }
+.ds-tip .ds-tip__text {
+  display: inline;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  text-align: start;
+  text-decoration: underline;
+  animation: ds-tip-fade var(--motion-duration-fast) var(--motion-easing-appear);
+}
+.ds-tip__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+@keyframes ds-tip-fade {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tip .ds-tip__text { animation: none; }
+}

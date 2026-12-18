@@ -1,0 +1,326 @@
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { tokens } from '../../generated/tokens';
+import { Banner } from '../Banner/Banner';
+import { Button } from '../Button/Button';
+import { Icon } from '../Icon/Icon';
+import { Spinner } from '../Spinner/Spinner';
+import { Tooltip } from '../Tooltip/Tooltip';
+import { cx } from '../_internal/refs';
+
+/* ------------------------------------------------------------ Reply quotes */
+
+export interface ReplyQuote {
+  id: string;
+  /** The first line of your earlier message. Also the native `title` (the full text). */
+  text: string;
+  /** The accessible name ("Go to your message: {text}"). */
+  label: string;
+  /** Scrolls to that message and flashes it. */
+  onJump?: () => void;
+}
+
+export interface ReplyQuotesProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  quotes: ReplyQuote[];
+  /** Up to two quotes show as buttons; more fold into one button with this text ("3 messages"). */
+  foldLabel: string;
+  /** Name of the fold button while closed ("Show the 3 messages this reply answers"). */
+  showLabel: string;
+  /** Name of the fold button while open ("Hide the 3 messages this reply answers"). */
+  hideLabel: string;
+}
+
+/** Above a reply that answers earlier messages of yours: quote buttons with a 1 px start edge, or one fold button. */
+export const ReplyQuotes = forwardRef<HTMLDivElement, ReplyQuotesProps>(function ReplyQuotes(
+  { quotes, foldLabel, showLabel, hideLabel, className, ...rest },
+  ref,
+) {
+  const [open, setOpen] = useState(false);
+  const folded = quotes.length > 2;
+  const shown = folded && !open ? [] : quotes;
+  return (
+    <div {...rest} ref={ref} className={cx('ds-reply-quotes', className)}>
+      {folded ? (
+        <button type="button" className="ds-reply-quote ds-reply-quote--fold" aria-expanded={open} aria-label={open ? hideLabel : showLabel} onClick={() => setOpen(!open)}>
+          <span>{foldLabel}</span>
+          <Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
+        </button>
+      ) : null}
+      {shown.map((quote) => (
+        <button key={quote.id} type="button" className="ds-reply-quote" title={quote.text} aria-label={quote.label} onClick={quote.onJump}>
+          <span className="ds-reply-quote__text">{quote.text}</span>
+        </button>
+      ))}
+    </div>
+  );
+});
+
+/* --------------------------------------------------------------- Streaming */
+
+export interface StreamPace {
+  /** Slowest pace, characters per second. */
+  min: number;
+  /** Fastest pace, characters per second. */
+  max: number;
+  /** About how long the buffer takes to catch up, in milliseconds. */
+  drainMs: number;
+}
+
+/** Starting values from the `motion.stream.*` tokens. Engineering tunes them on real streams. */
+export const defaultStreamPace: StreamPace = {
+  min: parseFloat(tokens.motion.stream.min.light),
+  max: parseFloat(tokens.motion.stream.max.light),
+  drainMs: parseFloat(tokens.motion.stream.drain.light),
+};
+
+/**
+ * One frame of the release: how many characters are shown after `dtMs` more milliseconds. The pace is the backlog over
+ * the drain time, kept between `min` and `max` characters per second. Returns a fraction: floor it to slice.
+ */
+export function streamStep(shown: number, total: number, dtMs: number, pace: StreamPace = defaultStreamPace): number {
+  const backlog = total - shown;
+  if (backlog <= 0) return total;
+  const perSecond = Math.min(pace.max, Math.max(pace.min, backlog / (pace.drainMs / 1000)));
+  return Math.min(total, shown + (perSecond * dtMs) / 1000);
+}
+
+export interface StreamingTextProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+  /** Everything received so far. It only ever grows while a reply streams. */
+  text: string;
+  /** False shows the whole text at once (a finished reply). */
+  streaming?: boolean;
+  pace?: StreamPace;
+}
+
+const keepPieces = 6;
+
+/**
+ * Streamed text, buffered and released every frame. No caret; each new piece fades in and never slides; text already
+ * shown never moves or re-wraps. Under reduced motion the pace stays and the fade goes.
+ */
+export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(function StreamingText(
+  { text, streaming = true, pace = defaultStreamPace, className, ...rest },
+  ref,
+) {
+  const [view, setView] = useState({ settled: '', pieces: [] as Array<{ id: number; text: string }> });
+  const state = useRef({ shown: 0, emitted: 0, id: 0, text: '' });
+  const latest = useRef(text);
+  useEffect(() => {
+    latest.current = text;
+  }, [text]);
+
+  useEffect(() => {
+    if (!streaming || typeof requestAnimationFrame !== 'function') return undefined;
+    const s = state.current;
+    let frame = 0;
+    let last: number | null = null;
+    const tick = (now: number) => {
+      const full = latest.current;
+      if (!full.startsWith(s.text)) {
+        // The text was replaced, not extended: start again.
+        s.shown = 0;
+        s.emitted = 0;
+        s.text = '';
+        setView({ settled: '', pieces: [] });
+      }
+      const dt = last === null ? 0 : now - last;
+      last = now;
+      s.shown = streamStep(s.shown, full.length, dt, pace);
+      const count = Math.floor(s.shown);
+      if (count > s.emitted) {
+        const piece = full.slice(s.emitted, count);
+        s.emitted = count;
+        s.text = full.slice(0, count);
+        const id = s.id++;
+        setView((v) => {
+          const pieces = [...v.pieces, { id, text: piece }];
+          const old = pieces.splice(0, Math.max(0, pieces.length - keepPieces));
+          return { settled: v.settled + old.map((p) => p.text).join(''), pieces };
+        });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [streaming, pace]);
+
+  if (!streaming) {
+    return (
+      <span {...rest} ref={ref} className={cx('ds-stream', className)}>
+        {text}
+      </span>
+    );
+  }
+  return (
+    <span {...rest} ref={ref} className={cx('ds-stream', className)}>
+      {view.settled}
+      {view.pieces.map((p) => (
+        <span key={p.id} className="ds-stream__piece">
+          {p.text}
+        </span>
+      ))}
+    </span>
+  );
+});
+
+/* ---------------------------------------------------------------- Topic line */
+
+export interface TopicLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The period ("Last week"). */
+  period: string;
+  /** The topic's title. */
+  title: string;
+  /** Visually hidden words before the line ("Topic in view: "). */
+  prefix: string;
+}
+
+/** One passive line over the top of the thread while a topic is in view: {period} / {title}. Not interactive. */
+export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function TopicLine({ period, title, prefix, className, ...rest }, ref) {
+  return (
+    <div {...rest} ref={ref} className={cx('ds-topic-line', className)}>
+      <span className="ds-visually-hidden">{prefix}</span>
+      <span className="ds-topic-line__period">{period}</span>
+      <span className="ds-topic-line__slash" aria-hidden="true">
+        /
+      </span>
+      <span className="ds-topic-line__title">{title}</span>
+    </div>
+  );
+});
+
+/* --------------------------------------------------------------- Thread head */
+
+export interface ThreadHeadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** "Hand over to {cosName}". */
+  handOverLabel: string;
+  onHandOver?: () => void;
+  /** Disabled until the department has done work since the chat opened or since the last handoff. */
+  disabled?: boolean;
+  /** Why it is disabled, in a Tooltip below the button. */
+  disabledReason?: string;
+  /** While it hands over, the bar shows a spinner and this text ("Handing over to {cosName}") instead. */
+  handingOverLabel?: string;
+}
+
+/** A bar above a department thread, right aligned and 44 high: the one quiet "Hand over" button. */
+export const ThreadHead = forwardRef<HTMLDivElement, ThreadHeadProps>(function ThreadHead(
+  { handOverLabel, onHandOver, disabled = false, disabledReason, handingOverLabel, className, ...rest },
+  ref,
+) {
+  const button = (
+    <Button size="sm" variant="quiet" disabled={disabled} onClick={onHandOver}>
+      {handOverLabel}
+    </Button>
+  );
+  return (
+    <div {...rest} ref={ref} className={cx('ds-thread-head', className)}>
+      {handingOverLabel ? (
+        <span role="status" className="ds-thread-head__busy">
+          <Spinner size={12} delay={0} />
+          {handingOverLabel}
+        </span>
+      ) : disabled && disabledReason ? (
+        <Tooltip content={disabledReason} placement="bottom">
+          <span className="ds-thread-head__tip" tabIndex={0}>
+            {button}
+          </span>
+        </Tooltip>
+      ) : (
+        button
+      )}
+    </div>
+  );
+});
+
+/* ------------------------------------------------------------------ Banners */
+
+export interface InboxBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** "1 handoff note waiting: {names}" or "{count} handoff notes waiting: {names}". */
+  text: string;
+  /** "Ask {cosName} to read them". Leave it out for the held variant. */
+  actionLabel?: string;
+  onAction?: () => void;
+  /** Disabled while the chat works or after one press. */
+  actionDisabled?: boolean;
+  /** Held notes: a quiet line only ("1 handoff note on hold"), no icon, no button. */
+  held?: boolean;
+}
+
+/** Above the composer, chief of staff chat only: handoff notes are waiting, or on hold. */
+export const InboxBanner = forwardRef<HTMLDivElement, InboxBannerProps>(function InboxBanner(
+  { text, actionLabel, onAction, actionDisabled = false, held = false, className, ...rest },
+  ref,
+) {
+  if (held) {
+    return (
+      <div {...rest} ref={ref} role="status" className={cx('ds-inbox-held', className)}>
+        {text}
+      </div>
+    );
+  }
+  return (
+    <div {...rest} ref={ref} role="status" className={cx('ds-banner', 'ds-banner--neutral', className)}>
+      <Icon name="info" size={16} className="ds-banner__icon" />
+      <span className="ds-banner__text">{text}</span>
+      {actionLabel ? (
+        <Button size="sm" variant="ghost" disabled={actionDisabled} onClick={onAction}>
+          {actionLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+});
+
+export type BackfillState = 'offer' | 'update' | 'running' | 'paused' | 'failed' | 'done';
+
+export interface BackfillBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  state: BackfillState;
+  /** The line for this state. The copy for each state belongs to the chapter list spec; it comes in as text. */
+  text: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
+/** A line above the thread in the chief of staff chat for the chapter backfill: offer, update, running, paused, failed, done. */
+export const BackfillBanner = forwardRef<HTMLDivElement, BackfillBannerProps>(function BackfillBanner(
+  { state, text, actionLabel, onAction, className, ...rest },
+  ref,
+) {
+  const icon = state === 'failed' || state === 'paused' ? 'alert' : state === 'done' ? 'check' : 'info';
+  return (
+    <div {...rest} ref={ref} role="status" data-state={state} className={cx('ds-banner', state === 'failed' ? 'ds-banner--danger' : state === 'paused' ? 'ds-banner--warning' : 'ds-banner--neutral', className)}>
+      {state === 'running' ? <Spinner size={16} delay={0} className="ds-banner__icon" /> : <Icon name={icon} size={16} className="ds-banner__icon" />}
+      <span className="ds-banner__text">{text}</span>
+      {actionLabel ? (
+        <Button size="sm" variant="ghost" onClick={onAction}>
+          {actionLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+});
+
+export interface ErrorPlateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
+  /** The group's name ("Error"). */
+  groupLabel: string;
+  /** The reason: "Claude Code stopped unexpectedly. Your next message starts it again." */
+  children: ReactNode;
+  /** "Try again", "Start again" or "Ask {persona} to write it". Only the latest error carries its button. */
+  actionLabel?: string;
+  onAction?: () => void;
+  actionBusy?: boolean;
+}
+
+/** A failure in the thread: a danger Banner with the reason and at most one button. */
+export const ErrorPlate = forwardRef<HTMLDivElement, ErrorPlateProps>(function ErrorPlate(
+  { groupLabel, children, actionLabel, onAction, actionBusy, className, ...rest },
+  ref,
+) {
+  return (
+    <div {...rest} ref={ref} role="group" aria-label={groupLabel} className={cx('ds-error-plate', className)}>
+      <Banner tone="danger" role="alert" actionLabel={actionLabel} onAction={onAction} actionBusy={actionBusy}>
+        {children}
+      </Banner>
+    </div>
+  );
+});

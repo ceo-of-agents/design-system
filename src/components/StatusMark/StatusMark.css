@@ -64,3 +64,40 @@
 /* Health, fine: a muted check and no colour, quiet until it needs you. */
 .ds-status-mark--fine,
 .ds-status-mark--fine .ds-status-mark__mark { color: var(--color-text-muted); }
+
+/* Live: the 32 x 12 "Working" mark of a turn's live line. Three rings (the dot size, `space.4` apart: 32 wide) fill in
+   turn over `motion.duration.loop`. Teal, live work only. Under reduced motion it is still, the middle ring filled. */
+.ds-status-mark--live { color: var(--color-text-secondary); }
+.ds-status-mark--live .ds-status-mark__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: auto;
+}
+.ds-status-mark__ring {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--size-dot-md);
+  height: var(--size-dot-md);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-live-fg);
+}
+.ds-status-mark__ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-live-fg);
+  opacity: var(--opacity-hidden);
+  animation: ds-status-mark-fill var(--motion-duration-loop) var(--motion-easing-move) infinite;
+}
+.ds-status-mark__ring:nth-child(2)::after { animation-delay: calc(var(--motion-duration-loop) / 4); }
+.ds-status-mark__ring:nth-child(3)::after { animation-delay: calc(var(--motion-duration-loop) / 2); }
+@keyframes ds-status-mark-fill {
+  0%, 60%, 100% { opacity: var(--opacity-hidden); }
+  25% { opacity: var(--opacity-visible); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-status-mark__ring::after { animation: none; }
+  .ds-status-mark__ring:nth-child(2)::after { opacity: var(--opacity-visible); }
+}

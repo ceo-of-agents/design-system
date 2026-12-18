@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import type { AvatarProps } from '../Avatar/Avatar';
@@ -52,7 +52,7 @@ export interface OrgNodeWorkers {
   model?: string;
   /** Agent file names, one chip each. */
   names: string[];
-  /** Chips shown before the rest fold into a "+{n}" chip. Default 2. */
+  /** Chips shown before the rest fold into a "+{n}" chip. Default and highest value 2. */
   maxChips?: number;
 }
 
@@ -127,14 +127,78 @@ export function orgNodeName(node: OrgNodeData, helpersLabel: string): string {
   return `${head}.${helpers}`;
 }
 
+/** Most worker chips a node shows; the rest fold into "+{n}". */
+export const ORG_MAX_CHIPS = 2;
+/** Narrowest a worker chip may shrink to, in px. Keep equal to `min-width` of `.ds-org-node__chip`. */
+export const ORG_CHIP_MIN = 48;
+/** Width assumed for the "+{n}" chip when it is not drawn yet. */
+const ORG_MORE_ESTIMATE = 28;
+
+export interface OrgChipFitInput {
+  /** Width of the worker row. */
+  available: number;
+  /** Natural (unshrunk) width of each of the first chips, in order. */
+  naturals: number[];
+  /** Width of the model label (it never shrinks); 0 when there is none. */
+  modelWidth: number;
+  /** Width of the "+{n}" chip (it never shrinks). */
+  moreWidth: number;
+  gap: number;
+  /** All workers of the node, shown or not. */
+  total: number;
+}
+
+/**
+ * How many worker chips (1 or 2) fit the row. Two chips are kept only when both can shrink to share the space left by
+ * the model label and the "+{n}" chip and still stay at least 48 px wide (a chip already narrower stays as it is).
+ * Otherwise the second folds into "+{n}". One chip is always shown.
+ */
+export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, total }: OrgChipFitInput): number {
+  for (let k = Math.min(ORG_MAX_CHIPS, naturals.length, total); k > 1; k -= 1) {
+    const chips = naturals.slice(0, k);
+    const fixed = (modelWidth > 0 ? modelWidth + gap : 0) + (total > k ? moreWidth + gap : 0) + gap * (k - 1);
+    const space = available - fixed;
+    const sum = chips.reduce((a, b) => a + b, 0);
+    if (sum <= space) return k;
+    // Flex shrink takes from each chip in proportion to its natural width.
+    if (chips.every((n) => (n * space) / sum >= Math.min(ORG_CHIP_MIN, n))) return k;
+  }
+  return Math.min(1, total);
+}
+
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
   { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, onActivate, className, onKeyDown, onClick, ...rest },
   ref,
 ) {
-  const max = node.workers?.maxChips ?? 2;
-  const shown = node.workers?.names.slice(0, max) ?? [];
-  const folded = node.workers?.names.slice(max) ?? [];
+  const names = node.workers?.names ?? [];
+  const max = Math.min(node.workers?.maxChips ?? ORG_MAX_CHIPS, ORG_MAX_CHIPS, names.length);
+  const workersKey = `${node.workers?.model ?? ''}|${max}|${names.join('\u0000')}`;
+  const [fitState, setFitState] = useState({ key: workersKey, count: max });
+  // A new list of workers starts again from the most chips allowed, then the measurement below folds what does not fit.
+  const count = fitState.key === workersKey ? Math.min(fitState.count, max) : max;
+  const shown = names.slice(0, count);
+  const folded = names.slice(count);
+  const workersRow = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const row = workersRow.current;
+    if (!row || count !== max || max < 2) return;
+    const rowWidth = row.clientWidth;
+    if (rowWidth <= 0) return; // not laid out (no layout engine): keep every chip
+    const texts = Array.from(row.querySelectorAll<HTMLElement>('.ds-org-node__chip-text'));
+    const naturals = texts.map((t) => t.scrollWidth + (t.parentElement?.offsetWidth ?? 0) - t.offsetWidth);
+    const plus = row.querySelector<HTMLElement>('.ds-org-node__more');
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const fit = orgChipFit({
+      available: rowWidth,
+      naturals,
+      modelWidth: row.querySelector<HTMLElement>('.ds-org-node__worker-model')?.offsetWidth ?? 0,
+      moreWidth: plus?.offsetWidth ?? ORG_MORE_ESTIMATE,
+      gap,
+      total: names.length,
+    });
+    if (fit < count) setFitState({ key: workersKey, count: fit });
+  }, [workersKey, count, max, names.length]);
   const body = (
     <div
       {...rest}
@@ -203,17 +267,22 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
     <div className="ds-org-node-wrap">
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
       {node.workers ? (
-        <div className="ds-org-node__workers" aria-hidden="true">
+        <div ref={workersRow} role="group" aria-label={helpersLabel} className="ds-org-node__workers">
           {node.workers.model ? <span className="ds-org-node__worker-model">{node.workers.model}</span> : null}
           {shown.map((name) => (
-            <Chip key={name} tone="outline" compact>
-              {name}
+            <Chip key={name} tone="outline" compact title={name} className="ds-org-node__chip">
+              <span className="ds-org-node__chip-text">{name}</span>
             </Chip>
           ))}
           {folded.length > 0 ? (
-            <Tooltip content={folded.join(', ')}>
-              <Chip tone="outline" compact>{`+${folded.length}`}</Chip>
-            </Tooltip>
+            <Chip
+              tone="outline"
+              compact
+              role="group"
+              aria-label={`+${folded.length} more: ${folded.join(', ')}`}
+              title={folded.join(', ')}
+              className="ds-org-node__more"
+            >{`+${folded.length}`}</Chip>
           ) : null}
         </div>
       ) : null}

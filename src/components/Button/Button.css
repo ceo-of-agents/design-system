@@ -108,3 +108,5 @@
 
 /* Loading: the spinner takes the icon's place; hover is frozen. */
 .ds-button[aria-busy="true"] { cursor: progress; }
+/* The spinner is 12 px in a button, so it fits the 24 and 28 px heights. */
+.ds-button .ds-spinner { width: var(--size-spinner-sm); height: var(--size-spinner-sm); }

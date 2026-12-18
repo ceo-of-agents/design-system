@@ -95,7 +95,11 @@
 .ds-org-node:focus-within .ds-org-node__menu,
 .ds-org-node__menu:has([aria-expanded="true"]) { opacity: var(--opacity-visible); }
 .ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); overflow: hidden; }
-.ds-org-node__worker-model { color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
+/* A worker chip shrinks down to 48 px (the space.48 step), the name inside ends in an ellipsis. Keep ORG_CHIP_MIN equal. */
+.ds-org-node__workers .ds-org-node__chip { min-width: var(--space-48); flex: 0 1 auto; overflow: hidden; }
+.ds-org-node__chip-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-org-node__workers .ds-org-node__more { flex: 0 0 auto; }
+.ds-org-node__worker-model { flex: 0 0 auto; color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
 .ds-org-node.has-skills { margin-block-end: calc(var(--size-control-sm) + var(--space-4)); }
 .ds-org-node__skills {
   position: absolute;

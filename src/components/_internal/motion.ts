@@ -5,7 +5,7 @@ import { tokens } from '../../tokens';
 export const durationMs = (name: keyof typeof tokens.motion.duration): number => parseInt(tokens.motion.duration[name].value, 10);
 
 /** A space token as a number of pixels, for position maths that CSS cannot do. */
-export const spacePx = (name: Exclude<keyof typeof tokens.space, 'gutter'>): number => parseInt(tokens.space[name].value, 10);
+export const spacePx = (name: Exclude<keyof typeof tokens.space, 'gutter' | 'dot' | 'badge'>): number => parseInt(tokens.space[name].value, 10);
 
 /**
  * Keeps an overlay mounted for the exit animation. While `leaving` is true the overlay is still in the tree

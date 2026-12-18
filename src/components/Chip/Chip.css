@@ -21,7 +21,7 @@
 
 /* Worker chips inside a node: 20 high, caption type. */
 .ds-chip--compact {
-  height: var(--size-avatar-20);
+  height: var(--size-chip);
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
 }

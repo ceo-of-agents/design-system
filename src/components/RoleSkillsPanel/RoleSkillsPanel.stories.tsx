@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Avatar } from '../Avatar/Avatar';
 import { RoleSkillsPanel } from './RoleSkillsPanel';
 import type { RoleSkillsPanelProps } from './RoleSkillsPanel';
 
@@ -74,4 +75,18 @@ export const NoSkillTool: Story = {
 export const ClosedOrg: Story = {
   name: 'Closed org',
   render: () => <RoleSkillsPanel {...base} closedNote="This org is closed, so nothing can be changed." />,
+};
+export const Slots: Story = {
+  name: 'Avatar, drift actions, clash, large skill, error and note',
+  render: () => (
+    <RoleSkillsPanel
+      {...base}
+      titleAvatar={<Avatar kind="department" size={20} name="Research" decorative />}
+      drift={{ heading: 'Out of step with the agent file', text: 'The list here and the agent file name different skills.', actionLabel: 'Use the list here', secondaryLabel: 'Use the agent file' }}
+      clash={{ text: 'This org already has a skill called Meeting brief.', where: 'In Design, Harbor Studio', useLabel: 'Use the org’s skill', copyLabel: 'Copy as Meeting brief 2' }}
+      large={{ text: 'Meeting brief is large: about 9,000 tokens in every chat.', actionLabel: 'Connect anyway', cancelLabel: 'Cancel' }}
+      error="Could not connect Meeting brief. Try again."
+      footerNote="Changes apply to new chats."
+    />
+  ),
 };

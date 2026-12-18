@@ -78,5 +78,18 @@ export const NameClash: Story = {
     />
   ),
 };
+export const ClashFailureNote: Story = {
+  name: 'Clash with name field, failure and note',
+  render: () => (
+    <Demo
+      {...base}
+      applyDisabled={false}
+      summary="Connect to Engineering, disconnect from nothing"
+      clashes={[{ id: 'c', text: 'Northwind already has a skill called Weekly report.', where: 'In Design, Harbor Studio', useLabel: 'Use the org’s skill', copyLabel: 'Copy under this name', name: { label: 'Name of the copy', value: 'Weekly report', error: 'Pick a name that is not taken.', onChange: () => undefined } }]}
+      failures={[{ id: 'f', text: 'Engineering could not be reached, so nothing changed there.', actionLabel: 'Try again' }]}
+      note="Changes apply when you press Apply."
+    />
+  ),
+};
 export const Applying: Story = { render: () => <Demo {...base} applyDisabled={false} applying summary="Connect to Engineering, disconnect from nothing" /> };
 export const NoOrg: Story = { name: 'No org', render: () => <ConnectSkillDialog {...base} empty={{ text: 'Create an org first to connect skills.', actionLabel: 'Create an org' }} /> };

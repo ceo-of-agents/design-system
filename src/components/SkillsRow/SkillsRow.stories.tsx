@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Avatar } from '../Avatar/Avatar';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { SkillsList, SkillsRow, SkillsRowSkeleton } from './SkillsRow';
 import type { SkillsRowProps } from './SkillsRow';
@@ -98,3 +99,24 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const AsideSlots: Story = {
+  name: 'Aside slots',
+  render: () => (
+    <SkillsList label="Skills" mode="open">
+      <SkillsRow
+        {...sample}
+        aside={
+          <span aria-hidden="true">
+            <Avatar kind="department" size={20} name="Design" decorative />
+            <Avatar kind="department" size={20} name="Research" decorative />
+          </span>
+        }
+        connectLabel="Connect…"
+        connectAriaLabel="Connect Summarise a thread"
+      />
+      <SkillsRow name="Draft a reply" description="Writes a first answer for you to edit." notConnectedText="Not connected" connectLabel="Connect…" connectBusy />
+      <SkillsRow name="Export a report" description="Sends the weekly report to a folder." notConnectedText="Not connected" connectLabel="Connect…" connectDisabled />
+    </SkillsList>
+  ),
+};

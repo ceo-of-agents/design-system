@@ -21,6 +21,11 @@ const base = {
 };
 
 describe('SettingsPanel', () => {
+  it('passes an org picture to the org tile', () => {
+    const { container } = render(<SettingsPanel {...base} orgs={[{ id: 'acme', name: 'Acme', src: 'https://example.com/acme.png' }]} onTabChange={() => undefined} onBack={() => undefined} />);
+    expect(container.querySelector('.ds-settings__org img')).toHaveAttribute('src', 'https://example.com/acme.png');
+  });
+
   it('is a modal dialog with vertical tabs and a labelled tabpanel', () => {
     render(<SettingsPanel {...base} onTabChange={() => undefined} onBack={() => undefined}>content</SettingsPanel>);
     expect(screen.getByRole('dialog', { name: 'Settings' })).toHaveAttribute('aria-modal', 'true');

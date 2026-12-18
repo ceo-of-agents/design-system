@@ -201,10 +201,10 @@ export { WizardSummary, WizardFolder, WizardGates, WizardGateChanges, WizardEntr
 export type { WizardSummaryProps, SummarySection, SummaryItem, SummaryTodos, WizardFolderProps, WizardGatesProps, WizardGateChangesProps, GateChange, GateGroup, WizardEntryCardsProps, WizardEntry, CreateOrgAskingProps, CreateOrgDoneProps, DoneItem, CreateOrgFailedProps } from './components/CreateOrgWizard/CreateOrgScreens';
 export { FileTree, TriStateTree } from './components/Tree/Tree';
 export type { FileTreeProps, FileTreeNode, TriStateTreeProps, TriStateOrg, TriStateRole, TriStateNote, TriState } from './components/Tree/Tree';
-export { SkillDetail, SkillSection, SkillCheck, SkillNeedsTools, SkillFacts, SkillContent, SkillFiles, SkillEditor } from './components/SkillDetail/SkillDetail';
-export type { SkillDetailProps, SkillCheckProps, SkillNeed, SkillFact, SkillContentProps, SkillFilesProps, SkillEditorProps, SkillEditorFile } from './components/SkillDetail/SkillDetail';
-export { ConnectSkillDialog } from './components/ConnectSkillDialog/ConnectSkillDialog';
-export type { ConnectSkillDialogProps, SkillNameClash } from './components/ConnectSkillDialog/ConnectSkillDialog';
+export { SkillDetail, SkillSection, SkillCheck, SkillNeedsTools, SkillSuggestions, SkillFacts, SkillContent, SkillFiles, SkillEditor } from './components/SkillDetail/SkillDetail';
+export type { SkillDetailProps, SkillCheckProps, SkillNeed, SkillSuggestion, SkillSuggestionsProps, SkillFact, SkillContentProps, SkillFilesProps, SkillEditorProps, SkillEditorFile } from './components/SkillDetail/SkillDetail';
+export { ConnectSkillDialog, SkillNameClashPlate } from './components/ConnectSkillDialog/ConnectSkillDialog';
+export type { ConnectSkillDialogProps, SkillNameClash, SkillConnectFailure, SkillNameClashPlateProps } from './components/ConnectSkillDialog/ConnectSkillDialog';
 export { RoleSkillsPanel } from './components/RoleSkillsPanel/RoleSkillsPanel';
 export type { RoleSkillsPanelProps, RoleSkillMode, RoleSkillRow, RoleSkillCandidate } from './components/RoleSkillsPanel/RoleSkillsPanel';
 export { ConnectorsGroup, ConnectorsList, ConnectorsNote, CatalogRow, LocalConnectorRow, ChatConnectorRow, TurnedOffRow, PatternList, AddConnectorForm, DepartmentConnectors, RequestConnectorForm, ConnectorConfirmDialog, PermissionRuleGroup } from './components/SettingsConnectors/SettingsConnectors';

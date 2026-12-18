@@ -55,4 +55,17 @@ describe('SkillsArea', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Clear filters' })[1]!);
     expect(onAction).toHaveBeenCalledOnce();
   });
+
+  it('draws a filter option action outside the checkbox and can hide the sort', async () => {
+    const onClick = vi.fn();
+    const onFilterChange = vi.fn();
+    const filters = [{ id: 'source', legend: 'Source', kind: 'checkbox' as const, options: [{ id: 'plugins', label: 'Plugins', action: { label: 'Open Plugins', icon: 'settings' as const, onClick } }] }];
+    const { rerender } = render(<SkillsArea {...base} filters={filters} onFilterChange={onFilterChange} />);
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open Plugins' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onFilterChange).not.toHaveBeenCalled();
+    rerender(<SkillsArea {...base} filters={filters} sortHidden />);
+    expect(screen.queryByRole('combobox', { name: 'Sort by' })).toBeNull();
+  });
 });

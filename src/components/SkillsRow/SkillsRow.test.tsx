@@ -144,3 +144,37 @@ describe('SkillsRowSkeleton', () => {
     expect(container.querySelector('ul')).toHaveAttribute('aria-busy', 'true');
   });
 });
+
+describe('SkillsRow aside slots', () => {
+  it('draws custom aside content in both modes and prefers it over the not-connected text', () => {
+    const { rerender } = render(
+      <SkillsList label="Skills" mode="open">
+        <SkillsRow name="A" description="d" aside={<span>Roles</span>} notConnectedText="Not connected" />
+      </SkillsList>,
+    );
+    expect(screen.getByText('Roles')).toBeInTheDocument();
+    expect(screen.queryByText('Not connected')).toBeNull();
+    rerender(
+      <SkillsList label="Skills">
+        <SkillsRow name="A" description="d" aside={<span>Roles</span>} />
+      </SkillsList>,
+    );
+    expect(screen.getByText('Roles')).toBeInTheDocument();
+  });
+
+  it('draws the not-connected text and lets the connect button be named, disabled and busy', () => {
+    const { rerender } = render(
+      <SkillsList label="Skills" mode="open">
+        <SkillsRow name="A" description="d" notConnectedText="Not connected" connectLabel="Connect…" connectAriaLabel="Connect A" connectDisabled />
+      </SkillsList>,
+    );
+    expect(screen.getByText('Not connected')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Connect A' })).toBeDisabled();
+    rerender(
+      <SkillsList label="Skills" mode="open">
+        <SkillsRow name="A" description="d" connectLabel="Connect…" connectBusy />
+      </SkillsList>,
+    );
+    expect(screen.getByRole('button', { name: /Connect/ })).toHaveAttribute('aria-busy', 'true');
+  });
+});

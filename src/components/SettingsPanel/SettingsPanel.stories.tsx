@@ -139,3 +139,12 @@ export const LoadFailed: Story = {
   ),
   args: { tab: 'permissions', error: { message: 'The rules could not be read: the settings file is missing.', retryLabel: 'Try again', onRetry: () => undefined } },
 };
+export const OrgPicture: Story = {
+  name: 'Org with a picture',
+  render: (args) => <Demo {...args} />,
+  args: {
+    tab: 'general',
+    orgs: [{ id: 'acme', name: 'Acme', src: 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 8%22><rect width=%228%22 height=%228%22 fill=%22%23888%22/></svg>' }],
+    orgId: 'acme',
+  },
+};

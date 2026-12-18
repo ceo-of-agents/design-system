@@ -145,6 +145,55 @@ export function SkillNeedsTools({ needs }: { needs: SkillNeed[] }) {
   );
 }
 
+export interface SkillSuggestion {
+  id: string;
+  /** The role avatar. Decorative: wrapped in an `aria-hidden` box, so the title carries the name. */
+  avatar?: ReactNode;
+  /** "Design in Harbor Studio". */
+  title: string;
+  /** Why it is suggested, in muted small text under the title. */
+  reason?: string;
+  /** "Connect". */
+  actionLabel: string;
+  /** Names the button when the label alone is not enough ("Connect to Design in Harbor Studio"). */
+  actionAriaLabel?: string;
+  onAction?: () => void;
+  busy?: boolean;
+  disabled?: boolean;
+}
+
+export interface SkillSuggestionsProps {
+  /** The accessible name of the list ("Suggested for"). */
+  label: string;
+  suggestions: SkillSuggestion[];
+}
+
+/** The "Suggested for" list: avatar, title with a muted reason, and a small quiet button. The avatar and the button sit on the title line. */
+export function SkillSuggestions({ label, suggestions }: SkillSuggestionsProps) {
+  return (
+    <ul aria-label={label} className="ds-skill__suggest">
+      {suggestions.map((item) => (
+        <li key={item.id} className="ds-skill__suggest-row">
+          {item.avatar ? (
+            <span aria-hidden="true" className="ds-skill__suggest-avatar">
+              {item.avatar}
+            </span>
+          ) : null}
+          <span className="ds-skill__suggest-text">
+            <span className="ds-skill__suggest-title">{item.title}</span>
+            {item.reason ? <span className="ds-skill__muted">{item.reason}</span> : null}
+          </span>
+          <span className="ds-skill__suggest-action">
+            <Button size="sm" variant="quiet" loading={item.busy} disabled={item.disabled} aria-label={item.actionAriaLabel} onClick={item.onAction}>
+              {item.actionLabel}
+            </Button>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export interface SkillFact {
   id: string;
   label: string;
@@ -251,6 +300,12 @@ export interface SkillEditorProps {
   /** "Meets the account rules." or a list. */
   accountChecks: string[];
   accountNote?: string;
+  /** A small danger line right after the text editor (a save that failed). Read out as an alert. */
+  error?: string;
+  /** Hides the whole checks block, the account checks included. */
+  checksHidden?: boolean;
+  /** Hides the account heading, its list and `accountNote`. The header checks stay. */
+  accountChecksHidden?: boolean;
 }
 
 /** The skill editor: files as a list of buttons, a text area in code type, Save as the one primary, and the two checks. */
@@ -298,6 +353,11 @@ export function SkillEditor(props: SkillEditorProps) {
                 </p>
               ) : null}
               <Textarea aria-label={props.textLabel} className="ds-skill__editor" value={props.value ?? ''} onChange={(event) => props.onChange?.(event.target.value)} />
+              {props.error ? (
+                <p role="alert" className="ds-skill__error">
+                  {props.error}
+                </p>
+              ) : null}
               <div className="ds-skill__row">
                 <Button variant="primary" loading={props.saving} disabled={props.saveDisabled} onClick={props.onSave}>
                   {props.saveLabel}
@@ -309,20 +369,26 @@ export function SkillEditor(props: SkillEditorProps) {
           )}
         </div>
       </div>
+      {props.checksHidden ? null : (
       <SkillSection title={props.checksHeading}>
         <ul>
           {props.checks.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <h3 className="ds-skill__h3">{props.accountHeading}</h3>
-        <ul>
-          {props.accountChecks.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        {props.accountNote ? <p className="ds-skill__muted">{props.accountNote}</p> : null}
+        {props.accountChecksHidden ? null : (
+          <>
+            <h3 className="ds-skill__h3">{props.accountHeading}</h3>
+            <ul>
+              {props.accountChecks.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            {props.accountNote ? <p className="ds-skill__muted">{props.accountNote}</p> : null}
+          </>
+        )}
       </SkillSection>
+      )}
     </div>
   );
 }

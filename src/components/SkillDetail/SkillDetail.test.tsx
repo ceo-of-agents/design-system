@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SkillCheck, SkillContent, SkillDetail, SkillEditor, SkillFacts, SkillFiles, SkillNeedsTools, SkillSection } from './SkillDetail';
+import { SkillCheck, SkillContent, SkillDetail, SkillEditor, SkillFacts, SkillFiles, SkillNeedsTools, SkillSection, SkillSuggestions } from './SkillDetail';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 describe('SkillDetail', () => {
@@ -66,5 +66,59 @@ describe('SkillDetail', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSave).toHaveBeenCalled();
     await expectNoA11yViolations(container);
+  });
+
+  it('editor: shows a save error as an alert and hides the checks blocks on request', () => {
+    const props = {
+      title: 'Edit Weekly report', backLabel: 'Back', filesLabel: 'Files', files: [{ path: 'SKILL.md', selected: true }], notSavedLabel: 'Not saved',
+      chooseText: 'Choose a file to edit.', textLabel: 'Text of SKILL.md', value: 'x', saveLabel: 'Save', checksHeading: 'Checks', checks: ['Header ok.'],
+      accountHeading: 'For your account', accountChecks: ['Account ok.'], accountNote: 'Account note.',
+    };
+    const { rerender } = render(<SkillEditor {...props} error="Could not save the file." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not save the file.');
+    expect(screen.getByText('For your account')).toBeInTheDocument();
+    rerender(<SkillEditor {...props} accountChecksHidden />);
+    expect(screen.queryByText('For your account')).toBeNull();
+    expect(screen.queryByText('Account note.')).toBeNull();
+    expect(screen.getByText('Header ok.')).toBeInTheDocument();
+    rerender(<SkillEditor {...props} checksHidden />);
+    expect(screen.queryByText('Checks')).toBeNull();
+    expect(screen.queryByText('Header ok.')).toBeNull();
+  });
+
+  describe('SkillSuggestions', () => {
+    const base = { id: 'a', avatar: <span data-testid="av">D</span>, title: 'Design in Harbor Studio', reason: 'It writes visual copy.', actionLabel: 'Connect', actionAriaLabel: 'Connect to Design in Harbor Studio' };
+
+    it('renders title, reason, hidden avatar and a named button that calls onAction', async () => {
+      const onAction = vi.fn();
+      render(<SkillSuggestions label="Suggested for" suggestions={[{ ...base, onAction }]} />);
+      const list = screen.getByRole('list', { name: 'Suggested for' });
+      expect(list).toBeInTheDocument();
+      expect(screen.getByText('Design in Harbor Studio')).toBeInTheDocument();
+      expect(screen.getByText('It writes visual copy.')).toBeInTheDocument();
+      expect(screen.getByTestId('av').parentElement).toHaveAttribute('aria-hidden', 'true');
+      await userEvent.click(screen.getByRole('button', { name: 'Connect to Design in Harbor Studio' }));
+      expect(onAction).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows busy and disabled states', () => {
+      render(<SkillSuggestions label="Suggested for" suggestions={[{ ...base, busy: true }, { ...base, id: 'b', disabled: true, actionAriaLabel: 'Connect to Other' }]} />);
+      expect(screen.getByRole('button', { name: 'Connect to Design in Harbor Studio' })).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('button', { name: 'Connect to Other' })).toBeDisabled();
+    });
+
+    it('puts the avatar first and the title as the first line of the text column', () => {
+      render(<SkillSuggestions label="Suggested for" suggestions={[base]} />);
+      const row = screen.getByRole('listitem');
+      expect(row.firstElementChild).toHaveClass('ds-skill__suggest-avatar');
+      const text = row.querySelector('.ds-skill__suggest-text');
+      expect(text?.firstElementChild).toHaveTextContent('Design in Harbor Studio');
+      expect(text?.lastElementChild).toHaveTextContent('It writes visual copy.');
+    });
+
+    it('has no accessibility violations', async () => {
+      const { container } = render(<SkillSuggestions label="Suggested for" suggestions={[base]} />);
+      await expectNoA11yViolations(container);
+    });
   });
 });

@@ -115,3 +115,22 @@ export const SourceError: Story = {
   render: (args) => <Demo {...args} />,
   args: { notices: <Banner role="status" actionLabel="Try again">Could not read This computer: the folder is not available.</Banner> },
 };
+
+export const FilterActionAndNoSort: Story = {
+  name: 'Filter action and hidden sort',
+  render: (args) => <Demo {...args} />,
+  args: {
+    sortHidden: true,
+    filters: [
+      {
+        id: 'source',
+        legend: 'Source',
+        kind: 'checkbox',
+        options: [
+          { id: 'personal', label: 'Personal area', count: 3 },
+          { id: 'plugins', label: 'Plugins', count: 2, action: { label: 'Open Plugins', icon: 'settings', onClick: () => undefined } },
+        ],
+      },
+    ],
+  },
+};

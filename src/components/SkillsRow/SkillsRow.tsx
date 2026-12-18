@@ -1,5 +1,5 @@
 import { createContext, forwardRef, useCallback, useContext, useId, useState } from 'react';
-import type { FocusEvent, HTMLAttributes, KeyboardEvent } from 'react';
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
@@ -133,6 +133,16 @@ export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onS
   connectLabel?: string;
   /** Called by the connect button. */
   onConnect?: () => void;
+  /** Disables the connect button. */
+  connectDisabled?: boolean;
+  /** Puts the connect button in its loading state. */
+  connectBusy?: boolean;
+  /** Accessible name of the connect button when its text alone is not enough ("Connect Weekly report"). */
+  connectAriaLabel?: string;
+  /** Custom content at the start of the aside, in both modes (for example the avatars of the roles that use the skill). */
+  aside?: ReactNode;
+  /** Muted small text in the aside, on one line ("Not connected"). Drawn only when `aside` is not set. */
+  notConnectedText?: string;
   /** The skill whose detail is open: `bg.selected` plus a heavier name. */
   selected?: boolean;
   /** Called when the row is clicked, or when Enter is pressed on it in `select` mode. */
@@ -143,7 +153,7 @@ export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onS
 
 /** One skill: name over a one-line description, chips, stacked org tiles and a connect button. Used inside `SkillsList`. */
 export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function SkillsRow(
-  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, selected = false, onSelect, rowId, className, ...rest },
+  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, connectDisabled, connectBusy, connectAriaLabel, aside, notConnectedText, selected = false, onSelect, rowId, className, ...rest },
   ref,
 ) {
   const generated = useId();
@@ -203,11 +213,14 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
           {text}
         </button>
       )}
-      {connectLabel && mode === 'open' ? (
+      {aside || notConnectedText || (connectLabel && mode === 'open') ? (
         <span className="ds-skills-row__aside">
-          <Button size="sm" onClick={onConnect}>
-            {connectLabel}
-          </Button>
+          {aside ?? (notConnectedText ? <span className="ds-skills-row__not-connected">{notConnectedText}</span> : null)}
+          {connectLabel && mode === 'open' ? (
+            <Button size="sm" disabled={connectDisabled} loading={connectBusy} aria-label={connectAriaLabel} onClick={onConnect}>
+              {connectLabel}
+            </Button>
+          ) : null}
         </span>
       ) : null}
     </li>

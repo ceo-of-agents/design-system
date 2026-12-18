@@ -7,6 +7,8 @@ import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Radio, RadioGroup } from '../Radio/Radio';
 import { TextInput } from '../TextInput/TextInput';
+import { SkillNameClashPlate } from '../ConnectSkillDialog/ConnectSkillDialog';
+import type { SkillNameClash } from '../ConnectSkillDialog/ConnectSkillDialog';
 
 export interface RoleSkillMode {
   value: string;
@@ -51,8 +53,10 @@ export interface RoleSkillsPanelProps {
   /** The agent file has no Skill tool: "Ask the chief of staff" as a quiet button. */
   askLabel?: string;
   onAsk?: () => void;
-  /** The drift plate ("Out of step with the agent file") with its one fix. */
-  drift?: { text: string; actionLabel?: string; onAction?: () => void };
+  /** A picture or avatar drawn before the title text. Decorative: the title names the dialog. */
+  titleAvatar?: ReactNode;
+  /** The drift plate ("Out of step with the agent file") with its fix, and an optional heading and second action. Read as a status. */
+  drift?: { text: string; heading?: string; actionLabel?: string; onAction?: () => void; busy?: boolean; secondaryLabel?: string; onSecondary?: () => void };
   /** "This org is closed, so nothing can be changed." Disables the changes. */
   closedNote?: string;
   /** The "Skills" list name. */
@@ -72,10 +76,18 @@ export interface RoleSkillsPanelProps {
   searchLabel: string;
   search?: string;
   onSearchChange?: (value: string) => void;
+  /** A name clash for the skill being added, drawn right after the search field. */
+  clash?: Omit<SkillNameClash, 'id'>;
+  /** A warning before adding a large skill, drawn after the clash plate, with its confirm and cancel actions. */
+  large?: { text: string; actionLabel: string; onAction?: () => void; cancelLabel?: string; onCancel?: () => void; busy?: boolean };
   candidates: RoleSkillCandidate[];
   addEmptyText?: string;
   /** The footer's quiet "Close". The dialog has no primary. */
   closeButtonLabel: string;
+  /** A danger line at the end of the body (a change that failed). Read out as an alert. */
+  error?: string;
+  /** A muted line after `error`. */
+  footerNote?: string;
 }
 
 /** The skills of one role: how it uses skills, the assigned list with its token cost, and the skills it could add. Every button is quiet: the dialog has no primary. */
@@ -95,7 +107,18 @@ export function RoleSkillsPanel(props: RoleSkillsPanelProps) {
     <Dialog
       open={props.open}
       onClose={props.onClose}
-      title={props.title}
+      title={
+        props.titleAvatar ? (
+          <span className="ds-role-skills__title">
+            <span aria-hidden="true" className="ds-role-skills__title-avatar">
+              {props.titleAvatar}
+            </span>
+            {props.title}
+          </span>
+        ) : (
+          props.title
+        )
+      }
       closeLabel={props.closeLabel}
       size="lg"
       inline={props.inline}
@@ -112,7 +135,16 @@ export function RoleSkillsPanel(props: RoleSkillsPanelProps) {
           </Banner>
         ) : null}
         {props.drift ? (
-          <Banner tone="warning" actionLabel={props.drift.actionLabel} onAction={props.drift.onAction}>
+          <Banner
+            tone="warning"
+            role="status"
+            heading={props.drift.heading}
+            actionLabel={props.drift.actionLabel}
+            onAction={props.drift.onAction}
+            actionBusy={props.drift.busy}
+            secondaryLabel={props.drift.secondaryLabel}
+            onSecondary={props.drift.onSecondary}
+          >
             {props.drift.text}
           </Banner>
         ) : null}
@@ -159,6 +191,12 @@ export function RoleSkillsPanel(props: RoleSkillsPanelProps) {
           props.addHeading,
           <>
             <TextInput variant="search" size="sm" aria-label={props.searchLabel} placeholder={props.searchLabel} value={props.search ?? ''} disabled={closed} onChange={(event) => props.onSearchChange?.(event.target.value)} />
+            {props.clash ? <SkillNameClashPlate {...props.clash} /> : null}
+            {props.large ? (
+              <Banner tone="warning" role="alert" actionLabel={props.large.actionLabel} onAction={props.large.onAction} actionBusy={props.large.busy} secondaryLabel={props.large.cancelLabel} onSecondary={props.large.onCancel}>
+                {props.large.text}
+              </Banner>
+            ) : null}
             {props.candidates.length === 0 ? (
               <p className="ds-role-skills__muted">{props.addEmptyText}</p>
             ) : (
@@ -180,6 +218,12 @@ export function RoleSkillsPanel(props: RoleSkillsPanelProps) {
             )}
           </>,
         )}
+        {props.error ? (
+          <p role="alert" className="ds-role-skills__error">
+            {props.error}
+          </p>
+        ) : null}
+        {props.footerNote ? <p className="ds-role-skills__muted">{props.footerNote}</p> : null}
       </div>
     </Dialog>
   );

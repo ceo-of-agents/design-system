@@ -28,4 +28,29 @@
   #storybook-explorer-tree [data-nodetype="story"] svg {
     color: #8D96A6 !important;
   }
+  /* Sidebar selection: the app's selection look. The theme cannot do it (colorSecondary also paints the toolbar
+     underline and focus rings, and the selected text is fixed white), so these overrides take the hex values of
+     the tokens (the manager cannot load tokens.css). The theme is dark only.
+     Selected: background color.bg.selected (#1C2330). Hover and keyboard focus: color.bg.selected.hover (#232B3A).
+     Text: color.text.primary (#EDF0F5). Icons: color.text.muted (#8D96A6), set in the rule above. */
+  #storybook-explorer-tree .sidebar-item[data-selected="true"] {
+    background: #1C2330 !important; /* color.bg.selected */
+  }
+  #storybook-explorer-tree .sidebar-item:hover,
+  #storybook-explorer-tree .sidebar-item:focus-within,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"]:hover,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"]:focus-within {
+    background: #232B3A !important; /* color.bg.selected.hover */
+  }
+  #storybook-explorer-tree .sidebar-item > a,
+  #storybook-explorer-tree .sidebar-item > button,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"] > a,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"] > button {
+    color: #EDF0F5 !important; /* color.text.primary */
+  }
+  #storybook-explorer-tree .sidebar-item:hover svg,
+  #storybook-explorer-tree .sidebar-item:focus-within svg,
+  #storybook-explorer-tree .sidebar-item[data-selected="true"] svg {
+    color: #8D96A6 !important; /* color.text.muted */
+  }
 </style>

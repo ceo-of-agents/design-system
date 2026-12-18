@@ -108,7 +108,7 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
         </Button>
       ) : null}
       {dismissLabel ? (
-        <IconButton size="sm" label={dismissLabel} onClick={onDismiss}>
+        <IconButton size="sm" label={dismissLabel} onClick={onDismiss} className="ds-toast__close">
           <Icon name="close" size={16} />
         </IconButton>
       ) : null}

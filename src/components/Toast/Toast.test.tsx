@@ -42,6 +42,7 @@ describe('Toast', () => {
     expect(document.querySelector('.ds-toast__title')).toHaveTextContent('Approved');
     const css = readFileSync(join(__dirname, 'Toast.css'), 'utf8');
     expect(css).toMatch(/\.ds-toast--titled \.ds-toast__mark\s*\{[^}]*align-self:\s*flex-start/);
+    expect(css).toMatch(/\.ds-toast--titled \.ds-toast__close\s*\{[^}]*align-self:\s*flex-start/);
   });
 
   it('puts Undo in a ghost small button and Try again in a quiet small button', () => {

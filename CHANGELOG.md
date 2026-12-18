@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- A titled `Toast`: the close button sits on the title line (top right, centred on it), like the mark. Storybook sidebar: the selected, hovered and focused items use the app's selection look (`color.bg.selected`, `color.bg.selected.hover`, text `color.text.primary`) and stay readable.
+
 ### Added
 
 - Icon alignment rule, both cases: beside one run of text that wraps (a label, a wizard step name, the Composer input) the icon sits on the last line; beside a title and a description (Toast, Banner, Prereq banner, rich Menu items) it sits on the title line. `Toast` and `Banner` take a `heading` prop for the title line.

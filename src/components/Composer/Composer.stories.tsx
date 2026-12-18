@@ -83,6 +83,17 @@ export const WithAttachments: Story = {
   ),
 };
 
+export const Alignment: Story = {
+  name: 'Alignment (one line and four lines)',
+  parameters: { docs: { description: { story: 'With one line, Attach and Send are centred on the text line. As the text grows they stay pinned to the bottom, centred on the last line.' } } },
+  render: () => (
+    <>
+      <Live value="One line of text" />
+      <Live value={'Four lines of text\nSecond line\nThird line\nFourth line'} />
+    </>
+  ),
+};
+
 export const CommandMode: Story = { render: () => <Live value="!ls notes" /> };
 
 export const Footer: Story = {

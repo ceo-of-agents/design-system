@@ -47,7 +47,8 @@
 }
 .ds-menu__item--rich { align-items: flex-start; padding-top: var(--space-8); padding-bottom: var(--space-8); }
 .ds-menu__icon { flex: none; color: var(--color-text-secondary); }
-.ds-menu__item--rich .ds-menu__icon { margin-top: var(--space-4); }
+/* The label line is 20 px and the icon 16 px: 2 px centres the icon on the first line. */
+.ds-menu__item--rich .ds-menu__icon { margin-top: var(--space-2); }
 .ds-menu__text { display: flex; flex-direction: column; min-width: 0; }
 .ds-menu__desc {
   color: var(--color-text-muted);

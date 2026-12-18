@@ -58,8 +58,8 @@ export interface SummarySection {
 export interface SummaryTodos {
   /** "To-dos this setup adds: 3". */
   title: string;
-  /** One entry per urgency; the High one is a chip, Normal and Low are plain text. */
-  levels: { id: string; label: string; urgency: 'high' | 'normal' | 'low' }[];
+  /** One row per to-do: the urgency word first (High is a chip, Normal and Low are plain small muted text), then the to-do text. */
+  levels: { id: string; label: string; urgency: 'high' | 'normal' | 'low'; /** The word shown for the urgency ("High", "Normal", "Low"). */ urgencyLabel: string }[];
   /** "This setup adds no to-dos." shows when there are no levels. */
   emptyText: string;
 }
@@ -117,7 +117,14 @@ export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, a
           {todos.levels.length ? (
             <ul className="ds-wizard-summary__todos">
               {todos.levels.map((level) => (
-                <li key={level.id}>{level.urgency === 'high' ? <Chip tone="warning" icon="alert">{level.label}</Chip> : level.label}</li>
+                <li key={level.id} className="ds-wizard-summary__todo">
+                  {level.urgency === 'high' ? (
+                    <Chip tone="warning" icon="alert">{level.urgencyLabel}</Chip>
+                  ) : (
+                    <span className="ds-wizard-summary__urgency">{level.urgencyLabel}</span>
+                  )}
+                  <span className="ds-wizard-summary__todo-text">{level.label}</span>
+                </li>
               ))}
             </ul>
           ) : (

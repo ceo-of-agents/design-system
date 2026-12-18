@@ -162,7 +162,7 @@ const editor: SkillEditorProps = {
   accountNote: 'These rules apply when you add the skill to your account. It works in orgs as it is.',
 };
 
-export const Editor: Story = { name: 'Editor', render: () => <SkillEditor {...editor} /> };
+export const Editor: Story = { name: 'Editor', render: () => <div style={{ height: '100vh' }}><SkillEditor {...editor} /></div> };
 export const EditorLeaving: Story = {
   name: 'Editor, leaving with changes',
   render: () => <SkillEditor {...editor} leave={{ text: 'You have changes that are not saved.', keepLabel: 'Keep editing', leaveLabel: 'Leave without saving' }} disk={{ text: 'This file changed on disk since you opened it.', reloadLabel: 'Reload' }} />,

@@ -24,14 +24,31 @@ export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(function Timel
 });
 
 export interface TimelinePeriodProps extends Omit<PanelSectionProps, 'compact' | 'countKind' | 'countLabel' | 'actions'> {
+  /** The meta after the title, range and count in words ("14 to 20 Dec, 3 topics"), in caption type and muted. When set, the bare `count` is not drawn. */
+  meta?: string;
   /** The topics of this period (`TimelineTopic`). */
   children: ReactNode;
 }
 
 /** A period row: a compact Panel section header (chevron, label, count) with its topics in a list. */
-export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ className, children, ...rest }, ref) {
+export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, title, count, className, children, ...rest }, ref) {
   return (
-    <PanelSection {...rest} ref={ref} compact className={cx('ds-timeline-period', className)}>
+    <PanelSection
+      {...rest}
+      ref={ref}
+      compact
+      title={
+        meta ? (
+          <>
+            {title} <span className="ds-timeline-period__meta">{meta}</span>
+          </>
+        ) : (
+          title
+        )
+      }
+      count={meta ? undefined : count}
+      className={cx('ds-timeline-period', className)}
+    >
       <ul className="ds-timeline-topics">{children}</ul>
     </PanelSection>
   );

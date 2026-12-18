@@ -24,6 +24,11 @@ describe('OrgRail', () => {
     expect(orgTileName(orgs[2]!)).toBe('Umbrella. (folder not available)');
   });
 
+  it('draws the Logo component at size 32 as the app mark', () => {
+    const { container } = render(<OrgRail orgs={orgs} />);
+    expect(container.querySelector('.ds-org-rail__identity svg.ds-logo.ds-logo--32')).not.toBeNull();
+  });
+
   it('selects an available org and ignores an unavailable one', async () => {
     const onSelectOrg = vi.fn();
     render(<OrgRail orgs={orgs} onSelectOrg={onSelectOrg} />);

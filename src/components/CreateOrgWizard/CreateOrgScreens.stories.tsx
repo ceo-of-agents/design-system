@@ -106,9 +106,9 @@ export const Summary: Story = {
         todos={{
           title: 'To-dos this setup adds: 3',
           levels: [
-            { id: 'h', label: 'High 1', urgency: 'high' },
-            { id: 'n', label: 'Normal 1', urgency: 'normal' },
-            { id: 'l', label: 'Low 1', urgency: 'low' },
+            { id: 'h', urgencyLabel: 'High', label: 'Set up the online backup', urgency: 'high' },
+            { id: 'n', urgencyLabel: 'Normal', label: 'Pick a look for your chief of staff', urgency: 'normal' },
+            { id: 'l', urgencyLabel: 'Low', label: 'Add a second department later', urgency: 'low' },
           ],
           emptyText: 'This setup adds no to-dos.',
         }}
@@ -183,13 +183,36 @@ const gateOptions = [
   { value: 'make-payment', label: 'make-payment' },
 ];
 
+// The full path: 13 steps, so the list agrees with the "Step 8 of 13" counter.
+const fullSteps = [
+  'Language',
+  'Purpose',
+  'Name and id',
+  'Your company',
+  'Your role',
+  'Departments',
+  'Skills',
+  'Approval gates',
+  'Online backup',
+  'Look and feel',
+  'Repositories and attribution',
+  'Summary',
+  'Folder',
+];
+const gatesSteps = fullSteps.map((label, i) => ({
+  id: `s${i + 1}`,
+  label,
+  state: i < 7 ? ('done' as const) : i === 7 ? ('current' as const) : ('unvisited' as const),
+  ...(i < 7 ? { stateWord: 'Done' } : {}),
+}));
+
 function Gates({ startMode = 'accept' }: { startMode?: string }) {
   const [mode, setMode] = useState([startMode]);
   const [stricter, setStricter] = useState('');
   const [looser, setLooser] = useState('');
   const [destructive, setDestructive] = useState(['refuse']);
   return frame(
-    { stepTitle: 'Approval gates', stepKey: 'gates', counter: 'Step 8 of 13', nextLabel: 'Next' },
+    { stepTitle: 'Approval gates', stepKey: 'gates', counter: 'Step 8 of 13', steps: gatesSteps, nextLabel: 'Next' },
     <WizardGates
       mode={{
         legend: 'Do you want to change who approves what?',

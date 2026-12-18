@@ -36,4 +36,26 @@ export const Layouts: Story = {
   ),
 };
 
-export const WithMark: Story = { name: 'With the logo mark (first load)', args: { layout: 'rows', showMark: true } };
+// The app-start view fills the window: the mark has room above it and sits centred, never against the top edge.
+export const WithMark: Story = {
+  name: 'With the logo mark (first load)',
+  parameters: { layout: 'fullscreen' },
+  args: { layout: 'rows', showMark: true },
+  render: (args) => (
+    <div
+      style={{
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        padding: 'var(--space-48) var(--space-24)',
+      }}
+    >
+      <div style={{ width: '100%', maxWidth: 'var(--size-chat-max)' }}>
+        <LoadingView {...args} />
+      </div>
+    </div>
+  ),
+};

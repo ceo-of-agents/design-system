@@ -53,7 +53,18 @@ export const SevenDepartments: Story = {
   name: 'Seven departments, four columns',
   args: {
     columns: 4,
-    departments: Array.from({ length: 7 }, (_, i) => ({ ...departments[i % 2]!, id: `d${i}`, name: ['Sam', 'Lee', 'Alex', 'Kai', 'Max', 'Eli', 'Noa'][i]!, status: undefined })),
+    departments: Array.from({ length: 7 }, (_, i) => {
+      const name = ['Sam', 'Lee', 'Alex', 'Kai', 'Max', 'Eli', 'Noa'][i]!;
+      const agent = name.toLowerCase();
+      return {
+        ...departments[i % 2]!,
+        id: `d${i}`,
+        name,
+        status: undefined,
+        workers: { model: 'Sonnet', names: [`${agent}-reader`, `${agent}-worker`] },
+        skills: { countLabel: 'No skills', ariaLabel: `No skills for ${name}. Open skills.` },
+      };
+    }),
   },
 };
 
@@ -74,8 +85,9 @@ const skillDepartments: OrgNodeData[] = [
     ...departments[0]!,
     workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'], descriptions: { 'sam-reader': 'Reads code and answers questions about it.' } },
     skills: {
-      countLabel: '3 skills, one needs a check',
+      countLabel: '3 skills',
       ariaLabel: '3 for Sam, one needs a check. Open skills.',
+      marker: 'needs-check',
       moreLabel: '+1',
       pills: [
         { id: 'review', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }], usedByCosLabel: 'Also used by Robin', alsoUsedBy: ['des'] },
@@ -91,6 +103,7 @@ const skillDepartments: OrgNodeData[] = [
       pills: [{ id: 'brand', name: 'brand-voice', markers: [{ kind: 'changed', label: 'The original changed' }] }],
     },
   },
+  departments[2]!,
   departments[3]!,
 ];
 const skillsArgs = {
@@ -128,7 +141,10 @@ const fullLegend: OrgLegendItem[] = [
   { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
   { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A department chat ends with a handoff: a note in the hq inbox that Robin picks up.' },
   { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers each agent can hand tasks to, and the model they run on.' },
-  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} />, text: 'Also used by Robin' },
+  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} name={cos.name} />, text: 'Also used by Robin' },
   { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
 ];
-export const Legend: Story = { name: 'Legend, all rows', args: { legend: fullLegend } };
+export const Legend: Story = {
+  name: 'Legend, all rows',
+  args: { ...skillsArgs, legend: fullLegend, highlight: undefined },
+};

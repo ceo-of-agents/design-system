@@ -86,7 +86,7 @@ export function CatalogRow({ name, blurb, connected, connectedLabel, connectLabe
       </div>
       <div className="ds-conn-row__side">
         {connected ? (
-          <Chip tone="success" icon="check">
+          <Chip icon="check">
             {connectedLabel}
           </Chip>
         ) : (

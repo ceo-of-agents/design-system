@@ -80,7 +80,7 @@ describe('ChangeLookModal', () => {
     render(<ChangeLookModal {...props({ tab: 'colour', onChange, hexInvalid: true, canSave: true })} />);
     await userEvent.click(screen.getByRole('radio', { name: 'Moss' }));
     expect(onChange).toHaveBeenCalledWith({ look: 'moss', icon: 'chat' });
-    expect(screen.getByText('Use a colour code like #60A5FA.')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Use a colour code like #60A5FA.');
     expect(screen.getByRole('textbox', { name: 'Colour code' })).toBeInvalid();
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
@@ -98,6 +98,20 @@ describe('ChangeLookModal', () => {
     expect(wheel).toHaveAttribute('aria-valuemax', '360');
     expect(wheel).toHaveAttribute('aria-valuetext', '#60A5FA');
     expect(screen.getByRole('slider', { name: 'Lightness' })).toBeInTheDocument();
+  });
+
+  it('draws visible labels above the sliders and the zoom value beside it', () => {
+    const crop = { src: 'x.png', zoom: 1.5, zoomText: '1.5x' };
+    render(<ChangeLookModal {...props({ tab: 'picture', hasPicture: true, crop, labels: { ...labels, zoom: 'Zoom' } })} />);
+    expect(screen.getByText('Zoom', { selector: 'label' })).toBeVisible();
+    expect(screen.getByText('1.5x')).toBeVisible();
+  });
+
+  it('draws the conflict as a warning alert', () => {
+    render(<ChangeLookModal {...props({ conflict: true })} />);
+    const alert = screen.getByText(/changed elsewhere/).closest('[role="alert"]');
+    expect(alert).not.toBeNull();
+    expect(alert!.className).toContain('warning');
   });
 
   it('draws the crop frame as a described group with a zoom slider', () => {

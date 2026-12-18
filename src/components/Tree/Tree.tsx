@@ -189,12 +189,14 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
     if (handled) event.preventDefault();
   };
 
-  const body: ReactNode = orgs.map((org) => (
+  const body: ReactNode = orgs.map((org, orgIndex) => (
     <div key={org.id} className="ds-tree__org">
       <div
         id={`ds-tree-${org.id}`}
         role="treeitem"
         aria-level={1}
+        aria-posinset={orgIndex + 1}
+        aria-setsize={orgs.length}
         aria-checked={org.checked === 'mixed' ? 'mixed' : org.checked}
         aria-expanded={org.roles.length > 0 ? Boolean(org.open) : undefined}
         aria-disabled={org.disabled || undefined}
@@ -226,7 +228,7 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
         <Notes notes={org.notes} />
       </div>
       {org.open
-        ? org.roles.map((role) => {
+        ? org.roles.map((role, roleIndex) => {
             const key = `${org.id}/${role.id}`;
             const disabled = Boolean(org.disabled || role.disabled);
             return (
@@ -235,6 +237,8 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
                 id={`ds-tree-${key}`}
                 role="treeitem"
                 aria-level={2}
+                aria-posinset={roleIndex + 1}
+                aria-setsize={org.roles.length}
                 aria-checked={role.checked}
                 aria-disabled={disabled || undefined}
                 tabIndex={tabbable === key ? 0 : -1}

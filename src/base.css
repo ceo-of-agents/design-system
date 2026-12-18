@@ -31,3 +31,13 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Code surfaces: no ligatures, so "=>" and "!=" stay as typed. Component code styles repeat this where they set type.code. */
+code,
+pre,
+kbd,
+samp,
+.ds-input--code {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+}

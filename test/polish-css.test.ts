@@ -44,3 +44,22 @@ describe('Filter chip selected (stylesheet contract)', () => {
     for (const selector of rules) expect(selector).toContain(':not([aria-pressed="true"])');
   });
 });
+
+describe('Code font ligatures (stylesheet contract)', () => {
+  const off = /font-variant-ligatures: none; ?font-feature-settings: "calt" 0|font-variant-ligatures: none;\s*font-feature-settings: "calt" 0/;
+  it('the shared code rule and the code surfaces turn ligatures off', () => {
+    expect(rule(readSrc('base.css'), 'code,\npre,\nkbd,\nsamp,\n.ds-input--code')).toMatch(off);
+    expect(rule(readSrc('components/CommandBox/CommandBox.css'), '.ds-command-box__code')).toMatch(off);
+    expect(rule(readSrc('components/MarkdownBody/MarkdownBody.css'), '.ds-markdown code')).toMatch(off);
+    expect(rule(readSrc('components/SkillDetail/SkillDetail.css'), '.ds-skill .ds-skill__editor')).toMatch(off);
+  });
+});
+
+describe('Timeline search and settings breakpoint (stylesheet contract)', () => {
+  it('the timeline search field is size.search.timeline high', () => {
+    expect(rule(readSrc('components/Timeline/Timeline.css'), '.ds-tl-panel__search .ds-input')).toContain('height: var(--size-search-timeline)');
+  });
+  it('the literal settings container query names its token', () => {
+    expect(readSrc('components/SettingsPanel/SettingsPanel.css')).toContain('size.breakpoint.settings-compact');
+  });
+});

@@ -210,6 +210,8 @@
   border-radius: var(--radius-lg);
   color: var(--color-text-primary);
   font: var(--font-caption);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .fd-icon svg {

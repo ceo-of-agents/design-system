@@ -207,6 +207,9 @@ function RadioCells<T extends string>({
 export function ChangeLookModal(props: ChangeLookModalProps) {
   const { open, onClose, name, kind = 'department', value, onChange, tab, onTabChange, labels, icons, iconQuery, onIconQueryChange } = props;
   const cropHintId = useId();
+  const lightnessId = useId();
+  const zoomId = useId();
+  const hexErrorId = useId();
   const query = iconQuery.trim().toLowerCase();
   const match = (list: IconName[]) => list.filter((icon) => icon.includes(query));
   const suggested = match(icons.suggested);
@@ -248,7 +251,7 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
   return (
     <Dialog open={open} onClose={onClose} size="lg" title={labels.title} closeLabel={labels.close} actions={footer} actionsLayout="row" inline={props.inline} error={props.saveError} className="ds-look">
       {props.conflict ? (
-        <Banner tone="danger" role="alert" actionLabel={labels.keepMine} onAction={props.onKeepMine}>
+        <Banner tone="warning" role="alert" actionLabel={labels.keepMine} onAction={props.onKeepMine}>
           {labels.conflict}{' '}
           <Button size="sm" variant="quiet" onClick={props.onUseNew}>
             {labels.useNew}
@@ -335,14 +338,23 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                     />
                   </div>
                   {labels.lightness ? (
-                    <Slider label={labels.lightness} value={props.wheel.lightness} valueText={props.hex} onChange={props.wheel.onLightnessChange} />
+                    <div className="ds-look__slider">
+                      <label htmlFor={lightnessId} className="ds-look__slider-label">
+                        {labels.lightness}
+                      </label>
+                      <Slider id={lightnessId} label={labels.lightness} value={props.wheel.lightness} valueText={props.hex} onChange={props.wheel.onLightnessChange} />
+                    </div>
                   ) : null}
                 </>
               ) : null}
-              <FormField label={labels.colourCode} error={props.hexInvalid ? labels.colourError : undefined}>
+              <FormField label={labels.colourCode}>
                 {(control) => (
+                  <>
                   <TextInput
                     {...control}
+                    invalid={Boolean(props.hexInvalid)}
+                    aria-invalid={props.hexInvalid ? true : undefined}
+                    aria-describedby={props.hexInvalid ? hexErrorId : control['aria-describedby']}
                     variant="code"
                     className="ds-look__hex"
                     value={props.hex}
@@ -351,6 +363,13 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                       if (event.key === 'Enter') event.currentTarget.blur();
                     }}
                   />
+                  {props.hexInvalid ? (
+                    <p id={hexErrorId} role="alert" className="ds-field__error">
+                      <Icon name="alert" size={16} className="ds-field__error-icon" />
+                      <span>{labels.colourError}</span>
+                    </p>
+                  ) : null}
+                  </>
                 )}
               </FormField>
               {labels.contrast ? <p className="ds-look__note">{labels.contrast}</p> : null}
@@ -374,7 +393,17 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                   <span id={cropHintId} className="ds-visually-hidden">
                     {labels.cropHint}
                   </span>
-                  {labels.zoom ? <Slider label={labels.zoom} value={props.crop.zoom} min={1} max={3} step={0.1} valueText={props.crop.zoomText} onChange={props.crop.onZoomChange} /> : null}
+                  {labels.zoom ? (
+                    <div className="ds-look__slider">
+                      <label htmlFor={zoomId} className="ds-look__slider-label">
+                        {labels.zoom}
+                      </label>
+                      <div className="ds-look__slider-row">
+                        <Slider id={zoomId} label={labels.zoom} value={props.crop.zoom} min={1} max={3} step={0.1} valueText={props.crop.zoomText} onChange={props.crop.onZoomChange} />
+                        {props.crop.zoomText ? <span className="ds-look__slider-value">{props.crop.zoomText}</span> : null}
+                      </div>
+                    </div>
+                  ) : null}
                   {props.crop.small && labels.smallPicture ? <p className="ds-look__note">{labels.smallPicture}</p> : null}
                 </>
               ) : null}

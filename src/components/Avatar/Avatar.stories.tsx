@@ -3,6 +3,7 @@ import { StateGrid } from '../_internal/controls-story-kit';
 import { lookNames } from '../../looks';
 import { Avatar } from './Avatar';
 import type { AvatarSize } from './Avatar';
+import { Icon } from '../Icon/Icon';
 import { OrgTile } from './OrgTile';
 
 const meta: Meta<typeof Avatar> = {
@@ -88,4 +89,15 @@ export const OrgTileStates: Story = {
   name: 'Org tile states',
   parameters: { layout: 'fullscreen' },
   render: () => <OrgTiles />,
+};
+
+export const IconNodeAndButton: Story = {
+  name: 'Icon node and button',
+  parameters: { docs: { description: { story: '`iconNode` draws any icon instead of initials. `onClick` with `label` makes the avatar a button.' } } },
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--space-16)', alignItems: 'center' }}>
+      <Avatar kind="department" name="Design" look="blue" size={40} iconNode={<Icon name="alert" size={16} />} />
+      <Avatar kind="department" name="Design" look="blue" size={40} onClick={() => undefined} label="Open the look of Design" />
+    </div>
+  ),
 };

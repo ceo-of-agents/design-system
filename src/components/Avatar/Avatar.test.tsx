@@ -162,3 +162,27 @@ describe('OrgTile', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('Avatar optional props (#43)', () => {
+  it('draws an iconNode instead of initials', () => {
+    render(<Avatar kind="department" name="Sam" iconNode={<svg data-testid="own-icon" />} />);
+    expect(screen.getByTestId('own-icon')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Sam' })).not.toHaveTextContent('S');
+  });
+
+  it('becomes a button with onClick and label, and stays a span without a label', () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<Avatar name="Sam" onClick={onClick} label="Open Sam" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Sam' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('img')).toBeNull();
+    rerender(<Avatar name="Sam" onClick={onClick} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Sam' })).toBeInTheDocument();
+  });
+
+  it('has no accessibility violations as a button', async () => {
+    const { container } = render(<Avatar name="Sam" onClick={() => undefined} label="Open Sam" />);
+    await expectNoA11yViolations(container);
+  });
+});

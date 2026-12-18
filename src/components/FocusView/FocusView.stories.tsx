@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { FocusView } from './FocusView';
 import { sampleItems, sampleLabels } from './sample';
 
@@ -86,5 +87,25 @@ export const ApproveAllSequence: Story = {
         />
       </div>
     );
+  },
+};
+
+export const WithCloseAndRichText: Story = {
+  name: 'Close button, answer hook, rich text',
+  parameters: { docs: { description: { story: '`closeButton` draws a Close icon button top right on the title line; `onAnswer` is separate from `onReply` (it falls back to it); `item.text` takes rendered content such as inline links; an empty context or recommendation draws no heading.' } } },
+  render: function Render() {
+    const [index, setIndex] = useState(0);
+    const items = sampleItems.map((it, i) => (i === 0 ? { ...it, text: <>Read <a href="#note">the note</a> first.</> } : it));
+    return <FocusView inline open closeButton items={items} labels={sampleLabels} index={index} onIndexChange={setIndex} onClose={() => undefined} onAnswer={() => undefined} onReply={() => undefined} />;
+  },
+};
+
+export const RichTitle: Story = {
+  name: 'Rich title',
+  parameters: { docs: { description: { story: '`titleContent` shows inline Markdown content (bold, inline code, links) in the title; `title` stays the plain text for the slide name.' } } },
+  render: function Render() {
+    const [index, setIndex] = useState(0);
+    const items = sampleItems.map((it, i) => (i === 0 ? { ...it, titleContent: <MarkdownBody inline>Approve the <strong>launch</strong> copy in <code>notes.md</code></MarkdownBody> } : it));
+    return <FocusView inline open items={items} labels={sampleLabels} index={index} onIndexChange={setIndex} onClose={() => undefined} onReply={() => undefined} />;
   },
 };

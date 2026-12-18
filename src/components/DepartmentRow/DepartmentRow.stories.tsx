@@ -89,6 +89,17 @@ export const ListStory: Story = {
   ),
 };
 
+export const LookButton: Story = {
+  name: 'Avatar opens the look',
+  parameters: { docs: { description: { story: 'With `onLookClick` the avatar is a button named "Change look: {name}". It does not click the row.' } } },
+  decorators: [],
+  render: () => (
+    <DepartmentList label="Departments" style={{ width: 'var(--size-popover)' }}>
+      <DepartmentRow name="Sam" role="Engineering" {...base} onLookClick={() => undefined} />
+    </DepartmentList>
+  ),
+};
+
 const motionNames = ['Sam', 'Riley', 'Jordan', 'Casey'];
 function MotionList() {
   const [names, setNames] = useState(motionNames.slice(0, 3));

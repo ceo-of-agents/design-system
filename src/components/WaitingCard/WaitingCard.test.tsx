@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
 import { sampleLabels as labels } from './sample';
@@ -129,6 +130,78 @@ describe('WaitingCard', () => {
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('bodyContent shows rich text with a link in place of body, and Show more still works', async () => {
+    const user = userEvent.setup();
+    render(<WaitingCard {...base} body={undefined} bodyContent={<>See <a href="https://example.com/spec">the spec</a> and <strong>reply</strong>.</>} bodyOverflows />);
+    expect(screen.getByRole('link', { name: 'the spec' })).toHaveAttribute('href', 'https://example.com/spec');
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('titleContent replaces the visible title and names the article', () => {
+    render(<WaitingCard {...base} titleContent={<em>Approve</em>} />);
+    expect(screen.getByRole('article', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 }).querySelector('em')).not.toBeNull();
+  });
+
+  it('keeps the three-line clamp with inline Markdown in the title and the body', () => {
+    const { container } = render(
+      <WaitingCard
+        {...base}
+        body={undefined}
+        titleContent={<MarkdownBody inline>Approve <strong>the</strong> copy</MarkdownBody>}
+        bodyContent={<MarkdownBody inline>Read <code>notes.md</code> and <a href="https://example.com">the spec</a></MarkdownBody>}
+      />,
+    );
+    const body = container.querySelector('.ds-waiting-card__body')!;
+    expect(body).toHaveClass('is-clamped');
+    expect(body.querySelector('.ds-markdown--inline code')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'the spec' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 }).querySelector('strong')).not.toBeNull();
+  });
+
+  it('the avatar is optional and takes a colour and an icon', () => {
+    const { container, rerender } = render(<WaitingCard {...base} avatar={undefined} />);
+    expect(container.querySelector('.ds-avatar')).toBeNull();
+    rerender(<WaitingCard {...base} avatar={{ name: 'Research', kind: 'department', color: '#336699', icon: 'check' }} />);
+    expect(container.querySelector('.ds-avatar')).not.toBeNull();
+  });
+
+  it('a group card starts open by default, and groupDefaultOpen={true} opens an actionable parent', () => {
+    const { rerender } = render(<WaitingCard {...base} kind="group" kindLabel="Group" groupCount={2} groupItems={<p>Child</p>} />);
+    expect(screen.getByRole('button', { name: '2 items below' })).toHaveAttribute('aria-expanded', 'true');
+    rerender(<WaitingCard {...base} groupCount={2} groupDefaultOpen groupItems={<p>Child</p>} />);
+    expect(screen.getByRole('button', { name: '2 items below' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('groupDefaultOpen={false} starts the children closed and the toggle opens them', async () => {
+    const user = userEvent.setup();
+    render(<WaitingCard {...base} kind="group" kindLabel="Group" title="Launch" groupCount={2} groupDefaultOpen={false} groupItems={<p>Child</p>} />);
+    const toggle = screen.getByRole('button', { name: '2 items below' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Child')).not.toBeVisible();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Child')).toBeVisible();
+  });
+
+  it('a card with actions nests its children under it in a named group', async () => {
+    const { container } = render(<WaitingCard {...base} groupCount={1} groupItems={<p>Child</p>} />);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: '1 item below' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const group = container.querySelector('[role="group"][aria-label="Items under Approve the launch copy"]') as HTMLElement;
+    expect(toggle).toHaveAttribute('aria-controls', group.id);
+    expect(group).not.toBeVisible();
+    await userEvent.setup().click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(group).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Items under Approve the launch copy' })).toBe(group);
+    expect(group).toHaveTextContent('Child');
+    expect(group).toHaveClass('ds-waiting-card__children');
+    await expectNoA11yViolations(container);
   });
 
   it('an openable card opens on a click outside its controls, and its title is a button', async () => {

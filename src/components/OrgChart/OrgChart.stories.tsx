@@ -195,3 +195,25 @@ export const NodeMotion: Story = {
   parameters: { docs: { description: { story: 'A new node pops in (base) and its edge draws on after it (fold); a removed node fades out (fast). A working node breathes; hover only changes the border (fast); nodes never scale when pressed. Reduced motion: a one-frame fade, no pop, no draw.' } } },
   render: (args) => <AddNodeChart {...args} />,
 };
+
+export const SkillHooks: Story = {
+  name: 'Skill pill hooks',
+  parameters: { docs: { description: { story: 'Optional hooks: `onSkillOpen` (click, Enter, Space), `onSkillMenu` (right click, Menu key or Shift+F10 opens the menu "Actions for {skill}" with Open, Open the role skills and Check first; `skillMenuLabels` changes the texts) and `onMoreSkillsOpen` (the "+n" pills become buttons in the same keyboard group). Nothing changes while they are unset.' } } },
+  args: { ...skillsArgs, onSkillOpen: () => undefined, onSkillMenu: () => undefined, onMoreSkillsOpen: () => undefined },
+};
+
+export const NodeAttentionAndMenu: Story = {
+  name: 'Node avatar button and menu',
+  parameters: { docs: { description: { story: 'A node can carry `onAvatarClick` with `avatarLabel`. With a `menu`, the menu also opens on right click and on the Menu key or Shift+F10.' } } },
+  args: {
+    departments: departments.map((d, i) => (i === 0
+      ? { ...d, onAvatarClick: () => undefined, avatarLabel: `Open the look of ${d.name}`, menu: [{ id: 'rename', label: 'Rename', onSelect: () => undefined }] }
+      : d)),
+  },
+};
+
+export const SkillsWithoutCount: Story = {
+  name: 'Skills without the count line',
+  parameters: { docs: { description: { story: '`OrgNodeSkills.countLabel` is optional: without it no count line is drawn and the node keeps its height; the pills still draw.' } } },
+  args: { ...skillsArgs, departments: skillDepartments.map((d) => (d.skills ? { ...d, skills: { ...d.skills, countLabel: undefined, ariaLabel: undefined } } : d)) },
+};

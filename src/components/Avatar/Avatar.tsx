@@ -1,5 +1,5 @@
 import { forwardRef, useState } from 'react';
-import type { CSSProperties, HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { tokens } from '../../generated/tokens';
 import type { LookName } from '../../looks';
 import { contrastRatio } from '../../utils/contrast';
@@ -31,6 +31,12 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   color?: string;
   /** Department only: an icon instead of initials: 12 px up to size 24, 16 at 28 and 40, 40 at 96. */
   icon?: IconName;
+  /** Any icon drawn instead of initials (an app's own SVG or icon component). Wins over `icon`, any kind. Sized by the caller. */
+  iconNode?: ReactNode;
+  /** With `label`: the avatar becomes a button that calls this. Without `label` it stays a plain span with a click handler. */
+  onClick?: HTMLAttributes<HTMLSpanElement>['onClick'];
+  /** Accessible name of the button made by `onClick` (for example "Open Sam's look"). The avatar inside is then decorative. */
+  label?: string;
   /** Hides the avatar from assistive technology, for use beside a visible name. */
   decorative?: boolean;
 }
@@ -54,7 +60,7 @@ export function customGlyph(background: string): 'ink' | 'paper' {
 
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { kind = 'person', size = 24, name, src, initials, look = 'neutral', color, icon, decorative = false, className, style, ...rest },
+  { kind = 'person', size = 24, name, src, initials, look = 'neutral', color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
   ref,
 ) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -68,14 +74,17 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       }
     : undefined;
   const showIcon = isDepartment && icon !== undefined;
+  const asButton = onClick !== undefined && label !== undefined;
+  const isDecorative = decorative || asButton;
 
-  return (
+  const avatar = (
     <span
       {...rest}
+      onClick={asButton ? undefined : onClick}
       ref={ref}
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : name}
-      aria-hidden={decorative ? true : undefined}
+      role={isDecorative ? undefined : 'img'}
+      aria-label={isDecorative ? undefined : name}
+      aria-hidden={isDecorative ? true : undefined}
       style={customStyle ? { ...customStyle, ...style } : style}
       className={cx(
         'ds-avatar',
@@ -86,7 +95,9 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       )}
     >
       <span className="ds-avatar__face" aria-hidden="true">
-        {showImage ? (
+        {iconNode !== undefined && iconNode !== null && iconNode !== false ? (
+          iconNode
+        ) : showImage ? (
           <img className="ds-avatar__image" src={src} alt="" onError={() => setFailed(src ?? null)} />
         ) : showIcon ? (
           size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
@@ -95,5 +106,12 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         )}
       </span>
     </span>
+  );
+  return asButton ? (
+    <button type="button" className="ds-avatar-button" aria-label={label} onClick={onClick}>
+      {avatar}
+    </button>
+  ) : (
+    avatar
   );
 });

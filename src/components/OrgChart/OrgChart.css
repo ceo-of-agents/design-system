@@ -228,3 +228,7 @@
   .ds-org-node.is-leaving { opacity: var(--opacity-hidden); }
   .ds-org-chart__cell.is-new::before { animation: none; }
 }
+
+/* A "+n" pill that opens something is a button: pointer cursor and a focus ring like the other pills. */
+.ds-org-pill--more.is-button { cursor: pointer; pointer-events: auto; }
+.ds-org-chart__band .ds-org-pill--more.is-button { pointer-events: auto; }

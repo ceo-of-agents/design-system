@@ -57,10 +57,14 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   title: string;
   /** The item's text, clamped to three lines. */
   body?: string;
+  /** Rich text (links, emphasis) shown instead of `body`, inline content only, clamped and expanded the same way. */
+  bodyContent?: ReactNode;
+  /** Rich title (links, emphasis) shown instead of `title`. `title` stays the plain text for the group's accessible name ("Items under {title}"); the card is named by what is shown. */
+  titleContent?: ReactNode;
   /** "Status: {status}". */
   status?: string;
-  /** Plain avatar, 20: the department or the chief of staff. */
-  avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials'>;
+  /** Plain avatar, 20: the department or the chief of staff. Not set: no avatar. */
+  avatar?: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon'>;
   /** The kind Chip text ("Decide", "Approve", "Your task", "Group"). Not shown for a neutral item. */
   kindLabel?: string;
   urgency?: WaitingUrgency;
@@ -90,9 +94,11 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** The window ended without an undo: send it. */
   onCommit?: (action: WaitingSequenceAction) => void;
   onUndo?: (action: WaitingSequenceAction) => void;
-  /** Group: the children cards. */
+  /** The children cards. On a group card they are its content; on a card with its own actions they sit nested under it. */
   groupItems?: ReactNode;
   groupCount?: number;
+  /** Whether the children list starts open. Default: closed on a card with its own actions, open on a group card. The toggle keeps `aria-expanded` right. */
+  groupDefaultOpen?: boolean;
   /** Force the "Show more" link (when the body is clamped). Otherwise measured. */
   bodyOverflows?: boolean;
   /** Actions disabled, with the reason as a note. */
@@ -129,6 +135,8 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     kind,
     title,
     body,
+    bodyContent,
+    titleContent,
     status,
     avatar,
     kindLabel,
@@ -150,6 +158,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     onUndo,
     groupItems,
     groupCount,
+    groupDefaultOpen,
     bodyOverflows,
     disabledReason,
     leaving = false,
@@ -168,7 +177,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   const reasonId = useId();
   const [expanded, setExpanded] = useState(false);
   const [moreOptions, setMoreOptions] = useState(false);
-  const [groupOpen, setGroupOpen] = useState(true);
+  const [groupOpen, setGroupOpen] = useState(groupDefaultOpen ?? kind === 'group');
   const [measured, setMeasured] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
   const undoRef = useRef<HTMLButtonElement | null>(null);
@@ -190,7 +199,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     const el = bodyRef.current;
     if (!el || expanded) return;
     setMeasured(el.scrollHeight > el.clientHeight + 1);
-  }, [body, expanded]);
+  }, [body, bodyContent, expanded]);
 
   // Focus: Approve moves focus to Undo; Undo returns it to the action button.
   useEffect(() => {
@@ -216,7 +225,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     onAction?.(action);
   };
 
-  const shownBody = body !== undefined && body !== '';
+  const shownBody = bodyContent != null || (body !== undefined && body !== '');
   const overflowing = bodyOverflows ?? measured;
   const visibleOptions = kind === 'decide' && options.length >= 2 ? (moreOptions ? options : options.slice(0, 3)) : [];
   const hasMore = kind === 'decide' && options.length > 3;
@@ -241,6 +250,19 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
 
   const openable = Boolean(onOpen);
 
+  // A group card holds its children; a card with its own actions can nest them under it the same way.
+  const groupBlock = (
+    <div className="ds-waiting-card__group">
+      <button type="button" className="ds-waiting-card__group-toggle" aria-expanded={groupOpen} aria-controls={groupId} onClick={() => setGroupOpen(!groupOpen)}>
+        <Icon name={groupOpen ? 'chevron-down' : 'chevron-right'} size={12} />
+        <span>{labels.itemsBelow(groupCount ?? 0)}</span>
+      </button>
+      <div id={groupId} role="group" aria-label={labels.itemsUnder(title)} hidden={!groupOpen} className="ds-waiting-card__children">
+        {groupItems}
+      </div>
+    </div>
+  );
+
   return (
     <article
       {...rest}
@@ -259,7 +281,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
       {active && !leaving ? <span className="ds-waiting-card__marker" aria-hidden="true" /> : null}
       <div className="ds-waiting-card__inner">
         <div className="ds-waiting-card__head">
-          <Avatar size={20} decorative kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} />
+          {avatar ? <Avatar size={20} decorative kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} color={avatar.color} icon={avatar.icon} /> : null}
           {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}
@@ -268,17 +290,17 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
         <h3 id={titleId} className="ds-waiting-card__title">
           {openable ? (
             <button type="button" className="ds-waiting-card__title-button" onClick={onOpen}>
-              {title}
+              {titleContent ?? title}
             </button>
           ) : (
-            title
+            (titleContent ?? title)
           )}
         </h3>
 
         {shownBody ? (
           <div className="ds-waiting-card__body-wrap">
             <p ref={bodyRef} id={bodyId} className={cx('ds-waiting-card__body', !expanded && 'is-clamped')}>
-              {body}
+              {bodyContent ?? body}
             </p>
             {overflowing || expanded ? (
               <Button variant="ghost" size="sm" className="ds-waiting-card__more" aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)}>
@@ -376,17 +398,9 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
               </p>
             ) : null}
           </div>
-        ) : (
-          <div className="ds-waiting-card__group">
-            <button type="button" className="ds-waiting-card__group-toggle" aria-expanded={groupOpen} aria-controls={groupId} onClick={() => setGroupOpen(!groupOpen)}>
-              <Icon name={groupOpen ? 'chevron-down' : 'chevron-right'} size={12} />
-              <span>{labels.itemsBelow(groupCount ?? 0)}</span>
-            </button>
-            <div id={groupId} role="group" aria-label={labels.itemsUnder(title)} hidden={!groupOpen} className="ds-waiting-card__children">
-              {groupItems}
-            </div>
-          </div>
-        )}
+        ) : null}
+
+        {kind === 'group' || groupItems ? groupBlock : null}
       </div>
       {stageUndo ? <ProgressBar drain drainMs={undoWindowMs} value={100} label={pendingLabel(pending!.action, labels)} aria-hidden="true" className="ds-waiting-card__undo-bar" /> : null}
     </article>

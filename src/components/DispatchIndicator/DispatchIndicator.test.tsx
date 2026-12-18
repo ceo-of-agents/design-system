@@ -73,3 +73,62 @@ describe('RunningWorkSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('DispatchList and RunningWorkSheet optional props (#43)', () => {
+  it('ends the row text without ", " when the time is unknown', () => {
+    render(<DispatchList label="Tasks" items={[{ id: '1', state: 'unknown', stateLabel: 'Unknown', description: 'Lost task' }]} />);
+    const button = screen.getByRole('button', { name: 'Unknown: Lost task' });
+    expect(button.textContent).toBe('Unknown: Lost task');
+  });
+
+  it('joins only the non-empty parts: no stray comma for an undefined or empty time', () => {
+    render(
+      <DispatchList
+        label="Tasks"
+        items={[
+          { id: 'a', state: 'unknown', stateLabel: 'Unknown', description: 'No time' },
+          { id: 'b', state: 'unknown', stateLabel: 'Unknown', description: 'Empty time', time: '' },
+          { id: 'c', state: 'working', stateLabel: 'Working', description: 'With time', time: '2 min' },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Unknown: No time' }).textContent).toBe('Unknown: No time');
+    expect(screen.getByRole('button', { name: 'Unknown: Empty time' }).textContent).toBe('Unknown: Empty time');
+    expect(screen.getByRole('button', { name: 'Working: With time, 2 min' })).toBeInTheDocument();
+  });
+
+  it('keeps the text on one truncating cell and carries the full line in the row Tooltip', async () => {
+    const long = 'Read the app code for the setting that decides where the side panel scrolls and report what you found';
+    const user = userEvent.setup();
+    const { container } = render(<DispatchList label="Tasks" items={[{ id: 'l', state: 'working', stateLabel: 'Working', description: long, time: '2 min' }]} />);
+    const button = screen.getByRole('button');
+    expect(button.querySelector('.ds-dispatch-row__text')).toHaveTextContent(`Working: ${long}`);
+    expect(container.querySelector('.ds-dispatch-row__anchor')).not.toBeNull();
+    await user.hover(button);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(`Working: ${long}, 2 min`);
+  });
+
+  it('the Helpers block rows truncate and carry the full line the same way', async () => {
+    const user = userEvent.setup();
+    render(<HelpersBlock label="Helpers of Robin" head="Robin: 1 helper working" listLabel="Helpers" items={[{ id: 'h', state: 'working', stateLabel: 'Working', description: 'A very long helper task' }]} />);
+    const button = screen.getByRole('button');
+    expect(button.querySelector('.ds-dispatch-row__text')).not.toBeNull();
+    await user.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Working: A very long helper task');
+  });
+
+  const sheet = (testId?: string) => (
+    <RunningWorkSheet
+      open inline testId={testId} onClose={() => undefined} title="Running work" backLabel="Back"
+      taskHeading="Task" task="Fix it" nowHeading="Now" now="Reading" facts={[{ term: 'Who', value: 'Sam' }]}
+    />
+  );
+
+  it('adds stable data-testid hooks only when testId is set', async () => {
+    const { container, rerender } = render(sheet());
+    expect(container.querySelector('[data-testid]')).toBeNull();
+    rerender(sheet('work'));
+    for (const id of ['work', 'work-task', 'work-now', 'work-facts', 'work-close']) expect(screen.getByTestId(id)).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+});

@@ -91,6 +91,25 @@ describe('DepartmentRow', () => {
     expect(screen.getByText('Sam').closest('li')).not.toHaveClass('ds-dept-row--actions-visible');
   });
 
+  it('makes the avatar a button "Change look: {name}" with onLookClick, and does not click the row', async () => {
+    const user = userEvent.setup();
+    const onLookClick = vi.fn();
+    const onRowClick = vi.fn();
+    const { container, rerender } = render(list({ onClick: onRowClick }));
+    expect(screen.queryByRole('button', { name: 'Change look: Sam' })).not.toBeInTheDocument();
+    rerender(list({ onClick: onRowClick, onLookClick }));
+    const button = screen.getByRole('button', { name: 'Change look: Sam' });
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('ds-avatar-button');
+    await user.click(button);
+    expect(onLookClick).toHaveBeenCalledTimes(1);
+    expect(onRowClick).not.toHaveBeenCalled();
+    button.focus();
+    await user.keyboard('{Enter}');
+    expect(onLookClick).toHaveBeenCalledTimes(2);
+    await expectNoA11yViolations(container);
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = render(list({ working: true, workingLabel: 'Working' }));
     await expectNoA11yViolations(container);

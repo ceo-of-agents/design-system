@@ -41,3 +41,23 @@
 .ds-markdown hr { margin: var(--space-16) 0; border: 0; border-top: var(--border-width-hairline) solid var(--color-border-separator); }
 .ds-markdown a { color: var(--color-you-fg); text-decoration: underline; text-underline-offset: var(--space-4); }
 .ds-markdown a:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
+
+/* Inline: text that flows in a line (and in a line clamp). Inline elements stay; block elements turn inline; the rest is left out. */
+.ds-markdown--inline { display: inline; font: inherit; letter-spacing: inherit; color: inherit; overflow-wrap: anywhere; }
+.ds-markdown--inline p,
+.ds-markdown--inline h1,
+.ds-markdown--inline h2,
+.ds-markdown--inline h3,
+.ds-markdown--inline h4,
+.ds-markdown--inline h5,
+.ds-markdown--inline h6,
+.ds-markdown--inline ul,
+.ds-markdown--inline ol,
+.ds-markdown--inline li,
+.ds-markdown--inline blockquote { display: inline; margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: inherit; color: inherit; }
+.ds-markdown--inline li + li { margin: 0; }
+.ds-markdown--inline strong { font-weight: var(--font-weight-strong); }
+.ds-markdown--inline pre,
+.ds-markdown--inline table,
+.ds-markdown--inline hr,
+.ds-markdown--inline img { display: none; }

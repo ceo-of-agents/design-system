@@ -66,12 +66,20 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
       <div {...rest} ref={ref} className={classes}>
         <dl className="ds-field__pair">
           <dt className="ds-field__label">{label}</dt>
-          <dd className="ds-field__value" aria-describedby={hint ? hintId : undefined}>{children as ReactNode}</dd>
+          <dd className="ds-field__value" aria-describedby={describedBy}>{children as ReactNode}</dd>
         </dl>
         {hint ? (
           <p id={hintId} className="ds-field__hint">
             {hint}
           </p>
+        ) : null}
+        {hasError ? (
+          <div aria-live="polite" className="ds-field__feedback">
+            <p id={errorId} className="ds-field__error">
+              <Icon name="alert" size={16} className="ds-field__error-icon" />
+              <span>{error}</span>
+            </p>
+          </div>
         ) : null}
       </div>
     );

@@ -17,6 +17,7 @@
 .ds-ready__list { margin: 0; padding: 0; list-style: none; }
 .ds-ready__row {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-12);
   padding: var(--space-16) 0;
   border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
@@ -31,16 +32,28 @@
 .ds-ready__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 
 .ds-ready__mark {
-  display: inline-grid;
+  display: inline-flex;
   flex: none;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--size-icon-20);
+  /* As tall as the first text line (the purpose line), so the mark is centred on it. */
+  height: 1lh;
+  color: var(--color-text-secondary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui);
+}
+.ds-ready__mark .ds-spinner { width: var(--size-icon-20); height: var(--size-icon-20); }
+.ds-ready__mark--waiting::before,
+.ds-ready__mark--optional::before {
+  content: "";
   box-sizing: border-box;
   width: var(--size-icon-20);
   height: var(--size-icon-20);
-  color: var(--color-text-secondary);
+  border: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-capsule);
 }
-.ds-ready__mark--waiting,
-.ds-ready__mark--optional { border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-capsule); }
 .ds-ready__mark--action { color: var(--color-status-warning-icon); }
 .ds-ready__mark--failed { color: var(--color-status-danger-icon); }
 /* A completed check pops once (the shared ds-pop, base.css). */

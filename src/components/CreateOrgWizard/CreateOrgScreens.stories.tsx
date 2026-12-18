@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Card } from '../Card/Card';
 import { FormField } from '../FormField/FormField';
 import { TextInput } from '../TextInput/TextInput';
 import {
@@ -336,6 +337,51 @@ function Asking({ yesNo }: { yesNo: boolean }) {
   );
 }
 export const AskingYesNo: Story = { render: () => <Asking yesNo /> };
+export const AskingWithStopAndPermissions: Story = {
+  render: () => {
+    const Demo = () => {
+      const [value, setValue] = useState('');
+      return (
+        <CreateOrgAsking
+          title="The setup needs permission"
+          message={<p>The setup wants to run a command in your folder.</p>}
+          yesLabel="Allow"
+          noLabel="Deny"
+          replyLabel="Or reply in your own words"
+          replyHint="Enter to send, Shift+Enter for a new line"
+          sendLabel="Send"
+          value={value}
+          onChange={setValue}
+          stopLabel="Stop setup"
+          onStop={() => {}}
+          detailsLabel="Show details"
+          details={<pre>git init</pre>}
+        >
+          <Card>
+            <p>Run a command: git init</p>
+          </Card>
+        </CreateOrgAsking>
+      );
+    };
+    return <Demo />;
+  },
+};
+export const AskingStopping: Story = {
+  render: () => (
+    <CreateOrgAsking
+      title="The setup has a question"
+      message={<p>Which name should the first department use?</p>}
+      replyLabel="Your reply"
+      replyHint="Enter to send, Shift+Enter for a new line"
+      sendLabel="Send"
+      value=""
+      onChange={() => {}}
+      stopLabel="Stop setup"
+      stopBusy
+      onStop={() => {}}
+    />
+  ),
+};
 export const AskingOpen: Story = { render: () => <Asking yesNo={false} /> };
 
 const skills = {
@@ -363,6 +409,26 @@ export const Done: Story = {
       openLoadingLabel="Opening…"
       detailsLabel="Show details"
       details="Setup finished. Your chief of staff is ready."
+    />
+  ),
+};
+
+export const DoneWithoutSkills: Story = {
+  render: () => (
+    <CreateOrgDone
+      title="Acme is ready"
+      checklistLabel="What was set up"
+      items={[{ id: 'hq', tone: 'done', stateWord: 'Done', text: 'hq created in /Users/sam/acme' }]}
+      openLabel="Open your chief of staff"
+      detailsLabel="Show details"
+      details={
+        <div>
+          <p>Setup finished.</p>
+          <ul>
+            <li>Your chief of staff is ready.</li>
+          </ul>
+        </div>
+      }
     />
   ),
 };
@@ -429,5 +495,64 @@ export const CreatedWithProblems: Story = {
       backLabel="Back to summary"
       detailsLabel="Show details"
     />
+  ),
+};
+
+export const GatesWithError: Story = {
+  name: 'Approval gates with an error',
+  render: () => (
+    <WizardGates
+      mode={{ legend: 'Do you want to change who approves what?', options: [{ id: 'accept', title: 'Accept as shown' }, { id: 'change', title: 'Change some of them' }], value: [], onChange: () => undefined }}
+      error="Choose whether to accept the gates or change some of them."
+      actionHeader="Action"
+      meaningHeader="What it means"
+      groups={[{ id: 'ok', title: 'Only with your explicit OK', rows: [{ id: 'deploy', action: 'deploy', meaning: 'Putting a new version live' }] }]}
+    />
+  ),
+};
+
+export const SummaryWithHeadingAndError: Story = {
+  name: 'Summary with a group heading and an error',
+  render: () => (
+    <WizardSummary
+      heading="Your answers"
+      error="Two answers need attention. Edit them before you continue."
+      laterLabel="Later"
+      laterNote="Becomes a to-do in your hq."
+      sections={[{ id: 'name', title: 'Name and id', editLabel: 'Edit', editAriaLabel: 'Edit: Name and id', items: [{ id: 'n', question: 'Name', answer: 'Acme' }] }]}
+    />
+  ),
+};
+
+function GatePerRow() {
+  const [values, setValues] = useState<Record<string, string>>({});
+  return (
+    <WizardGateChanges
+      gates={[
+        { id: 'merge', currentTier: 'notice', options: [{ value: 'ok', label: 'Only with your explicit OK' }, { value: 'free', label: 'On their own' }] },
+        { id: 'deploy', currentTier: 'ok', options: [{ value: 'notice', label: 'Tell me in one line first' }] },
+        { id: 'research', currentTier: 'free', options: [{ value: 'notice', label: 'Tell me in one line first' }, { value: 'ok', label: 'Only with your explicit OK' }] },
+      ]}
+      values={values}
+      onGateChange={(id, value) => setValues((current) => ({ ...current, [id]: value }))}
+      gatePlaceholder="Keep as is"
+    />
+  );
+}
+export const GateChangesPerGate: Story = { name: 'Gate changes, one row per gate', render: () => <div style={{ padding: 24 }}><GatePerRow /></div> };
+
+export const FailedWrappedTitle: Story = {
+  name: 'Failed, long title wraps',
+  render: () => (
+    <div style={{ width: 360 }}>
+      <CreateOrgFailed
+        bannerText="The setup stopped before it finished."
+        title="The org was not created because the folder could not be written"
+        message="Error: EACCES"
+        keptLine="Your answers are kept until you close this window."
+        backLabel="Back to summary"
+        detailsLabel="Show details"
+      />
+    </div>
   ),
 };

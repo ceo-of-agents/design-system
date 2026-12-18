@@ -4,6 +4,9 @@ import { Banner } from '../Banner/Banner';
 import { FormField } from '../FormField/FormField';
 import { TextInput } from '../TextInput/TextInput';
 import { ChoiceCards, CreateOrgRun, CreateOrgWizard, WizardConfirmDialog } from './CreateOrgWizard';
+import { WizardBody, WizardHelp, WizardSubhead } from './WizardParts';
+import { WizardGateMoves } from './WizardGateMoves';
+import type { GateMove } from './WizardGateMoves';
 import type { CreateOrgWizardProps } from './CreateOrgWizard';
 
 const meta: Meta<typeof CreateOrgWizard> = {
@@ -113,3 +116,131 @@ export const DiscardDialog: Story = {
 export const StopDialog: Story = {
   render: () => <WizardConfirmDialog inline open title="Stop creating the org?" message="Files already written stay in /Users/sam/acme. Nothing is deleted." keepLabel="Keep going" leaveLabel="Stop" onKeep={() => undefined} onLeave={() => undefined} />,
 };
+
+export const StageInsideShell: Story = {
+  name: 'Stage inside the shell',
+  args: { variant: 'stage', stepKey: 'run', stepsFrozen: true },
+  render: (args) => (
+    <div style={{ height: '100vh' }}>
+      <CreateOrgWizard {...args}>
+        <CreateOrgRun
+          title="Creating Acme"
+          phase="Writing your company’s files"
+          elapsed="0:42"
+          elapsedLabel="Elapsed time 0:42"
+          milestonesLabel="What the setup has written so far"
+          stopLabel="Stop"
+          milestones={[
+            { id: 'a', label: 'Org settings written (org.yaml)', done: true, stateWord: 'Done' },
+            { id: 'b', label: 'State file written', done: false, stateWord: 'Waiting' },
+          ]}
+        />
+      </CreateOrgWizard>
+    </div>
+  ),
+};
+
+export const NoStepListCentred: Story = {
+  name: 'No step list, centred',
+  args: { steps: undefined, stepsLabel: undefined, stepKey: 'start', stepTitle: 'Where are you starting from?', counter: undefined, unlock: undefined },
+  render: (args) => (
+    <div style={{ height: '100vh' }}>
+      <CreateOrgWizard {...args}>
+        <ChoiceCards legend="Where are you starting from?" options={[{ id: 'fresh', title: 'Start fresh' }, { id: 'have', title: 'I already have a system' }]} value={['fresh']} onChange={() => undefined} />
+      </CreateOrgWizard>
+    </div>
+  ),
+};
+
+export const StageNoStepListCentred: Story = {
+  name: 'Stage without step list, centred',
+  args: { variant: 'stage', steps: undefined, stepsLabel: undefined, stepKey: 'run' },
+  render: (args) => (
+    <div style={{ height: '100vh' }}>
+      <CreateOrgWizard {...args}>
+        <CreateOrgRun
+          title="Creating Acme"
+          phase="Writing your company’s files"
+          elapsed="0:42"
+          elapsedLabel="Elapsed time 0:42"
+          milestonesLabel="What the setup has written so far"
+          stopLabel="Stop"
+          milestones={[
+            { id: 'a', label: 'Org settings written (org.yaml)', done: true, stateWord: 'Done' },
+            { id: 'b', label: 'State file written, with a label long enough that it has to wrap onto a second line in a narrow window', done: false, stateWord: 'Waiting' },
+          ]}
+        />
+      </CreateOrgWizard>
+    </div>
+  ),
+};
+
+export const SubheadHelpAndBody: Story = {
+  name: 'Subhead, help and body',
+  args: { stepTitle: 'How this works', stepKey: 'how', counter: 'Step 1 of 6', subhead: 'Before you start', help: 'You can leave and come back. Nothing is written until the last step.' },
+  render: (args) => (
+    <div style={{ height: '100vh' }}>
+      <CreateOrgWizard {...args}>
+        <WizardBody
+          paragraphs={[
+            'You answer a few questions about your company. The setup turns the answers into files your chief of staff reads every day.',
+            'Most questions have a suggested answer. Keep it, or change it. You can edit any answer from the summary.',
+          ]}
+        />
+        <WizardSubhead>What you will need</WizardSubhead>
+        <WizardHelp>A folder on this computer, and about ten minutes.</WizardHelp>
+      </CreateOrgWizard>
+    </div>
+  ),
+};
+
+function Moving(args: CreateOrgWizardProps) {
+  const [key, setKey] = useState('a');
+  return (
+    <div style={{ height: '100vh' }}>
+      <CreateOrgWizard {...args} animateStep stepKey={key} stepTitle={key === 'a' ? 'Purpose' : 'Name'} onNext={() => setKey(key === 'a' ? 'b' : 'a')}>
+        <FormField label={key === 'a' ? 'What is this org for?' : 'What is it called?'}>{(control) => <TextInput {...control} />}</FormField>
+      </CreateOrgWizard>
+    </div>
+  );
+}
+
+export const StepTransition: Story = {
+  name: 'Step transition (press Next)',
+  render: (args) => <Moving {...args} />,
+};
+
+function Choice() {
+  const [value, setValue] = useState<string[]>([]);
+  return (
+    <ChoiceCards
+      legend="What is this org for?"
+      error={value.length ? undefined : 'Choose one to continue.'}
+      options={[{ id: 'company', title: 'A company' }, { id: 'personal', title: 'My own work' }]}
+      value={value}
+      onChange={setValue}
+    />
+  );
+}
+
+export const ChoiceWithError: Story = { render: () => <Choice /> };
+
+function Moves() {
+  const [rows, setRows] = useState<GateMove[]>([{ id: 'm1', action: 'merge', tier: 'ok' }]);
+  return (
+    <WizardGateMoves
+      rows={rows}
+      onChange={setRows}
+      actionLabel="Action"
+      actionPlaceholder="Choose an action"
+      actions={[{ value: 'merge', label: 'merge' }, { value: 'deploy', label: 'deploy' }, { value: 'publish', label: 'publish' }]}
+      tierLabel="Approval"
+      tierPlaceholder="Choose an approval"
+      tiers={[{ value: 'free', label: 'On their own' }, { value: 'notice', label: 'Tell me first' }, { value: 'ok', label: 'Ask me every time' }]}
+      addLabel="Add a move"
+      removeLabel={(position) => `Remove move ${position}`}
+    />
+  );
+}
+
+export const GateMoves: Story = { render: () => <Moves /> };

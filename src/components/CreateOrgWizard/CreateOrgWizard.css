@@ -38,6 +38,23 @@
 .ds-wizard__form { display: flex; flex-direction: column; gap: var(--space-16); }
 .ds-wizard__footer { display: flex; gap: var(--space-8); justify-content: flex-end; margin-top: var(--space-12); }
 
+/* Stage variant: the view inside brings its own width and padding. */
+.ds-wizard__main.is-stage { max-width: none; padding: 0; gap: 0; }
+/* No step list: the column is centred at its usual width, as the Get ready screen centres itself. The main stays full width so its scrollbar sits at the window edge.
+   The width cap is :where (no specificity) so a view that brings its own max-width keeps it. */
+.ds-wizard__main.is-centered { align-items: center; max-width: none; }
+.ds-wizard__main.is-centered > * { box-sizing: border-box; width: 100%; }
+:where(.ds-wizard__main.is-centered) > * { max-width: var(--size-settings-content); }
+.ds-wizard__step-body { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); min-width: 0; }
+
+/* Subhead (see .ds-wizard-subhead below), help and body text */
+.ds-wizard-help { margin: 0; color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-wizard-body { display: flex; flex-direction: column; gap: var(--space-12); max-width: var(--size-measure); }
+.ds-wizard-body p,
+.ds-wizard-body li { margin: 0; font: var(--font-body); letter-spacing: var(--tracking-body); }
+.ds-wizard-body ul,
+.ds-wizard-body ol { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding-left: var(--space-20); }
+
 /* Choice cards */
 .ds-choice { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; margin: 0; padding: 0; border: 0; }
 .ds-choice legend { padding: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
@@ -52,6 +69,7 @@
 .ds-choice__card input { position: absolute; opacity: var(--opacity-hidden); inset: 0; margin: 0; cursor: inherit; }
 .ds-choice__title { display: flex; align-items: center; gap: var(--space-8); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 .ds-choice__chip { padding: 0 var(--space-8); border-radius: var(--radius-capsule); background: var(--color-bg-soft); color: var(--color-text-secondary); font: var(--font-caption); }
+.ds-choice__feedback:empty { display: none; }
 .ds-choice__meaning { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
 
 /* Run */
@@ -59,10 +77,12 @@
 .ds-wizard-run__line { display: flex; align-items: center; gap: var(--space-8); margin: 0; color: var(--color-text-secondary); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-wizard-run__time { margin-left: auto; font-variant-numeric: tabular-nums; }
 .ds-wizard-run__list { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
-.ds-wizard-run__list li { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-muted); font: var(--font-ui); letter-spacing: var(--tracking-ui); }
+.ds-wizard-run__list li { display: flex; align-items: flex-start; gap: var(--space-8); color: var(--color-text-muted); font: var(--font-ui); letter-spacing: var(--tracking-ui); }
 .ds-wizard-run__list li.is-done { color: var(--color-text-primary); }
-.ds-wizard-run__mark { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; width: var(--size-icon-16); height: var(--size-icon-16); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-capsule); color: var(--color-text-secondary); }
-.ds-wizard-run__list li.is-done .ds-wizard-run__mark { border-color: var(--color-bg-transparent); animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
+.ds-wizard-run__mark { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--size-icon-16); height: 1lh; color: var(--color-text-secondary); }
+/* The waiting ring is drawn inside a box as tall as the first text line, so every mark sits on that line. */
+.ds-wizard-run__mark:empty::before { content: ""; box-sizing: border-box; width: var(--size-icon-16); height: var(--size-icon-16); border: var(--border-width-hairline) solid var(--color-border-control); border-radius: var(--radius-capsule); }
+.ds-wizard-run__list li.is-done .ds-wizard-run__mark { animation: ds-pop var(--motion-duration-base) var(--motion-easing-pop) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .ds-wizard__stage.is-done .ds-wizard__num,
@@ -76,7 +96,8 @@
 .ds-wizard-code { box-sizing: border-box; margin: 0; padding: var(--space-12); overflow-x: auto; border-radius: var(--radius-lg); background: var(--color-bg-soft); color: var(--color-text-primary); font: var(--font-code); letter-spacing: var(--tracking-code); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ds-wizard-code:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-wizard-code code { font: inherit; }
-.ds-wizard-mark { display: inline-grid; flex: none; place-items: center; box-sizing: border-box; width: var(--size-icon-20); height: var(--size-icon-20); color: var(--color-text-secondary); }
+/* A mark box is as tall as the first line of its row (the font is set here so 1lh is that line), the icon centred in it. */
+.ds-wizard-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--size-icon-20); height: 1lh; color: var(--color-text-secondary); font: var(--font-ui); letter-spacing: var(--tracking-ui); }
 .ds-wizard-mark.is-action { color: var(--color-status-warning-icon); }
 .ds-wizard-mark.is-failed { color: var(--color-status-danger-icon); }
 
@@ -145,4 +166,11 @@
 .ds-wizard-done__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-8); min-width: 0; }
 .ds-wizard-done__skills { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-16); border-top: var(--border-width-hairline) solid var(--color-border-separator); }
 .ds-wizard-done__account { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-.ds-wizard-failed__head { display: flex; align-items: center; gap: var(--space-12); }
+/* The cross sits on the last line of the title (the only line when it fits). */
+.ds-wizard-failed__head { display: flex; align-items: flex-end; gap: var(--space-12); }
+.ds-wizard-failed__head .ds-wizard-mark { font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
+
+/* Several gate moves: an action, a tier and a remove button per row. The remove button lines up with the selects, not the labels. */
+.ds-wizard-moves { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-wizard-moves__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--size-select-setting), 1fr)) auto; gap: var(--space-16); align-items: end; }
+.ds-wizard-moves__row > .ds-field + .ds-field { margin-top: 0; }

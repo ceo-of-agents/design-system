@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChoiceCards, CreateOrgRun, CreateOrgWizard, WizardConfirmDialog } from './CreateOrgWizard';
+import { WizardBody, WizardHelp, WizardSubhead } from './WizardParts';
+import { WizardGateMoves } from './WizardGateMoves';
+import type { GateMove } from './WizardGateMoves';
 
 const stages = [
   { id: 'ready', label: 'Get ready', duration: 'about 2 min', state: 'done' as const },
@@ -87,5 +90,130 @@ describe('CreateOrgRun and WizardConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Keep editing' })).toHaveClass('ds-button--primary');
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onLeave).toHaveBeenCalledOnce();
+  });
+});
+
+describe('CreateOrgWizard shell additions', () => {
+  it('draws a subhead and help under the title', () => {
+    render(<CreateOrgWizard {...base} subhead="What you will need" help="Takes two minutes." />);
+    expect(screen.getByRole('heading', { level: 3, name: 'What you will need' })).toBeInTheDocument();
+    expect(screen.getByText('Takes two minutes.')).toHaveClass('ds-wizard-help');
+  });
+
+  it('hides the title and the footer on request and as a stage', () => {
+    const { rerender } = render(<CreateOrgWizard {...base} titleHidden footerHidden />);
+    expect(screen.queryByRole('heading', { level: 2, name: 'Purpose' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    rerender(<CreateOrgWizard {...base} variant="stage"><p>Running</p></CreateOrgWizard>);
+    expect(screen.queryByRole('heading', { level: 2, name: 'Purpose' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    expect(screen.queryByText('Step 2 of 6')).toBeNull();
+    expect(screen.getByText('Running')).toBeInTheDocument();
+  });
+
+  it('keeps the title and footer when the new props are unset', () => {
+    const { container } = render(<CreateOrgWizard {...base} />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+    expect(container.querySelector('.ds-wizard__step-body')).toBeNull();
+  });
+
+  it('plays the enter transition only after the step changes, and only when asked', () => {
+    const { container, rerender } = render(<CreateOrgWizard {...base} animateStep />);
+    const body = () => container.querySelector('.ds-wizard__step-body');
+    expect(body()).not.toHaveClass('ds-enter');
+    rerender(<CreateOrgWizard {...base} animateStep stepKey="name" stepTitle="Name" />);
+    expect(body()).toHaveClass('ds-enter');
+    expect(screen.getByRole('heading', { level: 2, name: 'Name' })).toHaveFocus();
+    rerender(<CreateOrgWizard {...base} stepKey="repos" stepTitle="Repos" />);
+    expect(container.querySelector('.ds-enter')).toBeNull();
+  });
+});
+
+describe('Wizard parts', () => {
+  it('WizardSubhead picks its level and WizardHelp links by id', () => {
+    render(
+      <>
+        <WizardSubhead level={4}>Sub</WizardSubhead>
+        <WizardHelp id="h">Help</WizardHelp>
+      </>,
+    );
+    expect(screen.getByRole('heading', { level: 4, name: 'Sub' })).toBeInTheDocument();
+    expect(screen.getByText('Help')).toHaveAttribute('id', 'h');
+  });
+
+  it('WizardBody renders paragraphs and children', () => {
+    render(
+      <WizardBody paragraphs={['First.', 'Second.']}>
+        <p>Third.</p>
+      </WizardBody>,
+    );
+    expect(screen.getAllByText(/\./)).toHaveLength(3);
+  });
+});
+
+describe('ChoiceCards error', () => {
+  const options = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }];
+  it('shows the error, marks the group invalid and links the message', () => {
+    render(<ChoiceCards legend="Pick" help="Help" error="Choose one." options={options} value={[]} onChange={() => undefined} />);
+    const group = screen.getByRole('group', { name: 'Pick' });
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    const error = screen.getByText('Choose one.').closest('p');
+    expect(group.getAttribute('aria-describedby')).toContain(error?.id ?? 'none');
+  });
+
+  it('draws nothing when unset', () => {
+    render(<ChoiceCards legend="Pick" options={options} value={[]} onChange={() => undefined} />);
+    const group = screen.getByRole('group', { name: 'Pick' });
+    expect(group).not.toHaveAttribute('aria-invalid');
+    expect(group).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+describe('WizardGateMoves', () => {
+  function Demo() {
+    const [rows, setRows] = useState<GateMove[]>([{ id: 'm1', action: '', tier: '' }]);
+    let n = 1;
+    return (
+      <WizardGateMoves
+        rows={rows}
+        onChange={setRows}
+        actionLabel="Action"
+        actionPlaceholder="Choose an action"
+        actions={[{ value: 'merge', label: 'merge' }]}
+        tierLabel="Approval"
+        tierPlaceholder="Choose an approval"
+        tiers={[{ value: 'ok', label: 'Ask first' }, { value: 'free', label: 'On their own' }]}
+        addLabel="Add a move"
+        removeLabel={(position) => `Remove move ${position}`}
+        newId={() => `n${(n += 1)}`}
+      />
+    );
+  }
+
+  it('adds, edits and removes rows', async () => {
+    render(<Demo />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add a move' }));
+    expect(screen.getAllByRole('combobox', { name: 'Action' })).toHaveLength(2);
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Approval' }).at(1) as HTMLElement, 'ok');
+    expect(screen.getAllByRole('combobox', { name: 'Approval' })[1]).toHaveValue('ok');
+    await userEvent.click(screen.getByRole('button', { name: 'Remove move 1' }));
+    expect(screen.getAllByRole('combobox', { name: 'Action' })).toHaveLength(1);
+    expect(screen.getByRole('combobox', { name: 'Approval' })).toHaveValue('ok');
+  });
+});
+
+describe('CreateOrgWizard centring', () => {
+  it('centres the column when there is no step list', () => {
+    const { container, rerender } = render(<CreateOrgWizard {...base} steps={undefined} stepsLabel={undefined}><p>x</p></CreateOrgWizard>);
+    expect(container.querySelector('.ds-wizard__main')).toHaveClass('is-centered');
+    rerender(<CreateOrgWizard {...base}><p>x</p></CreateOrgWizard>);
+    expect(container.querySelector('.ds-wizard__main')).not.toHaveClass('is-centered');
+  });
+
+  it('centres a stage view too when there is no step list', () => {
+    const { container } = render(<CreateOrgWizard {...base} steps={undefined} stepsLabel={undefined} variant="stage"><p>x</p></CreateOrgWizard>);
+    const main = container.querySelector('.ds-wizard__main');
+    expect(main).toHaveClass('is-stage');
+    expect(main).toHaveClass('is-centered');
   });
 });

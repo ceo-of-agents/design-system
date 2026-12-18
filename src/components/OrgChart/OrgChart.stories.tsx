@@ -141,7 +141,7 @@ export const SkillsTwoRows: Story = {
     docs: {
       description: {
         story:
-          'Each row has its own pill band. Links run down from a count label to its own row\'s band. The shared skill code-review has a pill in each band; hover or focus on one copy lights both and every role that uses it. The chief of staff pills sit in the first band. A clear lane stays open for the trunk to the lower row.',
+          'Each row has its own pill band. Nothing is linked at rest: hover or focus on a pill, a node or a count label lights its set and draws its dashed links, which fade in. The shared skill code-review has a pill in each band; hovering one copy lights both and every role that uses it. The chief of staff has no links: its badge ends every pill it uses, and its pills sit in the first band. A clear lane stays open for the trunk to the lower row.',
       },
     },
   },

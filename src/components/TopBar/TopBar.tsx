@@ -56,6 +56,8 @@ export interface TopBarProps {
     waitingLabel?: string;
     onClick?: () => void;
   };
+  /** Keep the start of the bar clear of the macOS window buttons in a frameless window (default false; leave it off on Windows). The bar is always a window drag region, with its controls excluded. */
+  windowButtonsInset?: boolean;
   className?: string;
 }
 
@@ -125,10 +127,10 @@ function Update({ update }: { update: AppUpdate }) {
 }
 
 /** The top bar: org name on the left, status and toggles on the right. A `<header>`. */
-export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, orgChart, sidePanel, className }: TopBarProps) {
+export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, orgChart, sidePanel, windowButtonsInset = false, className }: TopBarProps) {
   const showBadge = sidePanel && !sidePanel.expanded && (sidePanel.waiting ?? 0) > 0;
   return (
-    <header className={cx('ds-topbar', className)}>
+    <header className={cx('ds-topbar', windowButtonsInset && 'has-window-inset', className)}>
       <h2 className="ds-topbar__title" title={typeof orgName === 'string' ? orgName : orgTitle}>
         {orgName}
       </h2>

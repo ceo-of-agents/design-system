@@ -29,6 +29,8 @@ export interface SettingsPanelProps {
   /** The strip heading ("Settings"). */
   title: string;
   backLabel: string;
+  /** Keep the strip's content clear of the macOS window buttons in a frameless window (default false; leave it off on Windows). The strip is always a window drag region. */
+  windowButtonsInset?: boolean;
   /** Back and Escape both call this. */
   onBack: () => void;
   orgLabel: string;
@@ -69,6 +71,7 @@ export function SettingsPanel({
   loading = false,
   loadingLabel = '',
   error,
+  windowButtonsInset = false,
 }: SettingsPanelProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const orgSelectId = useId();
@@ -88,7 +91,7 @@ export function SettingsPanel({
 
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label={label} className="ds-settings" onKeyDown={onKeyDown}>
-      <header className="ds-settings__strip">
+      <header className={cx('ds-settings__strip', windowButtonsInset && 'has-window-inset')}>
         <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onBack}>
           {backLabel}
         </Button>

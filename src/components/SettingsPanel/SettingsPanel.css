@@ -19,6 +19,9 @@
   padding: 0 var(--space-12);
   background: var(--color-bg-page);
 }
+.ds-settings__strip { -webkit-app-region: drag; }
+.ds-settings__strip.has-window-inset { padding-inline-start: var(--size-window-buttons-inset); }
+.ds-settings__strip button, .ds-settings__strip a, .ds-settings__strip input { -webkit-app-region: no-drag; }
 .ds-settings__heading { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 .ds-settings__body { display: flex; flex: 1; min-height: 0; }
 .ds-settings__column {

@@ -10,6 +10,9 @@
   border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
   background: var(--color-bg-page);
 }
+.ds-topbar.has-window-inset { padding-inline-start: var(--size-window-buttons-inset); }
+.ds-topbar { -webkit-app-region: drag; }
+.ds-topbar button, .ds-topbar a, .ds-topbar input, .ds-topbar summary, .ds-topbar [role="button"] { -webkit-app-region: no-drag; }
 .ds-topbar__title {
   min-width: 0;
   margin: 0;

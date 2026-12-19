@@ -70,6 +70,8 @@ describe('ChatMessage', () => {
       </ChatMessage>,
     );
     expect(screen.getByRole('img', { name: 'Read.' }).querySelectorAll('svg')).toHaveLength(2);
+    expect(screen.getByRole('img', { name: 'Read.' })).toHaveClass('is-read');
+    expect(screen.getByRole('img', { name: 'Read.' }).querySelector('svg')).toHaveClass('ds-icon--16');
     expect(screen.queryByRole('button', { name: 'Stop and replace' })).not.toBeInTheDocument();
     rerender(
       <ChatMessage author="you" name="You" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>

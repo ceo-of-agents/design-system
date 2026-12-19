@@ -1,4 +1,9 @@
-.ds-panel-section { min-width: 0; }
+.ds-panel-section {
+  min-width: 0;
+  /* Nothing in the header (a tooltip, a hover plate) may widen the panel into a horizontal scrollbar. */
+  overflow-x: clip;
+  overflow-clip-margin: var(--space-8);
+}
 
 .ds-section-head {
   box-sizing: border-box;
@@ -44,8 +49,8 @@
 .ds-section-head__chevron {
   flex: none;
   color: var(--color-text-muted);
-  transition: transform var(--motion-duration-fold) var(--motion-easing-move);
 }
+.ds-panel-section.is-animating .ds-section-head__chevron { transition: transform var(--motion-duration-fold) var(--motion-easing-move); }
 .ds-section-head__toggle[aria-expanded="false"] .ds-section-head__chevron { transform: rotate(-90deg); }
 
 .ds-section-head__count {
@@ -60,8 +65,9 @@
 .ds-fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move);
 }
+/* Only a press of the toggle animates (the section sets .is-animating); a mount or an outside change snaps. */
+.ds-panel-section.is-animating > .ds-fold { transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move); }
 .ds-fold.is-open { grid-template-rows: 1fr; }
 /* The clip: no margin, no padding, so a folded section is exactly 0 tall and the grid track is the only thing that moves, in both directions with the same duration and easing. */
 .ds-fold__inner {
@@ -73,6 +79,6 @@
 .ds-fold__inner[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-fold,
-  .ds-section-head__chevron { transition-duration: var(--motion-duration-frame); }
+  .ds-panel-section.is-animating > .ds-fold,
+  .ds-panel-section.is-animating .ds-section-head__chevron { transition-duration: var(--motion-duration-frame); }
 }

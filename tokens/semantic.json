@@ -686,7 +686,8 @@
     },
     "timeline": {
       "rail": {
-        "$value": "{dimension.72}"
+        "$value": "{dimension.80}",
+        "$description": "Wide enough for the longest short date (\"30 Sept\", other locales' month names) plus the pill padding."
       },
       "panel": {
         "$value": "{dimension.360}"

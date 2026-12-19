@@ -26,15 +26,20 @@ export interface TimelineRailProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   label: string;
   /** At most 6 periods, newest first. */
   periods: TimelineRailPeriod[];
-  /** Called with the period when a button is pressed, or with `undefined` on a press of the empty rail. */
-  onOpen?: (periodId?: string) => void;
+  /**
+   * Called with the period id on every press of a date button, whether the panel is open or closed. The app jumps to
+   * that period and decides whether to open the panel or keep it open. Pressing empty rail space does nothing.
+   */
+  onSelectPeriod?: (periodId: string) => void;
+  /** Called with the period id when a date button is pressed while the panel is closed (kept for older callers; prefer `onSelectPeriod`). */
+  onOpen?: (periodId: string) => void;
   /** Accessible name of the toggle while the panel is closed ("Open timeline (Cmd+J)"). */
   openLabel: string;
   /** Accessible name of the toggle while the panel is open ("Close timeline (Cmd+J)"). */
   closeLabel: string;
   /** The shortcut for `aria-keyshortcuts` ("Meta+J"). */
   expandShortcut?: string;
-  /** The panel is open: the toggle points left and the period list is inert. */
+  /** The panel is open: the toggle points left. The date buttons stay live so the app can jump between periods. */
   open?: boolean;
   /** Id of the panel, for `aria-controls`. */
   panelId?: string;
@@ -42,9 +47,9 @@ export interface TimelineRailProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   onToggle?: () => void;
 }
 
-/** The timeline rail (`size.timeline.rail`): one toggle at the top, then up to 6 period buttons as plain text. */
+/** The timeline rail (`size.timeline.rail`): one toggle at the top, then up to 6 period buttons as plain text. Only the toggle and the date buttons act; the empty rail does nothing. */
 export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function TimelineRail(
-  { label, periods, onOpen, openLabel, closeLabel, expandShortcut, open: panelOpen = false, panelId, onToggle, className, ...rest },
+  { label, periods, onSelectPeriod, onOpen, openLabel, closeLabel, expandShortcut, open: panelOpen = false, panelId, onToggle, className, ...rest },
   ref,
 ) {
   const list = useRef<HTMLUListElement | null>(null);
@@ -56,9 +61,10 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
   const tabStop = active && shown.some((p) => p.id === active) ? active : home;
   const opener = useRef<string | null>(null);
   const wasOpen = useRef(panelOpen);
-  const open = (id?: string) => {
-    opener.current = id ?? 'toggle';
-    onOpen?.(id);
+  const select = (id: string) => {
+    opener.current = id;
+    onSelectPeriod?.(id);
+    if (!panelOpen) onOpen?.(id);
   };
   const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
     const items = Array.from(list.current?.querySelectorAll<HTMLElement>('button') ?? []);
@@ -75,10 +81,6 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
   };
   useEffect(() => {
     const el = rail.current;
-    if (panelOpen && el?.querySelector('.ds-tl-rail__list')?.contains(document.activeElement)) {
-      // The period list goes inert while the panel is open: focus moves to the toggle, never to the page body.
-      el.querySelector<HTMLElement>('.ds-tl-rail__toggle')?.focus();
-    }
     if (!panelOpen && wasOpen.current && (!document.activeElement || document.activeElement === document.body)) {
       // The panel closed: focus returns to the rail button that opened it.
       const key = opener.current;
@@ -96,7 +98,7 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
       aria-current={p.current ? 'true' : undefined}
       aria-label={p.ariaLabel}
       onFocus={() => setActive(p.id)}
-      onClick={() => open(p.id)}
+      onClick={() => select(p.id)}
     >
       <span className="ds-tl-rail__line" aria-hidden="true">{p.label.join(' ')}</span>
     </button>
@@ -107,9 +109,6 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
       ref={mergeRefs(ref, rail)}
       aria-label={label}
       className={cx('ds-tl-rail', className)}
-      onClick={(event) => {
-        if (!panelOpen && event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') open();
-      }}
     >
       <IconButton
         size="md"
@@ -126,7 +125,7 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
         <Icon name={panelOpen ? 'chevron-left' : 'chevron-right'} size={16} />
       </IconButton>
       <hr className="ds-tl-rail__rule" />
-      <ul ref={list} className="ds-tl-rail__list" onKeyDown={onKey} {...(panelOpen ? { inert: '' } : {})}>
+      <ul ref={list} className="ds-tl-rail__list" onKeyDown={onKey}>
         {shown.map((p) => (
           <li key={p.id}>
             {p.tooltip ? (

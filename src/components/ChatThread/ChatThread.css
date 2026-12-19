@@ -138,11 +138,23 @@
   color: var(--color-text-muted);
 }
 /* Ticks: the last element inside the user's bubble, bottom right, on their own line under the text. Sent is muted, read is primary. */
-.ds-chat-message--you .ds-chat-message__body.has-ticks { display: flex; flex-direction: column; }
+/*
+ * Ticks sit on the text's last line, bottom right (WhatsApp style). An inline-block spacer after the text reserves the
+ * ticks' width, so the last line wraps early only when it is too long to share its line; the ticks are placed over it.
+ */
+.ds-chat-message--you .ds-chat-message__body.has-ticks { position: relative; }
 .ds-chat-message__text { min-width: 0; }
+.ds-chat-message__text::after {
+  content: "";
+  display: inline-block;
+  width: calc(var(--space-16) + var(--space-8));
+  height: var(--space-16);
+  vertical-align: bottom;
+}
 .ds-chat-message__ticks {
-  align-self: flex-end;
-  margin-top: var(--space-4);
+  position: absolute;
+  inset-inline-end: var(--space-16);
+  inset-block-end: var(--space-12);
   color: var(--color-text-muted);
   transition: color var(--motion-duration-base) var(--motion-easing-move);
 }

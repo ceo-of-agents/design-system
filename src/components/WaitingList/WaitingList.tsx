@@ -54,7 +54,7 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       className={cx('ds-waiting-list', className)}
-      actions={count > 0 ? <Tooltip content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
+      actions={count > 0 ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
     >
       {items.length > 0 ? (
         <ul className="ds-waiting-list__items">

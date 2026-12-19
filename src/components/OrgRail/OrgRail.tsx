@@ -197,6 +197,8 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
   const [menuOf, setMenuOf] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
+  const [fade, setFade] = useState({ top: false, bottom: false });
+  const [settled, setSettled] = useState(false);
   const anyOpen = menuOf !== null || addOpen;
   const closeMenus = useCallback(() => {
     setMenuOf(null);
@@ -216,19 +218,34 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
     };
   }, [anyOpen, closeMenus]);
 
-  // The bottom fade is drawn only while the list overflows its box: measured on mount, on resize and on list changes.
+  // The edge fades are drawn only while the list overflows its box, and only on the side that hides content:
+  // the top one once scrolled down, the bottom one while more is below. Measured on mount, resize, scroll and list changes.
   const measure = useCallback(() => {
     const node = list.current;
-    if (node) setOverflowing(node.scrollHeight > node.clientHeight);
+    if (!node) return;
+    const over = node.scrollHeight > node.clientHeight;
+    setOverflowing(over);
+    const top = over && node.scrollTop > 0;
+    const bottom = over && node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+    setFade((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
   }, []);
   useEffect(() => {
     measure();
     const node = list.current;
-    if (!node || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
+    if (!node) return undefined;
+    node.addEventListener('scroll', measure, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    return () => {
+      node.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
   }, [measure, orgs.length]);
+  // The active marker may animate only after the first paint: it appears in place, then slides on a later change.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const rows = orgs.map((org) => (
     <li key={org.id} className="ds-org-rail__item ds-enter">
@@ -261,6 +278,9 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
       </h2>
       <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs"
         data-overflowing={overflowing || undefined}
+        data-fade-top={fade.top || undefined}
+        data-fade-bottom={fade.bottom || undefined}
+        data-settled={settled || undefined}
         data-has-active={activeIndex >= 0 || undefined}
         style={{ '--_active-index': Math.max(activeIndex, 0) } as CSSProperties}
       >

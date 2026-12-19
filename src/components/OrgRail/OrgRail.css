@@ -64,9 +64,17 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-org-rail__orgs::before { transition: none; }
 }
-/* A fade at the bottom edge, drawn as a mask, only while the list overflows (any opaque colour works). */
-.ds-org-rail__orgs[data-overflowing] {
+/* No animation on first paint: the marker only transitions once the rail has settled, so a later change of active org slides it. */
+.ds-org-rail__orgs:not([data-settled])::before { transition: none; }
+/* Edge fades, drawn as a mask (any opaque colour works): only on the side that hides content. */
+.ds-org-rail__orgs[data-fade-top] {
+  mask-image: linear-gradient(to bottom, transparent, var(--color-bg-side) var(--space-24));
+}
+.ds-org-rail__orgs[data-fade-bottom] {
   mask-image: linear-gradient(to bottom, var(--color-bg-side) calc(100% - var(--space-24)), transparent);
+}
+.ds-org-rail__orgs[data-fade-top][data-fade-bottom] {
+  mask-image: linear-gradient(to bottom, transparent, var(--color-bg-side) var(--space-24), var(--color-bg-side) calc(100% - var(--space-24)), transparent);
 }
 .ds-org-rail__orgs::-webkit-scrollbar { display: none; }
 .ds-org-rail__item { position: relative; display: grid; width: 100%; justify-items: center; }

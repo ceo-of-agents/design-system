@@ -125,7 +125,7 @@ describe('Panel section (stylesheet contract)', () => {
   });
 
   it('the fold animates with duration.fold and easing.move, and the chevron turns -90 degrees when closed', () => {
-    expect(rule(files.panel, '.ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
+    expect(rule(files.panel, '.ds-panel-section.is-animating > .ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
     expect(files.panel).toContain('.ds-section-head__toggle[aria-expanded="false"] .ds-section-head__chevron { transform: rotate(-90deg); }');
   });
 
@@ -159,7 +159,7 @@ describe('Timeline row (stylesheet contract)', () => {
 
   it('review fixes: topic font reset, fold reduced motion, disabled select without opacity', () => {
     expect(rule(files.timeline, '.ds-timeline-topic')).toContain('font: inherit');
-    expect(files.panel).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ds-fold[\s\S]*\.ds-section-head__chevron[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
+    expect(files.panel).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.is-animating > \.ds-fold[\s\S]*\.ds-section-head__chevron[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
     const select = rule(readSrc('components/Select/Select.css'), '.ds-select__control:disabled');
     expect(select).toContain('opacity: 1');
     expect(select).toContain('color: var(--color-text-disabled)');

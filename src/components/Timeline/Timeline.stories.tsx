@@ -78,7 +78,7 @@ function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query
         expandShortcut="Meta+J"
         panelId="tl-panel"
         open={open}
-        onOpen={() => setOpen(true)}
+        onSelectPeriod={() => setOpen(true)}
         onToggle={() => setOpen((v) => !v)}
       />
       {open ? (
@@ -254,7 +254,7 @@ function FocusFrame() {
         expandShortcut="Meta+J"
         panelId="tl-focus"
         open={open}
-        onOpen={(id) => {
+        onSelectPeriod={(id) => {
           setFrom(id);
           setOpen(true);
         }}

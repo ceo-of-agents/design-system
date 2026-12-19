@@ -52,7 +52,7 @@ export const Conversation: Story = {
 
 export const DeliveryTicks: Story = {
   name: 'Delivery ticks (sent, read, withdrawn)',
-  parameters: { docs: { description: { story: 'The ticks are the last element inside the user bubble, bottom right, on their own line. Sent is muted, read is primary. A withdrawn message shows a word under the bubble. One-line and multi-line messages.' } } },
+  parameters: { docs: { description: { story: 'The ticks trail the last line of text inside the user bubble, bottom right (WhatsApp style); they drop to a new line only when the last line is too long to share it. Sent is muted, read is primary. A withdrawn message shows a word under the bubble. One-line and multi-line messages.' } } },
   render: (args) => (
     <div style={frame}>
       <ChatThread {...args}>
@@ -67,6 +67,12 @@ export const DeliveryTicks: Story = {
         </ChatMessage>
         <ChatMessage author="you" name="You" time="09:44" delivery={{ state: 'taken', label: 'Read.' }}>
           {'Read, several lines.\nThe second line.\nThe third line.'}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" delivery={{ state: 'queued', label: 'Sent. Waiting in the queue.' }}>
+          A longer message that wraps over several lines inside the bubble, so the ticks sit at the end of the last line of text and not on a line of their own below it.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" delivery={{ state: 'taken', label: 'Read.' }}>
+          This last line is as wide as the bubble can be, so the ticks drop below it.
         </ChatMessage>
         <ChatMessage author="you" name="You" time="09:45" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>
           Withdrawn message.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
 import userEvent from '@testing-library/user-event';
@@ -135,22 +137,49 @@ describe('TimelineRail keyboard', () => {
     expect(onToggle).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the toggle live and makes only the period list inert while open', () => {
+  it('keeps the toggle and the date buttons live while open', () => {
     const { container } = render(railOf({ open: true }));
-    expect(container.querySelector('.ds-tl-rail__list')).toHaveAttribute('inert');
     expect(container.querySelector('.ds-tl-rail')).not.toHaveAttribute('inert');
-    expect(container.querySelector('.ds-tl-rail__toggle')?.closest('[inert]')).toBeNull();
+    expect(container.querySelector('.ds-tl-rail__list')).not.toHaveAttribute('inert');
+    expect(container.querySelector('.ds-tl-rail__list')?.closest('[inert]')).toBeNull();
   });
 
-  it('opens on a click of the empty rail, but not while open', async () => {
+  it('does nothing on a click of the empty rail, open or closed', async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
-    const { container, rerender } = render(railOf({ onOpen }));
+    const onSelectPeriod = vi.fn();
+    const onToggle = vi.fn();
+    const { container, rerender } = render(railOf({ onOpen, onSelectPeriod, onToggle }));
     await user.click(container.querySelector('aside') as HTMLElement);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    rerender(railOf({ onOpen, open: true }));
+    await user.click(container.querySelector('ul') as HTMLElement);
+    rerender(railOf({ onOpen, onSelectPeriod, onToggle, open: true }));
     await user.click(container.querySelector('aside') as HTMLElement);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(onSelectPeriod).not.toHaveBeenCalled();
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
+  it('calls onSelectPeriod for a date button when closed and when open; onOpen only when closed', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const onSelectPeriod = vi.fn();
+    const { rerender } = render(railOf({ onOpen, onSelectPeriod }));
+    await user.click(screen.getByRole('button', { name: 'B period' }));
+    expect(onSelectPeriod).toHaveBeenLastCalledWith('b');
+    expect(onOpen).toHaveBeenCalledWith('b');
+    rerender(railOf({ onOpen, onSelectPeriod, open: true }));
+    await user.click(screen.getByRole('button', { name: 'C period' }));
+    expect(onSelectPeriod).toHaveBeenLastCalledWith('c');
+    expect(onSelectPeriod).toHaveBeenCalledTimes(2);
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws the date pill from its label, not from the rail width', () => {
+    const css = readFileSync(resolve(__dirname, 'Timeline.css'), 'utf8');
+    const block = css.match(/\.ds-tl-rail__period \{[^}]*\}/)?.[0] ?? '';
+    expect(block).toContain('width: fit-content');
+    expect(block).toContain('padding-inline: var(--space-8)');
+    expect(css).toMatch(/\.ds-tl-rail__list > li > \.ds-tooltip-anchor \{[^}]*justify-content: center/);
   });
 });
 
@@ -296,7 +325,7 @@ describe('TimelineRail date labels', () => {
     expect(rule(css, '.ds-tl-rail__list')).toContain('padding: 0;');
     expect(rule(css, '.ds-tl-rail__list > li')).toContain('justify-content: center');
     const period = rule(css, '.ds-tl-rail__period');
-    expect(period).toContain('padding: 0;');
+    expect(period).toContain('padding-inline: var(--space-8);');
     expect(period).toContain('text-align: center');
     expect(rule(css, '.ds-tl-rail')).toContain('align-items: center');
   });

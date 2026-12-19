@@ -18,7 +18,9 @@ export interface ReplyQuote {
   text: string;
   /** The accessible name ("Go to your message: {text}"). */
   label: string;
-  /** Scrolls to that message and flashes it. */
+  /** The whole quoted text. Shown in the tooltip (the native `title`) instead of `text` when set. */
+  fullText?: string;
+  /** Scrolls to that message and flashes it. Not set: the quote is a static label, not a button. */
   onJump?: () => void;
 }
 
@@ -32,7 +34,7 @@ export interface ReplyQuotesProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   hideLabel: string;
 }
 
-/** Above a reply that answers earlier messages of yours: quote buttons with a 1 px start edge, or one fold button. */
+/** Above a reply that answers earlier messages of yours: quote buttons (static labels without `onJump`) with a 1 px start edge, or one fold button. */
 export const ReplyQuotes = forwardRef<HTMLDivElement, ReplyQuotesProps>(function ReplyQuotes(
   { quotes, foldLabel, showLabel, hideLabel, className, ...rest },
   ref,
@@ -48,11 +50,17 @@ export const ReplyQuotes = forwardRef<HTMLDivElement, ReplyQuotesProps>(function
           <Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
         </button>
       ) : null}
-      {shown.map((quote) => (
-        <button key={quote.id} type="button" className="ds-reply-quote" title={quote.text} aria-label={quote.label} onClick={quote.onJump}>
-          <span className="ds-reply-quote__text">{quote.text}</span>
-        </button>
-      ))}
+      {shown.map((quote) =>
+        quote.onJump ? (
+          <button key={quote.id} type="button" className="ds-reply-quote" title={quote.fullText ?? quote.text} aria-label={quote.label} onClick={quote.onJump}>
+            <span className="ds-reply-quote__text">{quote.text}</span>
+          </button>
+        ) : (
+          <span key={quote.id} role="group" className="ds-reply-quote ds-reply-quote--static" title={quote.fullText ?? quote.text} aria-label={quote.label}>
+            <span className="ds-reply-quote__text">{quote.text}</span>
+          </span>
+        ),
+      )}
     </div>
   );
 });
@@ -242,6 +250,32 @@ export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function Top
   );
 });
 
+/* ------------------------------------------------------------ Chapter marker */
+
+export interface ChapterMarkerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The period of the chapter ("16 Dec", "16-18 Dec"): the same short date as the topic line. */
+  period: string;
+  /** The chapter's title. */
+  title: string;
+  /** Flashes the row once, for the moment the thread jumps here from the topic line or the timeline. A one-frame highlight under reduced motion. */
+  flash?: boolean;
+}
+
+/** A row in the thread where a chapter starts: a rule, {period} / {title}, a rule. The target of "Go to the start of this topic". */
+export const ChapterMarker = forwardRef<HTMLDivElement, ChapterMarkerProps>(function ChapterMarker({ period, title, flash = false, className, ...rest }, ref) {
+  return (
+    <div {...rest} ref={ref} role="separator" aria-label={`${period}, ${title}`} className={cx('ds-chapter-marker', flash && 'is-flash', className)}>
+      <span className="ds-chat-day__rule" aria-hidden="true" />
+      <span className="ds-chapter-marker__label" aria-hidden="true">
+        <span className="ds-chapter-marker__period">{period}</span>
+        <span className="ds-chapter-marker__slash">/</span>
+        <span className="ds-chapter-marker__title">{title}</span>
+      </span>
+      <span className="ds-chat-day__rule" aria-hidden="true" />
+    </div>
+  );
+});
+
 /* --------------------------------------------------------------- Thread head */
 
 export interface ThreadHeadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -333,20 +367,24 @@ export interface BackfillBannerProps extends Omit<HTMLAttributes<HTMLDivElement>
   text: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Disables the action button. */
+  actionDisabled?: boolean;
+  /** The action is working: the button shows its spinner, stays disabled and the banner is `aria-busy`. */
+  actionBusy?: boolean;
 }
 
 /** A line above the thread in the chief of staff chat for the chapter backfill: offer, update, running, paused, failed, done. */
 export const BackfillBanner = forwardRef<HTMLDivElement, BackfillBannerProps>(function BackfillBanner(
-  { state, text, actionLabel, onAction, className, ...rest },
+  { state, text, actionLabel, onAction, actionDisabled = false, actionBusy = false, className, ...rest },
   ref,
 ) {
   const icon = state === 'failed' || state === 'paused' ? 'alert' : state === 'done' ? 'check' : 'info';
   return (
-    <div {...rest} ref={ref} role="status" data-state={state} className={cx('ds-banner', state === 'failed' ? 'ds-banner--danger' : state === 'paused' ? 'ds-banner--warning' : 'ds-banner--neutral', className)}>
+    <div {...rest} ref={ref} role="status" data-state={state} aria-busy={actionBusy || undefined} className={cx('ds-banner', state === 'failed' ? 'ds-banner--danger' : state === 'paused' ? 'ds-banner--warning' : 'ds-banner--neutral', className)}>
       {state === 'running' ? <Spinner size={16} delay={0} className="ds-banner__icon" /> : <Icon name={icon} size={16} className="ds-banner__icon" />}
       <span className="ds-banner__text">{text}</span>
       {actionLabel ? (
-        <Button size="sm" variant="ghost" onClick={onAction}>
+        <Button size="sm" variant="ghost" disabled={actionDisabled} loading={actionBusy} onClick={onAction}>
           {actionLabel}
         </Button>
       ) : null}

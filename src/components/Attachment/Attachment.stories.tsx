@@ -158,6 +158,17 @@ export const MessageGrid: Story = {
   ),
 };
 
+export const FileWithSize: Story = {
+  name: 'File with size',
+  decorators: [],
+  render: () => (
+    <AttachmentList label="Attachments">
+      <FileAttachment name="quarterly-report-final.pdf" size="2.4 MB" removeLabel="Remove quarterly-report-final.pdf" onRemove={() => {}} />
+      <FileAttachment name="notes.md" size="12 KB" onOpen={() => {}} />
+    </AttachmentList>
+  ),
+};
+
 export const OpenableThumbnails: Story = {
   name: 'Composer thumbnails that open',
   decorators: [],

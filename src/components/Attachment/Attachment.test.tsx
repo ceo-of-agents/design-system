@@ -241,3 +241,14 @@ describe('ImageAttachment open hook', () => {
     expect(onOpenAttachment).toHaveBeenCalledWith('b.png', 1);
   });
 });
+
+describe('FileAttachment size', () => {
+  it('shows the size text after the name', () => {
+    render(
+      <AttachmentList label="Attachments">
+        <FileAttachment name="report.pdf" size="2.4 MB" />
+      </AttachmentList>,
+    );
+    expect(screen.getByText('2.4 MB')).toBeInTheDocument();
+  });
+});

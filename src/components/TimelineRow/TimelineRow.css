@@ -2,6 +2,7 @@
 
 .ds-timeline-period--nested { margin-inline-start: var(--space-16); }
 
+.ds-timeline-period__summary { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font: var(--font-caption); font-weight: var(--font-weight-regular); letter-spacing: var(--tracking-caption); }
 .ds-timeline-period__meta { color: var(--color-text-muted); font: var(--font-caption); font-weight: var(--font-weight-regular); letter-spacing: var(--tracking-caption); }
 
 .ds-timeline-topics {
@@ -50,6 +51,11 @@
   letter-spacing: var(--tracking-small);
   color: var(--color-text-secondary);
 }
+.ds-timeline-topic__range {
+  font: var(--font-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-text-muted);
+}
 .ds-timeline-topic__asof {
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
@@ -75,3 +81,9 @@
 /* Pressed: muted text on the pressed fill is below 4.5:1, so the stale note steps up to secondary. */
 .ds-timeline-topic:active .ds-timeline-topic__asof,
 .ds-timeline-topic.is-pressed .ds-timeline-topic__asof { color: var(--color-text-secondary); }
+
+/* Found flash: the row lights up once on the soft hover fill, over the loop duration. One frame under reduced motion. */
+@keyframes ds-timeline-flash {
+  from { background: var(--color-bg-soft-hover); }
+}
+.ds-timeline-topic.is-flash { animation: ds-timeline-flash var(--motion-duration-loop) var(--motion-easing-move) both; }

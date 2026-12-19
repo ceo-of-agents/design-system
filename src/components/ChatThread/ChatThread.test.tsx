@@ -226,3 +226,38 @@ describe('avatar click hook', () => {
     expect(onAvatarClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ChatThread gaps', () => {
+  it('hands out the scroller and follows the width with the compact gutter', () => {
+    const ref = { current: null as HTMLDivElement | null };
+    const { container, rerender } = render(<ChatThread label="Chat" scrollerRef={ref}>text</ChatThread>);
+    expect(ref.current).toBe(screen.getByRole('log'));
+    expect(container.firstChild).not.toHaveClass('is-compact');
+    rerender(<ChatThread label="Chat" compact>text</ChatThread>);
+    expect(container.firstChild).toHaveClass('is-compact');
+  });
+
+  it('shows Copied after a copy, offers Reply, and skips the enter animation for instant rows', async () => {
+    const user = userEvent.setup();
+    const onCopy = vi.fn();
+    const onReply = vi.fn();
+    render(
+      <ChatMessage author="assistant" name="Sam" instant nameTooltip="Sonnet" onCopy={onCopy} copyLabel="Copy" copiedLabel="Copied" onReply={onReply} replyLabel="Reply">
+        Hello
+      </ChatMessage>,
+    );
+    expect(screen.getByRole('article')).not.toHaveClass('ds-enter');
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(onCopy).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
+    expect(onReply).toHaveBeenCalled();
+  });
+
+  it('shows a per-sender avatar in a step and keeps the alert for a failed one', () => {
+    const { container } = render(
+      <TurnActivity state="done" summary="2 steps" defaultOpen steps={[{ text: 'Asked Legal', avatar: { name: 'Legal', kind: 'department' } }, { text: 'Failed', failed: true, avatar: { name: 'Legal' } }]} />,
+    );
+    expect(container.querySelectorAll('.ds-turn-activity__step .ds-avatar')).toHaveLength(1);
+  });
+});

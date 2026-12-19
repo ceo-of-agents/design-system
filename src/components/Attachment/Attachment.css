@@ -22,6 +22,7 @@
 .ds-attachment__name { display: inline-flex; min-width: 0; overflow: hidden; }
 .ds-attachment__head { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 .ds-attachment__tail { flex: none; white-space: pre; }
+.ds-attachment__size { flex: none; margin-inline-start: var(--space-8); color: var(--color-text-secondary); white-space: nowrap; }
 
 /* Openable (message): the whole chip is a button. */
 .ds-attachment--open {

@@ -95,7 +95,7 @@
 .ds-chat-message--assistant.ds-chat-message--follow .ds-chat-message__hover-time { inset-inline-start: auto; inset-inline-end: 0; }
 
 /* Copy button: visible on hover and keyboard focus. */
-.ds-chat-message__tools { opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-chat-message__tools { display: flex; gap: var(--space-4); opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
 .ds-chat-message:hover .ds-chat-message__tools,
 .ds-chat-message:focus-within .ds-chat-message__tools { opacity: var(--opacity-visible); }
 

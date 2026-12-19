@@ -155,6 +155,41 @@ export const StopAndReplaceBar: Story = {
   },
 };
 
+export const MessageTools: Story = {
+  name: 'Message tools: name tooltip, Copied, Reply, history rows',
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args} stickToBottom>
+        <ChatMessage author="assistant" name="Sam" time="09:41" instant onReply={() => {}} replyLabel="Reply to this message">
+          An older message loaded with the history: no enter animation, with a Reply action.
+        </ChatMessage>
+        <ChatMessage
+          author="assistant"
+          name="Sam"
+          time="09:42"
+          nameTooltip="Model: Sonnet"
+          onCopy={() => {}}
+          copyLabel="Copy"
+          copiedLabel="Copied"
+          onReply={() => {}}
+          replyLabel="Reply to this message"
+        >
+          Hover or focus the name to see the model. Copy shows a check and "Copied".
+        </ChatMessage>
+        <TurnActivity
+          state="done"
+          summary="2 steps, 0:14"
+          defaultOpen
+          steps={[
+            { text: 'Read', detail: 'notes.md', avatar: { name: 'Design', kind: 'department' } },
+            { text: 'Asked Legal to review', avatar: { name: 'Legal', kind: 'department', look: 'blue' } },
+          ]}
+        />
+      </ChatThread>
+    </div>
+  ),
+};
+
 export const AvatarButtons: Story = {
   name: 'Avatar opens the sender look',
   render: (args) => (

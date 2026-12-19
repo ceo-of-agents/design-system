@@ -118,6 +118,15 @@ export const StackStory: Story = {
   render: () => <StackSpecimen />,
 };
 
+export const IconAction: Story = {
+  name: 'Link action as an icon button with a tooltip',
+  render: (args) => (
+    <Toast {...args} tone="notice" actionLabel="Open the chat" actionIcon="external-link" onAction={() => {}} dismissLabel="Dismiss">
+      Acme: Nora replied
+    </Toast>
+  ),
+};
+
 export const Openable: Story = {
   name: 'Whole toast opens (go to chat)',
   render: (args) => (

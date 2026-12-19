@@ -58,3 +58,14 @@ describe('PermissionCard', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('PermissionCard leaving', () => {
+  it('fades out, is inert and hidden from assistive technology', () => {
+    const { container } = render(
+      <PermissionCard title="Permission needed" summary="Run npm test" allowLabel="Allow" denyLabel="Deny" leaving />,
+    );
+    const card = container.firstElementChild as HTMLElement;
+    expect(card).toHaveClass('is-leaving');
+    expect(card).toHaveAttribute('aria-hidden', 'true');
+  });
+});

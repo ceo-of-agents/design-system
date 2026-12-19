@@ -39,11 +39,13 @@ export interface TimelineRailProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   panelId?: string;
   /** Called by the expand button. */
   onExpand?: () => void;
+  /** The panel is docked beside the thread: the rail leaves the layout and the tab order. Default false (the rail stays beside the panel). */
+  hideWhileDocked?: boolean;
 }
 
 /** The 56 px timeline rail: up to 6 period buttons as plain text, and an expand button at the bottom. */
 export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function TimelineRail(
-  { label, periods, onOpen, expandLabel, expandShortcut, panelOpen = false, panelId, onExpand, className, ...rest },
+  { label, periods, onOpen, expandLabel, expandShortcut, panelOpen = false, panelId, onExpand, hideWhileDocked = false, className, ...rest },
   ref,
 ) {
   const list = useRef<HTMLUListElement | null>(null);
@@ -60,7 +62,7 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
       {...rest}
       ref={ref}
       aria-label={label}
-      className={cx('ds-tl-rail', className)}
+      className={cx('ds-tl-rail', hideWhileDocked && panelOpen && 'is-hidden', className)}
       {...(panelOpen ? { inert: '' } : {})}
       onClick={(event) => {
         if (event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') onOpen?.();

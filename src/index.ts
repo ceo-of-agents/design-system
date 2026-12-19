@@ -187,8 +187,8 @@ export { WizardSubhead, WizardHelp, WizardBody } from './components/CreateOrgWiz
 export type { WizardSubheadProps, WizardHelpProps, WizardBodyProps } from './components/CreateOrgWizard/WizardParts';
 export { WizardGateMoves } from './components/CreateOrgWizard/WizardGateMoves';
 export type { WizardGateMovesProps, GateMove } from './components/CreateOrgWizard/WizardGateMoves';
-export { ReplyQuotes, StreamingText, streamStep, defaultStreamPace, TopicLine, ThreadHead, InboxBanner, BackfillBanner, ErrorPlate } from './components/ChatThread/ChatParts';
-export type { ReplyQuote, ReplyQuotesProps, StreamPace, StreamingTextProps, TopicLineProps, ThreadHeadProps, InboxBannerProps, BackfillState, BackfillBannerProps, ErrorPlateProps } from './components/ChatThread/ChatParts';
+export { ReplyQuotes, StreamingText, streamStep, defaultStreamPace, TopicLine, ChapterMarker, ThreadHead, InboxBanner, BackfillBanner, ErrorPlate } from './components/ChatThread/ChatParts';
+export type { ReplyQuote, ReplyQuotesProps, StreamPace, StreamingTextProps, TopicLineProps, ChapterMarkerProps, ThreadHeadProps, InboxBannerProps, BackfillState, BackfillBannerProps, ErrorPlateProps } from './components/ChatThread/ChatParts';
 export { MarkdownBody } from './components/MarkdownBody/MarkdownBody';
 export type { MarkdownBodyProps } from './components/MarkdownBody/MarkdownBody';
 export { DecisionRecordDialog } from './components/DecisionRecordDialog/DecisionRecordDialog';

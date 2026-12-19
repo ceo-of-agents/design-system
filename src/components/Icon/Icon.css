@@ -12,3 +12,10 @@
 .ds-icon--20 { width: var(--size-icon-20); height: var(--size-icon-20); }
 /* The full look icon set is drawn on Lucide's 24 px grid: the stroke is scaled so it looks like the 1.5 stroke on the 20 px grid. */
 .ds-icon--grid-24 { stroke-width: calc(var(--stroke-icon) * 24 / 20); }
+/* Read ticks: 16 x 10 drawing. The size sets the width; the height follows the drawing. The read tick shows with `is-read`. */
+.ds-icon--ticks { height: auto; aspect-ratio: 16 / 10; }
+.ds-icon--ticks .ds-icon__tick-read { opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-base) var(--motion-easing-move); }
+.ds-icon--ticks.is-read .ds-icon__tick-read { opacity: var(--opacity-visible); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-icon--ticks .ds-icon__tick-read { transition: none; }
+}

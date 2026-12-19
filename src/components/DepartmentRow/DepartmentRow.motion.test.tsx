@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, render } from '@testing-library/react';
 import { DepartmentList, DepartmentRow } from './DepartmentRow';
 import { Banner } from '../Banner/Banner';
@@ -15,13 +17,54 @@ afterEach(() => {
 });
 
 describe('list motion (DepartmentList)', () => {
-  it('staggers the first rows, at most 6 slots, and breathes the working Dot', () => {
+  it('does not animate the rows that are there at mount, and breathes the working Dot', () => {
     reduced(false);
     const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
     const { container, getByRole } = render(<DepartmentList label="Departments">{rows(names, 'b')}</DepartmentList>);
-    const slots = Array.from(container.querySelectorAll<HTMLElement>('li.ds-enter')).map((li) => li.style.getPropertyValue('--ds-stagger-index'));
-    expect(slots).toEqual(['0', '1', '2', '3', '4', '5', '6', '6']);
+    expect(container.querySelectorAll('li.ds-enter')).toHaveLength(0);
     expect(getByRole('img', { name: 'Working' })).toHaveClass('ds-live-halo');
+  });
+
+  it('enters only a row added after mount (staggered, at most 6 slots) and clears the class when it ends', () => {
+    reduced(false);
+    const { container, rerender } = render(<DepartmentList label="Departments">{rows(['a', 'b'])}</DepartmentList>);
+    rerender(<DepartmentList label="Departments">{rows(['a', 'b', 'c', 'd'])}</DepartmentList>);
+    const items = Array.from(container.querySelectorAll<HTMLElement>('li'));
+    expect(items.map((li) => li.classList.contains('ds-enter'))).toEqual([false, false, true, true]);
+    expect(items.slice(2).map((li) => li.style.getPropertyValue('--ds-stagger-index'))).toEqual(['0', '1']);
+    act(() => {
+      items[2]?.dispatchEvent(new Event('animationend'));
+    });
+    expect(items[2]).not.toHaveClass('ds-enter');
+    expect(items[3]).toHaveClass('ds-enter');
+  });
+
+  it('a filtered list has no enter, no exit and no glide: rows just appear and go', () => {
+    reduced(false);
+    const list = (names: string[]) => (
+      <DepartmentList label="Departments" filtered>
+        {rows(names)}
+      </DepartmentList>
+    );
+    const { container, rerender } = render(list(['a', 'b', 'c']));
+    rerender(list(['b']));
+    expect(container.querySelectorAll('li')).toHaveLength(1);
+    rerender(list(['a', 'b', 'c']));
+    expect(container.querySelectorAll('li')).toHaveLength(3);
+    expect(container.querySelectorAll('li.ds-enter, li.ds-list-leave')).toHaveLength(0);
+  });
+
+  it('measures rows without transforms: the glide reads offsetTop, never a rect', () => {
+    const source = readFileSync(join(__dirname, 'useListMotion.ts'), 'utf8');
+    expect(source).toContain('offsetTop');
+    expect(source).not.toMatch(/getBoundingClientRect/);
+  });
+
+  it('adds nothing under reduced motion', () => {
+    reduced(true);
+    const { container, rerender } = render(<DepartmentList label="Departments">{rows(['a'])}</DepartmentList>);
+    rerender(<DepartmentList label="Departments">{rows(['a', 'b'])}</DepartmentList>);
+    expect(container.querySelectorAll('li.ds-enter')).toHaveLength(0);
   });
 
   it('sets no stagger under reduced motion', () => {

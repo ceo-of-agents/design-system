@@ -12,7 +12,7 @@ const meta: Meta<typeof Tabs> = {
     docs: {
       description: {
         component:
-          'Three tab forms with one behaviour. The conversation tab is a capsule for a chat, with an optional teal busy dot (an agent is working: the dot breathes while it works) and a close button. The selected fill slides to the new tab (200 ms, move curve; it jumps with reduced motion). The underline tab switches two or three views above a panel. The list tab is the vertical list of Settings. Selection shows as fill and weight (or an ink bar and weight), never as colour, and never violet. Roving tabindex: the selected tab is the one tab stop; arrows, Home and End move and select. The close button is a tab stop only on the selected tab. A label that may truncate takes its full name in a Tooltip.',
+          'Three tab forms with one behaviour. The conversation tab is a capsule for a chat, with an optional teal busy dot (an agent is working: the dot breathes while it works) and a close button. The selected conversation tab is the tab’s own fill (it fades in 100 ms); in the list the selected fill slides to the new tab (200 ms, move curve; it jumps with reduced motion). The underline tab switches two or three views above a panel. The list tab is the vertical list of Settings. Selection shows as fill and weight (or an ink bar and weight), never as colour, and never violet. Roving tabindex: the selected tab is the one tab stop; arrows, Home and End move and select. The close button is a tab stop only on the selected tab. A label that may truncate takes its full name in a Tooltip.',
       },
     },
   },

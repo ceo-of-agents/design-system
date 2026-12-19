@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { OrgRail, orgTileName } from './OrgRail';
@@ -94,32 +94,87 @@ describe('OrgRail app mark size (stylesheet contract)', () => {
     expect(css).toMatch(/\.ds-org-rail__foot\s*\{[^}]*gap:\s*var\(--space-4\)/);
   });
 
-  describe('bottom fade', () => {
-    const sizes = (scrollHeight: number, clientHeight: number) => {
+  describe('edge fades', () => {
+    const sizes = (scrollHeight: number, clientHeight: number, scrollTop = 0) => {
       vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
       vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+      vi.spyOn(HTMLElement.prototype, 'scrollTop', 'get').mockReturnValue(scrollTop);
     };
     afterEach(() => vi.restoreAllMocks());
+    const list = () => screen.getByRole('list', { name: 'My orgs' });
 
-    it('is off when the list fits', () => {
+    it('has no fade when the list fits', () => {
       sizes(200, 400);
       render(<OrgRail orgs={orgs} />);
-      expect(screen.getByRole('list', { name: 'My orgs' })).not.toHaveAttribute('data-overflowing');
+      expect(list()).not.toHaveAttribute('data-overflowing');
+      expect(list()).not.toHaveAttribute('data-fade-top');
+      expect(list()).not.toHaveAttribute('data-fade-bottom');
     });
 
-    it('is on when the list overflows its box', () => {
-      sizes(900, 400);
+    it('fades the bottom only, at the top of an overflowing list', () => {
+      sizes(900, 400, 0);
       render(<OrgRail orgs={orgs} />);
-      expect(screen.getByRole('list', { name: 'My orgs' })).toHaveAttribute('data-overflowing', 'true');
+      expect(list()).toHaveAttribute('data-overflowing', 'true');
+      expect(list()).toHaveAttribute('data-fade-bottom', 'true');
+      expect(list()).not.toHaveAttribute('data-fade-top');
+    });
+
+    it('fades both sides in the middle and the top only when scrolled to the end', () => {
+      sizes(900, 400, 100);
+      render(<OrgRail orgs={orgs} />);
+      expect(list()).toHaveAttribute('data-fade-top', 'true');
+      expect(list()).toHaveAttribute('data-fade-bottom', 'true');
+      sizes(900, 400, 500);
+      fireEvent.scroll(list());
+      expect(list()).toHaveAttribute('data-fade-top', 'true');
+      expect(list()).not.toHaveAttribute('data-fade-bottom');
     });
 
     it('follows the list when orgs are added', () => {
       sizes(200, 400);
       const { rerender } = render(<OrgRail orgs={orgs} />);
-      expect(screen.getByRole('list', { name: 'My orgs' })).not.toHaveAttribute('data-overflowing');
+      expect(list()).not.toHaveAttribute('data-overflowing');
       sizes(900, 400);
       rerender(<OrgRail orgs={[...orgs, { id: 'x', name: 'Extra' }]} />);
-      expect(screen.getByRole('list', { name: 'My orgs' })).toHaveAttribute('data-overflowing', 'true');
+      expect(list()).toHaveAttribute('data-overflowing', 'true');
     });
+  });
+});
+
+describe('OrgRail active marker', () => {
+  const css = readFileSync(join(__dirname, 'OrgRail.css'), 'utf8');
+  const marker = /\.ds-org-rail__orgs::before\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+  it('does not animate on first paint, only once settled', async () => {
+    expect(css).toMatch(/\.ds-org-rail__orgs:not\(\[data-settled\]\)::before \{ transition: none; \}/);
+    render(<OrgRail orgs={[{ id: 'a', name: 'Acme', active: true }]} />);
+    const list = screen.getByRole('list', { name: 'My orgs' });
+    expect(list).not.toHaveAttribute('data-settled');
+    await waitFor(() => expect(list).toHaveAttribute('data-settled', 'true'));
+  });
+
+  it('sits on the list at the active tile index and follows the selection', () => {
+    const three: RailOrg[] = [{ id: 'a', name: 'Acme' }, { id: 'b', name: 'Northwind' }, { id: 'c', name: 'Globex' }];
+    const { rerender } = render(<OrgRail orgs={three.map((o) => ({ ...o, active: o.id === 'a' }))} />);
+    const list = screen.getByRole('list', { name: 'My orgs' });
+    expect(list.style.getPropertyValue('--_active-index')).toBe('0');
+    expect(list).toHaveAttribute('data-has-active');
+    rerender(<OrgRail orgs={three.map((o) => ({ ...o, active: o.id === 'c' }))} />);
+    expect(list.style.getPropertyValue('--_active-index')).toBe('2');
+    rerender(<OrgRail orgs={three} />);
+    expect(list).not.toHaveAttribute('data-has-active');
+  });
+
+  it('slides with motion tokens on the 48 px tile pitch, from tokens only, and is instant under reduced motion', () => {
+    expect(marker).toContain('transform var(--motion-duration-fold) var(--motion-easing-whip)');
+    expect(marker).toContain('var(--_active-index, 0) * (var(--size-avatar-40) + 2 * var(--space-4))');
+    expect(marker).not.toMatch(/\d+px/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.ds-org-rail__orgs::before \{ transition: none; \}/);
+  });
+
+  it('draws one bar: the tile bar is off inside the rail, and nothing is measured for it', () => {
+    expect(css).toContain('.ds-org-rail .ds-org-tile--active::before { content: none; }');
+    const source = readFileSync(join(__dirname, 'OrgRail.tsx'), 'utf8');
+    expect(source).not.toMatch(/getBoundingClientRect|offsetTop/);
   });
 });

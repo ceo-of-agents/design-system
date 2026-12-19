@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Dot } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -13,16 +13,18 @@ import { TruncationTooltip } from '../_internal/truncation';
 export interface DepartmentListProps extends HTMLAttributes<HTMLUListElement> {
   /** Names the list (for example "Departments"). Required: the list has no visible heading of its own. */
   label: string;
+  /** The rows show the result of a filter: they appear and go at once (no enter, exit or glide) while the person types. */
+  filtered?: boolean;
   /** `DepartmentRow` items. */
   children: ReactNode;
 }
 
-/** A plain `<ul>` of department rows. Rows enter staggered, leave with an exit and a closing gap, and glide when they change place (`useListMotion`). */
+/** A plain `<ul>` of department rows. Rows there at mount just appear; rows added later enter, rows removed leave with an exit and a closing gap, and glide when they change place (`useListMotion`). */
 export const DepartmentList = forwardRef<HTMLUListElement, DepartmentListProps>(function DepartmentList(
-  { label, className, children, ...rest },
+  { label, filtered = false, className, children, ...rest },
   ref,
 ) {
-  const motion = useListMotion<HTMLUListElement>(children);
+  const motion = useListMotion<HTMLUListElement>(children, { filtered });
   return (
     <ul {...rest} ref={mergeRefs(ref, motion.ref)} aria-label={label} className={cx('ds-dept-list', className)}>
       {motion.children}
@@ -36,7 +38,7 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   /** The role, shown muted in parentheses after the name: "Name (Role)". */
   role: string;
   /** Avatar look, icon and picture for the 28 px department avatar. */
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials'>;
+  avatar?: Omit<AvatarFaceProps, 'name' | 'kind'>;
   /** An agent is working in this department: a breathing teal Dot at the right edge. */
   working?: boolean;
   /** Accessible name of the working Dot (for example "Working"). The Dot is hidden from assistive technology without it. */
@@ -91,7 +93,7 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
       {...rest}
       ref={ref}
       aria-disabled={disabled || undefined}
-      className={cx('ds-dept-row', 'ds-enter', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
+      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
     >
       <Avatar
         kind="department"

@@ -69,3 +69,9 @@ export const ManyOrgs: Story = {
     />
   ),
 };
+
+/** Select another org: the marker bar slides from the old tile to the new one (instant under reduced motion). */
+export const MarkerSlides: Story = {
+  parameters: { docs: { description: { story: 'Click another org: the single marker bar slides along the 48 px tile pitch. It is placed from the active index and tokens, never measured.' } } },
+  render: () => <Demo list={orgs.slice(0, 4)} />,
+};

@@ -129,7 +129,7 @@
 .ds-chat-message:hover .ds-chat-message__tools,
 .ds-chat-message:focus-within .ds-chat-message__tools { opacity: var(--opacity-visible); }
 
-.ds-chat-message__delivery {
+.ds-chat-message__delivery-note {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -137,14 +137,31 @@
   margin-top: calc(var(--space-4) - var(--space-8));
   color: var(--color-text-muted);
 }
-.ds-chat-message__ticks { display: inline-flex; transition: color var(--motion-duration-base) var(--motion-easing-move); }
-/* Sent: one tick, muted. Read: two ticks, primary; the colour crossfades and the second tick fades in (no motion under reduced motion). */
+/* Ticks: the last element inside the user's bubble, bottom right, on their own line under the text. Sent is muted, read is primary. */
+/*
+ * Ticks sit on the text's last line, bottom right (WhatsApp style). An inline-block spacer after the text reserves the
+ * ticks' width, so the last line wraps early only when it is too long to share its line; the ticks are placed over it.
+ */
+.ds-chat-message--you .ds-chat-message__body.has-ticks { position: relative; }
+.ds-chat-message__text { min-width: 0; }
+.ds-chat-message__text::after {
+  content: "";
+  display: inline-block;
+  width: calc(var(--space-16) + var(--space-8));
+  height: var(--space-16);
+  vertical-align: bottom;
+}
+.ds-chat-message__ticks {
+  position: absolute;
+  inset-inline-end: var(--space-16);
+  inset-block-end: var(--space-12);
+  color: var(--color-text-muted);
+  transition: color var(--motion-duration-base) var(--motion-easing-move);
+}
 .ds-chat-message__ticks.is-read { color: var(--color-text-primary); }
 @media (prefers-reduced-motion: reduce) {
   .ds-chat-message__ticks { transition: none; }
-  .ds-chat-message__ticks .ds-fade-in { animation: none; }
 }
-.ds-chat-message__ticks svg + svg { margin-inline-start: calc(var(--space-8) * -1); }
 .ds-chat-message__withdrawn { font: var(--font-small); letter-spacing: var(--tracking-small); font-style: italic; }
 
 /* Command message */

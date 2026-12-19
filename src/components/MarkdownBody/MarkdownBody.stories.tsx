@@ -60,3 +60,25 @@ export const InlineReferences: Story = {
     </MarkdownBody>
   ),
 };
+
+export const HeadingsStacked: Story = {
+  name: 'Headings: h1 then h2, table then h1',
+  render: () => (
+    <MarkdownBody>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Alpha</td><td>Done</td></tr>
+        </tbody>
+      </table>
+      <h1>Release plan</h1>
+      <h2>Scope</h2>
+      <p>Each heading level has its own margin and line height, so nothing overlaps.</p>
+      <h3>Details</h3>
+      <h4>Notes</h4>
+      <p>Last paragraph.</p>
+    </MarkdownBody>
+  ),
+};

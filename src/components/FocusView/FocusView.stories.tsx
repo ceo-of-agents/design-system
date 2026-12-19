@@ -14,7 +14,7 @@ const meta: Meta<typeof FocusView> = {
     docs: {
       description: {
         component:
-          'The "Waiting on you" focus view: a modal sheet with one slide per item. Left, Right, Home and End move between items (only from the slide, never while an option has focus); a polite status reads the open item. The footer holds the item\'s actions, then the hint or, after an action starts, the undo strip with a bar draining along the top edge. "Answer" and "Reply" do not take text: they hand the item to the chat. The sheet has one primary button. Opening and closing use the dialog motion. Moving to another item slides the old slide out towards the side it came from while it fades (fast) and the new one in (base); an approve leaves the footer strip fading in over the actions, and the last item leaves an empty line whose check draws once, then a Close button that fades in. Under reduced motion every move is a one-frame fade, no slide, and the undo bar is not animated.',
+          'The "Waiting on you" focus view: a modal sheet with one slide per item. Left, Right, Home and End move between items (only from the slide, never while an option has focus); a polite status reads the open item. The footer holds the item\'s actions, then the hint or, after an action starts, the undo strip with a bar draining along the top edge. "Answer" and "Reply" do not take text: they hand the item to the chat. Opening and closing use the dialog motion. Moving to another item slides the old slide out towards the side it came from while it fades (fast) and the new one in (base); an approve leaves the footer strip fading in over the actions, and the last item leaves an empty line whose check draws once, then a Close button that fades in. Under reduced motion every move is a one-frame fade, no slide, and the undo bar is not animated.',
       },
     },
   },
@@ -115,5 +115,21 @@ export const DecisionCardMissing: Story = {
     const { decision: _unused, ...bare } = sampleItems[1]!;
     void _unused;
     return <Inline items={[{ ...bare, decisionMissing: 'The decision card for this item is not in the decision queue.' }]} />;
+  },
+};
+export const LongOptionText: Story = {
+  parameters: { docs: { description: { story: 'Long Italian option texts wrap inside the row, with the Recommended badge on the first line. The dialog never scrolls sideways and the content starts at the top.' } } },
+  render: () => {
+    const base = sampleItems[1]!;
+    const long: typeof base = {
+      ...base,
+      title: 'Quando pubblicare la nuova versione',
+      options: [
+        { key: 'A', label: 'Pubblicare subito la versione stabile su tutti i canali e avvisare tutti i clienti con un messaggio dedicato, senza attendere la conferma finale del team legale' },
+        { key: 'B', label: 'Aspettare la prossima settimana, così da completare i test su tutti i sistemi operativi supportati e correggere gli ultimi problemi segnalati dai collaudatori' },
+        { key: 'C', label: 'Non pubblicare' },
+      ],
+    };
+    return <Inline items={[long]} />;
   },
 };

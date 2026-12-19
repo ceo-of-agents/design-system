@@ -97,10 +97,20 @@
 /* Option: a full-width decision row, letter in its own column. */
 .ds-button--option {
   justify-content: flex-start;
+  align-items: flex-start;
   width: 100%;
-  padding-left: var(--space-12);
+  height: auto;
+  min-height: var(--size-control-md);
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-12);
   font-weight: var(--font-weight-regular);
+  /* A long label wraps; it never runs on one line or scrolls its container. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
+.ds-button--option > * { min-width: 0; }
 .ds-button__letter {
   min-width: var(--size-icon-12);
   color: var(--color-text-muted);

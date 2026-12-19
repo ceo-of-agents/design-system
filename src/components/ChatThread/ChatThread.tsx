@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'rea
 import type { Ref } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Dot } from '../Badge/Badge';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -179,7 +179,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   /** Machine-readable time for the `<time>` element. */
   dateTime?: string;
   /** The author's avatar. Hidden on a continuation row. */
-  avatar?: Pick<AvatarProps, 'kind' | 'look' | 'src' | 'initials'>;
+  avatar?: Omit<AvatarFaceProps, 'name'>;
   /** Makes the avatar a button (for example to open the sender's look). Not set: the avatar is not interactive. */
   onAvatarClick?: () => void;
   /** Accessible name of the avatar button (for example "Open Sam's look"). Needed with `onAvatarClick`. */
@@ -221,6 +221,8 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
     </time>
   ) : null;
   const queued = delivery?.state === 'queued';
+  /** Sent and read ticks sit inside the user's bubble. Withdrawn shows a word under it. */
+  const ticks = author === 'you' && !!delivery && delivery.state !== 'withdrawn';
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
@@ -248,7 +250,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       {continuation || author === 'you' ? null : (
         <div className="ds-chat-message__head">
           <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
-            <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'cos'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+            <Avatar size={24} decorative name={name} {...avatar} kind={avatar?.kind ?? 'cos'} />
           </AvatarSlot>
           {nameNode}
           {timeEl}
@@ -257,7 +259,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       <div className="ds-chat-message__main">
         {!continuation && author === 'you' ? (
           <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
-            <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'person'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+            <Avatar size={24} decorative name={name} {...avatar} kind={avatar?.kind ?? 'person'} />
           </AvatarSlot>
         ) : null}
         {continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null}
@@ -269,7 +271,12 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
             </div>
           ) : null}
           {above}
-          <div className="ds-chat-message__body">{children}</div>
+          <div className={cx('ds-chat-message__body', ticks && 'has-ticks')}>
+            {ticks ? <div className="ds-chat-message__text">{children}</div> : children}
+            {ticks && delivery ? (
+              <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
+            ) : null}
+          </div>
           {canCopy || canReply ? (
             <div className="ds-chat-message__tools">
               {canCopy ? (
@@ -294,21 +301,14 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               </span>
             </div>
           ) : null}
-          {delivery ? (
-            <div className="ds-chat-message__delivery">
+          {delivery && (queued || delivery.state === 'withdrawn') ? (
+            <div className="ds-chat-message__delivery-note">
               {queued && onStopAndReplace && stopAndReplaceLabel ? (
                 <Button size="sm" variant="ghost" onClick={onStopAndReplace}>
                   {stopAndReplaceLabel}
                 </Button>
               ) : null}
-              {delivery.state === 'withdrawn' ? (
-                <span className="ds-chat-message__withdrawn">{delivery.label}</span>
-              ) : (
-                <span role="img" aria-label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')}>
-                  <Icon name="check" size={16} />
-                  {delivery.state === 'taken' ? <Icon name="check" size={16} className="ds-fade-in" /> : null}
-                </span>
-              )}
+              {delivery.state === 'withdrawn' ? <span className="ds-chat-message__withdrawn">{delivery.label}</span> : null}
             </div>
           ) : null}
         </div>
@@ -394,7 +394,7 @@ export interface TurnStep {
   duration?: string;
   failed?: boolean;
   /** The sender of this step (a department or the chief of staff), shown as a small avatar in place of the check. A failed step keeps its alert mark. */
-  avatar?: Pick<AvatarProps, 'kind' | 'look' | 'src' | 'initials'> & { name: string };
+  avatar?: Omit<AvatarFaceProps, 'name'> & { name: string };
 }
 
 export interface TurnActivityProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -462,7 +462,7 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
           {steps.map((step, index) => (
             <li key={index} className={cx('ds-turn-activity__step', step.failed && 'is-failed')}>
               {step.avatar && !step.failed ? (
-                <Avatar size={16} decorative name={step.avatar.name} kind={step.avatar.kind ?? 'department'} look={step.avatar.look} src={step.avatar.src} initials={step.avatar.initials} />
+                <Avatar {...step.avatar} size={16} decorative name={step.avatar.name} kind={step.avatar.kind ?? 'department'} />
               ) : (
                 <Icon name={step.failed ? 'alert' : 'check'} size={12} label={step.failed ? failedLabel : undefined} />
               )}
@@ -482,7 +482,7 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
 export interface HandoffCardProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
   /** The department's name, for its avatar. */
   department: string;
-  avatar?: Pick<AvatarProps, 'look' | 'src' | 'initials'>;
+  avatar?: Omit<AvatarFaceProps, 'name' | 'kind'>;
   /** Makes the avatar a button (for example to open the sender's look). Not set: the avatar is not interactive. */
   onAvatarClick?: () => void;
   /** Accessible name of the avatar button. Needed with `onAvatarClick`. */
@@ -498,7 +498,7 @@ export const HandoffCard = forwardRef<HTMLElement, HandoffCardProps>(function Ha
   return (
     <article {...rest} ref={ref} aria-label={title} className={cx('ds-handoff-card', className)}>
       <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
-        <Avatar size={24} kind="department" name={department} decorative look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
+        <Avatar size={24} decorative name={department} {...avatar} kind="department" />
       </AvatarSlot>
       <Icon name="transfer" size={16} className="ds-handoff-card__icon" />
       <div className="ds-handoff-card__text">

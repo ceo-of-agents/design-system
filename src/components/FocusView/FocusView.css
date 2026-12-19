@@ -51,10 +51,12 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: var(--space-32) var(--space-40) var(--space-40);
 }
-.ds-focus-view__slide { display: grid; gap: var(--space-16); max-width: var(--size-measure); animation: ds-focus-slide-next var(--motion-duration-base) var(--motion-easing-appear); }
+.ds-focus-view__slide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-16); min-width: 0; max-width: var(--size-measure); animation: ds-focus-slide-next var(--motion-duration-base) var(--motion-easing-appear); }
 .ds-focus-view__slide--previous { animation-name: ds-focus-slide-previous; }
 .ds-focus-view__slide:focus { outline: none; }
 /* The slide that goes: a copy over the slide area (the area keeps its size), sliding out and fading (fast, exit, distance md). */
@@ -111,8 +113,10 @@
 .ds-focus-view__decision { display: grid; gap: var(--space-32); margin-top: var(--space-16); padding-top: var(--space-32); border-top: var(--border-width-hairline) solid var(--color-border-separator); }
 .ds-focus-view__section { display: grid; gap: var(--space-8); }
 .ds-focus-view__section h4 { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
-.ds-focus-view__options { display: grid; gap: var(--space-8); }
-.ds-focus-view__recommended { margin-inline-start: auto; }
+.ds-focus-view__options { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+.ds-focus-view__option-label { flex: 1 1 0; min-width: 0; }
+/* The badge sits on the option's first line, at the end. */
+.ds-focus-view__recommended { flex: none; margin-inline-start: auto; }
 
 .ds-focus-view__empty { display: grid; justify-items: start; gap: var(--space-16); }
 .ds-focus-view__empty-line { display: flex; align-items: center; gap: var(--space-8); margin: 0; font: var(--font-body); color: var(--color-text-muted); animation: ds-fade-in var(--motion-duration-base) var(--motion-easing-appear) both; }

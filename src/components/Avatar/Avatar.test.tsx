@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Avatar, customGlyph } from './Avatar';
 import { OrgTile } from './OrgTile';
 import { lookNames } from '../../looks';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 describe('Avatar', () => {
@@ -17,12 +18,29 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveClass('ds-avatar--cos');
   });
 
-  it('size 16 is the chief of staff badge: one initial, the badge size class, never a picture', () => {
-    render(<Avatar kind="cos" size={16} name="Sam Lee" src="https://example.com/a.png" />);
+  it('a person or chief of staff avatar is never drawn at 16: it is 20 and shows its picture', () => {
+    const { container, rerender } = render(<Avatar kind="cos" size={16} name="Sam Lee" src="https://example.com/a.png" />);
     const avatar = screen.getByRole('img', { name: 'Sam Lee' });
-    expect(avatar).toHaveClass('ds-avatar--cos', 'ds-avatar--16');
+    expect(avatar).toHaveClass('ds-avatar--cos', 'ds-avatar--20');
+    expect(avatar).not.toHaveClass('ds-avatar--16');
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.com/a.png');
+    rerender(<Avatar kind="person" size={16} name="Ada Park" />);
+    expect(screen.getByRole('img', { name: 'Ada Park' })).toHaveClass('ds-avatar--20');
+  });
+
+  it('size 16 stays for a department: one initial, never a picture', () => {
+    render(<Avatar kind="department" size={16} name="Support" src="https://example.com/a.png" />);
+    const avatar = screen.getByRole('img', { name: 'Support' });
+    expect(avatar).toHaveClass('ds-avatar--16');
     expect(avatar).toHaveTextContent('S');
     expect(avatar.querySelector('img')).toBeNull();
+  });
+
+  it('falls back to the letter when the picture fails to load', () => {
+    const { container } = render(<Avatar kind="cos" size={24} name="Sam Lee" src="https://example.com/missing.png" />);
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveTextContent('SL');
   });
 
   it('size 16 draws a department icon at 12 px', () => {
@@ -38,9 +56,23 @@ describe('Avatar', () => {
     }
   });
 
-  it('look applies to departments only', () => {
-    render(<Avatar kind="person" look="blue" name="Ada Park" />);
+  it('look does not apply to an org tile, and a person keeps its default look when none is given', () => {
+    const { rerender } = render(<Avatar kind="org" look="blue" name="Ada Park" />);
     expect(screen.getByRole('img')).not.toHaveClass('ds-avatar--look-blue');
+    rerender(<Avatar kind="person" name="Ada Park" />);
+    expect(screen.getByRole('img').className).not.toMatch(/ds-avatar--look-/);
+    rerender(<Avatar kind="cos" name="Sam Lee" />);
+    expect(screen.getByRole('img').className).not.toMatch(/ds-avatar--look-/);
+  });
+
+  it('the CEO and chief of staff kinds take a look or a custom colour when one is given', () => {
+    const { rerender } = render(<Avatar kind="cos" look="blue" name="Sam Lee" />);
+    expect(screen.getByRole('img')).toHaveClass('ds-avatar--look-blue');
+    rerender(<Avatar kind="person" color="#336699" name="Ada Park" />);
+    expect(screen.getByRole('img')).toHaveClass('ds-avatar--custom');
+    expect(screen.getByRole('img').style.background).not.toBe('');
+    rerender(<Avatar kind="cos" color="#336699" icon="chat" name="Sam Lee" />);
+    expect(screen.getByRole('img').querySelector('svg')).not.toBeNull();
   });
 
   it('a custom colour is drawn as given with an ink or paper glyph chosen by contrast', () => {
@@ -74,8 +106,16 @@ describe('Avatar', () => {
 
   it('a picture wins over an icon, and an icon wins over initials', () => {
     const { container, rerender } = render(<Avatar kind="department" name="Support" icon="chat" src="/s.png" />);
-    expect(container.querySelector('img')).not.toBeNull();
-    expect(container.querySelector('svg')).toBeNull();
+    // The picture is laid over the icon; the icon shows while it loads (hidden until the load event).
+    const img = container.querySelector('img')!;
+    expect(img).not.toBeNull();
+    expect(img).toHaveClass('ds-avatar__image--pending');
+    expect(container.querySelector('svg')).not.toBeNull();
+    fireEvent.load(img);
+    expect(img).not.toHaveClass('ds-avatar__image--pending');
+    fireEvent.error(img);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
     rerender(<Avatar kind="department" name="Support" icon="chat" />);
     expect(container.querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('img', { name: 'Support' })).not.toHaveTextContent('SU');
@@ -97,6 +137,27 @@ describe('Avatar', () => {
     }
     rerender(<Avatar kind="department" name="Support" icon="chat" size={40} />);
     expect(container.querySelector('svg')).toHaveClass('ds-icon--16');
+  });
+
+  it('a picture wins over iconNode, which shows while it loads or when it fails', () => {
+    const { container } = render(<Avatar kind="department" name="Support" iconNode={<b data-testid="mine" />} src="/s.png" />);
+    const img = container.querySelector('img')!;
+    expect(img).toHaveClass('ds-avatar__image--pending');
+    expect(screen.getByTestId('mine')).toBeInTheDocument();
+    fireEvent.error(img);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByTestId('mine')).toBeInTheDocument();
+  });
+
+  it('at sizes 20 and below only one uppercased initial shows, never two cut-off letters', () => {
+    const { rerender } = render(<Avatar kind="department" size={20} name="ada park" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^A$/);
+    rerender(<Avatar kind="department" size={16} name="ada park" initials="xy" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^X$/);
+    rerender(<Avatar kind="cos" size={20} name="Sam Lee" initials="SL" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^S$/);
+    rerender(<Avatar kind="department" size={28} name="ada park" />);
+    expect(screen.getByRole('img')).toHaveTextContent(/^ap$/);
   });
 
   it('derived initials keep the case typed', () => {
@@ -125,6 +186,33 @@ describe('Avatar', () => {
       </div>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('Avatar look kinds and drag', () => {
+  it('picture: draws the image, never draggable, with no-drag CSS', () => {
+    const { container } = render(<Avatar kind="org" name="Acme" src="/acme.png" />);
+    expect(container.querySelector('img')).toHaveAttribute('draggable', 'false');
+    const css = readSrc('components/Avatar/Avatar.css');
+    expect(rule(css, '.ds-avatar__image')).toContain('-webkit-user-drag: none');
+    expect(rule(css, '.ds-avatar__image')).toContain('user-select: none');
+    expect(rule(css, '.ds-avatar')).toContain('user-select: none');
+  });
+
+  it('icon on a colour: a custom hex colour carries the chosen icon and no initials', () => {
+    const { container } = render(<Avatar kind="department" name="Sales" icon="chat" color="#1F4D3A" />);
+    const avatar = screen.getByRole('img', { name: 'Sales' });
+    expect(avatar.style.background).toBe('rgb(31, 77, 58)');
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+    expect(avatar).not.toHaveTextContent('SA');
+  });
+
+  it('initials: no picture and no icon draw the initials', () => {
+    const { container } = render(<Avatar kind="department" name="Sales Team" look="blue" />);
+    expect(screen.getByRole('img', { name: 'Sales Team' })).toHaveTextContent('ST');
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
   });
 });
 
@@ -184,5 +272,19 @@ describe('Avatar optional props (#43)', () => {
   it('has no accessibility violations as a button', async () => {
     const { container } = render(<Avatar name="Sam" onClick={() => undefined} label="Open Sam" />);
     await expectNoA11yViolations(container);
+  });
+
+  it('a problem draws a warning dot and a tooltip, and is the avatar\'s description', () => {
+    const { container } = render(<Avatar kind="department" name="Support" problem="The colour is not valid" />);
+    expect(container.querySelector('.ds-avatar__problem')).not.toBeNull();
+    const tip = screen.getByRole('tooltip', { hidden: true });
+    expect(tip).toHaveTextContent('The colour is not valid');
+    expect(screen.getByRole('img', { name: 'Support' })).toHaveAttribute('aria-describedby', tip.id);
+  });
+
+  it('without a problem there is no dot and no tooltip', () => {
+    const { container } = render(<Avatar kind="department" name="Support" />);
+    expect(container.querySelector('.ds-avatar__problem')).toBeNull();
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ const meta: Meta<typeof TimelinePanel> = {
     docs: {
       description: {
         component:
-          'The chat timeline: a 56 px rail of period buttons (plain text, the current period on a selected fill), the 360 px panel (head, search, periods and topics, passes) and the chapter card dialog. Periods and topics reuse the Timeline row molecules.',
+          'The chat timeline: a 72 px rail of period buttons, each date on one line (plain text, the current period on a selected fill), the 360 px panel (head, search, periods and topics, passes) and the chapter card dialog. Periods and topics reuse the Timeline row molecules.',
       },
     },
   },
@@ -73,19 +73,19 @@ function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query
       <TimelineRail
         label="Chat timeline"
         periods={periods}
-        expandLabel="Open the timeline (Cmd+J)"
+        openLabel="Open timeline (Cmd+J)"
+        closeLabel="Close timeline (Cmd+J)"
         expandShortcut="Meta+J"
         panelId="tl-panel"
-        panelOpen={open}
-        onOpen={() => setOpen(true)}
-        onExpand={() => setOpen(true)}
+        open={open}
+        onSelectPeriod={() => setOpen(true)}
+        onToggle={() => setOpen((v) => !v)}
       />
       {open ? (
         <TimelinePanel
           id="tl-panel"
           label="Timeline"
           title="Timeline"
-          closeLabel="Close timeline"
           shortcut="Cmd+J"
           searchLabel="Search the whole chat"
           query={query}
@@ -110,8 +110,10 @@ function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query
   );
 }
 
-export const RailOnly: Story = { name: 'Rail', render: () => <Frame /> };
-export const PanelOpen: Story = { name: 'Panel open', render: () => <Frame open /> };
+/** Closed: one toggle at the top (chevron-right), then the periods. */
+export const RailOnly: Story = { name: 'Rail closed', render: () => <Frame /> };
+/** Open and docked beside the chat: the same toggle, now chevron-left, in the same place. */
+export const PanelOpen: Story = { name: 'Open, docked', render: () => <Frame open /> };
 export const SearchHits: Story = { name: 'Search hits', render: () => <Frame open query="budget" /> };
 
 export const Chapter: Story = {
@@ -155,11 +157,12 @@ export const ChapterProblems: Story = {
 
 /** The 960 px window: the centre column cannot stay at the chat minimum, so the open panel overlays the chat from its left edge (`z.view`, `shadow.sm`, hairline) over a scrim (`color.bg.scrim`). The rail stays docked. */
 export const OverlayAt960: Story = {
-  name: 'Panel overlay at 960',
+  name: 'Open, overlay at 960',
   parameters: { viewport: { defaultViewport: 'responsive' } },
   render: () => (
     <div style={{ display: 'flex', width: '60rem', height: '100vh', minHeight: '32rem' }}>
-      <TimelineRail label="Chat timeline" periods={periods} expandLabel="Open the timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl-ov" panelOpen />
+      <TimelineRail label="Chat timeline" periods={periods} openLabel="Open timeline (Cmd+J)"
+        closeLabel="Close timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl-ov" open onToggle={() => undefined} />
       {/* The centre column: the panel overlays it from its left edge, over its full height. */}
       <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
         <div style={{ padding: '1rem' }} aria-hidden="true">
@@ -171,7 +174,6 @@ export const OverlayAt960: Story = {
           onClose={() => undefined}
           label="Timeline"
           title="Timeline"
-          closeLabel="Close timeline"
           shortcut="Cmd+J"
           searchLabel="Search the whole chat"
           query=""
@@ -233,7 +235,7 @@ export const BackfillPass: Story = {
   ),
 };
 
-/** Keyboard on the closed rail: Tab lands on the current period (one stop for the list), Up and Down move without wrapping, Home and End jump, Enter opens the panel on that period and focus moves into its row. Close or Escape returns focus to the button that opened it. The second Tab stop is the expand button. */
+/** Keyboard on the closed rail: Tab lands on the current period (one stop for the list), Up and Down move without wrapping, Home and End jump, Enter opens the panel on that period and focus moves into its row. Close or Escape returns focus to the button that opened it. The toggle is the first Tab stop, in both states. */
 export const RailKeyboard: Story = {
   name: 'Rail keyboard (roving, focus in and back)',
   render: () => <FocusFrame />,
@@ -247,17 +249,18 @@ function FocusFrame() {
       <TimelineRail
         label="Chat timeline"
         periods={periods}
-        expandLabel="Open the timeline (Cmd+J)"
+        openLabel="Open timeline (Cmd+J)"
+        closeLabel="Close timeline (Cmd+J)"
         expandShortcut="Meta+J"
         panelId="tl-focus"
-        panelOpen={open}
-        onOpen={(id) => {
+        open={open}
+        onSelectPeriod={(id) => {
           setFrom(id);
           setOpen(true);
         }}
-        onExpand={() => {
+        onToggle={() => {
           setFrom(undefined);
-          setOpen(true);
+          setOpen((v) => !v);
         }}
       />
       {open ? (
@@ -265,7 +268,6 @@ function FocusFrame() {
           id="tl-focus"
           label="Timeline"
           title="Timeline"
-          closeLabel="Close timeline"
           shortcut="Cmd+J"
           searchLabel="Search the whole chat"
           query=""

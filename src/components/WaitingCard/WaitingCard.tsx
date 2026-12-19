@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
@@ -65,7 +65,7 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** "Status: {status}". */
   status?: string;
   /** Plain avatar, 20: the department or the chief of staff. Not set: no avatar. */
-  avatar?: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon' | 'iconNode'>;
+  avatar?: AvatarFaceProps & { name: string };
   /** With `avatarLabel`: the avatar becomes a button that calls this (for example "Change look"). It does not open the card. */
   onAvatarClick?: () => void;
   /** Accessible name of the avatar button made by `onAvatarClick`. */
@@ -298,7 +298,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
       {active && !leaving ? <span className="ds-waiting-card__marker" aria-hidden="true" /> : null}
       <div className="ds-waiting-card__inner">
         <div className="ds-waiting-card__head">
-          {avatar ? <Avatar size={20} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} color={avatar.color} icon={avatar.icon} iconNode={avatar.iconNode} /> : null}
+          {avatar ? <Avatar {...avatar} size={20} kind={avatar.kind ?? 'cos'} name={avatar.name} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} /> : null}
           {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}

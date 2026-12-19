@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SkillsList, SkillsRow, SkillsRowSkeleton } from './SkillsRow';
@@ -201,5 +203,39 @@ describe('SkillsRow connect disabled reason', () => {
     expect(screen.queryByText('Nope.')).toBeNull();
     rerender(row());
     expect(screen.getByRole('button', { name: 'Connect…' })).not.toHaveAccessibleDescription();
+  });
+});
+
+describe('SkillsList enter motion', () => {
+  const list = (names: string[], filtered = false) => (
+    <SkillsList label="Skills" mode="open" filtered={filtered}>
+      {names.map((n) => (
+        <SkillsRow key={n} name={n} description="d" />
+      ))}
+    </SkillsList>
+  );
+
+  it('rows there at mount, and rows a filter brings back, do not play the enter', () => {
+    const { container, rerender } = render(list(['a', 'b', 'c'], true));
+    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+    rerender(list(['b'], true));
+    rerender(list(['a', 'b', 'c'], true));
+    expect(container.querySelectorAll('li')).toHaveLength(3);
+    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+  });
+
+  it('a row added to an unfiltered list enters; the skeleton row does not carry the class', () => {
+    const { container, rerender } = render(list(['a']));
+    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+    rerender(list(['a', 'b']));
+    expect(container.querySelectorAll('.ds-enter')).toHaveLength(1);
+    const { container: skeleton } = render(<SkillsRowSkeleton />);
+    expect(skeleton.querySelector('.ds-enter')).toBeNull();
+  });
+
+  it('reserves the scrollbar gutter on the scroll containers of the lists', () => {
+    const read = (f: string) => readFileSync(join(__dirname, f), 'utf8');
+    expect(read('../SkillsArea/SkillsArea.css').match(/scrollbar-gutter: stable/g)).toHaveLength(2);
+    expect(read('../AppShell/AppShell.css')).toMatch(/\.ds-app-shell__side \{[^}]*scrollbar-gutter: stable/);
   });
 });

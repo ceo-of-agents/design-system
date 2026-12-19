@@ -101,6 +101,8 @@ export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
   disabled?: boolean;
   /** True while a requirement is unmet (a prerequisite banner). Send stays disabled. */
   sendBlocked?: boolean;
+  /** A notice above the shell, in the composer's column: same width and edges as the shell, 8 px above it (for example a handoff banner). */
+  notice?: ReactNode;
   /** Chips above the attachments: resume, quote, reply. */
   chips?: ComposerChipData[];
   /** The attachments row (an `AttachmentList`). */
@@ -142,6 +144,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
     onSend,
     disabled = false,
     sendBlocked = false,
+    notice,
     chips = [],
     attachments,
     hasAttachments = false,
@@ -207,6 +210,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
 
   return (
     <div {...rest} className={cx('ds-composer-wrap', className)}>
+      {notice ? <div className="ds-composer__notice">{notice}</div> : null}
       <div className={cx('ds-composer', disabled && 'is-disabled', drop.over && 'is-dragover')}>
         {chips.length > 0 ? (
           <ul className="ds-composer__chips">

@@ -115,9 +115,9 @@ describe('Option row (stylesheet contract)', () => {
 });
 
 describe('Panel section (stylesheet contract)', () => {
-  it('the header is control.md high with the spec padding and gap, and no rule under it', () => {
+  it('the header is at least 32 px high (title line plus space.4 twice) with the spec padding and gap, and no rule under it', () => {
     const head = rule(files.panel, '.ds-section-head');
-    expect(head).toContain('height: var(--size-control-md)');
+    expect(head).toContain('min-height: calc(var(--space-24) + 2 * var(--space-4))');
     expect(head).toContain('padding: 0 var(--space-4) 0 var(--space-8)');
     expect(head).toContain('gap: var(--space-8)');
     expect(head).not.toMatch(/border-(top|bottom)|border:|box-shadow/);
@@ -125,12 +125,12 @@ describe('Panel section (stylesheet contract)', () => {
   });
 
   it('the fold animates with duration.fold and easing.move, and the chevron turns -90 degrees when closed', () => {
-    expect(rule(files.panel, '.ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
+    expect(rule(files.panel, '.ds-panel-section.is-animating > .ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
     expect(files.panel).toContain('.ds-section-head__toggle[aria-expanded="false"] .ds-section-head__chevron { transform: rotate(-90deg); }');
   });
 
-  it('the title is ui-strong and the plain count is a muted caption', () => {
-    expect(rule(files.panel, '.ds-section-head__toggle')).toContain('font: var(--font-ui-strong)');
+  it('the title is font.title and the plain count is a muted caption', () => {
+    expect(rule(files.panel, '.ds-section-head__toggle')).toContain('font: var(--font-title)');
     const count = rule(files.panel, '.ds-section-head__count');
     expect(count).toContain('font: var(--font-caption)');
     expect(count).toContain('color: var(--color-text-muted)');
@@ -159,7 +159,7 @@ describe('Timeline row (stylesheet contract)', () => {
 
   it('review fixes: topic font reset, fold reduced motion, disabled select without opacity', () => {
     expect(rule(files.timeline, '.ds-timeline-topic')).toContain('font: inherit');
-    expect(files.panel).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ds-fold[\s\S]*\.ds-section-head__chevron[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
+    expect(files.panel).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.is-animating > \.ds-fold[\s\S]*\.ds-section-head__chevron[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
     const select = rule(readSrc('components/Select/Select.css'), '.ds-select__control:disabled');
     expect(select).toContain('opacity: 1');
     expect(select).toContain('color: var(--color-text-disabled)');

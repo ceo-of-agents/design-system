@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { MarkdownBody } from './MarkdownBody';
@@ -56,5 +58,19 @@ describe('MarkdownBody', () => {
       </MarkdownBody>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('MarkdownBody spacing (CSS contract)', () => {
+  const css = readFileSync(join(__dirname, 'MarkdownBody.css'), 'utf8');
+  it('gives h1 to h3 space above and below, and paragraphs and lists a gap, from tokens, with no parent class', () => {
+    for (const h of ['h1', 'h2', 'h3']) expect(css).toMatch(new RegExp(`\\.ds-markdown ${h} \\{ margin: var\\(--_${h}-top, var\\(--space-\\d+\\)\\) 0 var\\(--_h-bottom, var\\(--space-\\d+\\)\\)`));
+    expect(css).toMatch(/\.ds-markdown p,[\s\S]*?\{ margin: var\(--space-8\) 0 var\(--space-12\); \}/);
+    expect(css).toMatch(/\.ds-markdown ol \{ padding-inline-start: var\(--space-24\); \}/);
+    expect(css).toContain('.ds-markdown ul { list-style: disc; }');
+    expect(css).not.toMatch(/\d+px/);
+  });
+  it('keeps a DS gap after a leading block', () => {
+    expect(css).toContain('* + .ds-markdown:not(.ds-markdown--inline) { margin-block-start: var(--space-16); }');
   });
 });

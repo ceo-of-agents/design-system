@@ -96,8 +96,6 @@
 /* The thread's own gutters, so the hairline and the ellipsis line up with the message column: compact below 720 (the host adds `is-compact` on the thread or on the line). */
 .ds-chat-thread.is-compact .ds-topic-line,
 .ds-topic-line.is-compact { padding-inline: var(--space-gutter-compact); }
-.ds-chat-thread.is-compact .ds-topic-line__text--leaving,
-.ds-topic-line.is-compact .ds-topic-line__text--leaving { padding-inline: var(--space-gutter-compact); }
 .ds-topic-line__text { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-width: 0; max-width: 100%; }
 .ds-topic-line__period { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ds-topic-line__slash { flex: none; }
@@ -123,17 +121,18 @@ button.ds-topic-line__title.is-hover { text-decoration: underline; text-underlin
 /* Inset: an outer ring would be clipped by the line. */
 button.ds-topic-line__title:focus-visible,
 button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
-/* A topic change: the new text fades in over the old, which fades out on its own layer. Never a slide. */
-.ds-topic-line__text.is-entering { animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
+/* A topic change: old and new text share one grid cell of the line's fixed height, so both sit on the same baseline and nothing shifts.
+   The old text fades out and rises by `motion.distance.sm` (fast, exit); the new text fades in from the same distance below (fast, appear). */
+.ds-topic-line__stage { display: grid; align-items: center; justify-items: center; grid-template-rows: minmax(0, 1fr); min-width: 0; max-width: 100%; height: 100%; }
+.ds-topic-line__stage > .ds-topic-line__text { grid-area: 1 / 1; }
+.ds-topic-line__text.is-entering { animation: ds-topic-line-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
 .ds-topic-line__text--leaving {
-  position: absolute;
-  inset: 0;
-  padding-inline: var(--space-gutter);
   pointer-events: none;
   animation: ds-topic-line-out var(--motion-duration-fast) var(--motion-easing-exit) forwards;
 }
 .ds-topic-line__text--leaving .ds-topic-line__title { padding-inline: var(--space-4); }
-@keyframes ds-topic-line-out { from { opacity: var(--opacity-visible); } to { opacity: 0; } }
+@keyframes ds-topic-line-in { from { opacity: 0; transform: translateY(var(--motion-distance-sm)); } to { opacity: var(--opacity-visible); transform: none; } }
+@keyframes ds-topic-line-out { from { opacity: var(--opacity-visible); transform: none; } to { opacity: 0; transform: translateY(calc(-1 * var(--motion-distance-sm))); } }
 @media (prefers-reduced-motion: reduce) {
   .ds-topic-line__text.is-entering,
   .ds-topic-line__text--leaving { animation: none; }
@@ -149,6 +148,7 @@ button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--c
   padding-inline: var(--space-gutter);
   background: var(--color-bg-page);
 }
+.ds-thread-head--inline { min-height: 0; padding-inline: 0; background: none; }
 .ds-thread-head__tip { display: inline-flex; border-radius: var(--radius-md); }
 .ds-thread-head__tip:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-thread-head__busy { display: inline-flex; align-items: center; gap: var(--space-8); font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }

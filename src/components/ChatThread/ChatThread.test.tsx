@@ -1,7 +1,22 @@
 import { act, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
+
+describe('avatar props reach Avatar (composites)', () => {
+  it('HandoffCard and ChatMessage pass colour and iconNode through', () => {
+    const { container } = render(
+      <>
+        <HandoffCard department="Research" title="t" avatar={{ color: '#336699', iconNode: <i data-testid="own-icon" /> }} />
+        <ChatMessage author="assistant" name="Sam" time="10:00" avatar={{ kind: 'cos', color: '#336699' }}>Hi</ChatMessage>
+      </>,
+    );
+    expect(screen.getByTestId('own-icon')).toBeInTheDocument();
+    expect(container.querySelectorAll('.ds-avatar--custom').length).toBe(2);
+  });
+});
 
 describe('ChatThread', () => {
   it('is a polite log named by its label and busy while streaming', () => {
@@ -61,7 +76,10 @@ describe('ChatMessage', () => {
         Hi
       </ChatMessage>,
     );
-    expect(screen.getByRole('img', { name: 'Sent. Waiting in the queue.' }).querySelectorAll('svg')).toHaveLength(1);
+    const sent = screen.getByRole('img', { name: 'Sent. Waiting in the queue.' });
+    expect(sent).toHaveAttribute('viewBox', '0 0 16 10');
+    expect(sent).not.toHaveClass('is-read');
+    expect(container.querySelector('.ds-chat-message__body')).toContainElement(sent);
     await user.click(screen.getByRole('button', { name: 'Stop and replace' }));
     expect(onStop).toHaveBeenCalledTimes(1);
     rerender(
@@ -69,9 +87,8 @@ describe('ChatMessage', () => {
         Hi
       </ChatMessage>,
     );
-    expect(screen.getByRole('img', { name: 'Read.' }).querySelectorAll('svg')).toHaveLength(2);
-    expect(screen.getByRole('img', { name: 'Read.' })).toHaveClass('is-read');
-    expect(screen.getByRole('img', { name: 'Read.' }).querySelector('svg')).toHaveClass('ds-icon--16');
+    expect(screen.getByRole('img', { name: 'Read.' })).toHaveClass('is-read', 'ds-icon--16');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Stop and replace' })).not.toBeInTheDocument();
     rerender(
       <ChatMessage author="you" name="You" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>
@@ -79,6 +96,8 @@ describe('ChatMessage', () => {
       </ChatMessage>,
     );
     expect(container.querySelector('.ds-chat-message__withdrawn')).toHaveTextContent('Withdrawn');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-chat-message__delivery')).not.toBeInTheDocument();
   });
 
   it('an assistant message has a copy button', async () => {
@@ -325,5 +344,39 @@ describe('ChatThread jump button exit', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Jump to latest' }));
     expect(screen.getByRole('button', { name: 'Composer' })).toHaveFocus();
+  });
+});
+
+describe('ChatMessage inline ticks', () => {
+  const css = readFileSync(join(__dirname, 'ChatThread.css'), 'utf8');
+  const delivery = { state: 'taken' as const, label: 'Read.' };
+
+  it.each([
+    ['a short single line', 'Hi'],
+    ['a long wrapping text', 'A long message that wraps over several lines. '.repeat(6)],
+    ['a text whose last line fills the bubble', 'x'.repeat(200)],
+  ])('keeps the ticks after the text, inside the same bubble: %s', (_name, text) => {
+    const { container } = render(
+      <ChatMessage author="you" name="You" delivery={delivery}>
+        {text}
+      </ChatMessage>,
+    );
+    const body = container.querySelector('.ds-chat-message__body') as HTMLElement;
+    const textEl = body.querySelector('.ds-chat-message__text') as HTMLElement;
+    const ticks = screen.getByRole('img', { name: 'Read.' });
+    expect(textEl).toHaveTextContent(text.trim());
+    expect(body).toContainElement(ticks);
+    expect(textEl.compareDocumentPosition(ticks) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('reserves the ticks width with an inline-block spacer and places the ticks bottom right of the bubble', () => {
+    expect(css).toMatch(/\.ds-chat-message--you \.ds-chat-message__body\.has-ticks \{ position: relative; \}/);
+    expect(css).toMatch(/\.ds-chat-message__text::after \{[^}]*display: inline-block;[^}]*width: calc\(var\(--space-16\) \+ var\(--space-8\)\)/);
+    expect(css).toMatch(/\.ds-chat-message__ticks \{[^}]*position: absolute;[^}]*inset-inline-end: var\(--space-16\);[^}]*inset-block-end: var\(--space-12\)/);
+  });
+
+  it('lets the thread scroller span the full width, with the message column centred inside it', () => {
+    expect(css).toMatch(/\.ds-chat-thread__scroll \{[^}]*flex: 1;[^}]*overflow-y: auto/);
+    expect(css).toMatch(/\.ds-chat-thread__content \{[^}]*max-width: var\(--size-chat-max\);[^}]*margin: 0 auto/);
   });
 });

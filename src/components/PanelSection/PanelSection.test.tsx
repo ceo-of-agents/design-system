@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { PanelSection } from './PanelSection';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const actions = (
@@ -193,5 +194,63 @@ describe('PanelSection', () => {
       </div>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('PanelSection fold CSS contract', () => {
+  const css = readSrc('components/PanelSection/PanelSection.css');
+  it('has no transition at rest: only .is-animating (a press of the toggle) animates', () => {
+    expect(rule(css, '.ds-fold')).not.toContain('transition');
+    expect(rule(css, '.ds-section-head__chevron')).not.toContain('transition');
+    expect(rule(css, '.ds-panel-section')).toContain('overflow-x: clip');
+  });
+  it('the clip carries no margin or padding; the gap under the head is padding on the body inside it', () => {
+    const inner = rule(css, '.ds-fold__inner');
+    expect(inner).toContain('overflow: hidden');
+    expect(inner).toContain('min-height: 0');
+    expect(inner).not.toMatch(/margin|padding/);
+    expect(css).not.toMatch(/\.ds-fold\.is-open[^{]*\{[^}]*margin/);
+    expect(rule(css, '.ds-fold__body')).toContain('padding-top: var(--space-8)');
+  });
+  it('one transition both ways, and reduced motion makes it one frame', () => {
+    expect(rule(css, '.ds-panel-section.is-animating > .ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
+    expect(rule(css, '.ds-fold.is-open')).not.toContain('transition');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.ds-panel-section\.is-animating > \.ds-fold,[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
+  });
+  it('the content sits in the body wrapper inside the clip', () => {
+    render(<PanelSection title="Departments"><button type="button">Chat</button></PanelSection>);
+    expect(document.querySelector('.ds-fold__inner > .ds-fold__body > button')).not.toBeNull();
+  });
+});
+
+describe('PanelSection animation and mounting', () => {
+  it('does not animate on mount, when `open` changes from outside, or when the content changes', () => {
+    const { rerender, container } = render(<PanelSection title="Waiting" open={false}><p>one</p></PanelSection>);
+    const section = container.querySelector('.ds-panel-section') as HTMLElement;
+    expect(section).not.toHaveClass('is-animating');
+    expect(container.querySelector('.ds-fold__inner')).toHaveAttribute('hidden');
+    rerender(<PanelSection title="Waiting" open><p>one</p></PanelSection>);
+    expect(section).not.toHaveClass('is-animating');
+    rerender(<PanelSection title="Waiting" open><p>one</p><p>two</p></PanelSection>);
+    expect(section).not.toHaveClass('is-animating');
+    rerender(<PanelSection title="Waiting" open={false}><p>one</p><p>two</p></PanelSection>);
+    expect(section).not.toHaveClass('is-animating');
+    expect(container.querySelector('.ds-fold__inner')).toHaveAttribute('hidden');
+  });
+
+  it('animates once on a user toggle and keeps the children mounted', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PanelSection title="Waiting"><p>one</p></PanelSection>);
+    const child = screen.getByText('one');
+    const section = container.querySelector('.ds-panel-section') as HTMLElement;
+    await user.click(screen.getByRole('button', { name: 'Waiting' }));
+    expect(section).toHaveClass('is-animating');
+    expect(screen.getByText('one')).toBe(child);
+    fireEvent.transitionEnd(container.querySelector('.ds-fold') as HTMLElement);
+    expect(section).not.toHaveClass('is-animating');
+    expect(container.querySelector('.ds-fold__inner')).toHaveAttribute('hidden');
+    expect(screen.getByText('one', { selector: 'p' })).toBe(child);
+    await user.click(screen.getByRole('button', { name: 'Waiting' }));
+    expect(screen.getByText('one')).toBe(child);
   });
 });

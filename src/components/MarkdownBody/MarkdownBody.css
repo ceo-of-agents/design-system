@@ -5,24 +5,44 @@
   letter-spacing: var(--tracking-body);
   color: var(--color-text-primary);
 }
-.ds-markdown > :first-child { margin-top: 0; }
+.ds-markdown > :first-child,
+.ds-markdown > h1:first-child,
+.ds-markdown > h2:first-child,
+.ds-markdown > h3:first-child,
+.ds-markdown > h4:first-child { margin-top: 0; }
 .ds-markdown > :last-child { margin-bottom: 0; }
+/* Self-contained spacing: the body brings its own gaps in any container. After a leading block (a table, a frontmatter card) it keeps a DS gap. */
+* + .ds-markdown:not(.ds-markdown--inline) { margin-block-start: var(--space-16); }
 .ds-markdown p,
 .ds-markdown ul,
 .ds-markdown ol,
 .ds-markdown pre,
 .ds-markdown blockquote,
 .ds-markdown table { margin: var(--space-8) 0 var(--space-12); }
-.ds-markdown h1,
-.ds-markdown h2,
-.ds-markdown h3,
+/* Every heading level has its own margin and line height, so a heading never overlaps or touches its neighbours. The margins are
+   custom properties so a compact host (a chat message) can shrink them without restyling the heading. Sibling margins collapse:
+   the larger one wins, never zero. */
+.ds-markdown h1 { margin: var(--_h1-top, var(--space-24)) 0 var(--_h-bottom, var(--space-12)); font: var(--font-title-l); letter-spacing: var(--tracking-title-l); color: var(--color-text-primary); }
+.ds-markdown h2 { margin: var(--_h2-top, var(--space-20)) 0 var(--_h-bottom, var(--space-8)); font: var(--font-title); letter-spacing: var(--tracking-title); color: var(--color-text-primary); }
+.ds-markdown h3 { margin: var(--_h3-top, var(--space-16)) 0 var(--_h-bottom, var(--space-8)); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); color: var(--color-text-primary); }
 .ds-markdown h4,
 .ds-markdown h5,
-.ds-markdown h6 { margin: var(--space-16) 0 var(--space-8); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); color: var(--color-text-primary); }
-.ds-markdown h1 { font: var(--font-title); letter-spacing: var(--tracking-title); }
+.ds-markdown h6 { margin: var(--_h4-top, var(--space-12)) 0 var(--_h-bottom, var(--space-4)); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); color: var(--color-text-secondary); }
+/* Compact: a chat message keeps the same order and spacing steps, one step smaller. */
+.ds-chat-message .ds-markdown {
+  --_h1-top: var(--space-16);
+  --_h2-top: var(--space-12);
+  --_h3-top: var(--space-12);
+  --_h4-top: var(--space-8);
+  --_h-bottom: var(--space-4);
+}
 .ds-markdown--no-h1 > h1:first-child { display: none; }
 .ds-markdown ul,
 .ds-markdown ol { padding-inline-start: var(--space-24); }
+.ds-markdown ul { list-style: disc; }
+.ds-markdown ol { list-style: decimal; }
+.ds-markdown li > ul,
+.ds-markdown li > ol { margin-block: var(--space-4) 0; }
 .ds-markdown li + li { margin-top: var(--space-4); }
 .ds-markdown code { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-soft); }
 .ds-markdown pre {

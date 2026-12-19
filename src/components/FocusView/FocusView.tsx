@@ -289,7 +289,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
     <div className={cx('ds-focus-view__actions', pending && 'is-away')} {...(pending ? { inert: '', 'aria-hidden': true } : {})}>
       {kind === 'approve' ? (
         <>
-          <Button variant="primary" onClick={() => begin({ type: 'approve' })}>
+          <Button variant="quiet" onClick={() => begin({ type: 'approve' })}>
             {labels.approve}
           </Button>
           <Button variant="quiet" onClick={() => begin({ type: 'decline' })}>
@@ -298,12 +298,12 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
         </>
       ) : null}
       {kind === 'task' ? (
-        <Button variant="primary" onClick={() => begin({ type: 'done' })}>
+        <Button variant="quiet" onClick={() => begin({ type: 'done' })}>
           {labels.done}
         </Button>
       ) : null}
       {kind === 'decide' && !optionRows ? (
-        <Button variant="primary" onClick={() => (onAnswer ?? onReply)?.(item)}>
+        <Button variant="quiet" onClick={() => (onAnswer ?? onReply)?.(item)}>
           {labels.answer}
         </Button>
       ) : null}
@@ -414,7 +414,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                       <div role="group" aria-label={item.optionsLabel} className="ds-focus-view__options">
                         {options.map((option) => (
                           <Button key={option.key} variant="option" letter={option.key} block disabled={Boolean(pending)} onClick={() => begin({ type: 'option', key: option.key })}>
-                            {option.label}
+                            <span className="ds-focus-view__option-label">{option.label}</span>
                             {item.recommendedKey === option.key && item.recommendedLabel ? (
                               <Chip tone="outline" compact className="ds-focus-view__recommended">
                                 {item.recommendedLabel}

@@ -58,7 +58,7 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
       full
     );
     return (
-      <li key={item.id} className={cx('ds-dispatch-row', 'ds-enter', `ds-dispatch-row--${item.state}`)}>
+      <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`)}>
         <StatusMark tone={item.state} />
         <Tooltip content={tip} className="ds-dispatch-row__anchor">
           {button}

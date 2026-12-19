@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type { ComponentProps } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
-import { OrgChart, OrgCosBadge, OrgDashedPillSample, OrgLineSample, orgSkillCount } from './OrgChart';
+import { OrgChart, OrgDashedPillSample, OrgLineSample, orgSkillCount } from './OrgChart';
 import type { OrgLegendItem, OrgNodeData } from './OrgChart';
 import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
 
@@ -125,7 +125,7 @@ export const SkillLit: Story = {
   name: 'Skills layer, one pill lit',
   args: { ...skillsArgs, highlight: { pillId: 'review' } },
 };
-// Two rows of departments: each row has its own pill band; a skill used in both rows has one pill per row.
+// Two rows of departments: each skill is drawn once, in the band under the lowest row that holds one of its users, with its links.
 const twoRowArgs = {
   cos: cosWithSkills,
   departments: twoRowDepartments,
@@ -142,7 +142,7 @@ export const SkillsTwoRows: Story = {
     docs: {
       description: {
         story:
-          'Each row has its own pill band. Nothing is linked at rest: hover or focus on a pill, a node or a count label lights its set and draws its dashed links, which fade in. The shared skill code-review has a pill in each band; hovering one copy lights both and every role that uses it. The chief of staff has no links: its badge ends every pill it uses, and its pills sit in the first band. A clear lane stays open for the trunk to the lower row.',
+          'Each skill is drawn once, centred under its users in the band under the lowest row that holds one of them (32 below that row\'s count labels), pushed apart with 8 gaps and wrapped to more rows 12 apart. Its dashed links are always drawn: from the pill up to a shared bus, then to each user node. The shared skill code-review is used by Sam and Lee (first row), Max (second row) and the chief of staff: it sits under the second row and its links climb through the gaps between the nodes. Skills only the chief of staff uses sit in a short row right of its node, linked to it. Hover or focus on a pill or a node draws its links in secondary text, 1.5 px. A clear lane stays open for the trunk to the lower row.',
       },
     },
   },
@@ -166,10 +166,9 @@ export const LooksFileNoteOldFile: Story = {
 
 const fullLegend: OrgLegendItem[] = [
   { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
-  { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A department chat ends with a handoff: a note in the hq inbox that Robin picks up.' },
-  { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers each agent can hand tasks to, and the model they run on.' },
-  { id: 'cos', sample: <OrgCosBadge avatar={cos.avatar} name={cos.name} />, text: 'Used by Robin' },
-  { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
+  { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A chat ends with a handoff note for Robin.' },
+  { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers and the model they run on.' },
+  { id: 'file', text: 'From org.yaml, updated 2 minutes ago' },
 ];
 export const Legend: Story = {
   name: 'Legend, all rows',
@@ -220,12 +219,36 @@ export const SkillsWithoutCount: Story = {
 
 export const LookProblemAndRetry: Story = {
   name: 'Look problem and stale error with action',
-  parameters: { docs: { description: { story: '`OrgNodeData.lookProblem` draws a warning line under the node. `staleError` may be an object with `actionLabel` and `onAction`. `onSkillHighlight` reports hover and focus on a pill; `cosBadgeOnSharedOnly` keeps the chief of staff badge for shared skills.' } } },
+  parameters: { docs: { description: { story: '`OrgNodeData.lookProblem` draws a warning line under the node. `staleError` may be an object with `actionLabel` and `onAction`. `onSkillHighlight` reports hover and focus on a pill;' } } },
   args: {
     ...skillsArgs,
-    cosBadgeOnSharedOnly: true,
     onSkillHighlight: () => undefined,
     staleError: { text: 'Could not read org.yaml. Showing the org as of 10:42.', actionLabel: 'Try again', onAction: () => undefined },
     departments: skillDepartments.map((d, i) => (i === 0 ? { ...d, lookProblem: 'The look could not be read' } : d)),
   },
+};
+
+// The legend is the footer of the view: it sits at the bottom of a short chart and at the end of a tall one.
+function ViewHeight({ height, children }: { height: string; children: React.ReactNode }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', height, overflow: 'auto' }}>{children}</div>;
+}
+export const LegendFooterShortOrg: Story = {
+  name: 'Legend footer, short org',
+  parameters: { docs: { description: { story: 'Three departments in a view taller than the chart: the legend is a row at the bottom of the view, above it a hairline, with free space between the chart and the legend.' } } },
+  args: { departments: departments.slice(0, 3), columns: 3, legend: fullLegend },
+  render: (args) => (
+    <ViewHeight height="800px">
+      <OrgChart {...args} />
+    </ViewHeight>
+  ),
+};
+export const LegendFooterTallOrg: Story = {
+  name: 'Legend footer, tall org',
+  parameters: { docs: { description: { story: 'Taller than the view: the legend is at the end of the scrolling content, not sticky.' } } },
+  args: { ...twoRowArgs, legend: fullLegend },
+  render: (args) => (
+    <ViewHeight height="480px">
+      <OrgChart {...args} />
+    </ViewHeight>
+  ),
 };

@@ -18,6 +18,9 @@
   transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
 }
 .ds-waiting-card--compact .ds-waiting-card__inner { padding: var(--space-12) var(--space-16) var(--space-16); }
+/* In a list, only a card added after the list mounted enters (WaitingList marks it, and clears the mark when it ends):
+   cards there at mount, and cards shown again when the section opens, do not replay it. */
+.ds-waiting-list__item:not(.ds-waiting-list__item--new) > .ds-waiting-card { animation: none; }
 @keyframes ds-waiting-in {
   from { opacity: var(--opacity-hidden); translate: 0 var(--motion-distance-md); }
   to { opacity: var(--opacity-visible); translate: 0 0; }

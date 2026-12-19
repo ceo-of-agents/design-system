@@ -131,5 +131,5 @@ export const twoRowDepartments: OrgNodeData[] = [
 
 export const legend = [
   { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
-  { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
+  { id: 'file', text: 'From org.yaml, updated 2 minutes ago' },
 ];

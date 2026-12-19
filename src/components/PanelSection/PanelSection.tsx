@@ -33,7 +33,7 @@ export interface PanelSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
 
 /**
  * A toggle with a chevron and a title, a count, optional trailing Icon buttons, then the folded content. The fold answers the
- * click and nothing else. Collapsed content is `inert` while it folds and `hidden` once the fold ends, so it leaves the tab order.
+ * click and nothing else: it never animates on mount or when `open` or the content changes from outside. Collapsed content is `inert` while it folds and `hidden` once the fold ends, so it leaves the tab order.
  * Draw no rule under the header: space separates it.
  */
 export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function PanelSection(
@@ -47,23 +47,28 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
   const expanded = open ?? inner;
   const [hiddenNow, setHiddenNow] = useState(!expanded);
   const content = useRef<HTMLDivElement | null>(null);
+  // The fold animates only after a press of the toggle. A first paint, or a change of `open` that did not come from the
+  // toggle (data arriving, a restored state), snaps: the content stays mounted either way, only its height changes.
+  const [animating, setAnimating] = useState(false);
   useInert(content, !expanded);
   useLayoutEffect(() => {
     if (expanded) setHiddenNow(false);
-  }, [expanded]);
+    else if (!animating) setHiddenNow(true);
+  }, [expanded, animating]);
 
   // The badge answers any change of the waiting count: a pop when it rises, a crossfade when it falls (Badge rule).
   const countMotion = useCountMotion(count, countKind === 'badge');
 
   const toggle = () => {
     const next = !expanded;
+    setAnimating(true);
     setInner(next);
     onOpenChange?.(next);
   };
   const showCount = count !== undefined && (countKind === 'plain' || count > 0);
 
   return (
-    <section {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-panel-section', compact && 'ds-panel-section--compact', className)}>
+    <section {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-panel-section', compact && 'ds-panel-section--compact', animating && 'is-animating', className)}>
       <div className={cx('ds-section-head', compact && 'ds-section-head--compact')}>
         <button type="button" className="ds-section-head__toggle" aria-expanded={expanded} aria-controls={contentId} onClick={toggle}>
           <Icon name="chevron-down" size={16} className="ds-section-head__chevron" />
@@ -82,11 +87,13 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
       <div
         className={cx('ds-fold', expanded && 'is-open')}
         onTransitionEnd={(event: TransitionEvent<HTMLDivElement>) => {
-          if (event.target === event.currentTarget && !expanded) setHiddenNow(true);
+          if (event.target !== event.currentTarget) return;
+          if (!expanded) setHiddenNow(true);
+          setAnimating(false);
         }}
       >
         <div ref={content} id={contentId} hidden={hiddenNow} className="ds-fold__inner">
-          {children}
+          <div className="ds-fold__body">{children}</div>
         </div>
       </div>
     </section>

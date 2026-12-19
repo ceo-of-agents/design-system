@@ -31,13 +31,15 @@ export interface TimelinePeriodProps extends Omit<PanelSectionProps, 'compact' |
   nested?: boolean;
   /** One line shown under the title only while the period is closed ("3 topics, mostly pricing"). Open, it goes: the topics say it. */
   closedSummary?: string;
+  /** The topics show the result of a filter or a search: they appear and go at once (no enter, exit or glide) while the person types. */
+  filtered?: boolean;
   /** The topics of this period (`TimelineTopic`). */
   children: ReactNode;
 }
 
 /** A period row: a compact Panel section header (chevron, label, count) with its topics in a list. */
-export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, nested = false, closedSummary, title, count, open, defaultOpen = true, onOpenChange, className, children, ...rest }, ref) {
-  const motion = useListMotion<HTMLUListElement>(children);
+export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(function TimelinePeriod({ meta, nested = false, closedSummary, filtered = false, title, count, open, defaultOpen = true, onOpenChange, className, children, ...rest }, ref) {
+  const motion = useListMotion<HTMLUListElement>(children, { filtered });
   const [inner, setInner] = useState(defaultOpen);
   const expanded = open ?? inner;
   return (
@@ -113,7 +115,7 @@ export const TimelineTopic = forwardRef<HTMLButtonElement, TimelineTopicProps>(f
 ) {
   const found = Boolean(highlight) && `${title} ${summary ?? ''}`.toLowerCase().includes((highlight as string).toLowerCase());
   return (
-    <li className="ds-timeline-topics__item ds-enter">
+    <li className="ds-timeline-topics__item">
       <button
         {...rest}
         ref={ref}

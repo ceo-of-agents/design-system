@@ -53,3 +53,23 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+export const QuietSizedToLabel: Story = {
+  name: 'Quiet: sized to the current label',
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+      <Select variant="quiet" size="sm" aria-label="Model" defaultValue="short">
+        <option value="short">Fast</option>
+        <option value="long">Most capable model, extended context</option>
+      </Select>
+      <Select variant="quiet" size="sm" aria-label="Effort" defaultValue="long">
+        <option value="short">Low</option>
+        <option value="long">Extra high effort</option>
+      </Select>
+      <Select variant="quiet" size="sm" aria-label="Mode" defaultValue="short">
+        <option value="short">Ask</option>
+        <option value="long">Accept edits automatically</option>
+      </Select>
+    </div>
+  ),
+};

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Avatar } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { SkillCheck, SkillContent, SkillDetail, SkillEditor, SkillFacts, SkillFiles, SkillNeedsTools, SkillSection, SkillSuggestions } from './SkillDetail';
 import type { SkillEditorProps } from './SkillDetail';
 import type { FileTreeNode } from '../Tree/Tree';
@@ -69,7 +70,7 @@ function Detail() {
           header={[{ id: 'n', label: 'name', value: 'weekly-report' }, { id: 'd', label: 'description', value: 'Writes the weekly summary.' }]}
           note="Only the first part of this skill is shown."
         >
-          {asText ? '# Weekly report\n\nSummarize the finished work.' : 'Summarize the finished work, grouped by team.'}
+          {asText ? '# Weekly report\n\nSummarize the finished work.' : <MarkdownBody><p>Summarize the finished work, grouped by team.</p><p>Keep each section to a few lines.</p><p>End with the open risks.</p></MarkdownBody>}
         </SkillContent>
       </SkillSection>
       <SkillSection title="Files">

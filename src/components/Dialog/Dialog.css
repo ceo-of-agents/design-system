@@ -5,6 +5,9 @@
   z-index: var(--z-modal);
   box-sizing: border-box;
   display: grid;
+  /* One track capped at the scrim's content box, so a tall dialog is held to the viewport and its body scrolls. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: var(--space-56) var(--space-40);
   background: var(--color-bg-scrim);

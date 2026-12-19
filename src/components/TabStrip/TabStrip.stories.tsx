@@ -14,7 +14,7 @@ const meta: Meta<typeof TabStrip> = {
     docs: {
       description: {
         component:
-          'The open chats above the thread: one tab for the chief of staff (no close) and one per department chat. Only the busy dot is coloured. Tabs keep their width up to a maximum and the strip scrolls sideways when they outgrow it: there is no overflow menu, no new-tab button and no reordering. A new tab grows its width (fold, move) and a closed tab collapses (fold); only the neighbouring tabs move to make room. Reduced motion: instant.',
+          'The open chats above the thread: one tab for the chief of staff (no close) and one per department chat. Only the busy dot is coloured. Tabs grow to their label up to a maximum, shrink with an ellipsis inside the pill down to a minimum, and then the strip scrolls sideways: there is no overflow menu, no new-tab button and no reordering. A new tab grows its width (fold, move) and a closed tab collapses (fold); only the neighbouring tabs move to make room. Reduced motion: instant.',
       },
     },
   },
@@ -93,5 +93,23 @@ export const States: Story = {
         },
       ]}
     />
+  ),
+};
+
+const longNames: TabStripItem[] = [
+  { value: 'cos', label: 'Nora (Chief of staff)' },
+  { value: 'a', label: 'Alexandria (Research and analysis)', closeLabel: 'Close Alexandria’s chat', onClose: close },
+  { value: 'b', label: 'Bo (Ops)', closeLabel: 'Close Bo’s chat', onClose: close },
+  { value: 'c', label: 'Christopher (Customer support)', busy: true, busyLabel: 'Working', tooltip: 'Answering a ticket', closeLabel: 'Close Christopher’s chat', onClose: close },
+];
+
+export const NarrowShrink: Story = {
+  name: 'Narrow, long and short names',
+  parameters: { docs: { description: { story: 'In a narrow strip the tabs shrink with an ellipsis inside their pill, the selected pill always wraps the label and the close button, and the strip scrolls only past the minimum width.' } } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-16)' }}>
+      <div style={{ maxWidth: 'var(--size-popover)' }}><Demo tabs={longNames} /></div>
+      <div style={{ maxWidth: 'var(--size-popover)' }}><Demo tabs={base} /></div>
+    </div>
   ),
 };

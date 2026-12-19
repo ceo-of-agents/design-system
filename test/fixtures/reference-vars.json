@@ -152,6 +152,7 @@
   "--size-modal-lg": "640px",
   "--size-focus-view": "760px",
   "--size-window-min": "960px",
+  "--size-window-buttons-inset": "72px",
   "--size-avatar-20": "20px",
   "--size-avatar-24": "24px",
   "--size-avatar-28": "28px",

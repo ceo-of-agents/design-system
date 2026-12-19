@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Token `size.window.buttons-inset` (72px, CSS `--size-window-buttons-inset`, TS `tokens.size.window["buttons-inset"]` via the generated tokens) for the space a frameless desktop window keeps clear for the macOS window buttons. `CreateOrgWizard` strip is now a window drag region (`-webkit-app-region: drag`, `no-drag` on its buttons, links and inputs) and takes `windowButtonsInset` (default false, no change when unset) to apply the inset. Refs #20 (AppShell, TopBar and OrgRail follow).
 - `CreateOrgWizard` `stepsReadOnly` (the step list is plain text, not buttons; each step keeps `aria-current="step"` on the current one) and `stateWords` (`done`, `current`, `upcoming`: visually hidden words after each stage and step label, so the state is not only a mark or a colour). Nothing changes while they are unset.
 - `LinkButton` `variant="reference"` (an item, decision or chapter reference that shows the title only), with `handled` and `handledLabel` for an item that is no longer pending (secondary text, a check icon, hidden words, not a button).
 - `TimelinePeriod` `nested` (a week row indented one step under its month); `TimelinePanel` with `overlay` now draws a scrim behind the panel (the dialog scrim fill, a fade that is one frame under reduced motion) and a click on it calls `onClose`.

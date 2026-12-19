@@ -108,7 +108,7 @@
   color: var(--color-text-muted);
 }
 .ds-chat-message__ticks { display: inline-flex; }
-.ds-chat-message__ticks svg + svg { margin-inline-start: calc(var(--space-4) * -1); }
+.ds-chat-message__ticks svg + svg { margin-inline-start: calc(var(--space-8) * -1); }
 .ds-chat-message__withdrawn { font: var(--font-small); letter-spacing: var(--tracking-small); font-style: italic; }
 
 /* Command message */

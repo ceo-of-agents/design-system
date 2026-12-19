@@ -26,6 +26,8 @@ export interface UsageChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   tooltip?: ReactNode;
   /** A reading is running: `aria-busy`. */
   busy?: boolean;
+  /** The last refresh failed and the chip keeps the previous reading: it is drawn dimmed (`opacity.stale`). The tooltip says how old it is. */
+  stale?: boolean;
 }
 
 function toneOf(window: UsageWindow): UsageTone {
@@ -37,11 +39,11 @@ function toneOf(window: UsageWindow): UsageTone {
 
 /** One button holding one chip per usage window. A click reads usage now. Warning and full show as fill, and the text stays the same. */
 export const UsageChip = forwardRef<HTMLButtonElement, UsageChipProps>(function UsageChip(
-  { windows, unknownText, label, tooltip, busy = false, className, type = 'button', ...rest },
+  { windows, unknownText, label, tooltip, busy = false, stale = false, className, type = 'button', ...rest },
   ref,
 ) {
   const button = (
-    <button {...rest} ref={ref} type={type} aria-label={label} aria-busy={busy || undefined} className={cx('ds-usage-chip', className)}>
+    <button {...rest} ref={ref} type={type} aria-label={label} aria-busy={busy || undefined} className={cx('ds-usage-chip', stale && 'is-stale', className)}>
       {windows.length === 0 ? (
         <span className="ds-usage-chip__chip ds-usage-chip__chip--normal">{unknownText}</span>
       ) : (

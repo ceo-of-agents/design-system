@@ -54,12 +54,17 @@ const variants: Record<string, TopBarProps> = {
     ...base,
     plugin: { text: 'ceo-of-agents, update available', state: 'updating', step: 'Updating the add-on…', action: { label: 'Update', loadingLabel: 'Updating…' } },
   },
+  'step replaces the label': {
+    ...base,
+    plugin: { text: 'ceo-of-agents, update available', state: 'updating', step: 'Updating the add-on…', stepReplacesText: true, action: { label: 'Update', loadingLabel: 'Updating…' } },
+  },
   'plugin error': {
     ...base,
     plugin: { text: 'Could not update the add-on', state: 'error', details: { label: 'Details', text: 'exit code 1' }, action: { label: 'Retry' } },
   },
   'app update ready': { ...base, appUpdate: { state: 'ready', label: 'Restart to update', tooltip: 'Version 1.2.0 is ready: the app restarts to install it' } },
   'side panel open': { ...base, sidePanel: { label: 'Hide side panel', icon: <Icon name="chat" size={16} />, expanded: true }, orgChart: { ...base.orgChart!, pressed: true } },
+  'formatted org name': { ...base, orgName: <>Harbor <em>Studio</em></>, orgTitle: 'Harbor Studio' },
   'long org name': { ...base, orgName: 'Harbor Studio and the very long name of an org that does not fit in one line at all' },
 };
 

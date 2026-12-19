@@ -109,3 +109,11 @@ export const RichTitle: Story = {
     return <FocusView inline open items={items} labels={sampleLabels} index={index} onIndexChange={setIndex} onClose={() => undefined} onReply={() => undefined} />;
   },
 };
+export const DecisionCardMissing: Story = {
+  parameters: { docs: { description: { story: '`decisionMissing` says a decide item has no card in the queue, without needing a full `decision`.' } } },
+  render: () => {
+    const { decision: _unused, ...bare } = sampleItems[1]!;
+    void _unused;
+    return <Inline items={[{ ...bare, decisionMissing: 'The decision card for this item is not in the decision queue.' }]} />;
+  },
+};

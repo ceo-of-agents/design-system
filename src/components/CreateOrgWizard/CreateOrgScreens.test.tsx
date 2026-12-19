@@ -361,6 +361,13 @@ describe('WizardGates and WizardSummary error and heading', () => {
     expect(screen.getByRole('heading', { level: 4, name: 'Name' })).toBeInTheDocument();
   });
 
+  it('WizardSummary draws no section Edit without editLabel, and one heading action', () => {
+    render(<WizardSummary {...summary} heading="Your answers" headingAction={<button type="button">Edit all</button>} sections={[{ id: 's', title: 'Name', items: [] }]} />);
+    expect(screen.queryByRole('button', { name: 'Edit: Name' })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Edit all' })).toBeInTheDocument();
+  });
+
   it('WizardSummary keeps h3 sections without a heading, and draws its error', () => {
     const { container, rerender } = render(<WizardSummary {...summary} />);
     expect(screen.getByRole('heading', { level: 3, name: 'Name' })).toBeInTheDocument();

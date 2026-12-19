@@ -32,6 +32,8 @@ export interface AppShellProps {
   sideOpen?: boolean;
   /** Id of the side panel, the target of the top bar toggle's `aria-controls`. */
   sideId?: string;
+  /** Accessible name of the side panel `<aside>` ("Side panel"). Unnamed while unset. */
+  sideLabel?: string;
   /** Visually hidden polite status messages. Text comes from the caller. */
   announcements?: ShellAnnouncements;
   /** Debounce of the waiting announcement, in milliseconds. */
@@ -72,6 +74,7 @@ export function AppShell({
   side,
   sideOpen = false,
   sideId = 'side-panel',
+  sideLabel,
   announcements,
   waitingDelay = 1000,
   className,
@@ -127,7 +130,7 @@ export function AppShell({
             {children}
           </main>
           {side ? (
-            <aside id={sideId} className="ds-app-shell__side" hidden={!sideOpen}>
+            <aside id={sideId} aria-label={sideLabel} className="ds-app-shell__side" hidden={!sideOpen}>
               {side}
             </aside>
           ) : null}

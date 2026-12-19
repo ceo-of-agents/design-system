@@ -68,3 +68,16 @@ describe('ConnectSkillDialog', () => {
     expect(screen.getByText('A note.')).toBeInTheDocument();
   });
 });
+
+describe('ConnectSkillDialog large copy', () => {
+  it('shows the large-copy warning as an alert with confirm and cancel', async () => {
+    const onAction = vi.fn();
+    const onCancel = vi.fn();
+    render(<ConnectSkillDialog {...props({ large: { text: 'This skill is large.', actionLabel: 'Connect anyway', onAction, cancelLabel: 'Back', onCancel } })} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('This skill is large.');
+    await userEvent.click(screen.getByRole('button', { name: 'Connect anyway' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+});

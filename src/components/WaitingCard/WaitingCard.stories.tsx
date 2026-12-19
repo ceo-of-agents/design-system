@@ -123,6 +123,39 @@ export const InlineMarkdown: Story = {
   },
   decorators: [narrow],
 };
+export const LongTitleNoBody: Story = {
+  parameters: { docs: { description: { story: 'With no body, a long title takes the three-line clamp and Show more.' } } },
+  args: {
+    body: undefined,
+    status: undefined,
+    bodyOverflows: true,
+    title: 'Check the draft of the launch note, the three links at the end and the tone of the second paragraph, then tell me whether it can go out today or should wait for the screenshots that are still being prepared',
+  },
+  decorators: [narrow],
+};
+export const AvatarButton: Story = {
+  parameters: { docs: { description: { story: '`onAvatarClick` with `avatarLabel` makes the avatar a button. It does not open the card.' } } },
+  args: { onAvatarClick: () => undefined, avatarLabel: 'Change look' },
+  decorators: [narrow],
+};
+export const ControlledPending: Story = {
+  parameters: { docs: { description: { story: '`pending` is owned by the app: set an action with stage `undo` or `sent`, or `null` to reset. The card runs no window of its own.' } } },
+  render: function Render(args) {
+    const [pending, setPending] = useState<WaitingCardProps['pending']>(null);
+    return (
+      <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+        <WaitingCard {...args} pending={pending} onAction={(action) => setPending({ action, stage: 'undo' })} onUndo={() => setPending(null)} />
+        <Button variant="quiet" size="sm" onClick={() => setPending((p) => (p ? { ...p, stage: 'sent' } : p))}>
+          Mark sent
+        </Button>
+        <Button variant="quiet" size="sm" onClick={() => setPending(null)}>
+          Reset
+        </Button>
+      </div>
+    );
+  },
+  decorators: [narrow],
+};
 export const Disabled: Story = { args: { disabledReason: 'Waiting for the department to finish.' }, decorators: [narrow] };
 
 const child = (title: string): WaitingCardProps => ({ ...(meta.args as WaitingCardProps), title, body: undefined, status: undefined, primary: false });

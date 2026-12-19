@@ -5,6 +5,7 @@ import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
 import { SettingsApplyBar, SettingsNote, SettingsPanel } from '../SettingsPanel/SettingsPanel';
 import {
+  AddAccountConnectorForm,
   AddConnectorForm,
   CatalogRow,
   ChatConnectorRow,
@@ -138,6 +139,34 @@ function Local({ form, secret }: { form?: boolean; secret?: boolean }) {
     </ConnectorsGroup>
   );
 }
+
+export const TurnedOffAndAccountForm: Story = {
+  name: 'Turned off row states and account connector form',
+  render: () => (
+    <Frame>
+      <ConnectorsList label="Turned off">
+        <TurnedOffRow name="drive" turnOnLabel="Turn on" turnOnAriaLabel="Turn on drive for this org" />
+        <TurnedOffRow name="calendar" turnOnLabel="Turn on" turnOnAriaLabel="Turn on calendar for this org" loading turningOnLabel="Turning on…" />
+        <TurnedOffRow name="mail" turnOnLabel="Turn on" turnOnAriaLabel="Turn on mail for this org" disabled />
+      </ConnectorsList>
+      <ConnectorsList label="Actions">
+        <ChatConnectorRow name="linear" status={{ label: 'Needs sign-in', tone: 'warning' }} actions={[{ id: 'in', label: 'Sign in', ariaLabel: 'Sign in to linear' }, { id: 'rm', label: 'Remove', ariaLabel: 'Remove linear', disabled: true }]} />
+      </ConnectorsList>
+      <AddAccountConnectorForm
+        labels={{ name: 'Name', address: 'Address', add: 'Add', adding: 'Adding…', cancel: 'Cancel' }}
+        values={{ name: 'notes', address: 'https://notes.example.com/mcp' }}
+        pending
+        pendingNote="Waiting for sign-in…"
+      />
+      <AddAccountConnectorForm
+        labels={{ name: 'Name', address: 'Address', add: 'Add', adding: 'Adding…', cancel: 'Cancel' }}
+        values={{ name: 'notes', address: 'notes' }}
+        errors={{ address: 'Enter a full address starting with https://.' }}
+        error="The connector was not added."
+      />
+    </Frame>
+  ),
+};
 
 export const ConnectorsTab: Story = {
   name: 'Connectors tab',

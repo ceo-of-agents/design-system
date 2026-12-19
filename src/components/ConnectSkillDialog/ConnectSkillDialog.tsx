@@ -78,6 +78,8 @@ export interface ConnectSkillDialogProps {
   clashes?: SkillNameClash[];
   /** Failed connects, drawn after the clash plates as alert banners, each with its fix. */
   failures?: SkillConnectFailure[];
+  /** A warning before connecting a large skill (a big copy per org), after the failures, with its confirm and cancel actions. Read out as an alert. */
+  large?: { text: string; actionLabel: string; onAction?: () => void; cancelLabel?: string; onCancel?: () => void; busy?: boolean };
   /** A muted line at the end of the body. */
   note?: string;
   /** With no org: "Create an org first to connect skills." and the quiet button. */
@@ -91,7 +93,7 @@ export interface ConnectSkillDialogProps {
 }
 
 /** Connect a skill to orgs and roles: a tri-state tree, a summary line and Apply as the dialog's one primary. */
-export function ConnectSkillDialog({ open, onClose, title, closeLabel, intro, searchLabel, search, onSearchChange, tree, summary, clashes, failures, note, empty, cancelLabel, applyLabel, applyDisabled, applying, onApply, inline }: ConnectSkillDialogProps) {
+export function ConnectSkillDialog({ open, onClose, title, closeLabel, intro, searchLabel, search, onSearchChange, tree, summary, clashes, failures, large, note, empty, cancelLabel, applyLabel, applyDisabled, applying, onApply, inline }: ConnectSkillDialogProps) {
   let body: ReactNode;
   if (empty) {
     body = (
@@ -118,6 +120,11 @@ export function ConnectSkillDialog({ open, onClose, title, closeLabel, intro, se
             {failure.text}
           </Banner>
         ))}
+        {large ? (
+          <Banner tone="warning" role="alert" actionLabel={large.actionLabel} onAction={large.onAction} actionBusy={large.busy} secondaryLabel={large.cancelLabel} onSecondary={large.onCancel}>
+            {large.text}
+          </Banner>
+        ) : null}
         {note ? <p className="ds-connect__note">{note}</p> : null}
       </>
     );

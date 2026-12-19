@@ -91,6 +91,8 @@
 .ds-org-node__name { overflow: hidden; color: var(--color-text-primary); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); text-overflow: ellipsis; white-space: nowrap; }
 .ds-org-node__role { overflow: hidden; color: var(--color-text-muted); text-overflow: ellipsis; white-space: nowrap; }
 .ds-org-node__status { display: flex; align-items: center; min-height: var(--size-icon-16); }
+.ds-org-node__look-problem { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-icon-16); color: var(--color-status-warning-icon); }
+.ds-org-node__look-problem-text { min-width: 0; overflow: hidden; color: var(--color-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .ds-org-node__status-line { display: inline-flex; align-items: center; gap: var(--space-4); }
 .ds-org-node__status-line--waiting { color: var(--color-you-fg); font-weight: var(--font-weight-strong); }
 .ds-org-node__status-line--idle { color: var(--color-text-muted); }

@@ -51,7 +51,7 @@ export interface FocusItem {
   kindLabel?: string;
   urgency?: WaitingUrgency;
   urgencyLabel?: string;
-  avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials'>;
+  avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon' | 'iconNode'>;
   /** "Waiting since {date}, {age}" or the due text. */
   slotLabel?: string;
   /** "Part of {parent title}". */
@@ -70,6 +70,8 @@ export interface FocusItem {
   options?: WaitingOption[];
   recommendedKey?: string;
   decision?: FocusDecision;
+  /** Said when a decide item has no card in the queue, without a `decision` to hang it on (`decision.missing` needs the full decision). Drawn when `decision` is not set. */
+  decisionMissing?: string;
   /** Accessible group name of the option rows ("Options for {title}"). */
   optionsLabel?: string;
   /** Text of the option's chip ("Recommended"). */
@@ -372,7 +374,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
               {...(isOut ? { inert: '', 'aria-hidden': true } : {})}
             >
               <div className="ds-focus-view__meta">
-                <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} />
+                <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} color={item.avatar.color} icon={item.avatar.icon} iconNode={item.avatar.iconNode} />
                 {item.kind !== 'neutral' && item.kindLabel ? <Chip>{item.kindLabel}</Chip> : null}
                 {item.urgency === 'high' && item.urgencyLabel ? <Chip tone="warning" compact>{item.urgencyLabel}</Chip> : null}
                 {item.urgency === 'low' && item.urgencyLabel ? <span className="ds-focus-view__low">{item.urgencyLabel}</span> : null}
@@ -445,9 +447,9 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                     ) : null}
                   </p>
                 </div>
-              ) : item.kind === 'decide' && item.decision?.missing ? (
-                <p className="ds-focus-view__by">{item.decision.missing}</p>
               ) : null}
+              {item.kind === 'decide' && item.decision?.missing ? <p className="ds-focus-view__by">{item.decision.missing}</p> : null}
+              {item.kind === 'decide' && !item.decision && item.decisionMissing ? <p className="ds-focus-view__by">{item.decisionMissing}</p> : null}
             </div>
             );
           })}

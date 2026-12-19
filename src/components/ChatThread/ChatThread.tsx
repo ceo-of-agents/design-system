@@ -420,9 +420,10 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
         <span>{summary}</span>
         <Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
       </button>
-      {/* The steps open by a fold (fold, move): the wrapper's row grows from nothing while the list is shown. */}
-      <div className={cx('ds-turn-activity__fold', open && 'is-open')}>
-        <ul id={listId} hidden={!open} aria-label={stepsLabel} className="ds-turn-activity__steps">
+      {/* The steps open and close by a fold (fold, move), like a Disclosure: the wrapper's row grows from nothing and shrinks back.
+          While closed the wrapper is inert, so the list is out of the reading and focus order. */}
+      <div className={cx('ds-turn-activity__fold', open && 'is-open')} {...(open ? {} : { inert: '' })}>
+        <ul id={listId} aria-label={stepsLabel} className="ds-turn-activity__steps">
           {steps.map((step, index) => (
             <li key={index} className={cx('ds-turn-activity__step', step.failed && 'is-failed')}>
               {step.avatar && !step.failed ? (

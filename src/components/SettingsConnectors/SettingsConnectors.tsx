@@ -134,7 +134,10 @@ export function LocalConnectorRow({ name, typeLabel, target, removeLabel, remove
 export interface ChatConnectorAction {
   id: string;
   label: string;
+  /** Accessible name when the visible label is not enough ("Reconnect {name}"). */
+  ariaLabel?: string;
   loading?: boolean;
+  disabled?: boolean;
   onAction?: () => void;
 }
 
@@ -180,7 +183,7 @@ export function ChatConnectorRow({ name, status, blocks, meta, rule, actions, wa
       {actions && actions.length > 0 ? (
         <div className="ds-conn-row__side">
           {actions.map((action) => (
-            <Button key={action.id} size="sm" variant="quiet" loading={action.loading} onClick={action.onAction}>
+            <Button key={action.id} size="sm" variant="quiet" aria-label={action.loading ? undefined : action.ariaLabel} loading={action.loading} disabled={action.disabled} onClick={action.onAction}>
               {action.label}
             </Button>
           ))}
@@ -195,19 +198,24 @@ export interface TurnedOffRowProps {
   turnOnLabel: string;
   /** "Turn on {name} for this org". */
   turnOnAriaLabel: string;
+  /** Turning on runs: the button shows a spinner and `turningOnLabel`. */
+  loading?: boolean;
+  /** "Turning on…". Replaces the label while `loading`. */
+  turningOnLabel?: string;
+  disabled?: boolean;
   onTurnOn?: () => void;
 }
 
 /** A claude.ai connector turned off for this org, with a ghost Turn on. */
-export function TurnedOffRow({ name, turnOnLabel, turnOnAriaLabel, onTurnOn }: TurnedOffRowProps) {
+export function TurnedOffRow({ name, turnOnLabel, turnOnAriaLabel, loading, turningOnLabel, disabled, onTurnOn }: TurnedOffRowProps) {
   return (
     <Row>
       <div className="ds-conn-row__main">
         <code className="ds-conn-row__code">{name}</code>
       </div>
       <div className="ds-conn-row__side">
-        <Button size="sm" variant="ghost" aria-label={turnOnAriaLabel} onClick={onTurnOn}>
-          {turnOnLabel}
+        <Button size="sm" variant="ghost" aria-label={loading ? undefined : turnOnAriaLabel} loading={loading} disabled={disabled} onClick={onTurnOn}>
+          {loading && turningOnLabel ? turningOnLabel : turnOnLabel}
         </Button>
       </div>
     </Row>
@@ -301,6 +309,54 @@ export function AddConnectorForm({ kind, labels, values, onChange, errors = {}, 
           {labels.review}
         </Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>
+          {labels.cancel}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export interface AddAccountConnectorFormProps {
+  labels: {
+    name: string;
+    address: string;
+    /** "Add" (the form's one primary). */
+    add: string;
+    /** "Adding…". Replaces `add` while `pending`. */
+    adding: string;
+    cancel: string;
+  };
+  values: { name: string; address: string };
+  onChange?: (field: 'name' | 'address', value: string) => void;
+  errors?: Partial<Record<'name' | 'address', string>>;
+  /** Adding runs: fields and Add are disabled, Add shows a spinner. */
+  pending?: boolean;
+  /** Progress while pending, for example "Waiting for sign-in…", `role="status"`. */
+  pendingNote?: string;
+  /** A form-level error, `role="alert"`. */
+  error?: string;
+  onAdd?: () => void;
+  onCancel?: () => void;
+}
+
+/** The "Add a connector" form of account-level (claude.ai) connectors: a name and an address, then Add. */
+export function AddAccountConnectorForm({ labels, values, onChange, errors = {}, pending, pendingNote, error, onAdd, onCancel }: AddAccountConnectorFormProps) {
+  const field = (key: 'name' | 'address', label: string) => (
+    <FormField label={label} error={errors[key]}>
+      {(control) => <TextInput {...control} variant="code" disabled={pending} value={values[key]} onChange={(event) => onChange?.(key, event.target.value)} />}
+    </FormField>
+  );
+  return (
+    <form className="ds-conn__form" aria-busy={pending || undefined} onSubmit={(event) => event.preventDefault()}>
+      {field('name', labels.name)}
+      {field('address', labels.address)}
+      {pendingNote ? <ConnectorsNote role="status">{pendingNote}</ConnectorsNote> : null}
+      {error ? <ConnectorsNote role="alert">{error}</ConnectorsNote> : null}
+      <div className="ds-conn__buttons">
+        <Button variant="primary" loading={pending} disabled={values.name.trim() === '' || values.address.trim() === ''} onClick={onAdd}>
+          {pending ? labels.adding : labels.add}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>
           {labels.cancel}
         </Button>
       </div>

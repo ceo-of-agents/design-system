@@ -252,3 +252,38 @@ describe('FileAttachment size', () => {
     expect(screen.getByText('2.4 MB')).toBeInTheDocument();
   });
 });
+
+describe('Attachment exit (leaving)', () => {
+  it('stays mounted and inert while it leaves, then calls onLeft', () => {
+    vi.useFakeTimers();
+    try {
+      const onLeft = vi.fn();
+      render(
+        <AttachmentList label="Attachments">
+          <FileAttachment name="notes.txt" removeLabel="Remove notes.txt" onRemove={() => {}} leaving onLeft={onLeft} />
+        </AttachmentList>,
+      );
+      const item = screen.getByRole('listitem');
+      expect(item).toHaveClass('is-leaving');
+      expect(item).toHaveAttribute('inert');
+      expect(onLeft).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1000);
+      expect(onLeft).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is an ordinary item while not leaving', () => {
+    render(
+      <AttachmentList label="Attachments">
+        <FileAttachment name="notes.txt" />
+        <ImageAttachment name="a.png" src={pixel} />
+      </AttachmentList>,
+    );
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(item).not.toHaveClass('is-leaving');
+      expect(item).not.toHaveAttribute('inert');
+    }
+  });
+});

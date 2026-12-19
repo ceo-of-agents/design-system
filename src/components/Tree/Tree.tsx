@@ -93,7 +93,7 @@ export interface TriStateRole {
   /** The role cannot take the skill ("Full (32 of 32)", "Needs tools"). Say why in `notes`. */
   disabled?: boolean;
   /** The role's avatar look. */
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'color' | 'kind'>;
+  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'iconNode' | 'color' | 'kind'>;
   notes?: TriStateNote[];
 }
 
@@ -250,7 +250,7 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
               >
                 <span className="ds-tree__disclose" aria-hidden="true" />
                 <Box state={role.checked} />
-                <Avatar kind={role.avatar?.kind ?? 'department'} size={20} name={role.name} look={role.avatar?.look} icon={role.avatar?.icon} color={role.avatar?.color} decorative />
+                <Avatar kind={role.avatar?.kind ?? 'department'} size={20} name={role.name} look={role.avatar?.look} icon={role.avatar?.icon} iconNode={role.avatar?.iconNode} color={role.avatar?.color} decorative />
                 <span className="ds-tree__name">{role.name}</span>
                 <Notes notes={role.notes} />
               </div>

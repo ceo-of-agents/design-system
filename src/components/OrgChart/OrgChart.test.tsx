@@ -670,4 +670,43 @@ describe('OrgChart optional hooks (#42)', () => {
     expect(onAvatarClick).toHaveBeenCalledTimes(1);
     expect(onActivate).not.toHaveBeenCalled();
   });
+
+  it('onSkillHighlight reports a pill on hover and focus, and null on leave', async () => {
+    const onSkillHighlight = vi.fn();
+    render(skilled({ onSkillHighlight }));
+    const pill = screen.getByRole('button', { name: /code-review/ });
+    await userEvent.hover(pill);
+    expect(onSkillHighlight).toHaveBeenLastCalledWith(expect.objectContaining({ pill: expect.objectContaining({ id: 'a' }), owner: expect.objectContaining({ id: departments[0]!.id }) }));
+    await userEvent.unhover(pill);
+    expect(onSkillHighlight).toHaveBeenLastCalledWith(null);
+  });
+
+  it('lookProblem draws a warning line and joins the node name', () => {
+    render(chart({ departments: [{ ...departments[0]!, lookProblem: 'The look could not be read' }, departments[1]!] }));
+    expect(screen.getByText('The look could not be read')).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /The look could not be read/ })).toBeInTheDocument();
+  });
+
+  it('staleError as an object adds a fix action; a string stays plain', async () => {
+    const onAction = vi.fn();
+    const { rerender } = render(chart({ staleError: 'Could not read the file.' }));
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    rerender(chart({ staleError: { text: 'Could not read the file.', actionLabel: 'Try again', onAction } }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('cosBadgeOnSharedOnly draws the badge on the chief of staff pills only when another role shares the skill', () => {
+    const cosSkilled: OrgNodeData = {
+      ...cos,
+      skills: { pills: [{ id: 'own', name: 'own-skill', usedByCosLabel: 'Used by Robin' }, { id: 'shared', name: 'shared-skill', usedByCosLabel: 'Used by Robin', alsoUsedBy: [departments[0]!.id] }] },
+    };
+    const props = { cos: cosSkilled, skillsSwitchLabel: 'Show skills', showSkills: true };
+    const { container, rerender } = render(chart(props));
+    const badged = () => Array.from(container.querySelectorAll('[data-pill-id]')).filter((p) => p.querySelector('.ds-org-pill__badge')).map((p) => p.textContent);
+    expect(badged().some((t) => t?.includes('own-skill'))).toBe(true);
+    rerender(chart({ ...props, cosBadgeOnSharedOnly: true }));
+    expect(badged().some((t) => t?.includes('own-skill'))).toBe(false);
+    expect(badged().some((t) => t?.includes('shared-skill'))).toBe(true);
+  });
 });

@@ -45,3 +45,4 @@
 .ds-skills-area__total { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-skills-area__empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); color: var(--color-text-muted); font: var(--font-ui); letter-spacing: var(--tracking-ui); }
 .ds-skills-area__empty p { margin: 0; }
+.ds-skills-area__option > .ds-checkbox { min-width: 0; margin-right: auto; }

@@ -48,10 +48,10 @@ export interface SummarySection {
   id: string;
   /** The step's name, in sentence case. */
   title: string;
-  /** Visible text of the Edit button ("Edit"). */
-  editLabel: string;
+  /** Visible text of the Edit button ("Edit"). Leave it out for no Edit button on this section (one Edit for the group: `headingAction`). */
+  editLabel?: string;
   /** Its accessible name ("Edit: Name"). */
-  editAriaLabel: string;
+  editAriaLabel?: string;
   onEdit?: () => void;
   items: SummaryItem[];
 }
@@ -77,18 +77,29 @@ export interface WizardSummaryProps {
   addon?: ChoiceCardsProps;
   /** A group heading drawn as a subhead above the sections. The section titles then drop one heading level. */
   heading?: ReactNode;
+  /** One action beside the group `heading` (a single Edit for all sections, on the express path). */
+  headingAction?: ReactNode;
   /** An error line under the summary, with the field error look. Sets `aria-invalid` and links the message. */
   error?: ReactNode;
 }
 
 /** The "Check your answers" screen: one section per step, each with an Edit button and a `<dl>` of question and answer. */
-export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, addon, heading, error }: WizardSummaryProps) {
+export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, addon, heading, headingAction, error }: WizardSummaryProps) {
   const errorId = useId();
   const hasError = hasContent(error);
   const Section = heading ? 'h4' : 'h3';
   return (
     <div className="ds-wizard-summary" role="group" aria-invalid={hasError || undefined} aria-describedby={hasError ? errorId : undefined}>
-      {heading ? <WizardSubhead>{heading}</WizardSubhead> : null}
+      {heading ? (
+        headingAction ? (
+          <div className="ds-wizard-summary__head">
+            <WizardSubhead>{heading}</WizardSubhead>
+            {headingAction}
+          </div>
+        ) : (
+          <WizardSubhead>{heading}</WizardSubhead>
+        )
+      ) : null}
       {intro ? <p className="ds-wizard-summary__intro">{intro}</p> : null}
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`ds-sum-${section.id}`} className="ds-wizard-summary__section">
@@ -96,9 +107,11 @@ export function WizardSummary({ intro, sections, laterLabel, laterNote, todos, a
             <Section id={`ds-sum-${section.id}`} className="ds-wizard-subhead">
               {section.title}
             </Section>
-            <Button variant="ghost" size="sm" aria-label={section.editAriaLabel} onClick={section.onEdit}>
-              {section.editLabel}
-            </Button>
+            {section.editLabel ? (
+              <Button variant="ghost" size="sm" aria-label={section.editAriaLabel} onClick={section.onEdit}>
+                {section.editLabel}
+              </Button>
+            ) : null}
           </div>
           <dl className="ds-wizard-summary__list">
             {section.items.map((item) => (

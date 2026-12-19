@@ -11,6 +11,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from './useUndoSequence';
+import type { UndoPending } from './useUndoSequence';
 
 export type WaitingKind = 'decide' | 'approve' | 'task' | 'group' | 'neutral';
 export type WaitingUrgency = 'high' | 'normal' | 'low';
@@ -64,7 +65,11 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** "Status: {status}". */
   status?: string;
   /** Plain avatar, 20: the department or the chief of staff. Not set: no avatar. */
-  avatar?: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon'>;
+  avatar?: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon' | 'iconNode'>;
+  /** With `avatarLabel`: the avatar becomes a button that calls this (for example "Change look"). It does not open the card. */
+  onAvatarClick?: () => void;
+  /** Accessible name of the avatar button made by `onAvatarClick`. */
+  avatarLabel?: string;
   /** The kind Chip text ("Decide", "Approve", "Your task", "Group"). Not shown for a neutral item. */
   kindLabel?: string;
   urgency?: WaitingUrgency;
@@ -94,6 +99,8 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** The window ended without an undo: send it. */
   onCommit?: (action: WaitingSequenceAction) => void;
   onUndo?: (action: WaitingSequenceAction) => void;
+  /** Controlled undo state. Set (an action and its stage `undo` or `sent`, or `null` for none): the card shows it and runs no window of its own, so the app resets it by changing the prop and never has to remount. `onAction` still fires; the app starts and ends the window. Not set: the card owns the window. */
+  pending?: UndoPending<WaitingSequenceAction> | null;
   /** The children cards. On a group card they are its content; on a card with its own actions they sit nested under it. */
   groupItems?: ReactNode;
   groupCount?: number;
@@ -139,6 +146,8 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     titleContent,
     status,
     avatar,
+    onAvatarClick,
+    avatarLabel,
     kindLabel,
     urgency = 'normal',
     urgencyLabel,
@@ -156,6 +165,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     onAction,
     onCommit,
     onUndo,
+    pending: pendingProp,
     groupItems,
     groupCount,
     groupDefaultOpen,
@@ -180,12 +190,13 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   const [groupOpen, setGroupOpen] = useState(groupDefaultOpen ?? kind === 'group');
   const [measured, setMeasured] = useState(false);
   const bodyRef = useRef<HTMLParagraphElement | null>(null);
+  const titleTextRef = useRef<HTMLSpanElement | null>(null);
   const undoRef = useRef<HTMLButtonElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const lastActionKey = useRef<string | null>(null);
   const [focusReturn, setFocusReturn] = useState(0);
 
-  const { pending, start, undo } = useUndoSequence<WaitingSequenceAction>({
+  const { pending: ownPending, start, undo } = useUndoSequence<WaitingSequenceAction>({
     windowMs: undoWindowMs,
     onCommit,
     onUndo: (action) => {
@@ -195,11 +206,18 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     },
   });
 
+  const controlled = pendingProp !== undefined;
+  const pending = controlled ? pendingProp : ownPending;
+
+  const shownBody = bodyContent != null || (body !== undefined && body !== '');
+  // Long text with no body: the title takes the clamp and Show more.
+  const titleClamps = !shownBody;
+
   useLayoutEffect(() => {
-    const el = bodyRef.current;
+    const el = bodyRef.current ?? (titleClamps ? titleTextRef.current : null);
     if (!el || expanded) return;
     setMeasured(el.scrollHeight > el.clientHeight + 1);
-  }, [body, bodyContent, expanded]);
+  }, [body, bodyContent, title, titleContent, titleClamps, expanded]);
 
   // Focus: Approve moves focus to Undo; Undo returns it to the action button.
   useEffect(() => {
@@ -221,11 +239,10 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
 
   const begin = (action: WaitingSequenceAction) => {
     lastActionKey.current = actionKey(action);
-    start(action);
+    if (!controlled) start(action);
     onAction?.(action);
   };
 
-  const shownBody = bodyContent != null || (body !== undefined && body !== '');
   const overflowing = bodyOverflows ?? measured;
   const visibleOptions = kind === 'decide' && options.length >= 2 ? (moreOptions ? options : options.slice(0, 3)) : [];
   const hasMore = kind === 'decide' && options.length > 3;
@@ -281,7 +298,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
       {active && !leaving ? <span className="ds-waiting-card__marker" aria-hidden="true" /> : null}
       <div className="ds-waiting-card__inner">
         <div className="ds-waiting-card__head">
-          {avatar ? <Avatar size={20} decorative kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} color={avatar.color} icon={avatar.icon} /> : null}
+          {avatar ? <Avatar size={20} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} kind={avatar.kind ?? 'cos'} name={avatar.name} look={avatar.look} src={avatar.src} initials={avatar.initials} color={avatar.color} icon={avatar.icon} iconNode={avatar.iconNode} /> : null}
           {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}
@@ -290,12 +307,23 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
         <h3 id={titleId} className="ds-waiting-card__title">
           {openable ? (
             <button type="button" className="ds-waiting-card__title-button" onClick={onOpen}>
-              {titleContent ?? title}
+              <span ref={titleTextRef} className={cx('ds-waiting-card__title-text', titleClamps && !expanded && 'is-clamped')}>
+                {titleContent ?? title}
+              </span>
             </button>
           ) : (
-            (titleContent ?? title)
+            <span ref={titleTextRef} className={cx('ds-waiting-card__title-text', titleClamps && !expanded && 'is-clamped')}>
+              {titleContent ?? title}
+            </span>
           )}
         </h3>
+        {titleClamps && (overflowing || expanded) ? (
+          <div className="ds-waiting-card__body-wrap">
+            <Button variant="ghost" size="sm" className="ds-waiting-card__more" aria-expanded={expanded} aria-controls={titleId} onClick={() => setExpanded(!expanded)}>
+              {expanded ? labels.showLess : labels.showMore}
+            </Button>
+          </div>
+        ) : null}
 
         {shownBody ? (
           <div className="ds-waiting-card__body-wrap">

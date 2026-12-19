@@ -91,7 +91,7 @@ export interface OrgNodeData {
   role?: string;
   /** Model after the role, on the same line. */
   model?: string;
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials'>;
+  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials' | 'iconNode'>;
   status?: OrgNodeStatus;
   /** The agent file is missing: the node is inert. */
   inert?: boolean;
@@ -105,6 +105,8 @@ export interface OrgNodeData {
   onAvatarClick?: () => void;
   /** Accessible name of the avatar button ("Open Sam's look"). */
   avatarLabel?: string;
+  /** The look file of this role has a problem ("The look could not be read"): a warning line under the name, and the words join the node's accessible name. */
+  lookProblem?: string;
 }
 
 export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
@@ -162,7 +164,7 @@ function statusMark(status: OrgNodeStatus): ReactNode {
 }
 
 export function orgNodeName(node: OrgNodeData, helpersLabel: string): string {
-  const head = [node.name, node.role, node.model, node.status?.text].filter(Boolean).join(', ');
+  const head = [node.name, node.role, node.model, node.status?.text, node.lookProblem].filter(Boolean).join(', ');
   const w = node.workers;
   const helpers = w && w.names.length > 0 ? ` ${helpersLabel}: ${w.names.join(', ')}${w.model ? `, ${w.model}` : ''}.` : '';
   return `${head}.${helpers}`;
@@ -300,6 +302,12 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
           <span className="ds-org-node__role">{[node.role, node.model].filter(Boolean).join(', ')}</span>
         ) : null}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
+        {node.lookProblem ? (
+          <span className="ds-org-node__look-problem">
+            <Icon name="alert" size={12} />
+            <span className="ds-org-node__look-problem-text">{node.lookProblem}</span>
+          </span>
+        ) : null}
       </div>
       {node.skills && hasCount ? (
         <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
@@ -585,8 +593,8 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   loadingLabel?: string;
   /** Error text: title, reason line, action. */
   error?: { title: string; reason?: string; actionLabel: string; onAction?: () => void; actionBusy?: boolean };
-  /** Stale error: the chart stays and the banner reads above it. */
-  staleError?: string;
+  /** Stale error: the chart stays and the banner reads above it. An object adds a fix action (for example "Try again") to the banner. */
+  staleError?: string | { text: string; actionLabel: string; onAction?: () => void; actionBusy?: boolean };
   /** Fixed column count; by default it follows the canvas width. */
   columns?: number;
   /** "Back to chat". */
@@ -607,6 +615,10 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   menuLabel: (name: string) => string;
   /** Called when a node is activated (Enter, Space, click). */
   onActivate?: (node: OrgNodeData) => void;
+  /** Hover or focus reached a skill pill (`target` set) or left it (`null`). Fires for every copy of the pill; use it to light the same skill elsewhere. */
+  onSkillHighlight?: (target: { pill: OrgSkillPill; owner: OrgNodeData } | null) => void;
+  /** The chief of staff badge ends a pill of the chief of staff's own only when another role shares the skill (default: it ends every pill the chief of staff uses). */
+  cosBadgeOnSharedOnly?: boolean;
   /** Called on Esc. */
   onEscape?: () => void;
   legend?: OrgLegendItem[];
@@ -638,7 +650,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   {
     label, ceo, cos, departments, state = 'ready', loadingLabel, error, staleError, columns, backLabel, onBack, skillsSwitchLabel,
     showSkills = false, onShowSkillsChange, skillsStatus, emptyTitle, emptyText, helpersLabel, menuButtonLabel, menuLabel,
-    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, looksNote, className, ...rest
+    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, onSkillHighlight, cosBadgeOnSharedOnly = false, looksNote, className, ...rest
   },
   ref,
 ) {
@@ -744,7 +756,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
         all,
         users: all.filter((u) => u !== cos.id && (rowOf.get(u) ?? 0) === band),
         shared: bands.length > 1,
-        usedByCos: all.includes(cos.id) || Boolean(p.usedByCosLabel),
+        usedByCos: cosBadgeOnSharedOnly && n.id === cos.id ? all.some((u) => u !== cos.id) : all.includes(cos.id) || Boolean(p.usedByCosLabel),
       }));
     }),
   );
@@ -907,8 +919,12 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
         onEnter={() => {
           setHover({ base: r.base });
           setPillStop(r.key);
+          onSkillHighlight?.({ pill: r.pill, owner: r.owner });
         }}
-        onLeave={() => setHover(null)}
+        onLeave={() => {
+          setHover(null);
+          onSkillHighlight?.(null);
+        }}
         onOpen={onSkillOpen ? () => onSkillOpen(r.pill, r.owner) : undefined}
         onMenu={onSkillMenu ? (action) => onSkillMenu(r.pill, r.owner, action) : undefined}
         menuLabels={{ ...defaultSkillMenuLabels, ...skillMenuLabels }}
@@ -1028,9 +1044,15 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
         </Banner>
       ) : null}
       {state === 'ready' && staleError ? (
-        <Banner tone="danger" role="alert">
-          {staleError}
-        </Banner>
+        typeof staleError === 'string' ? (
+          <Banner tone="danger" role="alert">
+            {staleError}
+          </Banner>
+        ) : (
+          <Banner tone="danger" role="alert" actionLabel={staleError.actionLabel} onAction={staleError.onAction} actionBusy={staleError.actionBusy}>
+            {staleError.text}
+          </Banner>
+        )
       ) : null}
 
       {state === 'loading' ? (

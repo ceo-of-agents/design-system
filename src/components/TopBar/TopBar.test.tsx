@@ -18,6 +18,23 @@ describe('TopBar', () => {
     expect(heading).toHaveAttribute('title', 'Harbor Studio with a very long name');
   });
 
+  it('shows the step in place of the label when asked, and keeps both otherwise', () => {
+    const plugin = { text: 'Plugin v1', state: 'updating' as const, step: 'Updating the add-on…' };
+    const { rerender } = render(<TopBar {...props({ plugin })} />);
+    expect(screen.getByText('Plugin v1')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Updating the add-on…');
+    rerender(<TopBar {...props({ plugin: { ...plugin, stepReplacesText: true } })} />);
+    expect(screen.queryByText('Plugin v1')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Updating the add-on…');
+  });
+
+  it('takes a formatted org name with a plain title', () => {
+    render(<TopBar {...props({ orgName: <>Harbor <em>Studio</em></>, orgTitle: 'Harbor Studio' })} />);
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading).toHaveAttribute('title', 'Harbor Studio');
+    expect(heading.querySelector('em')).not.toBeNull();
+  });
+
   it('wires the toggles', async () => {
     const onChart = vi.fn();
     render(<TopBar {...props({ orgChart: { label: 'Open org chart', icon: <span />, pressed: true, onClick: onChart } })} />);

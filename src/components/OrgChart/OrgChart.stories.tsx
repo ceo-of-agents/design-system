@@ -217,3 +217,15 @@ export const SkillsWithoutCount: Story = {
   parameters: { docs: { description: { story: '`OrgNodeSkills.countLabel` is optional: without it no count line is drawn and the node keeps its height; the pills still draw.' } } },
   args: { ...skillsArgs, departments: skillDepartments.map((d) => (d.skills ? { ...d, skills: { ...d.skills, countLabel: undefined, ariaLabel: undefined } } : d)) },
 };
+
+export const LookProblemAndRetry: Story = {
+  name: 'Look problem and stale error with action',
+  parameters: { docs: { description: { story: '`OrgNodeData.lookProblem` draws a warning line under the node. `staleError` may be an object with `actionLabel` and `onAction`. `onSkillHighlight` reports hover and focus on a pill; `cosBadgeOnSharedOnly` keeps the chief of staff badge for shared skills.' } } },
+  args: {
+    ...skillsArgs,
+    cosBadgeOnSharedOnly: true,
+    onSkillHighlight: () => undefined,
+    staleError: { text: 'Could not read org.yaml. Showing the org as of 10:42.', actionLabel: 'Try again', onAction: () => undefined },
+    departments: skillDepartments.map((d, i) => (i === 0 ? { ...d, lookProblem: 'The look could not be read' } : d)),
+  },
+};

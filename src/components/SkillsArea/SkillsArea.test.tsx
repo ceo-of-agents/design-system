@@ -69,3 +69,27 @@ describe('SkillsArea', () => {
     expect(screen.queryByRole('combobox', { name: 'Sort by' })).toBeNull();
   });
 });
+
+describe('SkillsArea slots', () => {
+  it('hides the filters, replaces the sort, forwards the search ref and shows a detail frame', () => {
+    const ref = { current: null as HTMLInputElement | null };
+    const { rerender } = render(<SkillsArea {...base} filtersHidden sortSlot={<span>Own sort</span>} searchRef={ref} />);
+    expect(screen.queryByRole('complementary', { name: 'Filters' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Sort by' })).toBeNull();
+    expect(screen.getByText('Own sort')).toBeInTheDocument();
+    expect(ref.current).toBe(screen.getByRole('searchbox', { name: 'Search skills' }));
+    rerender(<SkillsArea {...base} detail={<p>Detail</p>} />);
+    expect(screen.getByText('Detail')).toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('draws a disclosure button before a parent option that reports its state', async () => {
+    const onToggle = vi.fn();
+    const filters = [{ id: 'c', legend: 'Connected in', kind: 'checkbox' as const, options: [{ id: 'acme', label: 'Acme', disclosure: { label: 'Roles in Acme', open: false, onToggle } }] }];
+    render(<SkillsArea {...base} filters={filters} />);
+    const button = screen.getByRole('button', { name: 'Roles in Acme' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(button);
+    expect(onToggle).toHaveBeenCalledOnce();
+  });
+});

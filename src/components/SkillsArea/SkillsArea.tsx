@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Button } from '../Button/Button';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Icon } from '../Icon/Icon';
@@ -25,6 +25,8 @@ export interface SkillsFilterOption {
   child?: boolean;
   /** A small icon button at the end of the option's line, outside the checkbox so pressing it does not toggle the filter ("Open Plugins"). */
   action?: { label: string; icon: IconName; onClick: () => void };
+  /** A disclosure button before the option for a parent with child options ("Connected in": the roles of an org). The app draws the children only while `open`. */
+  disclosure?: { label: string; open: boolean; onToggle: () => void };
 }
 
 export interface SkillsFilterGroup {
@@ -52,6 +54,8 @@ export interface SkillsAreaProps {
   searchLabel: string;
   search?: string;
   onSearchChange?: (value: string) => void;
+  /** Ref of the search input, so the app can focus it from a "/" shortcut without querying the DOM. */
+  searchRef?: Ref<HTMLInputElement>;
   /** The strip's one filled button, "Add skill", and the five items of its menu. */
   addLabel: string;
   addMenuLabel: string;
@@ -73,6 +77,12 @@ export interface SkillsAreaProps {
   onSortChange?: (value: string) => void;
   /** Hides the sort control. */
   sortHidden?: boolean;
+  /** Replaces the sort control (Discover's own control). Wins over `sortHidden`. */
+  sortSlot?: ReactNode;
+  /** Hides the filter column; the list takes the full width. */
+  filtersHidden?: boolean;
+  /** The detail frame of the selected skill (a `SkillDetail`). Drawn in place of the tabs, toolbar and list. Set `backLabel` to "All skills". */
+  detail?: ReactNode;
   /** Plates above the list: banners for a source error or an account problem. */
   notices?: ReactNode;
   /** Skeleton rows while the list loads. */
@@ -95,6 +105,7 @@ export function SkillsArea({
   searchLabel,
   search,
   onSearchChange,
+  searchRef,
   addLabel,
   addMenuLabel,
   addItems,
@@ -113,6 +124,9 @@ export function SkillsArea({
   sort,
   onSortChange,
   sortHidden = false,
+  sortSlot,
+  filtersHidden = false,
+  detail,
   notices,
   loading = false,
   loadingLabel = '',
@@ -128,7 +142,7 @@ export function SkillsArea({
         </Button>
         <h2 className="ds-skills-area__heading">{title}</h2>
         {accountLine ? <span className="ds-skills-area__account">{accountLine}</span> : null}
-        <TextInput variant="search" size="sm" className="ds-skills-area__search" aria-label={searchLabel} placeholder={searchLabel} value={search ?? ''} onChange={(event) => onSearchChange?.(event.target.value)} />
+        <TextInput variant="search" size="sm" className="ds-skills-area__search" ref={searchRef} aria-label={searchLabel} placeholder={searchLabel} value={search ?? ''} onChange={(event) => onSearchChange?.(event.target.value)} />
         <Menu
           label={addMenuLabel}
           items={addItems}
@@ -142,6 +156,7 @@ export function SkillsArea({
       </header>
       {followNote ? <p className="ds-skills-area__follow">{followNote}</p> : null}
       <div className="ds-skills-area__body">
+        {filtersHidden ? null : (
         <aside aria-label={filtersLabel} className="ds-skills-area__filters">
           {filters.map((group) => (
             <fieldset key={group.id} className="ds-skills-area__group">
@@ -155,6 +170,11 @@ export function SkillsArea({
               ) : (
                 group.options.map((option) => (
                   <div key={option.id} className={option.child ? 'ds-skills-area__option is-child' : 'ds-skills-area__option'}>
+                    {option.disclosure ? (
+                      <IconButton size="xs" label={option.disclosure.label} aria-expanded={option.disclosure.open} onClick={option.disclosure.onToggle}>
+                        <Icon name={option.disclosure.open ? 'chevron-down' : 'chevron-right'} size={12} />
+                      </IconButton>
+                    ) : null}
                     <Checkbox
                       label={option.label}
                       checked={Boolean(option.checked)}
@@ -176,7 +196,12 @@ export function SkillsArea({
             {clearFiltersLabel}
           </Button>
         </aside>
+        )}
         <main className="ds-skills-area__main">
+          {detail ? (
+            detail
+          ) : (
+            <>
           <Tabs variant="underline" value={tab} onValueChange={onTabChange}>
             <TabList aria-label={tabsLabel}>
               {tabs.map((item) => (
@@ -190,7 +215,7 @@ export function SkillsArea({
             <span role="status" aria-live="polite" className="ds-skills-area__total">
               {loading ? '' : countText}
             </span>
-            {sortHidden ? null : (
+            {sortSlot ? sortSlot : sortHidden ? null : (
             <Select id={sortId} size="sm" aria-label={sortLabel} value={sort} onChange={(event) => onSortChange?.(event.target.value)}>
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -214,6 +239,8 @@ export function SkillsArea({
             </div>
           ) : (
             children
+          )}
+            </>
           )}
         </main>
       </div>

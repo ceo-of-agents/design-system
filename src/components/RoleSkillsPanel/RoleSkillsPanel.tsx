@@ -14,6 +14,10 @@ export interface RoleSkillMode {
   value: string;
   label: string;
   hint: string;
+  /** Disables this option alone (the others stay available). */
+  disabled?: boolean;
+  /** A note after the hint, in the hint's muted style ("Needs the Skill tool."). */
+  note?: ReactNode;
 }
 
 export interface RoleSkillRow {
@@ -152,7 +156,21 @@ export function RoleSkillsPanel(props: RoleSkillsPanelProps) {
           <legend className="ds-visually-hidden">{props.modeLabel}</legend>
           <RadioGroup name="role-skills-mode" aria-label={props.modeLabel} value={props.mode} disabled={closed} onValueChange={props.onModeChange}>
             {props.modes.map((mode) => (
-              <Radio key={mode.value} value={mode.value} label={mode.label} hint={mode.hint} />
+              <Radio
+                key={mode.value}
+                value={mode.value}
+                label={mode.label}
+                disabled={mode.disabled}
+                hint={
+                  mode.note ? (
+                    <>
+                      {mode.hint} {mode.note}
+                    </>
+                  ) : (
+                    mode.hint
+                  )
+                }
+              />
             ))}
           </RadioGroup>
           {props.askLabel ? (

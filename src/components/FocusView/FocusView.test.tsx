@@ -213,4 +213,11 @@ describe('FocusView optional props (#43)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     await expectNoA11yViolations(baseElement);
   });
+
+  it('decisionMissing says the card is not in the queue without a decision', () => {
+    const { decision: _unused, ...bare } = sampleItems[1]!;
+    void _unused;
+    render(<Host items={[{ ...bare, decisionMissing: 'The decision card is not in the queue.' }]} />);
+    expect(screen.getByText('The decision card is not in the queue.')).toBeInTheDocument();
+  });
 });

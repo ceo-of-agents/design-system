@@ -134,3 +134,35 @@ export const FilterActionAndNoSort: Story = {
     ],
   },
 };
+
+export const HiddenFiltersAndSortSlot: Story = {
+  name: 'Hidden filters and own sort control',
+  render: (args) => <Demo {...args} />,
+  args: { filtersHidden: true, sortSlot: <span>Most installed first</span> },
+};
+
+export const RoleDisclosure: Story = {
+  name: 'Connected in: role disclosure',
+  render: (args) => <Demo {...args} />,
+  args: {
+    filters: [
+      {
+        id: 'connected',
+        legend: 'Connected in',
+        kind: 'checkbox',
+        options: [
+          { id: 'acme', label: 'Acme', count: 2, mixed: true, disclosure: { label: 'Roles in Acme', open: true, onToggle: () => undefined } },
+          { id: 'research', label: 'Research', child: true, checked: true, action: { label: 'Open skills of Research', icon: 'settings', onClick: () => undefined } },
+          { id: 'design', label: 'Design', child: true },
+          { id: 'north', label: 'Northwind', count: 1, disclosure: { label: 'Roles in Northwind', open: false, onToggle: () => undefined } },
+        ],
+      },
+    ],
+  },
+};
+
+export const DetailFrame: Story = {
+  name: 'Detail frame',
+  render: (args) => <Demo {...args} />,
+  args: { backLabel: 'All skills', detail: <p>The detail of the selected skill goes here.</p> },
+};

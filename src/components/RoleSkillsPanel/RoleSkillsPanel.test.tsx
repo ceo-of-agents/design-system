@@ -84,3 +84,33 @@ describe('RoleSkillsPanel', () => {
     expect(screen.getByText('Changes apply to new chats.')).toBeInTheDocument();
   });
 });
+
+describe('RoleSkillsPanel mode options', () => {
+  it('disables one mode option and shows its note after the hint', () => {
+    render(
+      <RoleSkillsPanel
+        open
+        inline
+        onClose={() => undefined}
+        title="Skills: Research"
+        closeLabel="Close"
+        modeLabel="How Research uses skills"
+        modes={[
+          { value: 'a', label: 'Use assigned skills', hint: 'Only the list.', disabled: true, note: 'Needs the Skill tool.' },
+          { value: 'b', label: 'Use any skill', hint: 'Anything.' },
+        ]}
+        mode="b"
+        listLabel="Skills"
+        countText="0 of 20"
+        skills={[]}
+        addHeading="Add skill"
+        searchLabel="Find a skill"
+        candidates={[]}
+        closeButtonLabel="Close"
+      />,
+    );
+    expect(screen.getByRole('radio', { name: /Use assigned skills/ })).toBeDisabled();
+    expect(screen.getByText(/Needs the Skill tool\./)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Use any skill/ })).toBeEnabled();
+  });
+});

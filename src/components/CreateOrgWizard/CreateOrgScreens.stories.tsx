@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { FormField } from '../FormField/FormField';
 import { TextInput } from '../TextInput/TextInput';
@@ -520,6 +521,19 @@ export const SummaryWithHeadingAndError: Story = {
       laterLabel="Later"
       laterNote="Becomes a to-do in your hq."
       sections={[{ id: 'name', title: 'Name and id', editLabel: 'Edit', editAriaLabel: 'Edit: Name and id', items: [{ id: 'n', question: 'Name', answer: 'Acme' }] }]}
+    />
+  ),
+};
+
+export const SummaryOneEditForTheGroup: Story = {
+  name: 'Summary with one Edit for the group',
+  render: () => (
+    <WizardSummary
+      heading="Your answers"
+      headingAction={<Button variant="ghost" size="sm" aria-label="Edit: Your answers">Edit</Button>}
+      laterLabel="Later"
+      laterNote="Becomes a to-do in your hq."
+      sections={[{ id: 'name', title: 'Name and id', items: [{ id: 'n', question: 'Name', answer: 'Acme' }] }]}
     />
   ),
 };

@@ -52,6 +52,7 @@ export const States: Story = {
       states={['layout'] as const}
       rows={[
         { label: 'side panel open', render: () => <Shell sideOpen /> },
+        { label: 'side panel named', render: () => <Shell sideOpen sideLabel="Side panel" /> },
         { label: 'side panel closed', render: () => <Shell /> },
         { label: 'timeline docked', render: () => <Shell timelineOpen timelineMode="docked" /> },
         { label: 'timeline overlays', render: () => <Shell timelineOpen timelineMode="overlay" /> },

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
+  AddAccountConnectorForm,
   AddConnectorForm,
   CatalogRow,
   ChatConnectorRow,
@@ -10,8 +11,44 @@ import {
   PatternList,
   PermissionRuleGroup,
   RequestConnectorForm,
+  TurnedOffRow,
 } from './SettingsConnectors';
 import type { AddConnectorFormProps } from './SettingsConnectors';
+
+describe('connector row states and the account form', () => {
+  it('a turned-off row can load or be disabled', () => {
+    render(<ul><TurnedOffRow name="drive" turnOnLabel="Turn on" turnOnAriaLabel="Turn on drive" loading turningOnLabel="Turning on…" /><TurnedOffRow name="mail" turnOnLabel="Turn on" turnOnAriaLabel="Turn on mail" disabled /></ul>);
+    expect(screen.getByRole('button', { name: /Turning on/ })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Turn on mail' })).toBeDisabled();
+  });
+
+  it('chat connector actions take an aria-label and a disabled state', async () => {
+    const onAction = vi.fn();
+    render(<ul><ChatConnectorRow name="linear" status={{ label: 'Needs sign-in' }} actions={[{ id: 'in', label: 'Sign in', ariaLabel: 'Sign in to linear', onAction }, { id: 'rm', label: 'Remove', ariaLabel: 'Remove linear', disabled: true }]} /></ul>);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in to linear' }));
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Remove linear' })).toBeDisabled();
+  });
+
+  it('the account connector form edits, adds, and shows pending and errors', async () => {
+    const onAdd = vi.fn();
+    const onChange = vi.fn();
+    const labels = { name: 'Name', address: 'Address', add: 'Add', adding: 'Adding…', cancel: 'Cancel' };
+    const { rerender } = render(<AddAccountConnectorForm labels={labels} values={{ name: '', address: '' }} onChange={onChange} onAdd={onAdd} />);
+    expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText('Name'), 'a');
+    expect(onChange).toHaveBeenCalledWith('name', 'a');
+    rerender(<AddAccountConnectorForm labels={labels} values={{ name: 'notes', address: 'https://x.example/mcp' }} onAdd={onAdd} error="Not added." errors={{ address: 'Bad address.' }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(onAdd).toHaveBeenCalledOnce();
+    expect(screen.getByRole('alert')).toHaveTextContent('Not added.');
+    expect(screen.getByText('Bad address.')).toBeInTheDocument();
+    rerender(<AddAccountConnectorForm labels={labels} values={{ name: 'notes', address: 'https://x.example/mcp' }} pending pendingNote="Waiting for sign-in…" />);
+    expect(screen.getByRole('button', { name: /Adding/ })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByLabelText('Name')).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting for sign-in…');
+  });
+});
 
 describe('catalog and local rows', () => {
   it('a catalog row shows the Connected chip or a quiet Connect named by its service', async () => {

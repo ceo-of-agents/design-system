@@ -157,3 +157,31 @@ export const FormAndContent: StoryObj = {
   name: 'Form and read-only content (lg, with close button)',
   render: () => <Content />,
 };
+
+function LongContentDemo() {
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
+  return (
+    <div>
+      <Button onClick={() => setOpen(true)}>Open the dialog</Button>
+      <Dialog
+        open={open}
+        onClose={close}
+        title="Skills: Design"
+        size="lg"
+        closeLabel="Close"
+        actions={<Button variant="primary" onClick={close}>Done</Button>}
+      >
+        {Array.from({ length: 40 }, (_, i) => (
+          <p key={i}>Skill {i + 1}: a short description that fills a line of the list.</p>
+        ))}
+      </Dialog>
+    </div>
+  );
+}
+
+export const LongContent: StoryObj = {
+  name: 'Long content (stays in the window, body scrolls)',
+  parameters: { layout: 'fullscreen' },
+  render: () => <LongContentDemo />,
+};

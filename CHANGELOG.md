@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- `Dialog` and `ConfirmDialog` scrim: one `minmax(0, 1fr)` grid track in both directions, so a dialog with long content stays inside the viewport and its body scrolls (the title row and close button stay fixed) instead of growing past the window edge. New story `LongContent`.
+
 ### Changed
 
 - `SkillDetail` reset (`margin: 0` on paragraphs and lists) no longer reaches into a nested `MarkdownBody`, so its paragraphs keep their `space.8` and `space.12` gaps inside `.ds-skill`; the Skill story shows a body with several paragraphs.

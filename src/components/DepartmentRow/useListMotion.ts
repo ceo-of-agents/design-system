@@ -4,14 +4,18 @@ import { tokens } from '../../tokens';
 import { durationMs, staggerIndex, usePrefersReducedMotion } from '../_internal/motion';
 
 /**
- * Motion for a list whose rows come and go (motion v2): the first rows enter staggered (at most 6 slots, the rest at
- * once), a row that is removed fades out (fast, exit) and then its gap closes (fold, move), and a row that changes place
- * glides to it (base, move). Attach `ref` to the list element (`ul`/`ol`/`div`) whose direct children are the rows,
- * render the returned `children` inside it, and give each row the `ds-enter` class (rows added later play it on their own).
- * Rows need stable keys. Under reduced motion rows stay as they are: no stagger, no exit, no glide (a row just appears or goes).
+ * Motion for a list whose rows come and go (motion v2). Rows that are there when the list mounts just appear (no enter).
+ * A row added later enters (the hook gives it `ds-enter` and removes it when it ends, so a fold that hides and shows the
+ * list never replays it), a row that is removed fades out (fast, exit) and then its gap closes (fold, move), and a row
+ * that changes place glides to it (base, move). Places are read from the layout box (offsetTop), never from a rect, so a
+ * row that is still entering does not shift the others. Attach `ref` to the list element (`ul`/`ol`/`div`) whose direct
+ * children are the rows and render the returned `children` inside it. Rows need stable keys.
+ * `filtered`: the list shows the result of a filter, so rows come and go while the person types: no enter, no exit, no
+ * glide, rows just appear or go. Under reduced motion the same holds.
  * The `.ds-list-leave` class lives in DepartmentRow.css.
  */
-export function useListMotion<T extends HTMLElement>(children: ReactNode): { ref: RefObject<T>; children: ReactNode } {
+export function useListMotion<T extends HTMLElement>(children: ReactNode, options: { filtered?: boolean } = {}): { ref: RefObject<T>; children: ReactNode } {
+  const still = Boolean(options.filtered);
   const ref = useRef<T>(null);
   const reduced = usePrefersReducedMotion();
   const items = Children.toArray(children).filter(isValidElement) as ReactElement[];
@@ -27,26 +31,31 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode): { ref
     .sort((a, b) => a.index - b.index)
     .forEach((l) => out.splice(Math.min(l.index, out.length), 0, l.element));
 
-  // First paint: stagger the rows that are there.
-  useLayoutEffect(() => {
-    if (reduced) return;
-    Array.from(ref.current?.children ?? []).forEach((el, i) => (el as HTMLElement).style.setProperty('--ds-stagger-index', String(staggerIndex(i))));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Runs after every render on purpose: it reads the rows' places each time and acts only when a row left or moved.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const list = ref.current;
     const now = new Set(items.map((item) => String(item.key)));
+    const before = new Set(known.current.map((element) => String(element.key)));
     const removed = known.current
       .map((element, index) => ({ element, index }))
       .filter((r) => !now.has(String(r.element.key)) && !leaving.some((l) => String(l.element.key) === String(r.element.key)));
     known.current = items;
-    if (!list || reduced) {
+    if (!list || reduced || still) {
       if (leaving.length > 0) setLeaving([]);
+      sizes.current = new Map();
       return undefined;
     }
+    // Rows added after the list mounted enter; the class goes when the animation ends, so un-hiding never replays it.
+    let slot = 0;
+    Array.from(list.children).forEach((el, i) => {
+      const key = String((out[i] as ReactElement | undefined)?.key);
+      if (before.has(key) || !now.has(key)) return;
+      const row = el as HTMLElement;
+      row.style.setProperty('--ds-stagger-index', String(staggerIndex(slot++)));
+      row.classList.add('ds-enter');
+      row.addEventListener('animationend', () => { row.classList.remove('ds-enter'); row.style.removeProperty('--ds-stagger-index'); }, { once: true });
+    });
     if (removed.length > 0) {
       // A row left: keep it in the tree for the exit. This pass changes nothing else (the next render redraws it).
       removed.forEach((r) => leaveHeights.current.set(String(r.element.key), sizes.current.get(String(r.element.key))?.height ?? 0));
@@ -70,11 +79,12 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode): { ref
     const next = new Map<string, { top: number; height: number }>();
     rows.forEach((row, i) => {
       const key = String((out[i] as ReactElement | undefined)?.key);
-      const box = row.getBoundingClientRect();
-      next.set(key, { top: box.top, height: box.height });
-      const before = sizes.current.get(key);
-      if (before && !row.classList.contains('ds-list-leave') && typeof row.animate === 'function' && Math.abs(before.top - box.top) > 1) {
-        row.animate([{ translate: `0 ${before.top - box.top}px` }, { translate: '0 0' }], {
+      // The layout box (offsetTop), not a rect: a rect includes the transform of a row that is still entering.
+      const box = { top: row.offsetTop, height: row.offsetHeight };
+      next.set(key, box);
+      const was = sizes.current.get(key);
+      if (was && !row.classList.contains('ds-list-leave') && typeof row.animate === 'function' && Math.abs(was.top - box.top) > 1) {
+        row.animate([{ translate: `0 ${was.top - box.top}px` }, { translate: '0 0' }], {
           duration: durationMs('base'),
           easing: tokens.motion.easing.move.value,
         });

@@ -248,7 +248,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
   }, []);
 
   const rows = orgs.map((org) => (
-    <li key={org.id} className="ds-org-rail__item ds-enter">
+    <li key={org.id} className="ds-org-rail__item">
       <Menu
         contextMenu
         label={copy.contextMenu(org.name)}

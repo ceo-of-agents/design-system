@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -30,6 +32,33 @@ function Host() {
     </WaitingList>
   );
 }
+
+describe('WaitingList enter', () => {
+  const list = (titles: string[]) => (
+    <WaitingList {...common} count={titles.length} countLabel="waiting">
+      {titles.map((t) => (
+        <WaitingCard key={t} {...card(t)} />
+      ))}
+    </WaitingList>
+  );
+
+  it('cards there at mount do not enter; a card added later does, once', () => {
+    const { container, rerender } = render(list(['First', 'Second']));
+    expect(container.querySelectorAll('.ds-waiting-list__item--new')).toHaveLength(0);
+    rerender(list(['First', 'Second', 'Third']));
+    const fresh = container.querySelectorAll('.ds-waiting-list__item--new');
+    expect(fresh).toHaveLength(1);
+    act(() => {
+      fresh[0]?.querySelector('.ds-waiting-card')?.dispatchEvent(new Event('animationend', { bubbles: true }));
+    });
+    expect(container.querySelectorAll('.ds-waiting-list__item--new')).toHaveLength(0);
+  });
+
+  it('the card animation applies only to a new item (CSS)', () => {
+    const css = readFileSync(join(__dirname, '../WaitingCard/WaitingCard.css'), 'utf8');
+    expect(css).toContain('.ds-waiting-list__item:not(.ds-waiting-list__item--new) > .ds-waiting-card { animation: none; }');
+  });
+});
 
 describe('WaitingList motion', () => {
   afterEach(() => {

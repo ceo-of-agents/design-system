@@ -118,4 +118,4 @@
   height: var(--size-dot-md);
   background: currentColor;
 }
-.ds-status-mark--unknown .ds-status-mark__mark { font: var(--font-caption); }
+.ds-status-mark--unknown .ds-status-mark__mark { font: var(--font-caption); line-height: var(--size-icon-12); }

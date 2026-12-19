@@ -414,7 +414,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
                       <div role="group" aria-label={item.optionsLabel} className="ds-focus-view__options">
                         {options.map((option) => (
                           <Button key={option.key} variant="option" letter={option.key} block disabled={Boolean(pending)} onClick={() => begin({ type: 'option', key: option.key })}>
-                            {option.label}
+                            <span className="ds-focus-view__option-label">{option.label}</span>
                             {item.recommendedKey === option.key && item.recommendedLabel ? (
                               <Chip tone="outline" compact className="ds-focus-view__recommended">
                                 {item.recommendedLabel}

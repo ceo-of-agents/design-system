@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { StatusMark } from './StatusMark';
 import type { StatusTone } from './StatusMark';
@@ -126,5 +128,10 @@ describe('StatusMark', () => {
   it('puts the live mark and the working dot on the shared phase', () => {
     const { container } = render(<StatusMark tone="working">Working</StatusMark>);
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--ds-live-phase')).toMatch(/^-?\d+ms$/);
+  });
+
+  it('centres the unknown question mark in its 12 px box: the line is as tall as the box', () => {
+    const css = readFileSync(join(__dirname, 'StatusMark.css'), 'utf8');
+    expect(css).toContain('.ds-status-mark--unknown .ds-status-mark__mark { font: var(--font-caption); line-height: var(--size-icon-12); }');
   });
 });

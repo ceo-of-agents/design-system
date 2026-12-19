@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -219,5 +221,36 @@ describe('FocusView optional props (#43)', () => {
     void _unused;
     render(<Host items={[{ ...bare, decisionMissing: 'The decision card is not in the queue.' }]} />);
     expect(screen.getByText('The decision card is not in the queue.')).toBeInTheDocument();
+  });
+});
+
+describe('FocusView long option text', () => {
+  const long = 'Pubblicare subito la versione stabile su tutti i canali e avvisare tutti i clienti con un messaggio dedicato, senza attendere la conferma finale del team legale';
+  const item: FocusItem = {
+    id: 'long', kind: 'decide', kindLabel: 'Decide', title: 'Quando pubblicare', avatar: { name: 'Sam', kind: 'cos' },
+    recommendedKey: 'A', recommendedLabel: 'Recommended', optionsLabel: 'Options',
+    options: [{ key: 'A', label: long }, { key: 'B', label: 'Aspettare la prossima settimana' }],
+    decision: { contextHeading: 'Context', context: 'Because', optionsHeading: 'Options', recommendationHeading: 'Recommendation', recommendation: 'A', proposedBy: 'Proposed by Sam' },
+  };
+  const css = (name: string) => readFileSync(join(__dirname, name), 'utf8');
+
+  it('draws the label in its own wrapping cell, before the Recommended badge', () => {
+    render(<Host items={[item]} />);
+    const row = screen.getByRole('button', { name: new RegExp(long.slice(0, 20)) });
+    expect(row.querySelector('.ds-focus-view__option-label')).toHaveTextContent(long);
+    expect(row.lastElementChild).toHaveClass('ds-focus-view__recommended');
+  });
+
+  it('wraps: options break long words, flex children may shrink and the body never scrolls sideways', () => {
+    const button = css('../Button/Button.css');
+    const option = button.slice(button.indexOf('.ds-button--option {'), button.indexOf('.ds-button__letter'));
+    expect(option).toMatch(/white-space: normal/);
+    expect(option).toMatch(/overflow-wrap: anywhere/);
+    expect(option).toMatch(/align-items: flex-start/);
+    expect(option).toMatch(/height: auto/);
+    const focus = css('FocusView.css');
+    expect(focus).toMatch(/\.ds-focus-view__option-label \{[^}]*min-width: 0/);
+    expect(focus).toMatch(/\.ds-focus-view__body \{[^}]*overflow-x: hidden/);
+    expect(focus).toMatch(/\.ds-focus-view__slide \{[^}]*grid-template-columns: minmax\(0, 1fr\)[^}]*align-content: start/);
   });
 });

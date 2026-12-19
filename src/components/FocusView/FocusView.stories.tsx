@@ -117,3 +117,19 @@ export const DecisionCardMissing: Story = {
     return <Inline items={[{ ...bare, decisionMissing: 'The decision card for this item is not in the decision queue.' }]} />;
   },
 };
+export const LongOptionText: Story = {
+  parameters: { docs: { description: { story: 'Long Italian option texts wrap inside the row, with the Recommended badge on the first line. The dialog never scrolls sideways and the content starts at the top.' } } },
+  render: () => {
+    const base = sampleItems[1]!;
+    const long: typeof base = {
+      ...base,
+      title: 'Quando pubblicare la nuova versione',
+      options: [
+        { key: 'A', label: 'Pubblicare subito la versione stabile su tutti i canali e avvisare tutti i clienti con un messaggio dedicato, senza attendere la conferma finale del team legale' },
+        { key: 'B', label: 'Aspettare la prossima settimana, così da completare i test su tutti i sistemi operativi supportati e correggere gli ultimi problemi segnalati dai collaudatori' },
+        { key: 'C', label: 'Non pubblicare' },
+      ],
+    };
+    return <Inline items={[long]} />;
+  },
+};

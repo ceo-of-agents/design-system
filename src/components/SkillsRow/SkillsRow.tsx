@@ -30,15 +30,17 @@ export interface SkillsListProps extends Omit<HTMLAttributes<HTMLUListElement>, 
   mode?: SkillsListMode;
   /** Loading: sets `aria-busy` and the list is a plain list, not a listbox (it has no options yet). Fill it with `SkillsRowSkeleton` rows. */
   loading?: boolean;
+  /** The rows show the result of a filter: they appear and go at once (no enter, exit or glide) while the person types. Rows added to an unfiltered list enter; the rows there at mount never do. */
+  filtered?: boolean;
 }
 
 /** The list of skills rows, in either mode. */
 export const SkillsList = forwardRef<HTMLUListElement, SkillsListProps>(function SkillsList(
-  { label, mode = 'select', loading = false, className, onKeyDown, onFocus, children, ...rest },
+  { label, mode = 'select', loading = false, filtered = false, className, onKeyDown, onFocus, children, ...rest },
   ref,
 ) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const motion = useListMotion<HTMLUListElement>(children);
+  const motion = useListMotion<HTMLUListElement>(children, { filtered });
   const listbox = mode === 'select' && !loading;
   const options = (list: HTMLElement) => Array.from(list.querySelectorAll<HTMLElement>('[role="option"]')).filter((o) => !o.closest('[inert]'));
 
@@ -201,7 +203,6 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
       role={mode === 'select' ? 'presentation' : undefined}
       className={cx(
         'ds-skills-row',
-        'ds-enter',
         selected && 'ds-skills-row--selected',
         mode === 'select' && activeId === id && 'ds-skills-row--active',
         className,
@@ -244,7 +245,7 @@ export const SkillsRowSkeleton = forwardRef<HTMLLIElement, HTMLAttributes<HTMLLI
   ref,
 ) {
   return (
-    <li {...rest} ref={ref} role="presentation" aria-hidden="true" className={cx('ds-skills-row', 'ds-skills-row--skeleton', 'ds-enter', className)}>
+    <li {...rest} ref={ref} role="presentation" aria-hidden="true" className={cx('ds-skills-row', 'ds-skills-row--skeleton', className)}>
       <div className="ds-skills-row__main">
         <span className="ds-skills-row__text">
           <span className="ds-skills-row__name ds-skills-row__ph">

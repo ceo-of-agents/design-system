@@ -714,6 +714,10 @@
     "window": {
       "min": {
         "$value": "{dimension.960}"
+      },
+      "buttons-inset": {
+        "$value": "{dimension.72}",
+        "$description": "Space kept clear at the top left of a frameless desktop window for the macOS window buttons. Used only where the platform draws them; none on Windows."
       }
     },
     "avatar": {

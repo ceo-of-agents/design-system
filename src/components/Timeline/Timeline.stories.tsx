@@ -12,7 +12,7 @@ const meta: Meta<typeof TimelinePanel> = {
     docs: {
       description: {
         component:
-          'The chat timeline: a 56 px rail of period buttons (plain text, the current period on a selected fill), the 360 px panel (head, search, periods and topics, passes) and the chapter card dialog. Periods and topics reuse the Timeline row molecules.',
+          'The chat timeline: a 72 px rail of period buttons, each date on one line (plain text, the current period on a selected fill), the 360 px panel (head, search, periods and topics, passes) and the chapter card dialog. Periods and topics reuse the Timeline row molecules.',
       },
     },
   },

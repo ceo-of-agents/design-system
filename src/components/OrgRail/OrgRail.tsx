@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { OrgTile } from '../Avatar/OrgTile';
 import type { OrgTileProps } from '../Avatar/OrgTile';
 import { Dot } from '../Badge/Badge';
@@ -251,13 +251,19 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
     </li>
   ));
   const motion = useListMotion<HTMLUListElement>(rows);
+  // The active marker is the list's ::before, placed by tile index times the tile pitch (all tokens, see OrgRail.css): no measuring, so it cannot go stale.
+  const activeIndex = orgs.findIndex((org) => org.active);
 
   return (
     <nav {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-org-rail', windowButtonsInset && 'has-window-inset', className)}>
       <h2 id={titleId} className="ds-org-rail__title">
         {copy.title}
       </h2>
-      <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs" data-overflowing={overflowing || undefined}>
+      <ul ref={mergeRefs(list, motion.ref)} role="list" aria-labelledby={titleId} className="ds-org-rail__orgs"
+        data-overflowing={overflowing || undefined}
+        data-has-active={activeIndex >= 0 || undefined}
+        style={{ '--_active-index': Math.max(activeIndex, 0) } as CSSProperties}
+      >
         {motion.children}
       </ul>
       <div className="ds-org-rail__add">

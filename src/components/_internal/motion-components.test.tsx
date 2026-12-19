@@ -50,7 +50,7 @@ describe('motion v2 on the atoms and molecules', () => {
     expect(css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'))).toContain('animation: none');
   });
 
-  it('a busy conversation tab has a live Dot, and the selected background slides on one indicator', () => {
+  it('a busy conversation tab has a live Dot and its own fill (no sliding indicator)', () => {
     const { container } = render(
       <Tabs defaultValue="a">
         <TabList aria-label="Chats">
@@ -62,7 +62,7 @@ describe('motion v2 on the atoms and molecules', () => {
       </Tabs>,
     );
     expect(screen.getByRole('img', { name: 'Working' })).toHaveClass('ds-live-halo');
-    expect(container.querySelectorAll('.ds-tabs__indicator')).toHaveLength(1);
+    expect(container.querySelectorAll('.ds-tabs__indicator')).toHaveLength(0);
     const css = readSrc('components/Tabs/Tabs.css');
     expect(css).toContain('translate var(--motion-duration-base) var(--motion-easing-move)');
     expect(css).toMatch(/\.ds-tabs\[data-slide="ready"\] \.ds-tabs__indicator \{ transition: none; \}/);

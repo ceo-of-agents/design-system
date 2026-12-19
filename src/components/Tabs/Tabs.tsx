@@ -79,10 +79,11 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
   });
   const vertical = variant === 'list';
 
-  // The selected background slides to the new tab. A single indicator is placed under the selected tab (or its wrap);
+  // List variant: the selected background slides to the new tab. A single indicator is placed under the selected tab;
   // `data-slide` says it is measured ("on") and then that it may animate ("ready", one frame later, so first paint never slides).
+  // The conversation tab has no indicator: the tab's own wrap carries the fill, so it always wraps label and close button.
   const indicator = useRef<HTMLSpanElement | null>(null);
-  const slides = variant !== 'underline';
+  const slides = variant === 'list';
   useLayoutEffect(() => {
     const listEl = list.current;
     const mark = indicator.current;

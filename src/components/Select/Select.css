@@ -33,9 +33,11 @@
 /* Quiet: no border, capsule, soft hover. */
 .ds-select--quiet { display: inline-flex; align-items: center; }
 .ds-select--quiet .ds-select__control {
-  width: auto;
   height: var(--size-control-sm);
-  padding: 0 var(--space-24) 0 var(--space-8);
+  /* The box is as wide as the current label (field-sizing), then a fixed gap, then the chevron: the same for every quiet select. The open menu may be wider. */
+  field-sizing: content;
+  width: auto;
+  padding: 0 calc(var(--space-8) + var(--space-12) + var(--space-4)) 0 var(--space-8);
   border: 0;
   border-radius: var(--radius-capsule);
   background: var(--color-bg-transparent);

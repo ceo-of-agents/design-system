@@ -383,23 +383,25 @@ export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function Top
       className={cx('ds-topic-line', presence.leaving && 'is-leaving', folding && 'is-folding', className)}
       {...(presence.leaving ? { inert: '', 'aria-hidden': true } : {})}
     >
-      <span className={cx('ds-topic-line__text', leaving && 'is-entering')}>
-        <span className="ds-visually-hidden">{prefix}</span>
-        <span className="ds-topic-line__period">{period}</span>
-        <span className="ds-topic-line__slash" aria-hidden="true">
-          /
+      <span className="ds-topic-line__stage">
+        <span className={cx('ds-topic-line__text', leaving && 'is-entering')}>
+          <span className="ds-visually-hidden">{prefix}</span>
+          <span className="ds-topic-line__period">{period}</span>
+          <span className="ds-topic-line__slash" aria-hidden="true">
+            /
+          </span>
+          <button ref={setTitleNode} type="button" aria-label={jumpLabel} title={truncated ? title : undefined} className="ds-topic-line__title" onClick={onJumpToTopicStart}>
+            {title}
+          </button>
         </span>
-        <button ref={setTitleNode} type="button" aria-label={jumpLabel} title={truncated ? title : undefined} className="ds-topic-line__title" onClick={onJumpToTopicStart}>
-          {title}
-        </button>
+        {leaving ? (
+          <span aria-hidden="true" className="ds-topic-line__text ds-topic-line__text--leaving">
+            <span className="ds-topic-line__period">{leaving.period}</span>
+            <span className="ds-topic-line__slash">/</span>
+            <span className="ds-topic-line__title">{leaving.title}</span>
+          </span>
+        ) : null}
       </span>
-      {leaving ? (
-        <span aria-hidden="true" className="ds-topic-line__text ds-topic-line__text--leaving">
-          <span className="ds-topic-line__period">{leaving.period}</span>
-          <span className="ds-topic-line__slash">/</span>
-          <span className="ds-topic-line__title">{leaving.title}</span>
-        </span>
-      ) : null}
     </div>
   );
 });
@@ -442,11 +444,13 @@ export interface ThreadHeadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   disabledReason?: string;
   /** While it hands over, the bar shows a spinner and this text ("Handing over to {cosName}") instead. */
   handingOverLabel?: string;
+  /** Sits inside another row (the tab strip's end): no bar height, gutters or fill of its own. */
+  inline?: boolean;
 }
 
 /** A bar above a department thread, right aligned and 44 high: the one quiet "Hand over" button. */
 export const ThreadHead = forwardRef<HTMLDivElement, ThreadHeadProps>(function ThreadHead(
-  { handOverLabel, onHandOver, disabled = false, disabledReason, handingOverLabel, className, ...rest },
+  { handOverLabel, onHandOver, disabled = false, disabledReason, handingOverLabel, inline = false, className, ...rest },
   ref,
 ) {
   const button = (
@@ -455,7 +459,7 @@ export const ThreadHead = forwardRef<HTMLDivElement, ThreadHeadProps>(function T
     </Button>
   );
   return (
-    <div {...rest} ref={ref} className={cx('ds-thread-head', className)}>
+    <div {...rest} ref={ref} className={cx('ds-thread-head', inline && 'ds-thread-head--inline', className)}>
       {handingOverLabel ? (
         <span role="status" className="ds-thread-head__busy">
           <Spinner size={12} delay={0} />

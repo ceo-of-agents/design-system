@@ -22,6 +22,8 @@
 .ds-skill__error { display: flex; align-items: center; gap: var(--space-4); color: var(--color-status-danger-fg); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-skill__running { display: flex; align-items: center; gap: var(--space-8); color: var(--color-text-secondary); }
 .ds-skill__check, .ds-skill__stack { display: flex; flex-direction: column; gap: var(--space-8); }
+/* The ghost button's label starts one button padding in; pull the button left by it so the label meets the Content heading's left edge, like the framed header below. */
+.ds-skill__row.ds-skill__toggle { margin-inline-start: calc(-1 * var(--space-16)); }
 .ds-skill__facts { display: grid; margin: 0; }
 .ds-skill__fact { display: grid; grid-template-columns: var(--size-settings-column) minmax(0, 1fr); gap: var(--space-16); padding: var(--space-8) 0; }
 .ds-skill__fact + .ds-skill__fact { border-top: var(--border-width-hairline) solid var(--color-border-separator); }

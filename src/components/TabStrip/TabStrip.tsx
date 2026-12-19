@@ -36,7 +36,7 @@ export interface TabStripProps {
 
 /**
  * The strip of open chats above the thread. One tab for the chief of staff (no close) and one per department chat.
- * Tabs keep their width and the strip scrolls sideways when they outgrow it. There is no overflow menu and no new-tab button.
+ * Tabs shrink with an ellipsis down to a minimum width, then the strip scrolls sideways. There is no overflow menu and no new-tab button.
  * A new tab grows its width (fold, move) and a closed tab collapses (fold): only neighbouring tabs move to make room.
  */
 export function TabStrip({ label, tabs, value, onValueChange, className }: TabStripProps) {

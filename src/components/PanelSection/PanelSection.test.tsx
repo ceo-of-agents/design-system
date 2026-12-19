@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { PanelSection } from './PanelSection';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const actions = (
@@ -193,5 +194,26 @@ describe('PanelSection', () => {
       </div>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('PanelSection fold CSS contract', () => {
+  const css = readSrc('components/PanelSection/PanelSection.css');
+  it('the clip carries no margin or padding; the gap under the head is padding on the body inside it', () => {
+    const inner = rule(css, '.ds-fold__inner');
+    expect(inner).toContain('overflow: hidden');
+    expect(inner).toContain('min-height: 0');
+    expect(inner).not.toMatch(/margin|padding/);
+    expect(css).not.toMatch(/\.ds-fold\.is-open[^{]*\{[^}]*margin/);
+    expect(rule(css, '.ds-fold__body')).toContain('padding-top: var(--space-8)');
+  });
+  it('one transition both ways, and reduced motion makes it one frame', () => {
+    expect(rule(css, '.ds-fold')).toContain('transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move)');
+    expect(rule(css, '.ds-fold.is-open')).not.toContain('transition');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.ds-fold,[\s\S]*transition-duration: var\(--motion-duration-frame\)/);
+  });
+  it('the content sits in the body wrapper inside the clip', () => {
+    render(<PanelSection title="Departments"><button type="button">Chat</button></PanelSection>);
+    expect(document.querySelector('.ds-fold__inner > .ds-fold__body > button')).not.toBeNull();
   });
 });

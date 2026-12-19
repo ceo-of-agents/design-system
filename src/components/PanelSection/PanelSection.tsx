@@ -86,7 +86,7 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
         }}
       >
         <div ref={content} id={contentId} hidden={hiddenNow} className="ds-fold__inner">
-          {children}
+          <div className="ds-fold__body">{children}</div>
         </div>
       </div>
     </section>

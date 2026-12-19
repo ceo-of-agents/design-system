@@ -252,12 +252,12 @@ describe('OrgChart skills layer (static)', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg.querySelectorAll('.ds-org-chart__link--stub').length).toBeGreaterThanOrEqual(1);
     const links = svg.querySelectorAll('.ds-org-chart__link--skill');
-    expect(links).toHaveLength(3); // code-review, release and Sam's "+2" pill, each to Sam
+    expect(links).toHaveLength(4); // code-review, release and Sam's "+2" pill, each to Sam, and code-review to the chief of staff too
     links.forEach((l) => expect(l).toHaveAttribute('stroke-dasharray', '4 3'));
     expect(svg.querySelectorAll('.ds-org-chart__link--skill.is-lit')).toHaveLength(0);
     rest.unmount();
     const lit = render(pillsFor({ highlight: { nodeId: 'eng' } }));
-    expect(lit.container.querySelectorAll('.ds-org-chart__link--skill')).toHaveLength(3);
+    expect(lit.container.querySelectorAll('.ds-org-chart__link--skill')).toHaveLength(4);
     expect(lit.container.querySelectorAll('.ds-org-chart__link--skill.is-lit')).toHaveLength(2); // Sam's two pills
     expect(lit.container.querySelector('.ds-org-chart__link.is-dimmed')).toBeNull();
     vi.restoreAllMocks();
@@ -313,9 +313,9 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     flatBoxes();
     const { container } = render(rowsChart());
     // review to Sam, Lee and Max; release to Sam; brand to Lee; budget and invoice to Kai; runbook to Max; reply and "+1" to Eli;
-    // the chief of staff's two own skills to the chief of staff.
-    expect(skillLinks(container)).toHaveLength(12);
-    expect(container.querySelectorAll('[data-link-user="cos"]')).toHaveLength(2);
+    // the chief of staff's two own skills to the chief of staff, and review (shared with it) to the chief of staff too.
+    expect(skillLinks(container)).toHaveLength(13);
+    expect(container.querySelectorAll('[data-link-user="cos"]')).toHaveLength(3);
     expect(container.querySelectorAll('[data-link-pill="more-skills"]')).toHaveLength(0);
     expect(skillLinks(container)[0]).toHaveAttribute('stroke-dasharray', '4 3');
     expect(litLinks(container)).toEqual([]);
@@ -326,8 +326,8 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     const user = userEvent.setup();
     const { container } = render(rowsChart());
     await user.hover(screen.getByRole('button', { name: /code-review/ }));
-    expect(litLinks(container).sort()).toEqual(['eng-review>des', 'eng-review>eng', 'eng-review>ops']);
-    expect(skillLinks(container)).toHaveLength(12);
+    expect(litLinks(container).sort()).toEqual(['eng-review>cos', 'eng-review>des', 'eng-review>eng', 'eng-review>ops']);
+    expect(skillLinks(container)).toHaveLength(13);
     await user.unhover(screen.getByRole('button', { name: /code-review/ }));
     expect(litLinks(container)).toEqual([]);
   });
@@ -374,7 +374,7 @@ describe('OrgChart skills layer (several rows of departments)', () => {
     const legendRule = css.match(/\.ds-org-chart__legend \{([^}]*)\}/)![1]!;
     expect(legendRule).toMatch(/flex-direction: row/);
     expect(legendRule).toMatch(/flex-wrap: wrap/);
-    expect(legendRule).toMatch(/column-gap: var\(--space-24\)/);
+    expect(legendRule).toMatch(/column-gap: var\(--space-16\)/);
     expect(legendRule).toMatch(/row-gap: var\(--space-8\)/);
     expect(legendRule).toMatch(/margin-top: auto/);
     expect(legendRule).toMatch(/padding-top: var\(--space-12\)/);

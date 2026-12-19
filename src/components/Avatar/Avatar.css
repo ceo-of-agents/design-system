@@ -15,8 +15,11 @@
   font: var(--font-caption);
   letter-spacing: var(--tracking-caption);
   user-select: none;
+  -webkit-user-select: none;
 }
+/* Positioned so a picture can be laid over the icon or initials. */
 .ds-avatar__face {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -24,7 +27,19 @@
   border-radius: inherit;
   overflow: hidden;
 }
-.ds-avatar__image { width: 100%; height: 100%; object-fit: cover; }
+.ds-avatar__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A picture is never dragged out of the tile or selected. */
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* While the picture loads the icon or initials show; the picture is laid over them once it is in. */
+.ds-avatar__image--pending { visibility: hidden; }
 /* The department icon is 40 px in the 96 px tile; the 20 px grid scales, stroke included. */
 .ds-avatar__icon--96 { width: var(--size-avatar-40); height: var(--size-avatar-40); }
 

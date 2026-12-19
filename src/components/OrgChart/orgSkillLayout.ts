@@ -11,6 +11,8 @@ export interface SkillSlot {
   band: number;
   /** Department ids a link runs to (the chief of staff never has a link from a shared pill; cos-zone slots link to the chief of staff). */
   users: string[];
+  /** The chief of staff uses this skill too although the pill sits under a department: draw a link to the chief of staff node as well. */
+  withCos?: boolean;
   /** Measured size of the pill. */
   w: number;
   h: number;
@@ -24,8 +26,10 @@ export interface SkillNodeBox {
   /** Left and right edge of the node wrap (the node and its helpers and count label). */
   left: number;
   right: number;
-  /** Bottom of the node wrap: the bottom edge of the count label, where a link ends. */
+  /** Bottom of the node wrap: the bottom edge of the count label (the helper chips and the count label sit under the node). */
   bottom: number;
+  /** Bottom edge of the node itself: where a link ends, at its centre x. */
+  nodeBottom: number;
 }
 
 export interface SkillLayoutInput {
@@ -36,6 +40,8 @@ export interface SkillLayoutInput {
   nodes: Record<string, SkillNodeBox>;
   /** The chief of staff node: right edge and vertical centre (the cos-zone pills sit right of it). */
   cos?: { right: number; cy: number };
+  /** The chief of staff node as a link target (row -1, above the first row of departments). */
+  cosNode?: SkillNodeBox;
   /** Per band: y of the bottom of the row's lowest count label, and x of the trunk to the next row (null in the last band). */
   bands: Array<{ top: number; trunk: number | null }>;
   /** Pill gap, gap between wrapped rows, band gap below the count labels, bus above the band, lane kept clear around the trunk. */
@@ -146,6 +152,8 @@ export function freeX(blocked: Array<[number, number]>, want: number, lo: number
 
 /** Clearance kept between a vertical run and a pill or node beside it. */
 const CLEAR = 4;
+/** Height above the node's bottom edge of the horizontal leg into the node: inside the gap between the node and its helpers. */
+const ENTRY = 2;
 
 /** Places every slot and routes its links. */
 export function layoutSkills(input: SkillLayoutInput): SkillLayoutOut {
@@ -237,32 +245,31 @@ export function layoutSkills(input: SkillLayoutInput): SkillLayoutOut {
       .filter((q) => bandOf[q.key] === b && (rowsOf[q.key] ?? 0) < (rowsOf[s.key] ?? 0))
       .map((q) => [pos[q.key]!.x - CLEAR, pos[q.key]!.x + q.w + CLEAR]);
     const climb = (rowsOf[s.key] ?? 0) === 0 ? centre : freeX(above, centre, 0, width);
-    for (const id of s.users) {
-      const n = nodes[id];
+    const targets: Array<[string, SkillNodeBox | undefined]> = s.users.map((id) => [id, nodes[id]]);
+    if (s.withCos) targets.push(['cos', input.cosNode]);
+    for (const [id, n] of targets) {
       if (!n) continue;
       const pts: Array<[number, number]> = [[centre, at.y]];
       if (climb !== centre) pts.push([centre, at.y - input.rowGap / 2], [climb, at.y - input.rowGap / 2]);
       pts.push([climb, busY]);
-      if (n.row >= b) {
-        pts.push([n.cx, busY], [n.cx, n.bottom]);
-      } else {
-        // The user sits in a row above the band: climb through a gap of the rows between, then go in under the node.
-        const blocked: Array<[number, number]> = [];
-        Object.values(nodes).forEach((o) => {
-          if (o.row > n.row && o.row <= b) blocked.push([o.left - CLEAR, o.right + CLEAR]);
-        });
-        for (const q of bandSlots) {
-          const qb = bandOf[q.key];
-          if (qb !== undefined && qb >= n.row && qb < b && pos[q.key]) blocked.push([pos[q.key]!.x - CLEAR, pos[q.key]!.x + q.w + CLEAR]);
-        }
-        for (let k = n.row; k < b; k += 1) {
-          const t = bands[k]?.trunk;
-          if (t !== null && t !== undefined) blocked.push([t - input.lane / 2, t + input.lane / 2]);
-        }
-        const lane = freeX(blocked, n.cx, 0, width);
-        const yh = n.bottom + input.busAbove / 2;
-        pts.push([lane, busY], [lane, yh], [n.cx, yh], [n.cx, n.bottom]);
+      // A link ends at the node's bottom centre. The helper chips and the count label hang under that point, so the link climbs
+      // beside them, through a gap of the rows between, and goes in along the gap just under the node.
+      const blocked: Array<[number, number]> = [];
+      const others = [...Object.values(nodes), ...(input.cosNode ? [input.cosNode] : [])];
+      others.forEach((o) => {
+        if (o.row >= n.row && o.row <= b) blocked.push([o.left - CLEAR, o.right + CLEAR]);
+      });
+      for (const q of bandSlots) {
+        const qb = bandOf[q.key];
+        if (qb !== undefined && qb >= n.row && qb < b && pos[q.key]) blocked.push([pos[q.key]!.x - CLEAR, pos[q.key]!.x + q.w + CLEAR]);
       }
+      for (let k = Math.max(n.row, 0); k <= b; k += 1) {
+        const t = bands[k]?.trunk;
+        if (t !== null && t !== undefined) blocked.push([t - input.lane / 2, t + input.lane / 2]);
+      }
+      const lane = freeX(blocked, n.cx, 0, width);
+      const yh = n.nodeBottom + ENTRY;
+      pts.push([lane, busY], [lane, yh], [n.cx, yh], [n.cx, n.nodeBottom]);
       links.push({ id: `${s.key}:${id}`, pill: s.key, user: id, d: pathOf(pts) });
     }
   }

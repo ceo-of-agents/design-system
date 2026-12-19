@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
 import userEvent from '@testing-library/user-event';
 import { BackfillDialog, ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const periods = [
@@ -274,5 +275,29 @@ describe('BackfillDialog', () => {
   it('leaves out Don\'t ask again in a pass', () => {
     render(dialog({ dontAskLabel: undefined }));
     expect(screen.queryByRole('button', { name: "Don't ask again" })).toBeNull();
+  });
+});
+
+describe('TimelineRail date labels', () => {
+  const css = readSrc('components/Timeline/Timeline.css');
+  it('draws each date on one line, the parts joined with a space', () => {
+    const { container } = render(rail());
+    const lines = container.querySelectorAll('.ds-tl-rail__line');
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toHaveTextContent('14 Dec');
+    expect(lines[1]).toHaveTextContent('Nov');
+  });
+  it('the label line never wraps or truncates', () => {
+    const line = rule(css, '.ds-tl-rail__line');
+    expect(line).toContain('white-space: nowrap');
+    expect(line).not.toMatch(/overflow|text-overflow|max-width/);
+  });
+  it('dates, pill and toggle share the rail axis: symmetric box, no insets, centred text', () => {
+    expect(rule(css, '.ds-tl-rail__list')).toContain('padding: 0;');
+    expect(rule(css, '.ds-tl-rail__list > li')).toContain('justify-content: center');
+    const period = rule(css, '.ds-tl-rail__period');
+    expect(period).toContain('padding: 0;');
+    expect(period).toContain('text-align: center');
+    expect(rule(css, '.ds-tl-rail')).toContain('align-items: center');
   });
 });

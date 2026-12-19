@@ -28,11 +28,11 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   src?: string;
   /** Overrides the initials drawn from `name`: one or two letters, as typed. Initials taken from `name` keep its case. */
   initials?: string;
-  /** Department only: one of the ten looks. Default `neutral`. Violet and teal never fill an avatar. */
+  /** One of the ten looks. A department defaults to `neutral`; a person or chief of staff keeps its own look unless one is given. Violet and teal never fill an avatar. */
   look?: LookName;
-  /** Department only: a custom colour (#RGB or #RRGGBB) drawn as given. The glyph is ink or paper, whichever contrasts more. Overrides `look`. */
+  /** A custom colour (#RGB or #RRGGBB) drawn as given, on a person, chief of staff or department. The glyph is ink or paper, whichever contrasts more. Overrides `look`. */
   color?: string;
-  /** Department only: an icon instead of initials: 12 px up to size 24, 16 at 28 and 40, 40 at 96. */
+  /** An icon instead of initials, shown while a picture loads or when it fails: 12 px up to size 24, 16 at 28 and 40, 40 at 96. */
   icon?: IconName;
   /** Any icon drawn instead of initials (an app's own SVG or icon component). Wins over `icon`, any kind. Sized by the caller. */
   iconNode?: ReactNode;
@@ -44,11 +44,23 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   decorative?: boolean;
 }
 
+/** Avatar props a composite component accepts for its avatar: everything but the size, which the composite owns. */
+export type AvatarFaceProps = Partial<Omit<AvatarProps, 'size'>>;
+
+function firstGrapheme(text: string): string {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    for (const part of segmenter.segment(text)) return part.segment;
+    return '';
+  }
+  return Array.from(text)[0] ?? '';
+}
+
 function deriveInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '';
-  const first = words[0]![0] ?? '';
-  const last = words.length > 1 ? (words[words.length - 1]![0] ?? '') : '';
+  const first = firstGrapheme(words[0]!);
+  const last = words.length > 1 ? firstGrapheme(words[words.length - 1]!) : '';
   return first + last;
 }
 
@@ -63,21 +75,35 @@ export function customGlyph(background: string): 'ink' | 'paper' {
 
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { kind = 'person', size: askedSize = 24, name, src, initials, look = 'neutral', color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
+  { kind = 'person', size: askedSize = 24, name, src, initials, look, color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
   ref,
 ) {
   const [failed, setFailed] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(null);
   const size: AvatarSize = askedSize === 16 && (kind === 'person' || kind === 'cos') ? 20 : askedSize;
   const showImage = Boolean(src) && failed !== src && size !== 16;
   const isDepartment = kind === 'department';
-  const custom = isDepartment && color !== undefined && hexColour.test(color) ? color : undefined;
+  const hasFace = kind === 'person' || kind === 'cos' || isDepartment;
+  const custom = hasFace && color !== undefined && hexColour.test(color) ? color : undefined;
   const customStyle: CSSProperties | undefined = custom
     ? {
         background: custom,
         color: customGlyph(custom) === 'ink' ? ink.var : paper.var,
       }
     : undefined;
-  const showIcon = isDepartment && icon !== undefined;
+  const showIcon = hasFace && icon !== undefined;
+  const initialsText = initials ?? deriveInitials(name);
+  const oneInitial = size <= 20;
+  const fallback =
+    iconNode !== undefined && iconNode !== null && iconNode !== false ? (
+      iconNode
+    ) : showIcon ? (
+      size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
+    ) : oneInitial ? (
+      firstGrapheme(initialsText).toLocaleUpperCase()
+    ) : (
+      initialsText
+    );
   const asButton = onClick !== undefined && label !== undefined;
   const isDecorative = decorative || asButton;
 
@@ -94,20 +120,22 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
         'ds-avatar',
         `ds-avatar--${kind}`,
         `ds-avatar--${size}`,
-        isDepartment && (custom ? 'ds-avatar--custom' : `ds-avatar--look-${look}`),
+        custom ? 'ds-avatar--custom' : hasFace && (look ?? (isDepartment ? 'neutral' : undefined)) !== undefined && `ds-avatar--look-${look ?? 'neutral'}`,
         className,
       )}
     >
       <span className="ds-avatar__face" aria-hidden="true">
-        {iconNode !== undefined && iconNode !== null && iconNode !== false ? (
-          iconNode
-        ) : showImage ? (
-          <img className="ds-avatar__image" src={src} alt="" onError={() => setFailed(src ?? null)} />
-        ) : showIcon ? (
-          size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
-        ) : (
-          size === 16 ? Array.from(initials ?? deriveInitials(name))[0] ?? '' : (initials ?? deriveInitials(name))
-        )}
+        {fallback}
+        {showImage ? (
+          <img
+            className={cx('ds-avatar__image', loaded !== src && 'ds-avatar__image--pending')}
+            src={src}
+            alt=""
+            draggable={false}
+            onLoad={() => setLoaded(src ?? null)}
+            onError={() => setFailed(src ?? null)}
+          />
+        ) : null}
       </span>
     </span>
   );

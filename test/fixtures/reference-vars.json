@@ -144,7 +144,7 @@
   "--size-chat-max": "760px",
   "--size-chat-min": "560px",
   "--size-panel-side": "300px",
-  "--size-timeline-rail": "56px",
+  "--size-timeline-rail": "72px",
   "--size-timeline-panel": "360px",
   "--size-settings-column": "220px",
   "--size-settings-content": "640px",

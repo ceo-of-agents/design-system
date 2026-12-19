@@ -63,9 +63,13 @@
   transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move);
 }
 .ds-fold.is-open { grid-template-rows: 1fr; }
-.ds-fold__inner { min-height: 0; overflow: hidden; }
-/* The gap under the head exists only while open, so a folded section keeps no stray space. */
-.ds-fold.is-open > .ds-fold__inner { margin-top: var(--space-8); }
+/* The clip: no margin, no padding, so a folded section is exactly 0 tall and the grid track is the only thing that moves, in both directions with the same duration and easing. */
+.ds-fold__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+/* The gap under the head is padding on the body inside the clip, never a margin on the clip: it folds away with the content, so closing is the exact reverse of opening. */
+.ds-fold__body { padding-top: var(--space-8); }
 .ds-fold__inner[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

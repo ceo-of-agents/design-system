@@ -63,3 +63,41 @@ describe('Timeline search and settings breakpoint (stylesheet contract)', () => 
     expect(readSrc('components/SettingsPanel/SettingsPanel.css')).toContain('size.breakpoint.settings-compact');
   });
 });
+
+describe('MarkdownBody headings (stylesheet contract)', () => {
+  const css = readSrc('components/MarkdownBody/MarkdownBody.css');
+
+  it.each(['h1', 'h2', 'h3', 'h4'])('%s has its own margin and line height from tokens', (h) => {
+    const body = rule(css, h === 'h4' ? '.ds-markdown h4,\n.ds-markdown h5,\n.ds-markdown h6' : `.ds-markdown ${h}`);
+    expect(body).toMatch(/margin: var\(--_h\d?-top, var\(--space-\d+\)\) 0 var\(--_h-bottom, var\(--space-\d+\)\)/);
+    expect(body).toMatch(/font: var\(--font-[a-z-]+\)/); // the font shorthand carries the line height
+  });
+
+  it('a first heading has no top margin, and a table followed by h1 keeps a gap', () => {
+    expect(css).toMatch(/\.ds-markdown > h1:first-child[\s\S]*?\{ margin-top: 0; \}/);
+    expect(rule(css, '.ds-markdown h1')).toContain('var(--space-24)');
+  });
+
+  it('chat messages shrink the heading margins with the same properties', () => {
+    const body = rule(css, '.ds-chat-message .ds-markdown');
+    expect(body).toContain('--_h1-top: var(--space-16)');
+    expect(body).toContain('--_h-bottom: var(--space-4)');
+  });
+});
+
+describe('Quiet select sizing (stylesheet contract)', () => {
+  const css = readSrc('components/Select/Select.css');
+
+  it('sizes to its label, with a fixed token gap before the chevron', () => {
+    const body = rule(css, '.ds-select--quiet .ds-select__control');
+    expect(body).toContain('field-sizing: content');
+    expect(body).toContain('width: auto');
+    expect(body).toContain('padding: 0 calc(var(--space-8) + var(--space-12) + var(--space-4)) 0 var(--space-8)');
+  });
+});
+
+describe('Skill content toggle (stylesheet contract)', () => {
+  it('pulls the ghost button left by its padding so the label meets the heading edge', () => {
+    expect(rule(readSrc('components/SkillDetail/SkillDetail.css'), '.ds-skill__row.ds-skill__toggle')).toContain('margin-inline-start: calc(-1 * var(--space-16))');
+  });
+});

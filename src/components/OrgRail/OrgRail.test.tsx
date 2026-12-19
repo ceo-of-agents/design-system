@@ -123,3 +123,33 @@ describe('OrgRail app mark size (stylesheet contract)', () => {
     });
   });
 });
+
+describe('OrgRail active marker', () => {
+  const css = readFileSync(join(__dirname, 'OrgRail.css'), 'utf8');
+  const marker = /\.ds-org-rail__orgs::before\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+  it('sits on the list at the active tile index and follows the selection', () => {
+    const three: RailOrg[] = [{ id: 'a', name: 'Acme' }, { id: 'b', name: 'Northwind' }, { id: 'c', name: 'Globex' }];
+    const { rerender } = render(<OrgRail orgs={three.map((o) => ({ ...o, active: o.id === 'a' }))} />);
+    const list = screen.getByRole('list', { name: 'My orgs' });
+    expect(list.style.getPropertyValue('--_active-index')).toBe('0');
+    expect(list).toHaveAttribute('data-has-active');
+    rerender(<OrgRail orgs={three.map((o) => ({ ...o, active: o.id === 'c' }))} />);
+    expect(list.style.getPropertyValue('--_active-index')).toBe('2');
+    rerender(<OrgRail orgs={three} />);
+    expect(list).not.toHaveAttribute('data-has-active');
+  });
+
+  it('slides with motion tokens on the 48 px tile pitch, from tokens only, and is instant under reduced motion', () => {
+    expect(marker).toContain('transform var(--motion-duration-fold) var(--motion-easing-whip)');
+    expect(marker).toContain('var(--_active-index, 0) * (var(--size-avatar-40) + 2 * var(--space-4))');
+    expect(marker).not.toMatch(/\d+px/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*\.ds-org-rail__orgs::before \{ transition: none; \}/);
+  });
+
+  it('draws one bar: the tile bar is off inside the rail, and nothing is measured for it', () => {
+    expect(css).toContain('.ds-org-rail .ds-org-tile--active::before { content: none; }');
+    const source = readFileSync(join(__dirname, 'OrgRail.tsx'), 'utf8');
+    expect(source).not.toMatch(/getBoundingClientRect|offsetTop/);
+  });
+});

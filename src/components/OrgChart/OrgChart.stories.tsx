@@ -166,9 +166,9 @@ export const LooksFileNoteOldFile: Story = {
 
 const fullLegend: OrgLegendItem[] = [
   { id: 'line', sample: <OrgLineSample />, text: 'You talk to Robin. Robin briefs the departments.' },
-  { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A department chat ends with a handoff: a note in the hq inbox that Robin picks up.' },
-  { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers each agent can hand tasks to, and the model they run on.' },
-  { id: 'file', text: 'Read from org.yaml, updated 2 minutes ago' },
+  { id: 'handoff', sample: <Icon name="transfer" size={12} />, text: 'A chat ends with a handoff note for Robin.' },
+  { id: 'helpers', sample: <OrgDashedPillSample />, text: 'Helpers and the model they run on.' },
+  { id: 'file', text: 'From org.yaml, updated 2 minutes ago' },
 ];
 export const Legend: Story = {
   name: 'Legend, all rows',

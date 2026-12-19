@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -93,7 +93,7 @@ export interface TriStateRole {
   /** The role cannot take the skill ("Full (32 of 32)", "Needs tools"). Say why in `notes`. */
   disabled?: boolean;
   /** The role's avatar look. */
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'iconNode' | 'color' | 'kind'>;
+  avatar?: Omit<AvatarFaceProps, 'name'>;
   notes?: TriStateNote[];
 }
 
@@ -250,7 +250,7 @@ export function TriStateTree({ label, orgs, disclosureLabel, onToggle, onOpenCha
               >
                 <span className="ds-tree__disclose" aria-hidden="true" />
                 <Box state={role.checked} />
-                <Avatar kind={role.avatar?.kind ?? 'department'} size={20} name={role.name} look={role.avatar?.look} icon={role.avatar?.icon} iconNode={role.avatar?.iconNode} color={role.avatar?.color} decorative />
+                <Avatar {...role.avatar} kind={role.avatar?.kind ?? 'department'} size={20} name={role.name} decorative />
                 <span className="ds-tree__name">{role.name}</span>
                 <Notes notes={role.notes} />
               </div>

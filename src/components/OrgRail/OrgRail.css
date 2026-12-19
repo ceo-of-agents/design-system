@@ -32,6 +32,37 @@
   list-style: none;
   overflow-y: auto;
   scrollbar-width: none;
+  position: relative;
+}
+/*
+ * The active marker: one bar that slides from the old tile to the new one. Its place is the active index times the tile
+ * pitch (tile 40 + 2 * space.4 of padding = 48), plus the space.4 above the first tile, plus half of the tile's slack over the bar.
+ * Tokens only, so nothing is measured and nothing can go stale; it scrolls with the list.
+ */
+.ds-org-rail__orgs::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--size-marker-width);
+  height: var(--size-marker-height);
+  border-radius: 0 var(--radius-capsule) var(--radius-capsule) 0;
+  background: var(--color-you-fg);
+  opacity: var(--opacity-hidden);
+  transform: translateY(calc(
+    var(--_active-index, 0) * (var(--size-avatar-40) + 2 * var(--space-4))
+    + var(--space-4) + (var(--size-avatar-40) - var(--size-marker-height)) / 2
+  ));
+  transition:
+    transform var(--motion-duration-fold) var(--motion-easing-whip),
+    opacity var(--motion-duration-fast) var(--motion-easing-draw);
+  pointer-events: none;
+}
+.ds-org-rail__orgs[data-has-active]::before { opacity: var(--opacity-visible); }
+/* The rail draws the marker once, on the list: the tile's own bar is for a tile used alone. */
+.ds-org-rail .ds-org-tile--active::before { content: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-org-rail__orgs::before { transition: none; }
 }
 /* A fade at the bottom edge, drawn as a mask, only while the list overflows (any opaque colour works). */
 .ds-org-rail__orgs[data-overflowing] {

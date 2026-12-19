@@ -3,6 +3,19 @@ import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
+describe('avatar props reach Avatar (composites)', () => {
+  it('HandoffCard and ChatMessage pass colour and iconNode through', () => {
+    const { container } = render(
+      <>
+        <HandoffCard department="Research" title="t" avatar={{ color: '#336699', iconNode: <i data-testid="own-icon" /> }} />
+        <ChatMessage author="assistant" name="Sam" time="10:00" avatar={{ kind: 'cos', color: '#336699' }}>Hi</ChatMessage>
+      </>,
+    );
+    expect(screen.getByTestId('own-icon')).toBeInTheDocument();
+    expect(container.querySelectorAll('.ds-avatar--custom').length).toBe(2);
+  });
+});
+
 describe('ChatThread', () => {
   it('is a polite log named by its label and busy while streaming', () => {
     const { rerender } = render(<ChatThread label="Chat with Sam">text</ChatThread>);

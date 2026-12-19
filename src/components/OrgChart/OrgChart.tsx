@@ -1,7 +1,7 @@
 import { Fragment, forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
@@ -94,7 +94,7 @@ export interface OrgNodeData {
   role?: string;
   /** Model after the role, on the same line. */
   model?: string;
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials' | 'iconNode'>;
+  avatar?: Omit<AvatarFaceProps, 'name'>;
   status?: OrgNodeStatus;
   /** The agent file is missing: the node is inert. */
   inert?: boolean;
@@ -715,6 +715,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       zone: (r.users.length === 0 && r.all.includes(cos.id) ? 'cos' : 'band') as SkillSlot['zone'],
       band: Math.max(0, ...r.users.map((u) => rowOf.get(u) ?? 0)),
       users: r.users,
+      withCos: r.users.length > 0 && r.all.includes(cos.id),
     })),
     ...roles
       .filter((n) => n.skills?.moreLabel)
@@ -790,10 +791,13 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
             if (!nodeEl || !wrapEl) return;
             const n = rel(nodeEl);
             const w = rel(wrapEl);
-            nodes[id] = { row, cx: (n.left + n.right) / 2, left: w.left, right: w.right, bottom: w.bottom };
+            nodes[id] = { row, cx: (n.left + n.right) / 2, left: w.left, right: w.right, bottom: w.bottom, nodeBottom: n.bottom };
           });
           const cosEl = el.querySelector(`[data-node-id="${cos.id}"]`);
           const c = cosEl ? rel(cosEl) : null;
+          const cosWrap = cosEl?.closest('.ds-org-node-wrap');
+          const cw = cosWrap ? rel(cosWrap) : null;
+          const cosNode: SkillNodeBox | undefined = c && cw ? { row: -1, cx: (c.left + c.right) / 2, left: cw.left, right: cw.right, bottom: cw.bottom, nodeBottom: c.bottom } : undefined;
           const bands = Array.from({ length: bandCount }, (_, b) => {
             const space = el.querySelector(`[data-band-space="${b}"]`);
             const r = space ? rel(space) : null;
@@ -810,6 +814,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
             slots,
             nodes,
             cos: c ? { right: c.right, cy: (c.top + c.bottom) / 2 } : undefined,
+            cosNode,
             bands,
             pillGap: spacePx('8'),
             rowGap: spacePx('12'),

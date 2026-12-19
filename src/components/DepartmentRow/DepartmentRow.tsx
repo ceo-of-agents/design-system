@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import type { AvatarProps } from '../Avatar/Avatar';
+import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Dot } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -36,7 +36,7 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   /** The role, shown muted in parentheses after the name: "Name (Role)". */
   role: string;
   /** Avatar look, icon and picture for the 28 px department avatar. */
-  avatar?: Pick<AvatarProps, 'look' | 'icon' | 'src' | 'color' | 'initials'>;
+  avatar?: Omit<AvatarFaceProps, 'name' | 'kind'>;
   /** An agent is working in this department: a breathing teal Dot at the right edge. */
   working?: boolean;
   /** Accessible name of the working Dot (for example "Working"). The Dot is hidden from assistive technology without it. */

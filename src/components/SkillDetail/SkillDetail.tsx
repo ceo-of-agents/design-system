@@ -233,7 +233,7 @@ export interface SkillContentProps {
 export function SkillContent({ toggleLabel, asText = false, onToggle, headerLabel, header, note, children }: SkillContentProps) {
   return (
     <div className="ds-skill__stack">
-      <div className="ds-skill__row">
+      <div className="ds-skill__row ds-skill__toggle">
         <Button variant="ghost" aria-pressed={asText} onClick={onToggle}>
           {toggleLabel}
         </Button>

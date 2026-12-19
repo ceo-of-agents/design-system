@@ -3,7 +3,7 @@ import { freeX, layoutSkills, pathOf, placeBand } from './orgSkillLayout';
 import type { SkillLayoutInput, SkillNodeBox, SkillSlot } from './orgSkillLayout';
 
 const base = { pillGap: 8, rowGap: 12, bandGap: 32, busAbove: 16, lane: 12, cosGap: 24, cosRowGap: 8 };
-const node = (row: number, left: number, bottom: number): SkillNodeBox => ({ row, cx: left + 100, left, right: left + 200, bottom });
+const node = (row: number, left: number, bottom: number): SkillNodeBox => ({ row, cx: left + 100, left, right: left + 200, bottom, nodeBottom: bottom - 40 });
 const slot = (key: string, band: number, users: string[], w = 80): SkillSlot => ({ key, zone: 'band', band, users, w, h: 24 });
 
 describe('placeBand', () => {
@@ -73,10 +73,32 @@ describe('layoutSkills', () => {
     // from the pill top up to the bus (y 316), over to the node centre and up to its bottom (y 300).
     expect(toC.d.startsWith(`M${out.pos.s!.x + 40} ${out.pos.s!.y}`)).toBe(true);
     expect(toC.d).toContain('316');
-    expect(toC.d.endsWith(`L${nodes.c.cx} 300`)).toBe(true);
+    expect(toC.d.endsWith(`L${nodes.c.cx} ${nodes.c.nodeBottom}`)).toBe(true);
     const toA = out.links.find((l) => l.user === 'a')!;
     // a user in the row above is entered from below, after a clear vertical run: the last leg ends at its bottom centre.
-    expect(toA.d.endsWith(`L${nodes.a.cx} ${nodes.a.bottom}`)).toBe(true);
+    expect(toA.d.endsWith(`L${nodes.a.cx} ${nodes.a.nodeBottom}`)).toBe(true);
+  });
+
+  it('ends every link at the node bottom centre, climbing beside the helpers and the count label, never through them', () => {
+    const out = layoutSkills(input([slot('s', 0, ['a', 'b'])], { bands: [{ top: 100, trunk: null }, { top: 300, trunk: null }] }));
+    for (const [id, n] of [['a', nodes.a], ['b', nodes.b]] as const) {
+      const d = out.links.find((l) => l.user === id)!.d;
+      expect(d.endsWith(`L${n.cx} ${n.nodeBottom}`)).toBe(true);
+      // the leg before it runs along the gap under the node, and the climb before that stays outside the node wrap.
+      const pts = [...d.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+      const climb = pts[pts.length - 3]!;
+      expect(climb[0] < n.left || climb[0] > n.right).toBe(true);
+      expect(pts[pts.length - 2]![1]).toBeGreaterThan(n.nodeBottom - 8);
+    }
+  });
+
+  it('draws a link to the chief of staff node too when the skill is shared with it', () => {
+    const cosNode: SkillNodeBox = { row: -1, cx: 300, left: 200, right: 400, bottom: 80, nodeBottom: 40 };
+    const shared: SkillSlot = { ...slot('s', 0, ['a']), withCos: true };
+    const out = layoutSkills(input([shared], { cosNode, bands: [{ top: 100, trunk: null }, { top: 300, trunk: null }] }));
+    expect(out.links.map((l) => l.user).sort()).toEqual(['a', 'cos']);
+    const toCos = out.links.find((l) => l.user === 'cos')!;
+    expect(toCos.d.endsWith('L300 40')).toBe(true);
   });
 
   it('spaces the wrapped rows 12 apart and reports the band height', () => {

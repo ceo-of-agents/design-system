@@ -686,7 +686,7 @@
     },
     "timeline": {
       "rail": {
-        "$value": "{dimension.56}"
+        "$value": "{dimension.72}"
       },
       "panel": {
         "$value": "{dimension.360}"

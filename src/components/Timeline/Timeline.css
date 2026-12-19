@@ -21,17 +21,19 @@
   border: 0;
   border-top: var(--border-width-hairline) solid var(--color-border-separator);
 }
-.ds-tl-rail__list { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; margin: 0; padding: 0 var(--space-4); box-sizing: border-box; list-style: none; }
+.ds-tl-rail__list { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; margin: 0; padding: 0; box-sizing: border-box; list-style: none; }
+/* Each row is as wide as the rail's inner box (between its edges) and centres its button, so dates, pill and toggle share one axis. */
+.ds-tl-rail__list > li { display: flex; justify-content: center; width: 100%; }
 .ds-tl-rail__period {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 100%;
+  width: calc(100% - 2 * var(--space-4)); /* the pill keeps space.4 clear on both sides: centred on the rail */
   height: calc(var(--size-control-md));
   margin: 0;
-  padding: 0 var(--space-8); /* with the list's 4 px: dates sit 12 px in from the rail edge */
+  padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -39,6 +41,7 @@
   font: var(--font-caption);
   font-weight: var(--font-weight-strong);
   letter-spacing: var(--tracking-caption);
+  text-align: center;
   cursor: pointer;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
 }
@@ -46,7 +49,7 @@
 .ds-tl-rail__period[aria-current="true"] { background: var(--color-bg-selected); color: var(--color-text-primary); }
 .ds-tl-rail__period[aria-current="true"]:hover { background: var(--color-bg-soft-hover); }
 .ds-tl-rail__period:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
-.ds-tl-rail__line { line-height: 1.1; }
+.ds-tl-rail__line { display: block; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; } /* one line, never wrapped or cut: "14 Dec" */
 
 /* Scrim behind the overlay panel: same fill as the dialog scrim. */
 .ds-tl-scrim {

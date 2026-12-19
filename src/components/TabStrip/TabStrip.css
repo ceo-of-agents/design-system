@@ -14,8 +14,10 @@
   scrollbar-width: thin;
   gap: var(--space-4);
 }
-.ds-tabstrip__list .ds-tab-wrap,
-.ds-tabstrip__list .ds-tooltip-anchor { flex: none; }
+/* Tabs shrink with an ellipsis inside the pill (the pill is the tab's own fill) down to three quarters of the minimum width;
+   past that the strip scrolls sideways. */
+.ds-tabstrip__list > .ds-tab-wrap { flex: 0 1 auto; min-width: calc(var(--size-tab-min) * 3 / 4); }
+.ds-tabstrip__list > .ds-tab-wrap > .ds-tooltip-anchor { flex: 1 1 auto; min-width: 0; }
 /* Only the tab that opens moves anything; its neighbours shift as it grows. */
 .ds-tab-wrap:has(.ds-tabstrip__new) {
   overflow: hidden;

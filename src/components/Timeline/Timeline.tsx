@@ -11,7 +11,7 @@ import { cx, mergeRefs } from '../_internal/refs';
 
 export interface TimelineRailPeriod {
   id: string;
-  /** One or two short lines ("14" over "Dec", "Q4" over "2026"). */
+  /** The date label, always drawn on one line: the parts are joined with a space ("14" + "Dec" is "14 Dec", "Q4" + "2026" is "Q4 2026"). */
   label: [string] | [string, string];
   /** Accessible name: "{name}, {count}. Open the timeline on this period". */
   ariaLabel: string;
@@ -42,7 +42,7 @@ export interface TimelineRailProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   onToggle?: () => void;
 }
 
-/** The 56 px timeline rail: one toggle at the top, then up to 6 period buttons as plain text. */
+/** The timeline rail (`size.timeline.rail`): one toggle at the top, then up to 6 period buttons as plain text. */
 export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function TimelineRail(
   { label, periods, onOpen, openLabel, closeLabel, expandShortcut, open: panelOpen = false, panelId, onToggle, className, ...rest },
   ref,
@@ -98,9 +98,7 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
       onFocus={() => setActive(p.id)}
       onClick={() => open(p.id)}
     >
-      {p.label.map((line, i) => (
-        <span key={i} className="ds-tl-rail__line" aria-hidden="true">{line}</span>
-      ))}
+      <span className="ds-tl-rail__line" aria-hidden="true">{p.label.join(' ')}</span>
     </button>
   );
   return (

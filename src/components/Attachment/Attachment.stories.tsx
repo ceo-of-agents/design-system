@@ -22,7 +22,7 @@ const meta: Meta<typeof FileAttachment> = {
     docs: {
       description: {
         component:
-          'Attachments in the composer and in a message. `FileAttachment` is a chip (attach icon, name cut in the middle so the extension stays, a 24 px remove button); in a message it is openable: the whole chip is one button. `ImageAttachment` is a 48 px thumbnail with a corner remove button on the overlay surface, or a tile of the message image grid. `ReplyChip` quotes the message being answered. Uploading shows a spinner in place of the icon; an error is a danger chip. `AttachmentList` moves focus after a removal to the next attachment, else to the element from `fallbackFocus` (the message field). The lightbox is a separate component.',
+          'Attachments in the composer and in a message. `FileAttachment` is a chip (attach icon, name cut in the middle so the extension stays, a 24 px remove button); in a message it is openable: the whole chip is one button. `ImageAttachment` is a 48 px thumbnail with a corner remove button on the overlay surface, or a tile of the message image grid. `ReplyChip` quotes the message being answered. Uploading shows a spinner in place of the icon; an error is a danger chip. `AttachmentList` moves focus after a removal to the next attachment, else to the element from `fallbackFocus` (the message field). With `leaving` and `onLeft` (set `leaving` when `onRemove` is called, drop the item in `onLeft`) a removed attachment fades out (fast, exit) and then its width and gap close (fold, move); under reduced motion the removal takes one frame. Without them the removal is instant. The lightbox is a separate component.',
       },
     },
   },
@@ -43,16 +43,22 @@ export const Playground: Story = {};
 function ComposerDemo() {
   const [items, setItems] = useState(['quarterly-report-final.pdf', 'chart.png', 'pricing.csv', 'photo.png']);
   const field = useRef<HTMLTextAreaElement>(null);
-  const remove = (name: string) => setItems((all) => all.filter((x) => x !== name));
+  // Removal keeps the item mounted while it leaves (`leaving`), then drops it in `onLeft`.
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const remove = (name: string) => setLeaving((all) => [...all, name]);
+  const drop = (name: string) => {
+    setItems((all) => all.filter((x) => x !== name));
+    setLeaving((all) => all.filter((x) => x !== name));
+  };
   return (
     <div style={{ display: 'grid', gap: 'var(--space-8)', width: 'var(--size-popover)' }}>
       <AttachmentList label="Attachments" fallbackFocus={() => field.current}>
         <ReplyChip label="Replying to" text="Can you check the numbers before Friday?" removeLabel="Remove reply" onRemove={() => {}} />
         {items.map((name) =>
           name.endsWith('.png') ? (
-            <ImageAttachment key={name} name={name} src={name === 'chart.png' ? chart : photo} removeLabel={`Remove ${name}`} onRemove={() => remove(name)} />
+            <ImageAttachment key={name} name={name} src={name === 'chart.png' ? chart : photo} removeLabel={`Remove ${name}`} onRemove={() => remove(name)} leaving={leaving.includes(name)} onLeft={() => drop(name)} />
           ) : (
-            <FileAttachment key={name} name={name} removeLabel={`Remove ${name}`} onRemove={() => remove(name)} />
+            <FileAttachment key={name} name={name} removeLabel={`Remove ${name}`} onRemove={() => remove(name)} leaving={leaving.includes(name)} onLeft={() => drop(name)} />
           ),
         )}
       </AttachmentList>
@@ -60,7 +66,7 @@ function ComposerDemo() {
     </div>
   );
 }
-export const ComposerPlayground: Story = { name: 'Composer playground (focus after removal)', decorators: [], render: () => <ComposerDemo /> };
+export const ComposerPlayground: Story = { name: 'Composer playground (exit, gap close, focus after removal)', decorators: [], render: () => <ComposerDemo /> };
 
 const states = ['default', 'focus-visible', 'uploading', 'error'] as const;
 type State = (typeof states)[number];

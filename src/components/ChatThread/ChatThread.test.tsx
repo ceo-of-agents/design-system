@@ -127,6 +127,20 @@ describe('TurnActivity', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')).toHaveLength(2);
   });
+  it('done: the step list stays mounted when closed so the fold can close; the folded wrapper is inert', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TurnActivity state="done" summary="1 step" stepsLabel="Steps" steps={[{ text: 'Reading' }]} />);
+    const fold = container.querySelector('.ds-turn-activity__fold')!;
+    expect(fold).toHaveAttribute('inert');
+    expect(fold).not.toHaveClass('is-open');
+    await user.click(screen.getByRole('button', { name: '1 step' }));
+    expect(fold).toHaveClass('is-open');
+    expect(fold).not.toHaveAttribute('inert');
+    await user.click(screen.getByRole('button', { name: '1 step' }));
+    expect(fold).not.toHaveClass('is-open');
+    expect(fold).toHaveAttribute('inert');
+    expect(screen.getByRole('button', { name: '1 step' })).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 describe('Other rows', () => {

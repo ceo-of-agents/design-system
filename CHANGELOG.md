@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Icons `badge-check`, `user`, `shield-check` and `shield-x` (Lucide drawings on the 20 px grid, like the other adapted icons) (#30).
+- `FileAttachment`, `ImageAttachment` and `ReplyChip` `leaving` and `onLeft` (optional): set `leaving` when `onRemove` is called and drop the item in `onLeft`, and the attachment fades out (fast, exit) and then its width and the gap beside it close (fold, move); one frame under reduced motion. Without them removal is instant, as before (#18).
 - Shell, connector and wizard gaps, optional props, no change when unset: `AppShell` `sideLabel` (names the side `<aside>`); `TopBar` `orgName` as a node with `orgTitle` for the native title, and `plugin.stepReplacesText` (the running step takes the label's place); `TurnedOffRow` `loading`, `turningOnLabel`, `disabled`; `ChatConnectorAction` `ariaLabel` and `disabled`; new `AddAccountConnectorForm` (name and address, Add with a pending state, field and form errors) for account-level connectors; `WizardSummary` `headingAction` (one action beside the group heading) and optional `editLabel` and `editAriaLabel` on a section (#21, #29, #35).
 - `SkillsArea` `filtersHidden`, `sortSlot` (replaces the sort control), `searchRef` (focus the search from a shortcut), `detail` (a frame for the selected skill, in place of the tabs and list), and a filter option `disclosure` (a chevron button for a parent such as an org under "Connected in").
 - `ConnectSkillDialog` `large` (warning plate with confirm and cancel before a large copy). `TriStateTree` role `avatar` also takes `iconNode`.
@@ -41,6 +43,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `TurnActivity` steps close with the same fold as they open (fold, move, with a fade), like a `Disclosure`; under reduced motion it takes one frame. The closed list is inert (#19).
+- Spinner docs point to the Working mark (`StatusMark` `tone="live"`, shipped with motion v2) for a turn of the thread, not to the `Dot` (#17).
 - Status marks in `GetReadyScreen`, the `CreateOrgRun` checklist and the `CreateOrgDone` checklist: the check, alert and cross use the same size as the ring and spinner of the same list, and every mark is centred on the first text line of its row (a mark box as tall as that line) (#38).
 - `CreateOrgFailed`: the cross next to the title is the largest icon size and is centred on the last line of the title, so it is no longer smaller than the title (#38).
 - `CreateOrgWizard` without a step list centres its content column at its usual width, like the Get ready screen; a `variant="stage"` view is centred the same way unless it brings its own width. With the step list nothing changes (#35).

@@ -239,6 +239,47 @@ describe('WaitingCard', () => {
     expect(onLeft).toHaveBeenCalledTimes(1);
   });
 
+  it('controlled pending shows the given state, runs no window of its own and resets without a remount', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onAction = vi.fn();
+    const onCommit = vi.fn();
+    const { rerender } = render(<WaitingCard {...base} pending={null} onAction={onAction} onCommit={onCommit} undoWindowMs={100} />);
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'approve' });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(onCommit).not.toHaveBeenCalled();
+    rerender(<WaitingCard {...base} pending={{ action: { type: 'approve' }, stage: 'undo' }} onAction={onAction} undoWindowMs={100} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Approving…');
+    rerender(<WaitingCard {...base} pending={{ action: { type: 'approve' }, stage: 'sent' }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Sent to Sam');
+    rerender(<WaitingCard {...base} pending={null} />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
+
+  it('a long text with no body clamps the title and Show more expands it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<WaitingCard {...base} body={undefined} bodyOverflows />);
+    expect(container.querySelector('.ds-waiting-card__title-text')).toHaveClass('is-clamped');
+    await user.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(container.querySelector('.ds-waiting-card__title-text')).not.toHaveClass('is-clamped');
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('onAvatarClick with avatarLabel makes the avatar a button that does not open the card', async () => {
+    const user = userEvent.setup();
+    const onAvatarClick = vi.fn();
+    const onOpen = vi.fn();
+    render(<WaitingCard {...base} onOpen={onOpen} onAvatarClick={onAvatarClick} avatarLabel="Change look" />);
+    await user.click(screen.getByRole('button', { name: 'Change look' }));
+    expect(onAvatarClick).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = render(<WaitingCard {...base} primary urgency="high" urgencyLabel="High" ageLabel="today" />);
     await expectNoA11yViolations(container);

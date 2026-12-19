@@ -131,3 +131,14 @@ export const PictureIconLetter: Story = {
     </div>
   ),
 };
+
+export const WithProblem: Story = {
+  name: 'Problem dot',
+  parameters: { docs: { description: { story: '`problem` marks an avatar whose look or identity has a problem: a warning dot at the top right and a tooltip with the words.' } } },
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--space-16)', alignItems: 'center' }}>
+      <Avatar kind="department" name="Support" look="blue" size={28} problem="The look file could not be read" />
+      <Avatar kind="department" name="Support" look="blue" size={40} problem="The look file could not be read" />
+    </div>
+  ),
+};

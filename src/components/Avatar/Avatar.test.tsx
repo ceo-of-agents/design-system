@@ -273,4 +273,18 @@ describe('Avatar optional props (#43)', () => {
     const { container } = render(<Avatar name="Sam" onClick={() => undefined} label="Open Sam" />);
     await expectNoA11yViolations(container);
   });
+
+  it('a problem draws a warning dot and a tooltip, and is the avatar\'s description', () => {
+    const { container } = render(<Avatar kind="department" name="Support" problem="The colour is not valid" />);
+    expect(container.querySelector('.ds-avatar__problem')).not.toBeNull();
+    const tip = screen.getByRole('tooltip', { hidden: true });
+    expect(tip).toHaveTextContent('The colour is not valid');
+    expect(screen.getByRole('img', { name: 'Support' })).toHaveAttribute('aria-describedby', tip.id);
+  });
+
+  it('without a problem there is no dot and no tooltip', () => {
+    const { container } = render(<Avatar kind="department" name="Support" />);
+    expect(container.querySelector('.ds-avatar__problem')).toBeNull();
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+  });
 });

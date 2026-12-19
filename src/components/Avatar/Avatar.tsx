@@ -3,8 +3,10 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { tokens } from '../../generated/tokens';
 import type { LookName } from '../../looks';
 import { contrastRatio } from '../../utils/contrast';
+import { Dot } from '../Badge/Badge';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../_internal/refs';
 
 /**
@@ -42,6 +44,8 @@ export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
   label?: string;
   /** Hides the avatar from assistive technology, for use beside a visible name. */
   decorative?: boolean;
+  /** Something is wrong with this avatar's look or identity: a small warning dot at the top right and a tooltip with these words (also read as its description). */
+  problem?: string;
 }
 
 /** Avatar props a composite component accepts for its avatar: everything but the size, which the composite owns. */
@@ -75,7 +79,7 @@ export function customGlyph(background: string): 'ink' | 'paper' {
 
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { kind = 'person', size: askedSize = 24, name, src, initials, look, color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
+  { kind = 'person', size: askedSize = 24, name, src, initials, look, color, icon, iconNode, onClick, label, decorative = false, problem, className, style, ...rest },
   ref,
 ) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -137,13 +141,21 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
           />
         ) : null}
       </span>
+      {problem ? <Dot ring size="sm" className="ds-avatar__problem" /> : null}
     </span>
   );
-  return asButton ? (
+  const shown = asButton ? (
     <button type="button" className="ds-avatar-button" aria-label={label} onClick={onClick}>
       {avatar}
     </button>
   ) : (
     avatar
+  );
+  return problem ? (
+    <Tooltip content={problem} describes>
+      {shown}
+    </Tooltip>
+  ) : (
+    shown
   );
 });

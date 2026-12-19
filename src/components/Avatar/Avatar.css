@@ -98,3 +98,12 @@
 .ds-avatar--org.ds-avatar--24,
 .ds-avatar--org.ds-avatar--28 { font: var(--font-caption); letter-spacing: var(--tracking-caption); }
 .ds-avatar--org.ds-avatar--96 { font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
+
+/* A look or identity problem: the warning dot sits on the tile's top right corner, ringed in the side colour. */
+.ds-avatar__problem {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  background: var(--color-status-warning-icon);
+  --_ring: var(--color-bg-side);
+}

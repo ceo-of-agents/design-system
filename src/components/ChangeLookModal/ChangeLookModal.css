@@ -71,9 +71,11 @@
   height: calc(var(--size-avatar-96) + var(--space-24));
   border-radius: 50%;
 }
+.ds-look__wheel { touch-action: none; cursor: crosshair; }
 .ds-look__wheel:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-look__wheel-thumb {
   position: absolute;
+  pointer-events: none;
   box-sizing: border-box;
   width: var(--size-icon-12);
   height: var(--size-icon-12);
@@ -92,4 +94,9 @@
   border-radius: var(--radius-sm);
 }
 .ds-look__crop.is-circle { border-radius: 50%; }
-.ds-look__crop-img { width: 100%; height: 100%; object-fit: cover; }
+.ds-look__crop { touch-action: none; cursor: grab; }
+.ds-look__crop:active { cursor: grabbing; }
+.ds-look__crop:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+/* The picture is placed by percentages of the frame; the thumb and the picture follow the pointer with no easing (reduced motion: the same). */
+.ds-look__crop-img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.ds-look__wheel-thumb, .ds-look__crop-img { transition: none; }

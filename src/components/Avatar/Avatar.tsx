@@ -17,7 +17,10 @@ export type AvatarSize = 16 | 20 | 24 | 28 | 40 | 96;
 export interface AvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children' | 'color'> {
   /** Which avatar to draw. Default `person`. */
   kind?: AvatarKind;
-  /** Side in px: 16, 20, 24, 28, 40 or 96. Default 24. 16 is the chief of staff badge: one initial or the look icon, never a picture. */
+  /**
+   * Side in px: 16, 20, 24, 28, 40 or 96. Default 24. 16 is for department and org tiles: one initial or the look icon, never a
+   * picture. A person or chief of staff avatar is never drawn at 16 (it could not show a picture): it is drawn at 20.
+   */
   size?: AvatarSize;
   /** Full name. Names the avatar for assistive technology and, without `initials`, gives the initials. */
   name: string;
@@ -60,10 +63,11 @@ export function customGlyph(background: string): 'ink' | 'paper' {
 
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { kind = 'person', size = 24, name, src, initials, look = 'neutral', color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
+  { kind = 'person', size: askedSize = 24, name, src, initials, look = 'neutral', color, icon, iconNode, onClick, label, decorative = false, className, style, ...rest },
   ref,
 ) {
   const [failed, setFailed] = useState<string | null>(null);
+  const size: AvatarSize = askedSize === 16 && (kind === 'person' || kind === 'cos') ? 20 : askedSize;
   const showImage = Boolean(src) && failed !== src && size !== 16;
   const isDepartment = kind === 'department';
   const custom = isDepartment && color !== undefined && hexColour.test(color) ? color : undefined;

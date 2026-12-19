@@ -1035,6 +1035,10 @@
       "ring": {
         "$value": "{dimension.2}",
         "$description": "Focus and selection only."
+      },
+      "link-lit": {
+        "$value": "1.5px",
+        "$description": "A lit connector: the dashed skill links of the org chart while their pill or node is hovered or focused."
       }
     }
   },

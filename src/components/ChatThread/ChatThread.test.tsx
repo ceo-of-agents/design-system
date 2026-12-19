@@ -61,7 +61,10 @@ describe('ChatMessage', () => {
         Hi
       </ChatMessage>,
     );
-    expect(screen.getByRole('img', { name: 'Sent. Waiting in the queue.' }).querySelectorAll('svg')).toHaveLength(1);
+    const sent = screen.getByRole('img', { name: 'Sent. Waiting in the queue.' });
+    expect(sent).toHaveAttribute('viewBox', '0 0 16 10');
+    expect(sent).not.toHaveClass('is-read');
+    expect(container.querySelector('.ds-chat-message__body')).toContainElement(sent);
     await user.click(screen.getByRole('button', { name: 'Stop and replace' }));
     expect(onStop).toHaveBeenCalledTimes(1);
     rerender(
@@ -69,9 +72,8 @@ describe('ChatMessage', () => {
         Hi
       </ChatMessage>,
     );
-    expect(screen.getByRole('img', { name: 'Read.' }).querySelectorAll('svg')).toHaveLength(2);
-    expect(screen.getByRole('img', { name: 'Read.' })).toHaveClass('is-read');
-    expect(screen.getByRole('img', { name: 'Read.' }).querySelector('svg')).toHaveClass('ds-icon--16');
+    expect(screen.getByRole('img', { name: 'Read.' })).toHaveClass('is-read', 'ds-icon--16');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Stop and replace' })).not.toBeInTheDocument();
     rerender(
       <ChatMessage author="you" name="You" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>
@@ -79,6 +81,8 @@ describe('ChatMessage', () => {
       </ChatMessage>,
     );
     expect(container.querySelector('.ds-chat-message__withdrawn')).toHaveTextContent('Withdrawn');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-chat-message__delivery')).not.toBeInTheDocument();
   });
 
   it('an assistant message has a copy button', async () => {

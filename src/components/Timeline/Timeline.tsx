@@ -28,36 +28,36 @@ export interface TimelineRailProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   periods: TimelineRailPeriod[];
   /** Called with the period when a button is pressed, or with `undefined` on a press of the empty rail. */
   onOpen?: (periodId?: string) => void;
-  /** Accessible name of the expand button ("Open the timeline (Cmd+J)"). */
-  expandLabel: string;
+  /** Accessible name of the toggle while the panel is closed ("Open timeline (Cmd+J)"). */
+  openLabel: string;
+  /** Accessible name of the toggle while the panel is open ("Close timeline (Cmd+J)"). */
+  closeLabel: string;
   /** The shortcut for `aria-keyshortcuts` ("Meta+J"). */
   expandShortcut?: string;
-  /** The panel is open: the rail is inert. */
-  panelOpen?: boolean;
+  /** The panel is open: the toggle points left and the period list is inert. */
+  open?: boolean;
   /** Id of the panel, for `aria-controls`. */
   panelId?: string;
-  /** Called by the expand button. */
-  onExpand?: () => void;
-  /** The panel is docked beside the thread: the rail leaves the layout and the tab order. Default false (the rail stays beside the panel). */
-  hideWhileDocked?: boolean;
+  /** Called by the toggle, in both states. The app opens or closes the panel. */
+  onToggle?: () => void;
 }
 
-/** The 56 px timeline rail: up to 6 period buttons as plain text, and an expand button at the bottom. */
+/** The 56 px timeline rail: one toggle at the top, then up to 6 period buttons as plain text. */
 export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function TimelineRail(
-  { label, periods, onOpen, expandLabel, expandShortcut, panelOpen = false, panelId, onExpand, hideWhileDocked = false, className, ...rest },
+  { label, periods, onOpen, openLabel, closeLabel, expandShortcut, open: panelOpen = false, panelId, onToggle, className, ...rest },
   ref,
 ) {
   const list = useRef<HTMLUListElement | null>(null);
   const rail = useRef<HTMLElement | null>(null);
   const shown = periods.slice(0, 6);
-  // Roving tabindex: one Tab stop on the period list, on the current period (else the last). The expand button is the second stop.
+  // Roving tabindex: one Tab stop on the period list, on the current period (else the last). The toggle is the first stop, outside the list.
   const [active, setActive] = useState<string | undefined>(undefined);
   const home = shown.find((p) => p.current)?.id ?? shown[shown.length - 1]?.id;
   const tabStop = active && shown.some((p) => p.id === active) ? active : home;
   const opener = useRef<string | null>(null);
   const wasOpen = useRef(panelOpen);
   const open = (id?: string) => {
-    opener.current = id ?? 'expand';
+    opener.current = id ?? 'toggle';
     onOpen?.(id);
   };
   const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
@@ -75,19 +75,18 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
   };
   useEffect(() => {
     const el = rail.current;
-    if (panelOpen && el?.contains(document.activeElement) && hideWhileDocked) {
-      // The rail leaves while docked: focus goes to the panel's first row, never to the page body.
-      const panel = panelId ? document.getElementById(panelId) : null;
-      panel?.querySelector<HTMLElement>('.ds-tl-panel__body button, .ds-tl-panel__body [tabindex]')?.focus();
+    if (panelOpen && el?.querySelector('.ds-tl-rail__list')?.contains(document.activeElement)) {
+      // The period list goes inert while the panel is open: focus moves to the toggle, never to the page body.
+      el.querySelector<HTMLElement>('.ds-tl-rail__toggle')?.focus();
     }
     if (!panelOpen && wasOpen.current && (!document.activeElement || document.activeElement === document.body)) {
       // The panel closed: focus returns to the rail button that opened it.
       const key = opener.current;
-      const target = key && key !== 'expand' ? el?.querySelector<HTMLElement>(`[data-period="${CSS.escape(key)}"]`) : el?.querySelector<HTMLElement>('.ds-tl-rail__expand');
-      (target ?? el?.querySelector<HTMLElement>('.ds-tl-rail__expand'))?.focus();
+      const target = key && key !== 'toggle' ? el?.querySelector<HTMLElement>(`[data-period="${CSS.escape(key)}"]`) : null;
+      (target ?? el?.querySelector<HTMLElement>('.ds-tl-rail__toggle'))?.focus();
     }
     wasOpen.current = panelOpen;
-  }, [panelOpen, hideWhileDocked, panelId]);
+  }, [panelOpen]);
   const button = (p: TimelineRailPeriod) => (
     <button
       type="button"
@@ -109,13 +108,27 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
       {...rest}
       ref={mergeRefs(ref, rail)}
       aria-label={label}
-      className={cx('ds-tl-rail', hideWhileDocked && panelOpen && 'is-hidden', className)}
-      {...(panelOpen ? { inert: '' } : {})}
+      className={cx('ds-tl-rail', className)}
       onClick={(event) => {
-        if (event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') open();
+        if (!panelOpen && event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') open();
       }}
     >
-      <ul ref={list} className="ds-tl-rail__list" onKeyDown={onKey}>
+      <IconButton
+        size="md"
+        label={panelOpen ? closeLabel : openLabel}
+        aria-expanded={panelOpen}
+        aria-controls={panelId}
+        aria-keyshortcuts={expandShortcut}
+        className="ds-tl-rail__toggle"
+        onClick={() => {
+          opener.current = 'toggle';
+          onToggle?.();
+        }}
+      >
+        <Icon name={panelOpen ? 'chevron-left' : 'chevron-right'} size={16} />
+      </IconButton>
+      <hr className="ds-tl-rail__rule" />
+      <ul ref={list} className="ds-tl-rail__list" onKeyDown={onKey} {...(panelOpen ? { inert: '' } : {})}>
         {shown.map((p) => (
           <li key={p.id}>
             {p.tooltip ? (
@@ -128,20 +141,6 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
           </li>
         ))}
       </ul>
-      <IconButton
-        size="sm"
-        label={expandLabel}
-        aria-expanded={panelOpen}
-        aria-controls={panelId}
-        aria-keyshortcuts={expandShortcut}
-        className="ds-tl-rail__expand"
-        onClick={() => {
-          opener.current = 'expand';
-          onExpand?.();
-        }}
-      >
-        <Icon name="chevron-right" />
-      </IconButton>
     </aside>
   );
 });
@@ -151,8 +150,7 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   label: string;
   /** Visible heading (usually the same as `label`). */
   title: string;
-  /** Accessible name of the close button ("Close timeline"). */
-  closeLabel: string;
+  /** Called by Esc and by a click on the overlay scrim. The visible toggle lives in `TimelineRail`. */
   onClose?: () => void;
   /** The shortcut, plain muted text on the right ("Cmd+J"). */
   shortcut?: string;
@@ -174,9 +172,9 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   passes?: Array<{ id: string; label: string; onPress?: () => void }>;
 }
 
-/** The 360 px timeline panel: head with close, heading and shortcut, a search, the results or the tree, and the passes. */
+/** The 360 px timeline panel: head with heading and shortcut, a search, the results or the tree, and the passes. */
 export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(function TimelinePanel(
-  { label, title, closeLabel, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, searchStatus, overlay = false, initialFocusId, children, passes, className, onKeyDown, ...rest },
+  { label, title, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, searchStatus, overlay = false, initialFocusId, children, passes, className, onKeyDown, ...rest },
   ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
@@ -201,9 +199,6 @@ export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(func
       }}
     >
       <div className="ds-tl-panel__head">
-        <IconButton size="sm" label={closeLabel} onClick={onClose}>
-          <Icon name="chevron-left" />
-        </IconButton>
         <h2 className="ds-tl-panel__title">{title}</h2>
         {shortcut ? <span className="ds-tl-panel__shortcut">{shortcut}</span> : null}
       </div>

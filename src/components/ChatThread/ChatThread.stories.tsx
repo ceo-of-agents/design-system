@@ -50,6 +50,32 @@ export const Conversation: Story = {
   ),
 };
 
+export const DeliveryTicks: Story = {
+  name: 'Delivery ticks (sent, read, withdrawn)',
+  parameters: { docs: { description: { story: 'The ticks are the last element inside the user bubble, bottom right, on their own line. Sent is muted, read is primary. A withdrawn message shows a word under the bubble. One-line and multi-line messages.' } } },
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args}>
+        <ChatMessage author="you" name="You" time="09:41" delivery={{ state: 'queued', label: 'Sent. Waiting in the queue.' }}>
+          Sent, one line.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:42" delivery={{ state: 'taken', label: 'Read.' }}>
+          Read, one line.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:43" delivery={{ state: 'queued', label: 'Sent. Waiting in the queue.' }}>
+          {'Sent, several lines.\nThe second line.\nThe third line, a little longer than the others so the bubble is wide.'}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" delivery={{ state: 'taken', label: 'Read.' }}>
+          {'Read, several lines.\nThe second line.\nThe third line.'}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:45" delivery={{ state: 'withdrawn', label: 'Withdrawn' }}>
+          Withdrawn message.
+        </ChatMessage>
+      </ChatThread>
+    </div>
+  ),
+};
+
 export const WithJumpButton: Story = {
   render: (args) => (
     <div style={frame}>

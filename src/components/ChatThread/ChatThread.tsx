@@ -221,6 +221,8 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
     </time>
   ) : null;
   const queued = delivery?.state === 'queued';
+  /** Sent and read ticks sit inside the user's bubble. Withdrawn shows a word under it. */
+  const ticks = author === 'you' && !!delivery && delivery.state !== 'withdrawn';
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
@@ -269,7 +271,12 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
             </div>
           ) : null}
           {above}
-          <div className="ds-chat-message__body">{children}</div>
+          <div className={cx('ds-chat-message__body', ticks && 'has-ticks')}>
+            {ticks ? <div className="ds-chat-message__text">{children}</div> : children}
+            {ticks && delivery ? (
+              <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
+            ) : null}
+          </div>
           {canCopy || canReply ? (
             <div className="ds-chat-message__tools">
               {canCopy ? (
@@ -294,21 +301,14 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               </span>
             </div>
           ) : null}
-          {delivery ? (
-            <div className="ds-chat-message__delivery">
+          {delivery && (queued || delivery.state === 'withdrawn') ? (
+            <div className="ds-chat-message__delivery-note">
               {queued && onStopAndReplace && stopAndReplaceLabel ? (
                 <Button size="sm" variant="ghost" onClick={onStopAndReplace}>
                   {stopAndReplaceLabel}
                 </Button>
               ) : null}
-              {delivery.state === 'withdrawn' ? (
-                <span className="ds-chat-message__withdrawn">{delivery.label}</span>
-              ) : (
-                <span role="img" aria-label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')}>
-                  <Icon name="check" size={16} />
-                  {delivery.state === 'taken' ? <Icon name="check" size={16} className="ds-fade-in" /> : null}
-                </span>
-              )}
+              {delivery.state === 'withdrawn' ? <span className="ds-chat-message__withdrawn">{delivery.label}</span> : null}
             </div>
           ) : null}
         </div>

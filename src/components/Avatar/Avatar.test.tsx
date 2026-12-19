@@ -17,12 +17,29 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveClass('ds-avatar--cos');
   });
 
-  it('size 16 is the chief of staff badge: one initial, the badge size class, never a picture', () => {
-    render(<Avatar kind="cos" size={16} name="Sam Lee" src="https://example.com/a.png" />);
+  it('a person or chief of staff avatar is never drawn at 16: it is 20 and shows its picture', () => {
+    const { container, rerender } = render(<Avatar kind="cos" size={16} name="Sam Lee" src="https://example.com/a.png" />);
     const avatar = screen.getByRole('img', { name: 'Sam Lee' });
-    expect(avatar).toHaveClass('ds-avatar--cos', 'ds-avatar--16');
+    expect(avatar).toHaveClass('ds-avatar--cos', 'ds-avatar--20');
+    expect(avatar).not.toHaveClass('ds-avatar--16');
+    expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.com/a.png');
+    rerender(<Avatar kind="person" size={16} name="Ada Park" />);
+    expect(screen.getByRole('img', { name: 'Ada Park' })).toHaveClass('ds-avatar--20');
+  });
+
+  it('size 16 stays for a department: one initial, never a picture', () => {
+    render(<Avatar kind="department" size={16} name="Support" src="https://example.com/a.png" />);
+    const avatar = screen.getByRole('img', { name: 'Support' });
+    expect(avatar).toHaveClass('ds-avatar--16');
     expect(avatar).toHaveTextContent('S');
     expect(avatar.querySelector('img')).toBeNull();
+  });
+
+  it('falls back to the letter when the picture fails to load', () => {
+    const { container } = render(<Avatar kind="cos" size={24} name="Sam Lee" src="https://example.com/missing.png" />);
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Sam Lee' })).toHaveTextContent('SL');
   });
 
   it('size 16 draws a department icon at 12 px', () => {

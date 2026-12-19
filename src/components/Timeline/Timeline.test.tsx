@@ -10,15 +10,15 @@ const periods = [
 ];
 
 const rail = (extra = {}) => (
-  <TimelineRail label="Chat timeline" periods={periods} expandLabel="Open the timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl" {...extra} />
+  <TimelineRail label="Chat timeline" periods={periods} openLabel="Open timeline (Cmd+J)" closeLabel="Close timeline (Cmd+J)" expandShortcut="Meta+J" panelId="tl" {...extra} />
 );
 
 describe('TimelineRail', () => {
-  it('is a labelled aside with a current period and an expand button', () => {
+  it('is a labelled aside with a current period and a toggle', () => {
     render(rail());
     expect(screen.getByRole('complementary', { name: 'Chat timeline' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^14 Dec/ })).toHaveAttribute('aria-current', 'true');
-    const expand = screen.getByRole('button', { name: 'Open the timeline (Cmd+J)' });
+    const expand = screen.getByRole('button', { name: 'Open timeline (Cmd+J)' });
     expect(expand).toHaveAttribute('aria-expanded', 'false');
     expect(expand).toHaveAttribute('aria-controls', 'tl');
     expect(expand).toHaveAttribute('aria-keyshortcuts', 'Meta+J');
@@ -42,17 +42,17 @@ describe('TimelineRail keyboard', () => {
     { id: 'b', label: ['B'] as [string], ariaLabel: 'B period', current: true },
     { id: 'c', label: ['C'] as [string], ariaLabel: 'C period' },
   ];
-  const railOf = (extra = {}) => <TimelineRail label="Chat timeline" periods={three} expandLabel="Open" panelId="tl" {...extra} />;
+  const railOf = (extra = {}) => <TimelineRail label="Chat timeline" periods={three} openLabel="Open" closeLabel="Close" panelId="tl" {...extra} />;
 
-  it('is two Tab stops: the current period, then the expand button', async () => {
+  it('is two Tab stops: the toggle, then the current period', async () => {
     const user = userEvent.setup();
     render(railOf());
     expect(screen.getByRole('button', { name: 'A period' })).toHaveAttribute('tabindex', '-1');
     expect(screen.getByRole('button', { name: 'B period' })).toHaveAttribute('tabindex', '0');
     await user.tab();
-    expect(screen.getByRole('button', { name: 'B period' })).toHaveFocus();
-    await user.tab();
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'B period' })).toHaveFocus();
   });
 
   it('lands on the last period when none is current', () => {
@@ -82,20 +82,20 @@ describe('TimelineRail keyboard', () => {
     screen.getByRole('button', { name: 'C period' }).focus();
     await user.keyboard(' ');
     expect(onOpen).toHaveBeenCalledWith('c');
-    rerender(railOf({ onOpen, panelOpen: true }));
+    rerender(railOf({ onOpen, open: true }));
     (document.activeElement as HTMLElement | null)?.blur();
-    rerender(railOf({ onOpen, panelOpen: false }));
+    rerender(railOf({ onOpen, open: false }));
     expect(screen.getByRole('button', { name: 'C period' })).toHaveFocus();
   });
 
-  it('returns focus to the expand button when that opened the panel', async () => {
+  it('returns focus to the toggle when that opened the panel', async () => {
     const user = userEvent.setup();
-    const onExpand = vi.fn();
-    const { rerender } = render(railOf({ onExpand }));
+    const onToggle = vi.fn();
+    const { rerender } = render(railOf({ onToggle }));
     await user.click(screen.getByRole('button', { name: 'Open' }));
-    rerender(railOf({ onExpand, panelOpen: true }));
+    rerender(railOf({ onToggle, open: true }));
     (document.activeElement as HTMLElement | null)?.blur();
-    rerender(railOf({ onExpand, panelOpen: false }));
+    rerender(railOf({ onToggle, open: false }));
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
   });
 
@@ -103,12 +103,13 @@ describe('TimelineRail keyboard', () => {
     const user = userEvent.setup();
     render(railOf({ periods: three.map((p) => ({ ...p, tooltip: `Tip ${p.id}` })) }));
     await user.tab();
+    await user.tab();
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Tip b');
   });
 
   it('moves focus into the panel row of the period that opened it (initialFocusId)', () => {
     render(
-      <TimelinePanel label="Timeline" title="Timeline" closeLabel="Close" searchLabel="Search" query="" clearLabel="Clear" initialFocusId="row-b">
+      <TimelinePanel label="Timeline" title="Timeline" searchLabel="Search" query="" clearLabel="Clear" initialFocusId="row-b">
         <TimelinePeriod id="row-a" title="A" count={1}><TimelineTopic title="t" summary="s" /></TimelinePeriod>
         <TimelinePeriod id="row-b" title="B" count={1}><TimelineTopic title="t" summary="s" /></TimelinePeriod>
       </TimelinePanel>,
@@ -116,21 +117,39 @@ describe('TimelineRail keyboard', () => {
     expect(document.getElementById('row-b')?.contains(document.activeElement)).toBe(true);
   });
 
-  it('moves focus from a hidden rail to the panel when it docks', () => {
-    const { rerender } = render(
-      <div>
-        {railOf({ hideWhileDocked: true })}
-        <div id="tl"><div className="ds-tl-panel__body"><button type="button">First row</button></div></div>
-      </div>,
-    );
-    screen.getByRole('button', { name: 'B period' }).focus();
-    rerender(
-      <div>
-        {railOf({ hideWhileDocked: true, panelOpen: true })}
-        <div id="tl"><div className="ds-tl-panel__body"><button type="button">First row</button></div></div>
-      </div>,
-    );
-    expect(screen.getByRole('button', { name: 'First row' })).toHaveFocus();
+  it('flips the toggle: chevron, label and aria-expanded, and calls onToggle in both states', async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    const { rerender, container } = render(railOf({ onToggle }));
+    const closed = screen.getByRole('button', { name: 'Open' });
+    expect(closed).toHaveAttribute('aria-expanded', 'false');
+    const closedIcon = container.querySelector('.ds-tl-rail__toggle svg')?.innerHTML;
+    await user.click(closed);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(railOf({ onToggle, open: true }));
+    const opened = screen.getByRole('button', { name: 'Close' });
+    expect(opened).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelector('.ds-tl-rail__toggle svg')?.innerHTML).not.toBe(closedIcon);
+    await user.click(opened);
+    expect(onToggle).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the toggle live and makes only the period list inert while open', () => {
+    const { container } = render(railOf({ open: true }));
+    expect(container.querySelector('.ds-tl-rail__list')).toHaveAttribute('inert');
+    expect(container.querySelector('.ds-tl-rail')).not.toHaveAttribute('inert');
+    expect(container.querySelector('.ds-tl-rail__toggle')?.closest('[inert]')).toBeNull();
+  });
+
+  it('opens on a click of the empty rail, but not while open', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const { container, rerender } = render(railOf({ onOpen }));
+    await user.click(container.querySelector('aside') as HTMLElement);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    rerender(railOf({ onOpen, open: true }));
+    await user.click(container.querySelector('aside') as HTMLElement);
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -139,7 +158,6 @@ describe('TimelinePanel', () => {
     <TimelinePanel
       label="Timeline"
       title="Timeline"
-      closeLabel="Close timeline"
       shortcut="Cmd+J"
       searchLabel="Search the whole chat"
       query=""

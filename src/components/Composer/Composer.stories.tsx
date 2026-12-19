@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { FileAttachment, AttachmentList } from '../Attachment/Attachment';
+import { InboxBanner } from '../ChatThread/ChatParts';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
 import { Select } from '../Select/Select';
 import { Composer, ComposerDropZone, ComposerHandoffChip } from './Composer';
@@ -114,6 +115,23 @@ export const CommandMode: Story = { render: () => <Live value="!ls notes" /> };
 
 export const Footer: Story = {
   render: () => <Live handoffChip={<ComposerHandoffChip>2 handoffs waiting</ComposerHandoffChip>} note="Applies from your next message" />,
+};
+
+export const WithHandoffBanner: Story = {
+  name: 'Composer with handoff banner',
+  parameters: { docs: { description: { story: 'The `notice` slot sits above the shell in the composer column: the banner has the shell\'s width and left and right edges (760 at most, the compact gutter on narrow windows) and 8 px above it.' } } },
+  render: () => (
+    <Live notice={<InboxBanner text="2 handoff notes waiting: Nora, Ivo" actionLabel="Ask Maya to read them" />} />
+  ),
+};
+
+export const At960pxWithHandoffBanner: Story = {
+  name: 'Composer with handoff banner at 960 px',
+  render: () => (
+    <div style={{ width: 960, maxWidth: '100%' }}>
+      <Live notice={<InboxBanner text="1 handoff note waiting: Nora" actionLabel="Ask Maya to read it" />} />
+    </div>
+  ),
 };
 
 export const Error: Story = { render: () => <Live value="Hello" error="Could not send the message. Check the connection and try again." /> };

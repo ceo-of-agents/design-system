@@ -102,3 +102,6 @@
   .ds-composer { transition-duration: var(--motion-duration-frame); }
   .ds-composer__chip { animation: none; }
 }
+
+/* Notice slot: the wrap owns the column, so the notice has the shell's width and edges. */
+.ds-composer__notice { margin-block-end: var(--space-8); }

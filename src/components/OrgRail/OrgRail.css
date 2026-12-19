@@ -24,7 +24,7 @@
   flex: 0 1 auto;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-16);
+  gap: 0; /* the tile's own 4 px top and bottom padding make the visible gap 8 */
   width: 100%;
   min-height: 0;
   margin: 0;
@@ -39,7 +39,7 @@
 }
 .ds-org-rail__orgs::-webkit-scrollbar { display: none; }
 .ds-org-rail__item { position: relative; display: grid; width: 100%; justify-items: center; }
-.ds-org-rail__add { margin-top: var(--space-16); }
+.ds-org-rail__add { margin-top: 0; }
 .ds-org-rail__foot {
   display: flex;
   flex-direction: column;

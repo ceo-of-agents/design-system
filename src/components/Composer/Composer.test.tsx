@@ -26,6 +26,15 @@ function Host(props: Partial<ComposerProps> & { onSend?: (text: string) => void 
 }
 
 describe('Composer', () => {
+  it('draws a notice above the shell, inside the wrap', () => {
+    const { container } = render(<Host notice={<div>Two notes waiting</div>} />);
+    const wrap = container.querySelector('.ds-composer-wrap');
+    const notice = container.querySelector('.ds-composer__notice');
+    expect(notice).toHaveTextContent('Two notes waiting');
+    expect(wrap?.firstElementChild).toBe(notice);
+    expect(notice?.nextElementSibling).toHaveClass('ds-composer');
+  });
+
   it('names the text area, describes it with the hint and keeps Send disabled while empty', () => {
     render(<Host />);
     const box = screen.getByRole('textbox', { name: 'Message Sam' });

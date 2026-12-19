@@ -32,6 +32,16 @@ describe('Icon', () => {
     for (const [, name, inner] of symbols) expect(icons[name as keyof typeof icons], name).toBe(inner);
   });
 
+  it('draws read-ticks on a 16 x 10 grid with the read tick as a second path', () => {
+    const { container } = render(<Icon name="read-ticks" />);
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('viewBox', '0 0 16 10');
+    expect(svg).toHaveClass('ds-icon--ticks');
+    expect(svg?.querySelectorAll('path')).toHaveLength(2);
+    expect(svg?.querySelector('path')).toHaveAttribute('d', 'M1.5 5.5 4.5 8.5 10 1.5');
+    expect(svg?.querySelector('.ds-icon__tick-read')).toHaveAttribute('d', 'M6.5 7.5 7.5 8.5 13 1.5');
+  });
+
   it('includes the icons the form controls need', () => {
     for (const n of ['chevron-down', 'search', 'close', 'check', 'minus']) expect(iconNames).toContain(n);
   });

@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { SVGProps } from 'react';
 import { cx } from '../_internal/refs';
-import { icons } from './icons';
+import { icons, iconViewBox } from './icons';
 import type { IconName } from './icons';
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name' | 'children' | 'ref'> {
@@ -28,8 +28,8 @@ export const Icon = forwardRef<SVGSVGElement, IconProps>(function Icon(
       {...rest}
       {...a11y}
       ref={ref}
-      viewBox="0 0 20 20"
-      className={cx('ds-icon', `ds-icon--${size}`, className)}
+      viewBox={iconViewBox[name as keyof typeof iconViewBox] ?? '0 0 20 20'}
+      className={cx('ds-icon', `ds-icon--${size}`, name === 'read-ticks' && 'ds-icon--ticks', className)}
       dangerouslySetInnerHTML={{ __html: icons[name] }}
     />
   );

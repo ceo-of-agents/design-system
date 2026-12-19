@@ -28,7 +28,7 @@
 /* The department icon is 40 px in the 96 px tile; the 20 px grid scales, stroke included. */
 .ds-avatar__icon--96 { width: var(--size-avatar-40); height: var(--size-avatar-40); }
 
-/* 16 is the chief of staff badge inside a skill pill: one initial or a 12 px icon, no picture. */
+/* 16 is for department and org tiles: one initial or a 12 px icon, no picture. */
 .ds-avatar--16 { --_s: var(--size-avatar-badge); }
 
 /* Sizes: initials in caption up to 28, ui-strong at 40, title-l at 96. */

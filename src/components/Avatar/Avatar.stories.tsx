@@ -101,3 +101,33 @@ export const IconNodeAndButton: Story = {
     </div>
   ),
 };
+
+// A small inline picture, so the story needs no network.
+const picture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#8FA9C7"/><circle cx="20" cy="16" r="7" fill="#EDF2F8"/><path d="M6 40c2-10 9-14 14-14s12 4 14 14z" fill="#EDF2F8"/></svg>',
+)}`;
+
+export const PictureIconLetter: Story = {
+  name: 'Picture, icon and letter fallback',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A picture wins over an icon, and an icon over a letter. The letter is the fallback when no picture is set or the picture fails to load (the last avatar points at a missing file). A person or chief of staff avatar is never drawn at 16: asked for 16, it is drawn at 20 so a picture can show.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--space-24)', alignItems: 'center' }}>
+      {([20, 28, 40] as AvatarSize[]).map((size) => (
+        <div key={size} style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center' }}>
+          <Avatar kind="cos" name="Robin Hale" size={size} src={picture} />
+          <Avatar kind="department" name="Support" look="blue" icon="chat" size={size} />
+          <Avatar kind="cos" name="Robin Hale" size={size} />
+          <Avatar kind="cos" name="Robin Hale" size={size} src="missing.png" />
+        </div>
+      ))}
+      <Avatar kind="person" name="Ada Park" size={16} src={picture} />
+    </div>
+  ),
+};

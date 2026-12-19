@@ -14,6 +14,8 @@ export interface PluginStatus {
   state?: 'idle' | 'updating' | 'updated' | 'error';
   /** The running step, a polite status next to the button while updating. */
   step?: string;
+  /** With a `step`, the step takes the place of `text` instead of showing next to it. */
+  stepReplacesText?: boolean;
   /** The Update or Retry button. Absent when there is nothing to do. */
   action?: { label: string; loadingLabel?: string; onClick?: () => void };
   /** A "Details" disclosure for a failed command. */
@@ -31,8 +33,10 @@ export interface AppUpdate {
 }
 
 export interface TopBarProps {
-  /** The org name. It truncates, and the full name is in the native `title`. */
-  orgName: string;
+  /** The org name. It truncates, and the full name is in the native `title`. Inline formatting is allowed when `orgTitle` gives the plain text. */
+  orgName: ReactNode;
+  /** Plain text for the native `title` when `orgName` is not a string. */
+  orgTitle?: string;
   plugin?: PluginStatus;
   appUpdate?: AppUpdate;
   /** Usage chips: a `UsageChip`. */
@@ -58,9 +62,10 @@ export interface TopBarProps {
 function Plugin({ plugin }: { plugin: PluginStatus }) {
   const state = plugin.state ?? 'idle';
   const updating = state === 'updating';
+  const stepOnly = Boolean(plugin.step && plugin.stepReplacesText);
   return (
     <div className={cx('ds-topbar__plugin', state === 'error' && 'is-error')}>
-      {state === 'error' ? (
+      {stepOnly ? null : state === 'error' ? (
         <span role="alert" className="ds-topbar__plugin-text">
           <Icon name="alert" size={12} /> {plugin.text}
         </span>
@@ -120,11 +125,11 @@ function Update({ update }: { update: AppUpdate }) {
 }
 
 /** The top bar: org name on the left, status and toggles on the right. A `<header>`. */
-export function TopBar({ orgName, plugin, appUpdate, usage, health, orgChart, sidePanel, className }: TopBarProps) {
+export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, orgChart, sidePanel, className }: TopBarProps) {
   const showBadge = sidePanel && !sidePanel.expanded && (sidePanel.waiting ?? 0) > 0;
   return (
     <header className={cx('ds-topbar', className)}>
-      <h2 className="ds-topbar__title" title={orgName}>
+      <h2 className="ds-topbar__title" title={typeof orgName === 'string' ? orgName : orgTitle}>
         {orgName}
       </h2>
       <div className="ds-topbar__right">

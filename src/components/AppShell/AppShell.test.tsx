@@ -18,6 +18,15 @@ describe('AppShell', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
+  it('names the side panel when given a label', () => {
+    render(
+      <AppShell {...base} side={<div>side</div>} sideOpen sideLabel="Side panel">
+        x
+      </AppShell>,
+    );
+    expect(screen.getByRole('complementary', { name: 'Side panel' })).toBeInTheDocument();
+  });
+
   it('keeps the side panel in the document but hidden until the person opens it', () => {
     const { rerender } = render(
       <AppShell {...base} side={<div>side</div>}>

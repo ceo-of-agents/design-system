@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Shell, connector and wizard gaps, optional props, no change when unset: `AppShell` `sideLabel` (names the side `<aside>`); `TopBar` `orgName` as a node with `orgTitle` for the native title, and `plugin.stepReplacesText` (the running step takes the label's place); `TurnedOffRow` `loading`, `turningOnLabel`, `disabled`; `ChatConnectorAction` `ariaLabel` and `disabled`; new `AddAccountConnectorForm` (name and address, Add with a pending state, field and form errors) for account-level connectors; `WizardSummary` `headingAction` (one action beside the group heading) and optional `editLabel` and `editAriaLabel` on a section (#21, #29, #35).
 - `SkillsArea` `filtersHidden`, `sortSlot` (replaces the sort control), `searchRef` (focus the search from a shortcut), `detail` (a frame for the selected skill, in place of the tabs and list), and a filter option `disclosure` (a chevron button for a parent such as an org under "Connected in").
 - `ConnectSkillDialog` `large` (warning plate with confirm and cancel before a large copy). `TriStateTree` role `avatar` also takes `iconNode`.
 - `RoleSkillsPanel` mode `disabled` (one option) and `note` (after the hint).

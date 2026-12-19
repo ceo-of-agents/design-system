@@ -139,3 +139,6 @@
 .ds-backfill__muted { color: var(--color-text-muted); }
 .ds-backfill__problem { display: flex; align-items: center; gap: var(--space-4); color: var(--color-status-danger-fg); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-backfill__dont { margin-right: auto; }
+
+/* Docked panel: the rail steps aside (it is inert while the panel is open). */
+.ds-tl-rail.is-hidden { display: none; }

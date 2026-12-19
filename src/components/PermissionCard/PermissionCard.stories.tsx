@@ -32,6 +32,7 @@ export const Default: Story = {};
 export const NoRule: Story = { args: { rule: undefined, alwaysAllowLabel: undefined, changeLabel: undefined } };
 export const NotLast: Story = { args: { last: false } };
 export const Resolved: Story = { args: { resolvedLabel: 'Permission: Bash(npm test:*)' } };
+export const Leaving: Story = { args: { leaving: true } };
 export const Unreadable: Story = {
   args: {
     unreadable: { message: 'The app could not show this question as a card. Claude can ask it in the chat instead.', askLabel: 'Ask in the chat instead' },

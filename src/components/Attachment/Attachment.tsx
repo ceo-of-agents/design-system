@@ -64,7 +64,7 @@ export const AttachmentList = forwardRef<HTMLUListElement, AttachmentListProps>(
   );
 });
 
-function FileName({ name }: { name: string }) {
+function FileName({ name, size }: { name: string; size?: string }) {
   const { start: head, end: tail } = splitFileName(name);
   return (
     <span className="ds-attachment__name">
@@ -77,6 +77,7 @@ function FileName({ name }: { name: string }) {
       <span className="ds-attachment__tail" aria-hidden="true">
         {tail}
       </span>
+      {size ? <span className="ds-attachment__size">{size}</span> : null}
     </span>
   );
 }
@@ -163,6 +164,8 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, cl
 export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
   /** Icon before the name. Default `attach`. */
   icon?: IconName;
+  /** The file size as text ("2.4 MB"), after the name in secondary type. The app formats it. */
+  size?: string;
   /** Message form: the whole chip is a button that opens the file with the system. */
   onOpen?: () => void;
   /** Accessible name of the open button. Default is the file name. */
@@ -171,7 +174,7 @@ export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttribut
 
 /** An attached file as a chip. Removable in the composer, openable in a message. Put it in an `AttachmentList`. */
 export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(function FileAttachment(
-  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, icon = 'attach', onOpen, openLabel, className, ...rest },
+  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, icon = 'attach', size, onOpen, openLabel, className, ...rest },
   ref,
 ) {
   const { liRef, remove, onKeyDown } = useItem(onRemove);
@@ -194,7 +197,7 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
           className="ds-chip ds-chip--file ds-attachment ds-attachment--open"
         >
           {lead}
-          <FileName name={name} />
+          <FileName name={name} size={size} />
         </button>
       </li>
     );
@@ -212,7 +215,7 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
         className={cx('ds-chip', 'ds-chip--file', 'ds-attachment', removable && 'ds-chip--removable')}
       >
         {lead}
-        <FileName name={name} />
+        <FileName name={name} size={size} />
         {removable ? (
           <IconButton label={removeLabel ?? name} size="xs" tabIndex={-1} className="ds-chip__remove" onClick={remove}>
             <Icon name="close" size={12} />

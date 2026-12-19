@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { LinkButton } from '../Link/Link';
 import { MarkdownBody } from './MarkdownBody';
 
 const meta: Meta<typeof MarkdownBody> = {
@@ -44,6 +45,18 @@ export const Default: Story = {
       </table>
       <hr />
       <p>That is all.</p>
+    </MarkdownBody>
+  ),
+};
+
+export const InlineReferences: Story = {
+  name: 'Inline item-code and chapter references',
+  render: () => (
+    <MarkdownBody>
+      <p>
+        Waiting on <button type="button" className="ds-markdown__code"><code>TASK-12</code></button> and the decision in{' '}
+        <LinkButton variant="reference">Price for the beta</LinkButton>. Earlier we covered <LinkButton variant="reference" handled handledLabel="No longer pending">Merge the login fix</LinkButton>.
+      </p>
     </MarkdownBody>
   ),
 };

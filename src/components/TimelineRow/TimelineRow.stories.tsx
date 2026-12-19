@@ -118,4 +118,20 @@ function Grid() {
   );
 }
 
+export const DatesSummaryAndFlash: Story = {
+  name: 'Date range, closed summary and found flash',
+  render: () => (
+    <div className="ds-kit-narrow ds-kit-stack" style={{ justifyItems: 'stretch' }}>
+      <Timeline aria-label="Timeline">
+        <TimelinePeriod title="December" count={3} defaultOpen closedSummary="Pricing, terms and the login fix">
+          <TimelineTopic title="Login fix" dateRange="14 to 20 Dec" summary="Nora merged the fix for the sign-in loop." flash />
+        </TimelinePeriod>
+        <TimelinePeriod title="November" count={2} defaultOpen={false} closedSummary="Release notes and the first beta plan">
+          <TimelineTopic title="Release notes" dateRange="2 to 9 Nov" />
+        </TimelinePeriod>
+      </Timeline>
+    </div>
+  ),
+};
+
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };

@@ -61,3 +61,23 @@
 .ds-markdown--inline table,
 .ds-markdown--inline hr,
 .ds-markdown--inline img { display: none; }
+
+/* Inline reference buttons the app puts in a message: an item or decision in code type, a chapter by its title. */
+.ds-markdown button.ds-link,
+.ds-markdown button.ds-link--reference { font: inherit; letter-spacing: inherit; vertical-align: baseline; }
+.ds-markdown button.ds-markdown__code {
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-markdown button.ds-markdown__code:hover { background: var(--color-bg-soft-hover); text-decoration: underline; text-underline-offset: var(--space-4); }
+.ds-markdown button.ds-markdown__code:active { background: var(--color-bg-soft-hover); transition-duration: var(--motion-duration-press); }
+.ds-markdown button.ds-markdown__code:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-markdown button.ds-markdown__code code { padding: 0; background: none; }

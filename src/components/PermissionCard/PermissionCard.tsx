@@ -29,13 +29,15 @@ export interface PermissionCardProps extends Omit<HTMLAttributes<HTMLElement>, '
   autoFocus?: boolean;
   /** Resolved: the card gives way to a system line ("Permission: {rule}"). */
   resolvedLabel?: string;
+  /** The card was answered and is going: it fades out and is inert and hidden from assistive technology. The app removes it (or sets `resolvedLabel`) after the exit. */
+  leaving?: boolean;
   /** The question could not be shown as a card: this line replaces the summary and the rule. */
   unreadable?: { message: string; askLabel: string; onAsk?: () => void };
 }
 
 /** The agent asks to run something. Neutral card, one filled button, and a system line once resolved. */
 export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(function PermissionCard(
-  { title, summary, rule, allowLabel, alwaysAllowLabel, denyLabel, changeLabel, onAllow, onAlwaysAllow, onDeny, onChange, last = true, autoFocus = false, resolvedLabel, unreadable, className, ...rest },
+  { title, summary, rule, allowLabel, alwaysAllowLabel, denyLabel, changeLabel, onAllow, onAlwaysAllow, onDeny, onChange, last = true, autoFocus = false, resolvedLabel, leaving = false, unreadable, className, ...rest },
   ref,
 ) {
   const [ruleValue, setRuleValue] = useState(rule?.value ?? '');
@@ -54,7 +56,7 @@ export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(funct
   }
 
   return (
-    <Card {...rest} ref={ref} title={title} className={cx('ds-permission-card', className)}>
+    <Card {...rest} ref={ref} title={title} className={cx('ds-permission-card', leaving && 'is-leaving', className)} {...(leaving ? { inert: '', 'aria-hidden': true } : {})}>
       {unreadable ? (
         <>
           <p className="ds-permission-card__text">{unreadable.message}</p>

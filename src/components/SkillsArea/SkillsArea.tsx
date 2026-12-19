@@ -1,3 +1,4 @@
+import { cx } from '../_internal/refs';
 import { useId } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Button } from '../Button/Button';
@@ -47,6 +48,8 @@ export interface SkillsAreaProps {
   /** "Back to app" in the list view, "All skills" in the detail view. */
   backLabel: string;
   onBack: () => void;
+  /** Keep the strip's content clear of the macOS window buttons in a frameless window, as `SettingsPanel` and `CreateOrgWizard` do (default false; leave it off on Windows). The strip is then a window drag region. */
+  windowButtonsInset?: boolean;
   /** "Personal area: your Claude account {email}". */
   accountLine?: string;
   /** The muted line under the strip ("Your personal skills follow this account. …"). */
@@ -100,6 +103,7 @@ export function SkillsArea({
   title,
   backLabel,
   onBack,
+  windowButtonsInset = false,
   accountLine,
   followNote,
   searchLabel,
@@ -136,7 +140,7 @@ export function SkillsArea({
   const sortId = useId();
   return (
     <div role="dialog" aria-modal="true" aria-label={label} className="ds-skills-area">
-      <header className="ds-skills-area__strip">
+      <header className={cx('ds-skills-area__strip', windowButtonsInset && 'has-window-inset')}>
         <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onBack}>
           {backLabel}
         </Button>

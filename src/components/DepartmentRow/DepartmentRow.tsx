@@ -60,7 +60,7 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
 }
 
 /**
- * One department in a list: avatar, "Name (Role)" and a working Dot. The actions appear on hover and while focus is
+ * One department in a list: avatar, "Name (Role)" and a working Dot before the name. The actions appear on hover and while focus is
  * inside the row, over a soft plate, so the name never truncates at rest. The row is not a tab stop; its buttons are.
  * The full "Name (Role)" shows in a tooltip while the text is truncated.
  */
@@ -109,12 +109,12 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
             }
           : {})}
       />
+      {working ? <Dot live label={workingLabel} className="ds-dept-row__state" /> : null}
       <TruncationTooltip content={`${name} (${role})`} watch={`${name}${role}`}>
         <span className="ds-dept-row__label">
           <span className="ds-dept-row__name">{name}</span> <span className="ds-dept-row__role">({role})</span>
         </span>
       </TruncationTooltip>
-      {working ? <Dot live label={workingLabel} className="ds-dept-row__state" /> : null}
       {showSkills || showChat ? (
         <span className="ds-dept-row__actions">
           {showSkills ? (

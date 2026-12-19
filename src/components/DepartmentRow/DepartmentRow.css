@@ -8,7 +8,6 @@
 }
 
 .ds-dept-row {
-  --_end: calc(var(--space-4) * 0);
   position: relative;
   display: flex;
   align-items: center;
@@ -22,7 +21,6 @@
   letter-spacing: var(--tracking-ui);
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
 }
-.ds-dept-row--working { --_end: calc(var(--size-dot-md) + var(--space-12)); }
 .ds-dept-row:hover,
 .ds-dept-row:focus-within,
 .ds-dept-row.is-hover,
@@ -37,13 +35,13 @@
 }
 .ds-dept-row__name { font-weight: var(--font-weight-strong); }
 .ds-dept-row__role { color: var(--color-text-muted); }
-.ds-dept-row__state { margin-inline-start: auto; }
+.ds-dept-row__state { flex: none; }
 
-/* Revealed actions: over the end of the row, on a soft plate, left of the working Dot. They stay in the tab order. */
+/* Revealed actions: over the end of the row, on a soft plate. They stay in the tab order. */
 .ds-dept-row__actions {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: calc(var(--space-8) + var(--_end));
+  inset-inline-end: var(--space-8);
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -65,7 +63,7 @@
   pointer-events: auto;
 }
 
-/* Always-visible actions: in the row's flow, no hover plate, left of the working Dot. */
+/* Always-visible actions: in the row's flow at the row's end, no hover plate. */
 .ds-dept-row--actions-visible .ds-dept-row__actions {
   position: static;
   order: 1;
@@ -76,7 +74,6 @@
   opacity: var(--opacity-visible);
   pointer-events: auto;
 }
-.ds-dept-row--actions-visible .ds-dept-row__state { order: 2; margin-inline-start: 0; }
 
 .ds-dept-row--disabled { color: var(--color-text-disabled); }
 .ds-dept-row--disabled .ds-dept-row__role { color: var(--color-text-disabled); }

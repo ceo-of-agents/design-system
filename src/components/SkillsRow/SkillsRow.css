@@ -64,12 +64,16 @@
 }
 .ds-skills-row--selected .ds-skills-row__name { font-weight: var(--font-weight-strong); }
 .ds-skills-row__desc {
+  display: -webkit-box;
   overflow: hidden;
   color: var(--color-text-secondary);
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Two lines before the cut, so a narrow window shows more than a few words. */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .ds-skills-row__chips { display: flex; flex: none; flex-wrap: nowrap; gap: var(--space-4); }
 .ds-skills-row__not-connected { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); white-space: nowrap; }

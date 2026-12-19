@@ -292,3 +292,19 @@ describe('Toast open hook', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Toast icon action', () => {
+  it('draws the action as an icon button named by its label and calls it', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <Toast actionLabel="Open the chat" actionIcon="external-link" onAction={onAction} onDismiss={onDismiss}>
+        Nora replied
+      </Toast>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open the chat' }));
+    expect(onAction).toHaveBeenCalled();
+    expect(onDismiss).toHaveBeenCalled();
+  });
+});

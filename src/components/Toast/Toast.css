@@ -37,6 +37,7 @@
   outline-offset: var(--focus-offset);
 }
 .ds-toast--openable > .ds-button,
+.ds-toast--openable > .ds-toast__action,
 .ds-toast--openable > .ds-toast__close { position: relative; }
 .ds-toast__text { flex: 1; min-width: 0; padding: calc((var(--size-control-sm) - 1lh) / 2) 0; }
 .ds-toast__mark { display: inline-flex; flex: none; align-items: center; height: var(--size-control-sm); }

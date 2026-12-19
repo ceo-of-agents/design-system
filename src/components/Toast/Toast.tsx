@@ -2,7 +2,9 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FocusEvent, HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
+import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
+import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
@@ -22,6 +24,8 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   actionLabel?: string;
   /** Called when the action is pressed; the toast then dismisses. */
   onAction?: () => void;
+  /** Draws the action as an icon button named by `actionLabel`, with the label in a Tooltip, instead of a text button (for a link action such as "Open the chat"). */
+  actionIcon?: IconName;
   /** Accessible name of the dismiss button. The button shows when this is set. */
   dismissLabel?: string;
   /**
@@ -44,7 +48,7 @@ const undoMs = durationMs('undo');
 
 /** One toast on the overlay surface. See `ToastStack` for the region that holds several. */
 export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { tone = 'plain', children, heading, actionLabel, onAction, dismissLabel, onDismiss, onOpen, openLabel, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
+  { tone = 'plain', children, heading, actionLabel, onAction, actionIcon, dismissLabel, onDismiss, onOpen, openLabel, duration, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [hovered, setHovered] = useState(false);
@@ -103,7 +107,21 @@ export const Toast = forwardRef<HTMLDivElement, ToastProps>(function Toast(
         {heading ? <span className="ds-toast__title">{heading}</span> : null}
         {heading ? <span className="ds-toast__body">{children}</span> : children}
       </span>
-      {actionLabel ? (
+      {actionLabel && actionIcon ? (
+        <Tooltip content={actionLabel}>
+          <IconButton
+            size="sm"
+            label={actionLabel}
+            className="ds-toast__action"
+            onClick={() => {
+              onAction?.();
+              onDismiss?.();
+            }}
+          >
+            <Icon name={actionIcon} size={16} />
+          </IconButton>
+        </Tooltip>
+      ) : actionLabel ? (
         <Button
           size="sm"
           variant={tone === 'error' ? 'quiet' : 'ghost'}
@@ -135,6 +153,8 @@ export interface ToastData {
   actionLabel?: string;
   /** Called when the action is pressed. */
   onAction?: () => void;
+  /** Draws the action as an icon button with a Tooltip; see `Toast`. */
+  actionIcon?: IconName;
   /** Makes the whole toast pressable, for example to go to the chat it is about; see `Toast`. */
   onOpen?: () => void;
   /** Accessible name of the open button. Needed with `onOpen`. */
@@ -219,6 +239,7 @@ export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll 
               tone={toast.tone}
               actionLabel={toast.actionLabel}
               onAction={toast.onAction}
+              actionIcon={toast.actionIcon}
               onOpen={toast.onOpen}
               openLabel={toast.openLabel}
               duration={leaving ? undefined : toast.duration}

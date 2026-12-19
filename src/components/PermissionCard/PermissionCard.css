@@ -17,3 +17,13 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-permission-resolved { animation: none; }
 }
+
+/* Leaving: answered, the card fades out before the app removes it. */
+.ds-permission-card.is-leaving {
+  opacity: var(--opacity-hidden);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-permission-card.is-leaving { transition-duration: var(--motion-duration-frame); }
+}

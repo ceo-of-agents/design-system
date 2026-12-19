@@ -127,6 +127,20 @@ describe('TurnActivity', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(screen.getByRole('list', { name: 'Steps' })).getAllByRole('listitem')).toHaveLength(2);
   });
+  it('done: the step list stays mounted when closed so the fold can close; the folded wrapper is inert', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TurnActivity state="done" summary="1 step" stepsLabel="Steps" steps={[{ text: 'Reading' }]} />);
+    const fold = container.querySelector('.ds-turn-activity__fold')!;
+    expect(fold).toHaveAttribute('inert');
+    expect(fold).not.toHaveClass('is-open');
+    await user.click(screen.getByRole('button', { name: '1 step' }));
+    expect(fold).toHaveClass('is-open');
+    expect(fold).not.toHaveAttribute('inert');
+    await user.click(screen.getByRole('button', { name: '1 step' }));
+    expect(fold).not.toHaveClass('is-open');
+    expect(fold).toHaveAttribute('inert');
+    expect(screen.getByRole('button', { name: '1 step' })).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 describe('Other rows', () => {
@@ -224,5 +238,40 @@ describe('avatar click hook', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Open your look' }));
     expect(onAvatarClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ChatThread gaps', () => {
+  it('hands out the scroller and follows the width with the compact gutter', () => {
+    const ref = { current: null as HTMLDivElement | null };
+    const { container, rerender } = render(<ChatThread label="Chat" scrollerRef={ref}>text</ChatThread>);
+    expect(ref.current).toBe(screen.getByRole('log'));
+    expect(container.firstChild).not.toHaveClass('is-compact');
+    rerender(<ChatThread label="Chat" compact>text</ChatThread>);
+    expect(container.firstChild).toHaveClass('is-compact');
+  });
+
+  it('shows Copied after a copy, offers Reply, and skips the enter animation for instant rows', async () => {
+    const user = userEvent.setup();
+    const onCopy = vi.fn();
+    const onReply = vi.fn();
+    render(
+      <ChatMessage author="assistant" name="Sam" instant nameTooltip="Sonnet" onCopy={onCopy} copyLabel="Copy" copiedLabel="Copied" onReply={onReply} replyLabel="Reply">
+        Hello
+      </ChatMessage>,
+    );
+    expect(screen.getByRole('article')).not.toHaveClass('ds-enter');
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(onCopy).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
+    expect(onReply).toHaveBeenCalled();
+  });
+
+  it('shows a per-sender avatar in a step and keeps the alert for a failed one', () => {
+    const { container } = render(
+      <TurnActivity state="done" summary="2 steps" defaultOpen steps={[{ text: 'Asked Legal', avatar: { name: 'Legal', kind: 'department' } }, { text: 'Failed', failed: true, avatar: { name: 'Legal' } }]} />,
+    );
+    expect(container.querySelectorAll('.ds-turn-activity__step .ds-avatar')).toHaveLength(1);
   });
 });

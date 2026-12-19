@@ -95,7 +95,7 @@
 .ds-chat-message--assistant.ds-chat-message--follow .ds-chat-message__hover-time { inset-inline-start: auto; inset-inline-end: 0; }
 
 /* Copy button: visible on hover and keyboard focus. */
-.ds-chat-message__tools { opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-chat-message__tools { display: flex; gap: var(--space-4); opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
 .ds-chat-message:hover .ds-chat-message__tools,
 .ds-chat-message:focus-within .ds-chat-message__tools { opacity: var(--opacity-visible); }
 
@@ -159,17 +159,22 @@
 }
 .ds-turn-activity__toggle:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
 .ds-turn-activity__done { color: var(--color-text-secondary); }
-/* Opening the steps: the row grows from nothing (fold, move). Closing is a plain hide. */
-.ds-turn-activity__fold { display: grid; }
-.ds-turn-activity__fold:not(.is-open) { display: none; }
-.ds-turn-activity__fold.is-open { animation: ds-turn-fold var(--motion-duration-fold) var(--motion-easing-move); }
-.ds-turn-activity__fold > .ds-turn-activity__steps { min-height: 0; overflow: hidden; }
-@keyframes ds-turn-fold {
-  from { grid-template-rows: 0fr; opacity: var(--opacity-hidden); }
-  to { grid-template-rows: 1fr; opacity: var(--opacity-visible); }
+/* Opening and closing the steps: the row grows from nothing and shrinks back (fold, move) with a fade, like a Disclosure.
+   The list turns invisible only after the fold has closed. */
+.ds-turn-activity__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-block-start: calc(-1 * var(--space-8)); /* closed: cancels the gap above it, so a closed list adds no space */
+  opacity: var(--opacity-hidden);
+  visibility: hidden;
+  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move),
+              margin-block-start var(--motion-duration-fold) var(--motion-easing-move),
+              opacity var(--motion-duration-fold) var(--motion-easing-move),
+              visibility var(--motion-duration-fold) var(--motion-easing-move);
 }
+.ds-turn-activity__fold.is-open { grid-template-rows: 1fr; margin-block-start: 0; opacity: var(--opacity-visible); visibility: visible; }
+.ds-turn-activity__fold > .ds-turn-activity__steps { min-height: 0; overflow: hidden; }
 .ds-turn-activity__steps { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
-.ds-turn-activity__steps[hidden] { display: none; }
 .ds-turn-activity__step { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .ds-turn-activity__step.is-failed { color: var(--color-text-primary); }
 .ds-turn-activity__step.is-failed svg { color: var(--color-status-danger-icon); }
@@ -203,7 +208,7 @@
 /* Reduced motion: messages use the shared one-frame fade (base.css); the jump button and the steps fade in one frame. */
 @media (prefers-reduced-motion: reduce) {
   .ds-chat-thread__jump { animation: ds-fade-in var(--motion-duration-frame) linear both; }
-  .ds-turn-activity__fold.is-open { animation: none; }
+  .ds-turn-activity__fold { transition-duration: var(--motion-duration-frame); }
 }
 
 /* Optional avatar button: no look of its own, only a focus ring and a pointer. */

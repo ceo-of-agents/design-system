@@ -1,10 +1,11 @@
-import { createContext, forwardRef, useContext, useRef } from 'react';
+import { createContext, forwardRef, useContext, useEffect, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
 import { Spinner } from '../Spinner/Spinner';
+import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 import { splitFileName } from '../_internal/truncation';
 
@@ -63,7 +64,7 @@ export const AttachmentList = forwardRef<HTMLUListElement, AttachmentListProps>(
   );
 });
 
-function FileName({ name }: { name: string }) {
+function FileName({ name, size }: { name: string; size?: string }) {
   const { start: head, end: tail } = splitFileName(name);
   return (
     <span className="ds-attachment__name">
@@ -76,8 +77,23 @@ function FileName({ name }: { name: string }) {
       <span className="ds-attachment__tail" aria-hidden="true">
         {tail}
       </span>
+      {size ? <span className="ds-attachment__size">{size}</span> : null}
     </span>
   );
+}
+
+/**
+ * Exit of a removed attachment: while `leaving` the item fades (fast, exit), then its width and the gap beside it close
+ * (fold, move), and `onLeft` is called so the host can drop it. One frame under reduced motion.
+ */
+function useLeaving(leaving: boolean, onLeft: (() => void) | undefined) {
+  const reduced = usePrefersReducedMotion();
+  useEffect(() => {
+    if (!leaving || !onLeft) return undefined;
+    const timer = setTimeout(onLeft, reduced ? durationMs('frame') : durationMs('fast') + durationMs('fold'));
+    return () => clearTimeout(timer);
+  }, [leaving, onLeft, reduced]);
+  return leaving ? { inert: '' as const } : {};
 }
 
 function useItem(onRemove: (() => void) | undefined) {
@@ -110,17 +126,27 @@ interface AttachmentCommon {
   uploadingLabel?: string;
   /** The whole error text for `error` (for example "Could not attach report.pdf"). */
   errorLabel?: string;
+  /**
+   * Set it when `onRemove` is called instead of dropping the item at once: the item stays mounted, fades out and closes
+   * its gap, then calls `onLeft`, and the host drops it there. Not set (or reduced motion): the removal is instant.
+   */
+  leaving?: boolean;
+  /** Called when the exit has finished. Drop the item here. */
+  onLeft?: () => void;
 }
 
-function ErrorItem({ liRef, errorLabel, removeLabel, remove, className, ...rest }: {
+function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, className, ...rest }: {
   liRef: RefObject<HTMLLIElement>;
   errorLabel?: string;
   removeLabel?: string;
   remove: () => void;
+  leaving?: boolean;
+  onLeft?: () => void;
   className?: string;
 } & Omit<HTMLAttributes<HTMLLIElement>, 'className'>) {
+  const exit = useLeaving(Boolean(leaving), onLeft);
   return (
-    <li {...rest} ref={liRef} className={cx('ds-attachment-item', className)}>
+    <li {...rest} {...exit} ref={liRef} className={cx('ds-attachment-item', leaving && 'is-leaving', className)}>
       <span className="ds-attachment ds-attachment--error">
         <span role="alert" className="ds-attachment__error">
           <Chip tone="danger" icon="alert">
@@ -138,6 +164,8 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, className, ...rest 
 export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
   /** Icon before the name. Default `attach`. */
   icon?: IconName;
+  /** The file size as text ("2.4 MB"), after the name in secondary type. The app formats it. */
+  size?: string;
   /** Message form: the whole chip is a button that opens the file with the system. */
   onOpen?: () => void;
   /** Accessible name of the open button. Default is the file name. */
@@ -146,19 +174,20 @@ export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttribut
 
 /** An attached file as a chip. Removable in the composer, openable in a message. Put it in an `AttachmentList`. */
 export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(function FileAttachment(
-  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, icon = 'attach', onOpen, openLabel, className, ...rest },
+  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, icon = 'attach', size, onOpen, openLabel, className, ...rest },
   ref,
 ) {
   const { liRef, remove, onKeyDown } = useItem(onRemove);
+  const exit = useLeaving(leaving, onLeft);
   if (status === 'error') {
-    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} className={className} />;
+    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} leaving={leaving} onLeft={onLeft} className={className} />;
   }
   const uploading = status === 'uploading';
   const lead = uploading ? <Spinner size={12} delay={0} label={uploadingLabel} /> : <Icon name={icon} size={12} />;
   const merged = mergeRefs(ref, liRef);
   if (onOpen && !onRemove) {
     return (
-      <li {...rest} ref={merged} className={cx('ds-attachment-item', className)}>
+      <li {...rest} {...exit} ref={merged} className={cx('ds-attachment-item', leaving && 'is-leaving', className)}>
         <button
           type="button"
           aria-label={openLabel}
@@ -168,14 +197,14 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
           className="ds-chip ds-chip--file ds-attachment ds-attachment--open"
         >
           {lead}
-          <FileName name={name} />
+          <FileName name={name} size={size} />
         </button>
       </li>
     );
   }
   const removable = Boolean(onRemove);
   return (
-    <li {...rest} ref={merged} className={cx('ds-attachment-item', className)}>
+    <li {...rest} {...exit} ref={merged} className={cx('ds-attachment-item', leaving && 'is-leaving', className)}>
       <span
         role="group"
         aria-label={name}
@@ -186,7 +215,7 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
         className={cx('ds-chip', 'ds-chip--file', 'ds-attachment', removable && 'ds-chip--removable')}
       >
         {lead}
-        <FileName name={name} />
+        <FileName name={name} size={size} />
         {removable ? (
           <IconButton label={removeLabel ?? name} size="xs" tabIndex={-1} className="ds-chip__remove" onClick={remove}>
             <Icon name="close" size={12} />
@@ -213,12 +242,13 @@ export interface ImageAttachmentProps extends AttachmentCommon, Omit<HTMLAttribu
  * A thumbnail that is dropped in pops once (base, pop; a one-frame fade under reduced motion).
  */
 export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(function ImageAttachment(
-  { name, src, status = 'ready', placement = 'composer', removeLabel, onRemove, uploadingLabel, errorLabel, onOpen, openLabel, className, ...rest },
+  { name, src, status = 'ready', placement = 'composer', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, onOpen, openLabel, className, ...rest },
   ref,
 ) {
   const { liRef, remove, list } = useItem(onRemove);
+  const exit = useLeaving(leaving, onLeft);
   if (status === 'error') {
-    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} className={className} />;
+    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} leaving={leaving} onLeft={onLeft} className={className} />;
   }
   const uploading = status === 'uploading';
   const merged = mergeRefs(ref, liRef);
@@ -226,7 +256,7 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
   const image = <img className="ds-image-attachment__img" src={src} alt={name} />;
   if (placement === 'message') {
     return (
-      <li {...rest} ref={merged} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-image-attachment--message', className)}>
+      <li {...rest} {...exit} ref={merged} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-image-attachment--message', leaving && 'is-leaving', className)}>
         {open ? (
           <button type="button" aria-label={openLabel} data-attachment-focus="" onClick={open} className="ds-image-attachment__open">
             {image}
@@ -238,7 +268,7 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
     );
   }
   return (
-    <li {...rest} ref={merged} aria-busy={uploading || undefined} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-pop', className)}>
+    <li {...rest} {...exit} ref={merged} aria-busy={uploading || undefined} className={cx('ds-attachment-item', 'ds-image-attachment', 'ds-pop', leaving && 'is-leaving', className)}>
       {open ? (
         <button type="button" aria-label={openLabel} onClick={open} className="ds-image-attachment__open">
           {image}
@@ -276,19 +306,24 @@ export interface ReplyChipProps extends Omit<HTMLAttributes<HTMLLIElement>, 'chi
   removeLabel?: string;
   /** Makes it removable: the remove button, and Backspace or Delete while it is focused, call it. */
   onRemove?: () => void;
+  /** As on `FileAttachment`: keeps the chip mounted while it leaves, then calls `onLeft`. */
+  leaving?: boolean;
+  /** Called when the exit has finished. */
+  onLeft?: () => void;
   /** Icon before the text. Default `reply`. */
   icon?: IconName;
 }
 
 /** The message being replied to, as a chip above the composer. */
 export const ReplyChip = forwardRef<HTMLLIElement, ReplyChipProps>(function ReplyChip(
-  { text, label, removeLabel, onRemove, icon = 'reply', className, ...rest },
+  { text, label, removeLabel, onRemove, leaving = false, onLeft, icon = 'reply', className, ...rest },
   ref,
 ) {
   const { liRef, remove, onKeyDown } = useItem(onRemove);
+  const exit = useLeaving(leaving, onLeft);
   const removable = Boolean(onRemove);
   return (
-    <li {...rest} ref={mergeRefs(ref, liRef)} className={cx('ds-attachment-item', className)}>
+    <li {...rest} {...exit} ref={mergeRefs(ref, liRef)} className={cx('ds-attachment-item', leaving && 'is-leaving', className)}>
       <span
         role="group"
         aria-label={label}

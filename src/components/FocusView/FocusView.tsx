@@ -289,7 +289,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
     <div className={cx('ds-focus-view__actions', pending && 'is-away')} {...(pending ? { inert: '', 'aria-hidden': true } : {})}>
       {kind === 'approve' ? (
         <>
-          <Button variant="primary" onClick={() => begin({ type: 'approve' })}>
+          <Button variant="quiet" onClick={() => begin({ type: 'approve' })}>
             {labels.approve}
           </Button>
           <Button variant="quiet" onClick={() => begin({ type: 'decline' })}>
@@ -298,12 +298,12 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
         </>
       ) : null}
       {kind === 'task' ? (
-        <Button variant="primary" onClick={() => begin({ type: 'done' })}>
+        <Button variant="quiet" onClick={() => begin({ type: 'done' })}>
           {labels.done}
         </Button>
       ) : null}
       {kind === 'decide' && !optionRows ? (
-        <Button variant="primary" onClick={() => (onAnswer ?? onReply)?.(item)}>
+        <Button variant="quiet" onClick={() => (onAnswer ?? onReply)?.(item)}>
           {labels.answer}
         </Button>
       ) : null}

@@ -81,12 +81,12 @@ describe('FocusView', () => {
     expect(sampleLabels.announce(2, 3, normal!)).toBe(`2 of 3. ${normal?.kindLabel}, ${normal?.title}.`);
   });
 
-  it('an Approve item has Approve (primary), Decline (quiet) and Reply (ghost) in the footer and one primary', () => {
+  it('an Approve item has Approve and Decline (quiet) and Reply (ghost) in the footer and no primary', () => {
     render(<Host />);
-    expect(screen.getByRole('button', { name: 'Approve' })).toHaveClass('ds-button--primary');
+    expect(screen.getByRole('button', { name: 'Approve' })).toHaveClass('ds-button--quiet');
     expect(screen.getByRole('button', { name: 'Decline' })).toHaveClass('ds-button--quiet');
     expect(screen.getByRole('button', { name: 'Reply' })).toHaveClass('ds-button--ghost');
-    expect(document.querySelectorAll('.ds-button--primary')).toHaveLength(1);
+    expect(document.querySelectorAll('.ds-button--primary')).toHaveLength(0);
   });
 
   it('runs the approve sequence in the footer: strip with Undo and a draining bar, then Sent', async () => {

@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `FocusView` actions (Approve, Done, Answer) use the `quiet` button, the same as `WaitingCard`; the sheet no longer has a primary button. The `primary` prop of `WaitingCard` is unchanged.
 - `Dialog` and `ConfirmDialog` scrim: one `minmax(0, 1fr)` grid track in both directions, so a dialog with long content stays inside the viewport and its body scrolls (the title row and close button stay fixed) instead of growing past the window edge. New story `LongContent`.
 
 ### Changed

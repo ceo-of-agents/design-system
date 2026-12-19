@@ -10,3 +10,5 @@
 }
 .ds-icon--12 { width: var(--size-icon-12); height: var(--size-icon-12); }
 .ds-icon--20 { width: var(--size-icon-20); height: var(--size-icon-20); }
+/* The full look icon set is drawn on Lucide's 24 px grid: the stroke is scaled so it looks like the 1.5 stroke on the 20 px grid. */
+.ds-icon--grid-24 { stroke-width: calc(var(--stroke-icon) * 24 / 20); }

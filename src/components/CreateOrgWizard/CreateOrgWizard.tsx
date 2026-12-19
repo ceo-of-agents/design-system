@@ -46,6 +46,8 @@ export interface CreateOrgWizardProps {
    * Each step is marked done, current or upcoming, and the state is also said in words (see `stateWords`).
    */
   stepsReadOnly?: boolean;
+  /** Keep the strip's content clear of the macOS window buttons in a frameless window (default false; leave it off on Windows). The strip is always a window drag region. */
+  windowButtonsInset?: boolean;
   /**
    * The words for a state ("Done", "Current", "Upcoming"), visually hidden, added after each stage and step label so
    * the state is not only a mark or a colour. A step's own `stateWord` wins. Unset: no extra words.
@@ -93,7 +95,7 @@ export interface CreateOrgWizardProps {
  * Cmd or Ctrl+Enter anywhere in the form mean Next. Each screen has one primary: Next.
  */
 export function CreateOrgWizard(props: CreateOrgWizardProps) {
-  const { title, backLabel, onBack, stagesLabel, stages, stepsLabel, steps, onStepSelect, stepsFrozen = false, stepsReadOnly = false, stateWords, variant = 'step' } = props;
+  const { title, backLabel, onBack, stagesLabel, stages, stepsLabel, steps, onStepSelect, stepsFrozen = false, stepsReadOnly = false, windowButtonsInset = false, stateWords, variant = 'step' } = props;
   const stage = variant === 'stage';
   const titleHidden = stage || props.titleHidden === true;
   const footerHidden = stage || props.footerHidden === true;
@@ -125,7 +127,7 @@ export function CreateOrgWizard(props: CreateOrgWizardProps) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={title} className="ds-wizard">
-      <header className="ds-wizard__strip">
+      <header className={cx('ds-wizard__strip', windowButtonsInset && 'has-window-inset')}>
         <Button variant="ghost" size="sm" leadingIcon={<Icon name="back" size={16} />} onClick={onBack}>
           {backLabel}
         </Button>

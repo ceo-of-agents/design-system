@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AttachmentList, FileAttachment, ImageAttachment, ReplyChip } from './Attachment';
+import { AttachmentList, FileAttachment, ImageAttachment, ReplyChip, fileKindIcon } from './Attachment';
+import { Icon } from '../Icon/Icon';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -285,5 +286,26 @@ describe('Attachment exit (leaving)', () => {
       expect(item).not.toHaveClass('is-leaving');
       expect(item).not.toHaveAttribute('inert');
     }
+  });
+});
+
+describe('file kind icons', () => {
+  it('maps a MIME type to an icon', () => {
+    expect(fileKindIcon('video/mp4')).toBe('video');
+    expect(fileKindIcon('audio/mpeg')).toBe('audio');
+    expect(fileKindIcon('application/pdf')).toBe('file-text');
+    expect(fileKindIcon('image/png')).toBe('image');
+    expect(fileKindIcon('text/plain')).toBe('attach');
+    expect(fileKindIcon()).toBe('attach');
+  });
+
+  it('draws the kind icon, and the icon prop wins', () => {
+    const drawn = (c: HTMLElement) => c.querySelector('svg.ds-icon')?.innerHTML;
+    const { container, rerender } = render(<FileAttachment name="a.pdf" mimeType="application/pdf" />);
+    expect(drawn(container)).toBe(drawn(render(<Icon name="file-text" />).container));
+    rerender(<FileAttachment name="a.pdf" mimeType="application/pdf" icon="copy" />);
+    expect(drawn(container)).toBe(drawn(render(<Icon name="copy" />).container));
+    rerender(<FileAttachment name="a.bin" />);
+    expect(drawn(container)).toBe(drawn(render(<Icon name="attach" />).container));
   });
 });

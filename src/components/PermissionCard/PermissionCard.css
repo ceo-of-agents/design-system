@@ -27,3 +27,26 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-permission-card.is-leaving { transition-duration: var(--motion-duration-frame); }
 }
+.ds-permission-resolved.is-settled { animation: none; }
+
+/*
+ * Exit with `onLeft`: the card fades (above), then its slot folds from the card's height to nothing (grid rows 1fr to 0fr)
+ * while the gap above it closes with it, so the row does not jump when the app removes it. With a resolved line the card
+ * and the line share one cell: the slot folds down to the line's height, no gap closes, and the line fades in over the fold.
+ */
+.ds-permission-slot { display: grid; grid-template-rows: 1fr; margin-block-start: 0; }
+.ds-permission-slot__card { grid-area: 1 / 1; min-inline-size: 0; }
+.ds-permission-slot.is-leaving .ds-permission-slot__card { min-block-size: 0; overflow: clip; }
+.ds-permission-slot.is-folding {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move), margin-block-start var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-permission-slot.is-folding.is-removing { margin-block-start: calc(-1 * var(--space-32)); }
+.ds-permission-slot__line {
+  grid-area: 1 / 1;
+  animation: ds-fade-in var(--motion-duration-fold) var(--motion-easing-appear) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-permission-slot.is-folding { transition: none; }
+  .ds-permission-slot__line { animation: none; }
+}

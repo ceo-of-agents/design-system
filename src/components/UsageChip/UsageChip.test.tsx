@@ -33,6 +33,13 @@ describe('UsageChip', () => {
     expect(screen.getByText('Session 10%').parentElement).toHaveClass('ds-usage-chip__chip--warning');
   });
 
+  it('dims the chip only when stale', () => {
+    const { rerender } = render(<UsageChip windows={[{ id: 's', text: 'Session 62%' }]} unknownText="Usage unknown" label="Plan usage" />);
+    expect(screen.getByRole('button', { name: 'Plan usage' })).not.toHaveClass('is-stale');
+    rerender(<UsageChip stale windows={[{ id: 's', text: 'Session 62%' }]} unknownText="Usage unknown" label="Plan usage" />);
+    expect(screen.getByRole('button', { name: 'Plan usage' })).toHaveClass('is-stale');
+  });
+
   it('sets aria-busy while it reads and calls onClick', async () => {
     const onClick = vi.fn();
     render(<UsageChip {...base} windows={[]} busy onClick={onClick} />);

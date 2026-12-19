@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- `UsageChip` `stale` (the last refresh failed and the previous reading stays, drawn dimmed) and token `opacity.stale` (0.6, CSS `--opacity-stale`). Refs #21.
 - Shell, connector and wizard gaps, optional props, no change when unset: `AppShell` `sideLabel` (names the side `<aside>`); `TopBar` `orgName` as a node with `orgTitle` for the native title, and `plugin.stepReplacesText` (the running step takes the label's place); `TurnedOffRow` `loading`, `turningOnLabel`, `disabled`; `ChatConnectorAction` `ariaLabel` and `disabled`; new `AddAccountConnectorForm` (name and address, Add with a pending state, field and form errors) for account-level connectors; `WizardSummary` `headingAction` (one action beside the group heading) and optional `editLabel` and `editAriaLabel` on a section (#21, #29, #35).
 - `SkillsArea` `filtersHidden`, `sortSlot` (replaces the sort control), `searchRef` (focus the search from a shortcut), `detail` (a frame for the selected skill, in place of the tabs and list), and a filter option `disclosure` (a chevron button for a parent such as an org under "Connected in").
 - `ConnectSkillDialog` `large` (warning plate with confirm and cancel before a large copy). `TriStateTree` role `avatar` also takes `iconNode`.
@@ -41,6 +42,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ChatMessage` delivery ticks: the second tick now overlaps the first by half its drawn width (`margin-inline-start` was one `space.4` step, now `space.8`), so the double tick reads as one mark. Size and colour unchanged.
 - Status marks in `GetReadyScreen`, the `CreateOrgRun` checklist and the `CreateOrgDone` checklist: the check, alert and cross use the same size as the ring and spinner of the same list, and every mark is centred on the first text line of its row (a mark box as tall as that line) (#38).
 - `CreateOrgFailed`: the cross next to the title is the largest icon size and is centred on the last line of the title, so it is no longer smaller than the title (#38).
 - `CreateOrgWizard` without a step list centres its content column at its usual width, like the Get ready screen; a `variant="stage"` view is centred the same way unless it brings its own width. With the step list nothing changes (#35).

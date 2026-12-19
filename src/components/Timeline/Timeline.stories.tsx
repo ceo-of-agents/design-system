@@ -44,6 +44,27 @@ function Tree() {
   );
 }
 
+/** A month with its weeks nested under it: `nested` indents the week rows one step. */
+export const MonthWithWeeks: Story = {
+  name: 'Month with weeks',
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div style={{ width: '22rem' }}>
+      <TimelineList>
+        <TimelinePeriod title="December" meta="9 topics" defaultOpen>
+          <TimelineTopic title="Year plan" summary="Drafted the goals for next year." />
+        </TimelinePeriod>
+        <TimelinePeriod nested title="This week" meta="14 to 20 Dec, 3 topics" defaultOpen>
+          <TimelineTopic title="Launch checklist" summary="Planning the launch steps." here />
+        </TimelinePeriod>
+        <TimelinePeriod nested title="Last week" meta="7 to 13 Dec, 2 topics" defaultOpen={false}>
+          <TimelineTopic title="Hiring" summary="Wrote the job post." />
+        </TimelinePeriod>
+      </TimelineList>
+    </div>
+  ),
+};
+
 function Frame({ open: initial = false, query: q = '' }: { open?: boolean; query?: string }) {
   const [open, setOpen] = useState(initial);
   const [query, setQuery] = useState(q);
@@ -132,7 +153,7 @@ export const ChapterProblems: Story = {
   ),
 };
 
-/** The 960 px window: the centre column cannot stay at the chat minimum, so the open panel overlays the chat from its left edge (`z.view`, `shadow.sm`, hairline). The rail stays docked. */
+/** The 960 px window: the centre column cannot stay at the chat minimum, so the open panel overlays the chat from its left edge (`z.view`, `shadow.sm`, hairline) over a scrim (`color.bg.scrim`). The rail stays docked. */
 export const OverlayAt960: Story = {
   name: 'Panel overlay at 960',
   parameters: { viewport: { defaultViewport: 'responsive' } },
@@ -142,11 +163,12 @@ export const OverlayAt960: Story = {
       {/* The centre column: the panel overlays it from its left edge, over its full height. */}
       <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
         <div style={{ padding: '1rem' }} aria-hidden="true">
-          The chat stays visible under the panel: it is not dimmed.
+          The chat is dimmed under the panel by a scrim; a click on the scrim closes the panel.
         </div>
         <TimelinePanel
           id="tl-ov"
           overlay
+          onClose={() => undefined}
           label="Timeline"
           title="Timeline"
           closeLabel="Close timeline"

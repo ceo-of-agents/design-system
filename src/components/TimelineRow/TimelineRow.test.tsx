@@ -35,6 +35,22 @@ describe('TimelineRow', () => {
     expect(container.querySelector('.ds-badge')).toBeNull();
   });
 
+  it('a nested period (a week under its month) is indented; others are not', () => {
+    const { container } = render(
+      <Timeline>
+        <TimelinePeriod title="December" count={1}>
+          <TimelineTopic title="Roadmap" />
+        </TimelinePeriod>
+        <TimelinePeriod nested title="This week" count={1}>
+          <TimelineTopic title="Launch" />
+        </TimelinePeriod>
+      </Timeline>,
+    );
+    const sections = container.querySelectorAll('.ds-timeline-period');
+    expect(sections[0]).not.toHaveClass('ds-timeline-period--nested');
+    expect(sections[1]).toHaveClass('ds-timeline-period--nested');
+  });
+
   it('expanding a collapsed period shows its topics', async () => {
     const user = userEvent.setup();
     render(<Demo />);

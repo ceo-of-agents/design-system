@@ -116,7 +116,7 @@ export const AsideSlots: Story = {
         connectAriaLabel="Connect Summarise a thread"
       />
       <SkillsRow name="Draft a reply" description="Writes a first answer for you to edit." notConnectedText="Not connected" connectLabel="Connect…" connectBusy />
-      <SkillsRow name="Export a report" description="Sends the weekly report to a folder." notConnectedText="Not connected" connectLabel="Connect…" connectDisabled />
+      <SkillsRow name="Export a report" description="Sends the weekly report to a folder." notConnectedText="Not connected" connectLabel="Connect…" connectDisabled connectDisabledReason="Connect a folder first." />
     </SkillsList>
   ),
 };

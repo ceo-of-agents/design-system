@@ -24,6 +24,8 @@
 .ds-wizard__mark { display: inline-flex; flex: none; align-items: center; height: 1lh; }
 .ds-wizard__step > span:not(.ds-wizard__mark) { min-width: 0; }
 .ds-wizard__step:hover:not([aria-disabled="true"]) { background: var(--color-bg-soft-hover); }
+.ds-wizard__step.is-readonly { cursor: default; }
+.ds-wizard__step.is-readonly:hover { background: var(--color-bg-transparent); }
 .ds-wizard__step:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-wizard__step.is-current { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 .ds-wizard__step.is-done { color: var(--color-text-secondary); }

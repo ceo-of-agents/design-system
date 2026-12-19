@@ -51,6 +51,22 @@ describe('TimelinePanel', () => {
     </TimelinePanel>
   );
 
+  it('draws no scrim without overlay', () => {
+    const { container } = render(panel());
+    expect(container.querySelector('.ds-tl-scrim')).toBeNull();
+  });
+
+  it('overlay draws a scrim behind the panel; a click on it calls onClose', async () => {
+    const onClose = vi.fn();
+    const { container } = render(panel({ overlay: true, onClose }));
+    const scrim = container.querySelector('.ds-tl-scrim') as HTMLElement;
+    expect(scrim).not.toBeNull();
+    expect(scrim).toHaveAttribute('aria-hidden', 'true');
+    expect(scrim.nextElementSibling).toBe(screen.getByRole('region', { name: 'Timeline' }));
+    await userEvent.click(scrim);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('is a named region with a heading and a search', () => {
     render(panel());
     expect(screen.getByRole('region', { name: 'Timeline' })).toBeInTheDocument();

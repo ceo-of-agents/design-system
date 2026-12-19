@@ -185,6 +185,10 @@ export const EditorLeaving: Story = {
   name: 'Editor, leaving with changes',
   render: () => <SkillEditor {...editor} leave={{ text: 'You have changes that are not saved.', keepLabel: 'Keep editing', leaveLabel: 'Leave without saving' }} disk={{ text: 'This file changed on disk since you opened it.', reloadLabel: 'Reload' }} />,
 };
+export const EditorBackHidden: Story = {
+  name: 'Editor, own back button hidden',
+  render: () => <SkillEditor {...editor} hideBackButton />,
+};
 export const EditorNoFile: Story = { name: 'Editor, no file chosen', render: () => <SkillEditor {...editor} files={[{ path: 'SKILL.md' }]} /> };
 export const EditorErrorAndHiddenChecks: Story = {
   name: 'Editor, save error and hidden account checks',

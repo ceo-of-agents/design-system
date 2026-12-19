@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
+import { Icon } from '../Icon/Icon';
 import { cx } from '../_internal/refs';
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -72,12 +73,41 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   );
 });
 
-export type LinkButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+export interface LinkButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /**
+   * `reference`: an item, decision or chapter reference inside a message or a note. Pass the title as the children,
+   * never a code or record number. Without it the button is a plain link-styled text action.
+   */
+  variant?: 'reference';
+  /**
+   * Reference only: the item is no longer pending. It is drawn as secondary text with a check icon, and is neither a
+   * button nor a link. Use it for item references only; decision and chapter references stay buttons.
+   */
+  handled?: boolean;
+  /** Reference only, with `handled`: visually hidden words after the title ("No longer pending"). */
+  handledLabel?: string;
+}
 
-/** A button that looks like a link, for in-app text actions such as "Show more". It takes no `href`; navigation uses `Link`. */
+/**
+ * A button that looks like a link, for in-app text actions such as "Show more". It takes no `href`; navigation uses `Link`.
+ * With `variant="reference"` it shows an item's title only, and `handled` turns it into plain secondary text with a check.
+ */
 export const LinkButton = forwardRef<HTMLButtonElement, LinkButtonProps>(function LinkButton(
-  { className, type = 'button', ...rest },
+  { className, type = 'button', variant, handled = false, handledLabel, children, ...rest },
   ref,
 ) {
-  return <button {...rest} ref={ref} type={type} className={cx('ds-link', 'ds-link--button', className)} />;
+  if (variant === 'reference' && handled) {
+    return (
+      <span className={cx('ds-link-reference--handled', className)}>
+        <Icon name="check" size={12} />
+        {children}
+        {handledLabel ? <span className="ds-visually-hidden"> {handledLabel}</span> : null}
+      </span>
+    );
+  }
+  return (
+    <button {...rest} ref={ref} type={type} className={cx('ds-link', 'ds-link--button', variant === 'reference' && 'ds-link--reference', className)}>
+      {children}
+    </button>
+  );
 });

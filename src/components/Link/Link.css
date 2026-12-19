@@ -24,3 +24,12 @@
   font: inherit;
   letter-spacing: inherit;
 }
+
+/* A handled item reference: not a button, not a link. Secondary text, a check before it. */
+.ds-link-reference--handled {
+  color: var(--color-text-secondary);
+}
+.ds-link-reference--handled .ds-icon {
+  margin-inline-end: var(--space-4);
+  vertical-align: middle;
+}

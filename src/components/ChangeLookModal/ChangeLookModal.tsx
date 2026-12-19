@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
@@ -6,12 +6,19 @@ import { Button } from '../Button/Button';
 import { Dialog } from '../Dialog/Dialog';
 import { FormField } from '../FormField/FormField';
 import { Icon } from '../Icon/Icon';
+import { icons as coreIcons } from '../Icon/icons';
 import type { IconName } from '../Icon/icons';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { Slider } from '../Slider/Slider';
+import { ColourWheel } from './ColourWheel';
+import { CropFrame } from './CropFrame';
+import { IconGrid } from './IconGrid';
+import { hexToHsl, hslToHex, normaliseHex } from './colour-math';
+import type { Hsl } from './colour-math';
+import { DEFAULT_MAX_ZOOM, MIN_ZOOM, zoomTo } from './crop-math';
+import type { CropValue } from './crop-math';
 import { Tab, TabList, TabPanel, Tabs } from '../Tabs/Tabs';
 import { TextInput } from '../TextInput/TextInput';
-import { cx } from '../_internal/refs';
 import { rovingTarget } from '../_internal/roving';
 import { lookNames } from '../../looks';
 import type { LookName } from '../../looks';
@@ -24,7 +31,8 @@ export interface LookValue {
   look?: LookName;
   /** A custom colour code, used instead of a named look. */
   color?: string;
-  icon?: IconName;
+  /** A name from the package's icon set, or from the list an app passes in `icons` (draw it with `renderIcon`). */
+  icon?: string;
   /** A picture URL; it replaces the icon. */
   picture?: string;
 }
@@ -74,6 +82,8 @@ export interface ChangeLookLabels {
   useNew: string;
   /** Accessible name of the colour wheel ("Hue and saturation"). */
   hueSaturation?: string;
+  /** The wheel's value in words, with `{hue}` (degrees), `{saturation}` (percent) and `{lightness}` (percent) and `{hex}` ("Hue {hue} degrees, saturation {saturation} percent, {hex}"). Default: the hex. */
+  wheelValue?: string;
   /** Name of the lightness slider ("Lightness"). */
   lightness?: string;
   /** Name of the crop frame ("Crop the picture"). */
@@ -86,14 +96,25 @@ export interface ChangeLookLabels {
   smallPicture?: string;
 }
 
-/** The static state of the Picture tab's crop frame. Pointer and key behaviour are not part of this component yet. */
+/** The Picture tab's crop frame: drag to move the picture, arrow keys move it, plus and minus zoom, and the Zoom slider. */
 export interface LookCrop {
   /** The picture URL shown in the frame. */
   src: string;
-  /** 1 is the whole picture; the zoom slider runs from 1 to 3. */
+  /** 1 is the whole picture (its short side); the zoom slider runs from 1 to `maxZoom`. */
   zoom: number;
-  /** The zoom value as text ("1.5x"). */
-  zoomText: string;
+  /** The window's centre across the picture, 0 to 1. Default 0.5. */
+  x?: number;
+  /** The window's centre down the picture, 0 to 1. Default 0.5. */
+  y?: number;
+  /** The zoom value as text ("1.5x"). Default: the zoom with one decimal and "x". */
+  zoomText?: string;
+  /** The largest zoom. Default 3. */
+  maxZoom?: number;
+  /** The picture's size in pixels. Default: read from the loaded picture. */
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Called with every change of the crop (drag, keys, wheel or the slider). Use `cropRect` to turn it into a square of the source picture. */
+  onCropChange?: (crop: CropValue) => void;
   onZoomChange?: (zoom: number) => void;
   /** A circle for a person or the chief of staff, a rounded square for a department. */
   circle?: boolean;
@@ -110,6 +131,8 @@ export interface LookWheel {
   /** 0 to 100, the lightness slider. */
   lightness: number;
   onLightnessChange?: (lightness: number) => void;
+  /** Called with the new colour when the wheel or the slider changes it. */
+  onChange?: (hsl: Hsl) => void;
 }
 
 export interface ChangeLookModalProps {
@@ -123,7 +146,16 @@ export interface ChangeLookModalProps {
   tab: LookTabId;
   onTabChange: (tab: LookTabId) => void;
   labels: ChangeLookLabels;
-  icons: { suggested: IconName[]; all: IconName[] };
+  /** Icon names to offer. Pass `lookIconNames` from `@ceo-of-agents/design-system/look-icons` for the full set. */
+  icons: { suggested: string[]; all: string[] };
+  /** Draws one icon in a cell. Default: the package's `Icon` (names of `iconNames` only). Pass `(name) => <LookIcon name={name} />` for the full set. */
+  renderIcon?: (name: string, size: 12 | 16 | 20, className?: string) => ReactNode;
+  /** Called with the name of the icon that was picked (as well as `onChange`). */
+  onIconChange?: (name: string) => void;
+  /** The icons that match the search text. Default: names that contain the text. */
+  iconSearch?: (query: string, names: readonly string[]) => readonly string[];
+  /** How many icons the "All icons" grid draws first (more come on scroll). Default 160. */
+  iconChunk?: number;
   iconQuery: string;
   onIconQueryChange: (query: string) => void;
   iconsLoading?: boolean;
@@ -131,9 +163,14 @@ export interface ChangeLookModalProps {
   hex: string;
   onHexChange: (hex: string) => void;
   hexInvalid?: boolean;
-  /** Draws the colour wheel and the lightness slider above the colour code (static; no pointer behaviour). */
+  /** The colour wheel and the lightness slider above the colour code, controlled by these values. */
   wheel?: LookWheel;
-  /** Draws the crop frame with its zoom slider on the Picture tab (static). */
+  /**
+   * Called with the custom colour (`#RRGGBB`) when the wheel or the lightness slider changes it. Without `wheel` the modal keeps
+   * the wheel's state itself (starting from `hex`) and draws it whenever this is set; it then also calls `onHexChange` and `onChange`.
+   */
+  onColourChange?: (hex: string, hsl: Hsl) => void;
+  /** The crop frame with its zoom slider on the Picture tab. */
   crop?: LookCrop;
   /** An error under the Picture tab ("This is not a picture file."). */
   pictureError?: string;
@@ -214,23 +251,84 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
   const zoomId = useId();
   const hexErrorId = useId();
   const query = iconQuery.trim().toLowerCase();
-  const match = (list: IconName[]) => list.filter((icon) => icon.includes(query));
+  const defaultSearch = (text: string, names: readonly string[]) => names.filter((icon) => icon.includes(text));
+  const match = (list: string[]) => [...(props.iconSearch ?? defaultSearch)(query, list)];
   const suggested = match(icons.suggested);
   const all = match(icons.all);
-  const preview = { kind, name, look: value.look, color: value.color, icon: value.icon, src: value.picture } as const;
+  const isCore = (icon: string): icon is IconName => Object.hasOwn(coreIcons, icon);
+  const drawIcon = (icon: string, size: 12 | 16 | 20, className?: string): ReactNode =>
+    props.renderIcon ? props.renderIcon(icon, size, className) : isCore(icon) ? <Icon name={icon} size={size} className={className} /> : null;
+  const pickIcon = (icon: string) => {
+    onChange({ ...value, icon });
+    props.onIconChange?.(icon);
+  };
+  // The preview draws an icon that is not one of the package's own as a node; a picture replaces the icon, as in the Avatar.
+  const iconProps = (size: 12 | 16 | 20, className?: string) =>
+    value.icon === undefined || value.picture
+      ? {}
+      : isCore(value.icon) && !props.renderIcon
+        ? { icon: value.icon }
+        : { iconNode: drawIcon(value.icon, size, className) };
+  const previewAt = (size: 20 | 24 | 28 | 96) => (
+    <Avatar kind={kind} name={name} look={value.look} color={value.color} src={value.picture} size={size} {...iconProps(size === 96 ? 20 : size <= 24 ? 12 : 16, size === 96 ? 'ds-avatar__icon--96' : undefined)} />
+  );
 
-  const iconGroup = (title: string, list: IconName[], scroll: boolean) =>
+  // The custom colour. With a `wheel` prop its values rule; without one the modal keeps them (and follows `hex` when it changes).
+  const [ownHsl, setOwnHsl] = useState<Hsl>(() => hexToHsl(normaliseHex(props.hex) ?? value.color ?? '#000000'));
+  const [seenHex, setSeenHex] = useState(props.hex);
+  if (props.hex !== seenHex) {
+    setSeenHex(props.hex);
+    const typed = normaliseHex(props.hex);
+    if (typed && typed !== hslToHex(ownHsl)) setOwnHsl(hexToHsl(typed));
+  }
+  const showWheel = Boolean(props.wheel || props.onColourChange);
+  const hsl: Hsl = props.wheel ? { hue: props.wheel.hue, saturation: props.wheel.saturation, lightness: props.wheel.lightness } : ownHsl;
+  const wheelHex = hslToHex(hsl);
+  const changeColour = (next: Hsl) => {
+    const hex = hslToHex(next);
+    if (props.wheel) {
+      props.wheel.onChange?.(next);
+      if (next.lightness !== hsl.lightness) props.wheel.onLightnessChange?.(next.lightness);
+    } else {
+      setOwnHsl(next);
+      props.onHexChange(hex);
+      onChange({ color: hex, icon: value.icon });
+    }
+    props.onColourChange?.(hex, next);
+  };
+  const wheelText = labels.wheelValue
+    ? labels.wheelValue
+        .replace('{hue}', String(Math.round(hsl.hue)))
+        .replace('{saturation}', String(Math.round(hsl.saturation)))
+        .replace('{lightness}', String(Math.round(hsl.lightness)))
+        .replace('{hex}', wheelHex)
+    : props.hex;
+
+  // The crop. The frame follows `crop` when it changes; between changes the modal keeps the pointer and key moves itself.
+  const cropIn = props.crop;
+  const cropKey = cropIn ? `${cropIn.zoom}|${cropIn.x ?? 0.5}|${cropIn.y ?? 0.5}` : '';
+  const [cropState, setCropState] = useState<CropValue>({ zoom: cropIn?.zoom ?? MIN_ZOOM, x: cropIn?.x ?? 0.5, y: cropIn?.y ?? 0.5 });
+  const [seenCrop, setSeenCrop] = useState(cropKey);
+  if (cropKey !== seenCrop) {
+    setSeenCrop(cropKey);
+    if (cropIn) setCropState({ zoom: cropIn.zoom, x: cropIn.x ?? 0.5, y: cropIn.y ?? 0.5 });
+  }
+  const changeCrop = (next: CropValue) => {
+    setCropState(next);
+    cropIn?.onCropChange?.(next);
+    if (next.zoom !== cropState.zoom) cropIn?.onZoomChange?.(next.zoom);
+  };
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  const imageWidth = cropIn?.imageWidth ?? natural?.width ?? 1;
+  const imageHeight = cropIn?.imageHeight ?? natural?.height ?? 1;
+  const maxZoom = cropIn?.maxZoom ?? DEFAULT_MAX_ZOOM;
+  const zoomText = cropIn ? (cropIn.zoomText ?? `${cropState.zoom.toFixed(1)}x`) : '';
+
+  const iconGroup = (title: string, list: string[], scroll: boolean) =>
     list.length > 0 ? (
       <div className="ds-look__group">
         <h3 className="ds-look__subhead">{title}</h3>
-        <RadioCells
-          label={title}
-          className={cx('ds-look__cells', scroll && 'is-scroll')}
-          items={list.map((icon) => ({ id: icon, name: icon }))}
-          value={value.icon}
-          onSelect={(icon) => onChange({ ...value, icon })}
-          renderItem={(icon) => <Icon name={icon} size={20} />}
-        />
+        <IconGrid key={query} label={title} names={list} selected={value.icon} onSelect={pickIcon} renderIcon={(icon) => drawIcon(icon, 20)} scroll={scroll} chunk={props.iconChunk} />
       </div>
     ) : null;
 
@@ -260,14 +358,14 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
       ) : null}
       <div className="ds-look__layout">
         <section aria-label={labels.preview} className="ds-look__preview">
-          <Avatar {...preview} size={96} />
+          {previewAt(96)}
           <div className="ds-look__sizes">
-            <Avatar {...preview} size={28} />
-            <Avatar {...preview} size={24} />
-            <Avatar {...preview} size={20} />
+            {previewAt(28)}
+            {previewAt(24)}
+            {previewAt(20)}
           </div>
           <div className="ds-look__sample">
-            <Avatar {...preview} size={24} />
+            {previewAt(24)}
             <span>
               <strong>{name}</strong> {labels.sample}
             </span>
@@ -316,33 +414,15 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                 )}
               />
               <h3 className="ds-look__subhead">{labels.custom}</h3>
-              {props.wheel ? (
+              {showWheel ? (
                 <>
-                  <div
-                    role="slider"
-                    tabIndex={0}
-                    aria-label={labels.hueSaturation}
-                    aria-valuemin={0}
-                    aria-valuemax={360}
-                    aria-valuenow={props.wheel.hue}
-                    aria-valuetext={props.hex}
-                    className="ds-look__wheel"
-                    style={{ background: 'radial-gradient(circle closest-side, hsl(0 0% 50%), hsl(0 0% 50% / 0)), conic-gradient(hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(0 100% 50%))' }}
-                  >
-                    <span
-                      className="ds-look__wheel-thumb"
-                      style={{
-                        left: `${50 + 0.5 * props.wheel.saturation * Math.cos(((props.wheel.hue - 90) * Math.PI) / 180)}%`,
-                        top: `${50 + 0.5 * props.wheel.saturation * Math.sin(((props.wheel.hue - 90) * Math.PI) / 180)}%`,
-                      }}
-                    />
-                  </div>
+                  <ColourWheel hsl={hsl} label={labels.hueSaturation} valueText={wheelText} onChange={changeColour} />
                   {labels.lightness ? (
                     <div className="ds-look__slider">
                       <label htmlFor={lightnessId} className="ds-look__slider-label">
                         {labels.lightness}
                       </label>
-                      <Slider id={lightnessId} label={labels.lightness} value={props.wheel.lightness} valueText={props.hex} onChange={props.wheel.onLightnessChange} />
+                      <Slider id={lightnessId} label={labels.lightness} value={Math.round(hsl.lightness)} valueText={props.wheel ? props.hex : wheelHex} onChange={(lightness) => changeColour({ ...hsl, lightness })} />
                     </div>
                   ) : null}
                 </>
@@ -387,9 +467,18 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
               {props.hasPicture ? null : <div className="ds-look__drop">{labels.dropHere}</div>}
               {props.crop ? (
                 <>
-                  <div role="group" aria-label={labels.cropFrame} aria-describedby={cropHintId} className={cx('ds-look__crop', props.crop.circle && 'is-circle')}>
-                    <img src={props.crop.src} alt="" className="ds-look__crop-img" style={{ transform: `scale(${props.crop.zoom})` }} />
-                  </div>
+                  <CropFrame
+                    src={props.crop.src}
+                    crop={cropState}
+                    maxZoom={maxZoom}
+                    imageWidth={imageWidth}
+                    imageHeight={imageHeight}
+                    onImageLoad={(width, height) => setNatural({ width, height })}
+                    circle={props.crop.circle}
+                    label={labels.cropFrame}
+                    describedBy={cropHintId}
+                    onChange={changeCrop}
+                  />
                   <span id={cropHintId} className="ds-visually-hidden">
                     {labels.cropHint}
                   </span>
@@ -399,8 +488,8 @@ export function ChangeLookModal(props: ChangeLookModalProps) {
                         {labels.zoom}
                       </label>
                       <div className="ds-look__slider-row">
-                        <Slider id={zoomId} label={labels.zoom} value={props.crop.zoom} min={1} max={3} step={0.1} valueText={props.crop.zoomText} onChange={props.crop.onZoomChange} />
-                        {props.crop.zoomText ? <span className="ds-look__slider-value">{props.crop.zoomText}</span> : null}
+                        <Slider id={zoomId} label={labels.zoom} value={cropState.zoom} min={MIN_ZOOM} max={maxZoom} step={0.01} valueText={zoomText} onChange={(zoom) => changeCrop(zoomTo(imageWidth, imageHeight, cropState, zoom, maxZoom))} />
+                        {zoomText ? <span className="ds-look__slider-value">{zoomText}</span> : null}
                       </div>
                     </div>
                   ) : null}

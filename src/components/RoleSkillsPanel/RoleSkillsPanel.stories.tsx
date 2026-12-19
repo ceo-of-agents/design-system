@@ -90,3 +90,13 @@ export const Slots: Story = {
     />
   ),
 };
+
+export const ModeDisabledAndNote: Story = {
+  name: 'Disabled mode with a note',
+  render: () => (
+    <RoleSkillsPanel
+      {...base}
+      modes={base.modes.map((mode, index) => (index === 0 ? { ...mode, disabled: true, note: 'Needs the Skill tool.' } : mode))}
+    />
+  ),
+};

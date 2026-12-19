@@ -93,3 +93,7 @@ export const ClashFailureNote: Story = {
 };
 export const Applying: Story = { render: () => <Demo {...base} applyDisabled={false} applying summary="Connect to Engineering, disconnect from nothing" /> };
 export const NoOrg: Story = { name: 'No org', render: () => <ConnectSkillDialog {...base} empty={{ text: 'Create an org first to connect skills.', actionLabel: 'Create an org' }} /> };
+export const LargeCopy: Story = {
+  name: 'Large copy confirm',
+  render: () => <Demo {...base} applyDisabled={false} summary="Connect to Engineering, disconnect from nothing" large={{ text: 'Weekly report is large: each org gets a copy of about 9,000 tokens.', actionLabel: 'Connect anyway', cancelLabel: 'Cancel' }} />,
+};

@@ -101,3 +101,13 @@ describe('Skill content toggle (stylesheet contract)', () => {
     expect(rule(readSrc('components/SkillDetail/SkillDetail.css'), '.ds-skill__row.ds-skill__toggle')).toContain('margin-inline-start: calc(-1 * var(--space-16))');
   });
 });
+
+describe('Skill reset leaves nested Markdown alone (stylesheet contract)', () => {
+  const css = readSrc('components/SkillDetail/SkillDetail.css');
+
+  it('resets paragraph and list margins only outside a .ds-markdown body', () => {
+    expect(rule(css, '.ds-skill :where(p, ul):not(.ds-markdown *)')).toContain('margin: 0');
+    expect(rule(css, '.ds-skill ul:not(.ds-markdown *)')).toContain('padding-inline-start');
+    expect(css).not.toMatch(/\.ds-skill p, \.ds-skill ul \{/);
+  });
+});

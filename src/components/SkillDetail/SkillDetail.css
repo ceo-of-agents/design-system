@@ -9,8 +9,9 @@
   font: var(--font-ui);
   letter-spacing: var(--tracking-ui);
 }
-.ds-skill p, .ds-skill ul { margin: 0; }
-.ds-skill ul { padding-inline-start: var(--space-20); }
+/* The reset is for the skill's own paragraphs and lists; a nested MarkdownBody keeps its own spacing and list style. */
+.ds-skill :where(p, ul):not(.ds-markdown *) { margin: 0; }
+.ds-skill ul:not(.ds-markdown *) { padding-inline-start: var(--space-20); }
 .ds-skill__title { margin: 0; font: var(--font-title-l); letter-spacing: var(--tracking-title-l); }
 .ds-skill__chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .ds-skill__desc { color: var(--color-text-secondary); }

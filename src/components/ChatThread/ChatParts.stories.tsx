@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import type { ReactNode } from 'react';
 import { ChapterMarker, ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
 import type { BackfillState } from './ChatParts';
 
@@ -65,6 +66,79 @@ function Stream() {
 }
 
 export const Streaming: Story = { render: () => <Stream /> };
+
+/** A very small safe renderer for the stories only (paragraphs, lists, **bold**, *em*, `code`, fences). The app passes its own. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={i}>{part.slice(1, -1)}</code>;
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
+    return part;
+  });
+}
+function renderMarkdown(text: string): ReactNode {
+  const out: ReactNode[] = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (line.startsWith('```')) {
+      const code: string[] = [];
+      for (i++; i < lines.length && !lines[i]!.startsWith('```'); i++) code.push(lines[i]!);
+      out.push(<pre key={i}><code>{code.join('\n')}</code></pre>);
+    } else if (line.startsWith('- ')) {
+      const items: string[] = [];
+      for (; i < lines.length && lines[i]!.startsWith('- '); i++) items.push(lines[i]!.slice(2));
+      i--;
+      out.push(<ul key={i}>{items.map((item, k) => <li key={k}>{inline(item)}</li>)}</ul>);
+    } else if (line.trim()) {
+      out.push(<p key={i}>{inline(line)}</p>);
+    }
+  }
+  return out;
+}
+const markdownSample = 'Here is the **plan** for Friday.\n\n- Read the notes in `notes.md`\n- Compare them with the *changelog*\n- List what is missing\n\n```\nnpm test\nnpm run build\n```\n\nThen you decide what ships.';
+
+function MarkdownStream({ done = false }: { done?: boolean }) {
+  const [text, setText] = useState('');
+  const [streaming, setStreaming] = useState(!done);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    if (done) {
+      setText(markdownSample);
+      return undefined;
+    }
+    setText('');
+    setStreaming(true);
+    let n = 0;
+    const timer = setInterval(() => {
+      n += 1;
+      setText(markdownSample.slice(0, n * 12));
+      if (n * 12 >= markdownSample.length) {
+        clearInterval(timer);
+        setStreaming(false);
+      }
+    }, 200);
+    return () => clearInterval(timer);
+  }, [run, done]);
+  return (
+    <div style={wrap}>
+      <StreamingText text={text} streaming={streaming} renderMarkdown={renderMarkdown} />
+      <button type="button" onClick={() => setRun(run + 1)}>
+        Replay
+      </button>
+    </div>
+  );
+}
+
+/** Markdown through the app's renderer, with the teal caret at the end of the last block. An unfinished marker never shows raw; an open fence is already a code block. When the stream ends the caret fades out. */
+export const StreamingMarkdown: Story = { name: 'Streaming Markdown with a caret', render: () => <MarkdownStream /> };
+
+/** Reduced motion: the caret is a static bar and is removed at once at the end; the pace is the same. */
+export const CaretReducedMotion: Story = {
+  name: 'Caret under reduced motion',
+  parameters: { docs: { description: { story: 'Turn on "Reduce motion" in the system settings and press Replay: the caret does not pulse and vanishes at once.' } } },
+  render: () => <MarkdownStream />,
+};
 
 export const DepartmentHead: Story = {
   name: 'Department thread head',

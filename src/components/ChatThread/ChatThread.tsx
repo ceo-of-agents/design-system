@@ -39,6 +39,10 @@ export interface ChatThreadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'r
   onAtEndChange?: (atEnd: boolean) => void;
   /** The compact gutter. Leave it out to follow the width: compact below 720 px. */
   compact?: boolean;
+  /** Older rows are loading above (from `useThreadHistory`): sets `aria-busy` so the prepend is not announced, and shows a spinner at the top after `motion.delay.spinner`. */
+  loadingOlder?: boolean;
+  /** Ref of the empty element drawn first in the rows, watched by `useThreadHistory` to page older rows in. Pass it only while there are older rows. */
+  topSentinelRef?: (node: HTMLElement | null) => void;
   children?: ReactNode;
 }
 
@@ -46,7 +50,7 @@ const compactBelow = 720;
 
 /** The scroll area of a chat: a polite log, rows `space.32` apart, content up to `size.chat.max`, centred. */
 export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function ChatThread(
-  { label, busy = false, jumpLabel, jumpLabelWithNew, hasNewMessages = false, onJump, forceJump = false, scrollerRef, stickToBottom = false, onAtEndChange, compact, className, children, ...rest },
+  { label, busy = false, jumpLabel, jumpLabelWithNew, hasNewMessages = false, onJump, forceJump = false, scrollerRef, stickToBottom = false, onAtEndChange, compact, loadingOlder = false, topSentinelRef, className, children, ...rest },
   ref,
 ) {
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -116,8 +120,16 @@ export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function C
 
   return (
     <div {...rest} ref={ref} className={cx('ds-chat-thread', (compact ?? narrow) && 'is-compact', className)}>
-      <div ref={mergeRefs(scroller, scrollerRef)} role="log" aria-live="polite" aria-label={label} aria-busy={busy || undefined} tabIndex={-1} className="ds-chat-thread__scroll" onScroll={measure}>
-        <div className="ds-chat-thread__content">{children}</div>
+      <div ref={mergeRefs(scroller, scrollerRef)} role="log" aria-live="polite" aria-label={label} aria-busy={busy || loadingOlder || undefined} tabIndex={-1} className="ds-chat-thread__scroll" onScroll={measure}>
+        <div className="ds-chat-thread__content">
+          {topSentinelRef ? <div ref={topSentinelRef} aria-hidden="true" className="ds-chat-thread__sentinel" /> : null}
+          {loadingOlder ? (
+            <div className="ds-chat-thread__older">
+              <Spinner size={16} />
+            </div>
+          ) : null}
+          {children}
+        </div>
       </div>
       {jumpPresence.mounted && name ? (
         <div
@@ -228,7 +240,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       {...rest}
       ref={ref}
       aria-labelledby={nameId}
-      className={cx('ds-chat-message', !instant && 'ds-enter', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
+      className={cx('ds-chat-message', 'ds-thread-row', !instant && 'ds-enter', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
     >
       <span id={nameId} className="ds-visually-hidden">
         {name}
@@ -334,7 +346,7 @@ export const CommandMessage = forwardRef<HTMLElement, CommandMessageProps>(funct
 ) {
   const nameId = useId();
   return (
-    <article {...rest} ref={ref} aria-labelledby={nameId} className={cx('ds-chat-message', 'ds-enter', 'ds-chat-message--command', className)}>
+    <article {...rest} ref={ref} aria-labelledby={nameId} className={cx('ds-chat-message', 'ds-thread-row', 'ds-enter', 'ds-chat-message--command', className)}>
       <div className="ds-chat-message__head">
         <Avatar size={24} name={name} decorative kind="person" />
         <span id={nameId} className="ds-chat-message__name">

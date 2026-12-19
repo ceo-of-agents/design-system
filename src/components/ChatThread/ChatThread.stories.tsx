@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
+import { useThreadHistory } from './useThreadHistory';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
 const meta: Meta<typeof ChatThread> = {
@@ -76,6 +77,28 @@ export const JumpButtonExit: Story = {
     </div>
   ),
 };
+
+function HistoryDemo() {
+  const total = 400;
+  const { start, topSentinelRef, loadingOlder } = useThreadHistory({ total, initial: 40, page: 30, onLoadOlder: () => new Promise((resolve) => setTimeout(resolve, 600)) });
+  return (
+    <div style={frame}>
+      <ChatThread label="Chat with Sam" stickToBottom loadingOlder={loadingOlder} topSentinelRef={start > 0 ? topSentinelRef : undefined}>
+        {Array.from({ length: total - start }, (_, i) => {
+          const n = start + i;
+          return (
+            <ChatMessage key={n} author={n % 2 ? 'you' : 'assistant'} name={n % 2 ? 'You' : 'Sam'} time="09:42" instant>
+              Message {n + 1} of {total}. Scroll up: older rows are added when the top comes within one screen, and your place holds.
+            </ChatMessage>
+          );
+        })}
+      </ChatThread>
+    </div>
+  );
+}
+
+/** A long thread: only the newest rows are drawn at first, older ones are paged in above (rows off screen are skipped by the browser). The log is busy while they load. */
+export const LongThread: Story = { name: 'Long thread (paged history)', render: () => <HistoryDemo /> };
 
 export const TurnMotion: Story = {
   name: 'Turn: live, then done',

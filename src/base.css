@@ -116,7 +116,8 @@ body {
 /* Loops pause while the window is hidden (data-ds-hidden is set on the root by _internal/motion.ts). */
 :root[data-ds-hidden] .ds-live-halo::after,
 :root[data-ds-hidden] .ds-shimmer-text,
-:root[data-ds-hidden] .ds-skeleton-shimmer {
+:root[data-ds-hidden] .ds-skeleton-shimmer,
+:root[data-ds-hidden] .ds-stream__caret {
   animation-play-state: paused;
 }
 

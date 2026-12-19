@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
-import { defaultStreamPace, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
+import { defaultStreamPace, releasableMarkdown, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
 
 const q = (id: string, text: string) => ({ id, text, label: `Go to your message: ${text}`, onJump: () => {} });
 
@@ -253,5 +253,110 @@ describe('TopicLine exit', () => {
     rerender(line({ open: false }));
     act(() => void vi.advanceTimersByTime(20));
     expect(container.querySelector('.ds-topic-line')).toBeNull();
+  });
+});
+
+describe('releasableMarkdown', () => {
+  it('shows closed text whole', () => {
+    expect(releasableMarkdown('A **bold** and `code` and *em*.')).toBe('A **bold** and `code` and *em*.');
+  });
+  it('holds an unclosed marker run back until it closes', () => {
+    expect(releasableMarkdown('A **bol')).toBe('A ');
+    expect(releasableMarkdown('A *em')).toBe('A ');
+    expect(releasableMarkdown('A `co')).toBe('A ');
+    expect(releasableMarkdown('A _em')).toBe('A ');
+    expect(releasableMarkdown('A **bold**')).toBe('A **bold**');
+    expect(releasableMarkdown('A **bold*')).toBe('A ');
+  });
+  it('holds a link until its closing parenthesis', () => {
+    expect(releasableMarkdown('See [the doc')).toBe('See ');
+    expect(releasableMarkdown('See [the doc](https://exa')).toBe('See ');
+    expect(releasableMarkdown('See [the doc](https://example.com)')).toBe('See [the doc](https://example.com)');
+  });
+  it('releases it at once when the line ends', () => {
+    expect(releasableMarkdown('A **bol\nNext')).toBe('A **bol\nNext');
+  });
+  it('does not hold bullets, spaced stars or snake_case', () => {
+    expect(releasableMarkdown('* item')).toBe('* item');
+    expect(releasableMarkdown('2 * 3 = 6')).toBe('2 * 3 = 6');
+    expect(releasableMarkdown('use snake_case here')).toBe('use snake_case here');
+  });
+  it('shows everything inside an open code fence', () => {
+    expect(releasableMarkdown('```\nconst a = *b')).toBe('```\nconst a = *b');
+  });
+});
+
+describe('StreamingText caret and Markdown', () => {
+  const md = (text: string) => <p>{text}</p>;
+
+  it('plain mode shows a caret as soon as it streams, before the first character, and removes it when the stream ends', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<StreamingText text="" />);
+    const caret = container.querySelector('.ds-stream__caret');
+    expect(caret).toBeInTheDocument();
+    expect(caret).toHaveAttribute('aria-hidden', 'true');
+    rerender(<StreamingText text="Done." streaming={false} />);
+    expect(container.querySelector('.ds-stream__caret')).toHaveClass('is-leaving');
+    expect(container.textContent).toBe('Done.');
+    act(() => void vi.advanceTimersByTime(140));
+    expect(container.querySelector('.ds-stream__caret')).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('a finished reply has no caret', () => {
+    const { container } = render(<StreamingText text="Old reply" streaming={false} />);
+    expect(container.querySelector('.ds-stream__caret')).toBeNull();
+  });
+
+  it('under reduced motion the caret goes at once', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} })));
+    const { container, rerender } = render(<StreamingText text="" />);
+    rerender(<StreamingText text="Done." streaming={false} />);
+    act(() => void vi.advanceTimersByTime(20));
+    expect(container.querySelector('.ds-stream__caret')).toBeNull();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders through renderMarkdown in a MarkdownBody and puts the caret in the last block', () => {
+    const { container } = render(<StreamingText text="Hello" streaming={false} renderMarkdown={md} />);
+    expect(container.querySelector('.ds-markdown p')).toHaveTextContent('Hello');
+    const { container: live } = render(<StreamingText text="" renderMarkdown={md} />);
+    expect(live.querySelector('.ds-markdown')).toBeInTheDocument();
+    expect(live.querySelector('.ds-stream__caret')).toBeInTheDocument();
+  });
+
+  it('the caret ends the last list item, and streamed pieces do not fade in Markdown mode', async () => {
+    const render2 = (text: string) => (
+      <>
+        <p>intro</p>
+        <ul>
+          <li>one</li>
+          <li>{text}</li>
+        </ul>
+      </>
+    );
+    const { container } = render(<StreamingText text="two" renderMarkdown={render2} />);
+    await waitFor(() => expect(container.querySelector('li:last-child')).toHaveTextContent('two'));
+    const caret = container.querySelector('.ds-stream__caret');
+    expect(caret?.parentElement?.tagName).toBe('LI');
+    expect(caret?.parentElement?.lastChild).toBe(caret);
+    expect(container.querySelector('.ds-stream__piece')).toBeNull();
+  });
+
+  it('closes an open code fence for the renderer while it streams', async () => {
+    const seen: string[] = [];
+    render(
+      <StreamingText
+        text={'Run:\n```\nnpm te'}
+        renderMarkdown={(t) => {
+          seen.push(t);
+          return <pre>{t}</pre>;
+        }}
+      />,
+    );
+    await waitFor(() => expect(seen.some((t) => t.includes('npm te'))).toBe(true));
+    expect(seen.find((t) => t.includes('npm te'))!.endsWith('```')).toBe(true);
   });
 });

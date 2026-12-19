@@ -172,11 +172,21 @@ function lastBlock(root: HTMLElement): HTMLElement {
   }
 }
 
-/** The streaming caret in plain-text mode: a teal bar on the shared live phase. */
-function Caret({ leaving }: { leaving: boolean }) {
-  const ref = useLivePhase<HTMLSpanElement>();
-  return <span ref={ref} aria-hidden="true" className={cx('ds-stream__caret', leaving && 'is-leaving')} />;
+export interface StreamingCaretProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+  /** The stream has ended: the caret fades out (fast, exit). The caller removes it afterwards. */
+  leaving?: boolean;
 }
+
+/**
+ * The streaming caret: a bar `border-width.ring` wide and one text line high in `color.live.fg`, pulsing on the shared live phase and
+ * static (at `opacity.visible`) under reduced motion. `StreamingText` draws it; an app that renders streamed text itself puts it
+ * inline after the last character while the text streams.
+ */
+export function StreamingCaret({ leaving = false, className, ...rest }: StreamingCaretProps) {
+  const ref = useLivePhase<HTMLSpanElement>();
+  return <span {...rest} ref={ref} aria-hidden="true" className={cx('ds-stream__caret', leaving && 'is-leaving', className)} />;
+}
+
 
 /**
  * Streamed text, buffered and released every frame, with a teal caret after the last released character while it streams
@@ -264,7 +274,7 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
   });
   useEffect(() => () => caretEl.current?.remove(), []);
 
-  const caret = presence.mounted && !markdown ? <Caret leaving={presence.leaving} /> : null;
+  const caret = presence.mounted && !markdown ? <StreamingCaret leaving={presence.leaving} /> : null;
   if (markdown) {
     return (
       <span {...rest} ref={mergeRefs(ref, root)} className={cx('ds-stream', 'ds-stream--markdown', className)}>

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
-import { defaultStreamPace, releasableMarkdown, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
+import { defaultStreamPace, releasableMarkdown, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingCaret, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
 
 const q = (id: string, text: string) => ({ id, text, label: `Go to your message: ${text}`, onJump: () => {} });
 
@@ -301,6 +301,13 @@ describe('StreamingText caret and Markdown', () => {
     act(() => void vi.advanceTimersByTime(140));
     expect(container.querySelector('.ds-stream__caret')).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('StreamingCaret is a hidden bar that an app can place itself', () => {
+    const { container } = render(<p>Writing<StreamingCaret /></p>);
+    const caret = container.querySelector('.ds-stream__caret');
+    expect(caret).toHaveAttribute('aria-hidden', 'true');
+    expect(caret).not.toHaveClass('is-leaving');
   });
 
   it('a finished reply has no caret', () => {

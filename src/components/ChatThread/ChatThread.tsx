@@ -304,9 +304,9 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               {delivery.state === 'withdrawn' ? (
                 <span className="ds-chat-message__withdrawn">{delivery.label}</span>
               ) : (
-                <span role="img" aria-label={delivery.label} className="ds-chat-message__ticks">
-                  <Icon name="check" size={12} />
-                  {delivery.state === 'taken' ? <Icon name="check" size={12} /> : null}
+                <span role="img" aria-label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')}>
+                  <Icon name="check" size={16} />
+                  {delivery.state === 'taken' ? <Icon name="check" size={16} className="ds-fade-in" /> : null}
                 </span>
               )}
             </div>

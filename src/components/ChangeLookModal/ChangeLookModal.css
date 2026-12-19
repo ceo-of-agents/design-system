@@ -8,7 +8,11 @@
 .ds-look__sizes { display: flex; align-items: center; gap: var(--space-8); }
 .ds-look__sample { display: flex; align-items: flex-end; gap: var(--space-8); color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
 .ds-look__sample strong { color: var(--color-text-primary); font-weight: var(--font-weight-strong); }
-.ds-look__editor { flex: 1; min-width: 0; }
+.ds-look__editor { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+/* The panels share one grid cell, so the editor is as tall as the tallest tab and the dialog keeps one size (and one position) across tabs.
+   A panel that is not selected stays laid out but invisible and out of the tab order. */
+.ds-look__panel { grid-column: 1; grid-row: 2; }
+.ds-look__panel[hidden] { display: flex; visibility: hidden; }
 .ds-look__panel { display: flex; flex-direction: column; gap: var(--space-12); padding-top: var(--space-12); }
 .ds-look__subhead { margin: 0; font: var(--font-small); font-weight: var(--font-weight-strong); letter-spacing: var(--tracking-small); }
 .ds-look__group { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -31,8 +35,10 @@
 .ds-look__cell:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
 .ds-look__cell[aria-checked="true"] { box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected); }
 .ds-look .ds-look__skeleton { width: var(--size-control-md); height: var(--size-control-md); }
-.ds-look__swatches { display: grid; grid-template-columns: repeat(5, var(--size-control-md)); gap: var(--space-8); }
-.ds-look__swatches .ds-look__cell { border-radius: var(--radius-sm); }
+.ds-look__swatches { display: grid; grid-template-columns: repeat(5, var(--size-avatar-40)); }
+/* A 40 cell around a 36 swatch (the cell is the hit target). */
+.ds-look__swatches .ds-look__cell { width: var(--size-avatar-40); height: var(--size-avatar-40); border-radius: var(--radius-sm); }
+.ds-look__swatches .ds-look__swatch { width: calc(var(--size-avatar-40) - var(--space-4)); height: calc(var(--size-avatar-40) - var(--space-4)); }
 .ds-look__swatch {
   display: inline-grid;
   place-items: center;

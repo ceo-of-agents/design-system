@@ -60,13 +60,14 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
 }
+/* The overlay elevation Dialog uses (shadow.lg), so the panel's edge reads over the chat. */
 .ds-tl-panel--overlay {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
   height: auto;
   z-index: var(--z-view);
-  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge), var(--shadow-sm);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge), var(--shadow-lg);
 }
 .ds-tl-panel__head { display: flex; align-items: center; gap: var(--space-8); min-height: var(--size-topbar); padding: 0 var(--space-12); }
 .ds-tl-panel__title { margin: 0; flex: 1 1 auto; color: var(--color-text-primary); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }

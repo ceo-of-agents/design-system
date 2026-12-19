@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
+import type { Ref } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import type { AvatarProps } from '../Avatar/Avatar';
@@ -10,8 +11,8 @@ import { IconButton } from '../IconButton/IconButton';
 import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { useLivePhase } from '../_internal/motion';
-import { cx } from '../_internal/refs';
+import { durationMs, useLivePhase } from '../_internal/motion';
+import { cx, mergeRefs } from '../_internal/refs';
 
 /* ------------------------------------------------------------------ Thread */
 
@@ -30,29 +31,70 @@ export interface ChatThreadProps extends Omit<HTMLAttributes<HTMLDivElement>, 'r
   onJump?: () => void;
   /** Draws the jump button even when the thread is at its end (documentation). */
   forceJump?: boolean;
+  /** Ref to the scrolling element (the `role="log"`), for an app that measures or scrolls it itself. */
+  scrollerRef?: Ref<HTMLDivElement>;
+  /** Keeps the thread at its end while content grows, as long as it was at its end before. Scrolling up pauses it; the jump button resumes it. Default false. */
+  stickToBottom?: boolean;
+  /** Called when the thread's position changes: true when it is at its end. */
+  onAtEndChange?: (atEnd: boolean) => void;
+  /** The compact gutter. Leave it out to follow the width: compact below 720 px. */
+  compact?: boolean;
   children?: ReactNode;
 }
 
+const compactBelow = 720;
+
 /** The scroll area of a chat: a polite log, rows `space.32` apart, content up to `size.chat.max`, centred. */
 export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function ChatThread(
-  { label, busy = false, jumpLabel, jumpLabelWithNew, hasNewMessages = false, onJump, forceJump = false, className, children, ...rest },
+  { label, busy = false, jumpLabel, jumpLabelWithNew, hasNewMessages = false, onJump, forceJump = false, scrollerRef, stickToBottom = false, onAtEndChange, compact, className, children, ...rest },
   ref,
 ) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const [atEnd, setAtEnd] = useState(true);
+  const [narrow, setNarrow] = useState(false);
+  const stuck = useRef(true);
+  const onAtEnd = useRef(onAtEndChange);
+  onAtEnd.current = onAtEndChange;
+
+  const update = useCallback((value: boolean) => {
+    setAtEnd((current) => {
+      if (current !== value) onAtEnd.current?.(value);
+      return value;
+    });
+  }, []);
 
   const measure = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
-    setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 1);
-  }, []);
+    const end = el.scrollHeight - el.scrollTop - el.clientHeight < 1;
+    stuck.current = end;
+    update(end);
+  }, [update]);
 
-  useEffect(measure, [measure, children]);
+  // Content grew: stay at the end when the thread was at its end.
+  useEffect(() => {
+    const el = scroller.current;
+    if (stickToBottom && el && stuck.current) {
+      el.scrollTop = el.scrollHeight;
+      update(true);
+      return;
+    }
+    measure();
+  }, [measure, update, stickToBottom, children]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (compact !== undefined || !el || typeof ResizeObserver !== 'function') return undefined;
+    const observer = new ResizeObserver(() => setNarrow(el.clientWidth < compactBelow));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [compact]);
 
   const jump = () => {
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
-    setAtEnd(true);
+    stuck.current = true;
+    update(true);
     onJump?.();
   };
 
@@ -60,8 +102,8 @@ export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function C
   const name = hasNewMessages && jumpLabelWithNew ? jumpLabelWithNew : jumpLabel;
 
   return (
-    <div {...rest} ref={ref} className={cx('ds-chat-thread', className)}>
-      <div ref={scroller} role="log" aria-live="polite" aria-label={label} aria-busy={busy || undefined} className="ds-chat-thread__scroll" onScroll={measure}>
+    <div {...rest} ref={ref} className={cx('ds-chat-thread', (compact ?? narrow) && 'is-compact', className)}>
+      <div ref={mergeRefs(scroller, scrollerRef)} role="log" aria-live="polite" aria-label={label} aria-busy={busy || undefined} className="ds-chat-thread__scroll" onScroll={measure}>
         <div className="ds-chat-thread__content">{children}</div>
       </div>
       {showJump && name ? (
@@ -114,9 +156,18 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   /** "Stop and replace", shown while the message is queued. */
   onStopAndReplace?: () => void;
   stopAndReplaceLabel?: string;
+  /** Tooltip on the author's name (for an assistant, the model name). The name then takes focus so the tooltip opens from the keyboard. */
+  nameTooltip?: ReactNode;
   /** Copy button under an assistant message. */
   onCopy?: () => void;
   copyLabel?: string;
+  /** After a copy the button shows a check and this name ("Copied") for a moment, announced politely. */
+  copiedLabel?: string;
+  /** Reply button under a message of either author (also for an older one). */
+  onReply?: () => void;
+  replyLabel?: string;
+  /** Skips the enter animation: for rows of the history that load with the thread. */
+  instant?: boolean;
   /** Extra rows above the body: reply quotes, attachments. */
   above?: ReactNode;
   /** The message text. Kept as typed for `you` (line breaks kept). */
@@ -125,7 +176,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
 
 /** One message. A user message is a plate with a tail on the right; an assistant message has no plate. */
 export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function ChatMessage(
-  { author, name, time, dateTime, avatar, onAvatarClick, avatarLabel, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, onCopy, copyLabel, above, className, children, ...rest },
+  { author, name, time, dateTime, avatar, onAvatarClick, avatarLabel, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, nameTooltip, onCopy, copyLabel, copiedLabel, onReply, replyLabel, instant = false, above, className, children, ...rest },
   ref,
 ) {
   const nameId = useId();
@@ -135,12 +186,26 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
     </time>
   ) : null;
   const queued = delivery?.state === 'queued';
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), durationMs('undo'));
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const nameEl = (
+    <span className="ds-chat-message__name" aria-hidden={nameTooltip ? undefined : 'true'} tabIndex={nameTooltip ? 0 : undefined}>
+      {name}
+    </span>
+  );
+  const nameNode = nameTooltip ? <Tooltip content={nameTooltip}>{nameEl}</Tooltip> : nameEl;
+  const canCopy = author === 'assistant' && onCopy && copyLabel;
+  const canReply = onReply && replyLabel;
   return (
     <article
       {...rest}
       ref={ref}
       aria-labelledby={nameId}
-      className={cx('ds-chat-message', 'ds-enter', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
+      className={cx('ds-chat-message', !instant && 'ds-enter', `ds-chat-message--${author}`, continuation && 'ds-chat-message--follow', className)}
     >
       <span id={nameId} className="ds-visually-hidden">
         {name}
@@ -150,9 +215,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
           <AvatarSlot onClick={onAvatarClick} label={avatarLabel}>
             <Avatar size={24} name={name} decorative kind={avatar?.kind ?? 'cos'} look={avatar?.look} src={avatar?.src} initials={avatar?.initials} />
           </AvatarSlot>
-          <span className="ds-chat-message__name" aria-hidden="true">
-            {name}
-          </span>
+          {nameNode}
           {timeEl}
         </div>
       )}
@@ -166,19 +229,34 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
         <div className="ds-chat-message__col">
           {!continuation && author === 'you' ? (
             <div className="ds-chat-message__head">
-              <span className="ds-chat-message__name" aria-hidden="true">
-                {name}
-              </span>
+              {nameNode}
               {timeEl}
             </div>
           ) : null}
           {above}
           <div className="ds-chat-message__body">{children}</div>
-          {author === 'assistant' && onCopy && copyLabel ? (
+          {canCopy || canReply ? (
             <div className="ds-chat-message__tools">
-              <IconButton size="xs" label={copyLabel} onClick={onCopy}>
-                <Icon name="copy" size={12} />
-              </IconButton>
+              {canCopy ? (
+                <IconButton
+                  size="xs"
+                  label={copied && copiedLabel ? copiedLabel : copyLabel}
+                  onClick={() => {
+                    onCopy?.();
+                    if (copiedLabel) setCopied(true);
+                  }}
+                >
+                  <Icon name={copied && copiedLabel ? 'check' : 'copy'} size={12} />
+                </IconButton>
+              ) : null}
+              {canReply ? (
+                <IconButton size="xs" label={replyLabel} onClick={onReply}>
+                  <Icon name="reply" size={12} />
+                </IconButton>
+              ) : null}
+              <span role="status" className="ds-visually-hidden">
+                {copied ? copiedLabel : ''}
+              </span>
             </div>
           ) : null}
           {delivery ? (
@@ -280,6 +358,8 @@ export interface TurnStep {
   /** Duration text, only from 1 s ("2 s"). */
   duration?: string;
   failed?: boolean;
+  /** The sender of this step (a department or the chief of staff), shown as a small avatar in place of the check. A failed step keeps its alert mark. */
+  avatar?: Pick<AvatarProps, 'kind' | 'look' | 'src' | 'initials'> & { name: string };
 }
 
 export interface TurnActivityProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -346,7 +426,11 @@ export const TurnActivity = forwardRef<HTMLDivElement, TurnActivityProps>(functi
         <ul id={listId} aria-label={stepsLabel} className="ds-turn-activity__steps">
           {steps.map((step, index) => (
             <li key={index} className={cx('ds-turn-activity__step', step.failed && 'is-failed')}>
-              <Icon name={step.failed ? 'alert' : 'check'} size={12} label={step.failed ? failedLabel : undefined} />
+              {step.avatar && !step.failed ? (
+                <Avatar size={16} decorative name={step.avatar.name} kind={step.avatar.kind ?? 'department'} look={step.avatar.look} src={step.avatar.src} initials={step.avatar.initials} />
+              ) : (
+                <Icon name={step.failed ? 'alert' : 'check'} size={12} label={step.failed ? failedLabel : undefined} />
+              )}
               <span>{step.text}</span>
               {step.detail ? <code className="ds-turn-activity__detail">{step.detail}</code> : null}
               {step.duration ? <span className="ds-turn-activity__duration">{step.duration}</span> : null}

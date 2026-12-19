@@ -104,3 +104,27 @@ describe('TimelineRow', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('Timeline gaps', () => {
+  it('shows the date range and the flash class on a topic', () => {
+    render(
+      <TimelinePeriod title="December" count={1}>
+        <TimelineTopic title="Login fix" dateRange="14 to 20 Dec" flash />
+      </TimelinePeriod>,
+    );
+    expect(screen.getByText('14 to 20 Dec')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Login fix/ })).toHaveClass('is-flash');
+  });
+
+  it('shows the closed summary only while the period is closed', async () => {
+    const user = userEvent.setup();
+    render(
+      <TimelinePeriod title="November" count={1} defaultOpen={false} closedSummary="Release notes">
+        <TimelineTopic title="Notes" />
+      </TimelinePeriod>,
+    );
+    expect(screen.getByText('Release notes')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /November/ }));
+    expect(screen.queryByText('Release notes')).toBeNull();
+  });
+});

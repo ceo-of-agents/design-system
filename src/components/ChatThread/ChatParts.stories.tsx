@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
+import { ChapterMarker, ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
 import type { BackfillState } from './ChatParts';
 
 const meta: Meta = {
@@ -97,6 +97,40 @@ export const Banners: Story = {
       </div>
     );
   },
+};
+
+export const BackfillBusyAndDisabled: Story = {
+  name: 'Backfill banner busy and disabled',
+  render: () => (
+    <div style={wrap}>
+      <BackfillBanner state="offer" text="Chapters are not built for older chats yet." actionLabel="Build chapters" actionDisabled />
+      <BackfillBanner state="offer" text="Chapters are not built for older chats yet." actionLabel="Build chapters" actionBusy />
+    </div>
+  ),
+};
+
+export const StaticQuotes: Story = {
+  name: 'Static quote labels and full tooltip',
+  render: () => (
+    <div style={wrap}>
+      <ReplyQuotes
+        quotes={[{ ...quote('1', 'Can you check the release notes before Friday?'), fullText: 'Can you check the release notes before Friday? I want to be sure the changelog lists the new sign-in flow.' }]}
+        foldLabel=""
+        showLabel=""
+        hideLabel=""
+      />
+      <ReplyQuotes quotes={[{ ...quote('2', 'Can you check the release notes before Friday?'), onJump: () => {} }]} foldLabel="" showLabel="" hideLabel="" />
+    </div>
+  ),
+};
+
+export const ChapterMarkers: Story = {
+  render: () => (
+    <div style={wrap}>
+      <ChapterMarker period="16 Dec" title="Price for the beta" />
+      <ChapterMarker period="16-18 Dec" title="Price for the beta" flash />
+    </div>
+  ),
 };
 
 export const Errors: Story = {

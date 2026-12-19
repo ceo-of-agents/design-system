@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
-import { defaultStreamPace, BackfillBanner, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
+import { defaultStreamPace, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
 
-const q = (id: string, text: string) => ({ id, text, label: `Go to your message: ${text}` });
+const q = (id: string, text: string) => ({ id, text, label: `Go to your message: ${text}`, onJump: () => {} });
 
 describe('ReplyQuotes', () => {
   it('shows up to two quote buttons with the full text in the title', async () => {
@@ -179,4 +179,26 @@ it('has no detectable accessibility violations', async () => {
     </div>,
   );
   await expectNoA11yViolations(container);
+});
+
+describe('quotes without a jump, backfill states and chapter marker', () => {
+  it('draws a quote without onJump as a static label with the full text in the title', () => {
+    render(<ReplyQuotes quotes={[{ ...q('1', 'First'), onJump: undefined, fullText: 'First line and the rest' }]} foldLabel="" showLabel="" hideLabel="" />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Go to your message: First' })).toHaveAttribute('title', 'First line and the rest');
+  });
+
+  it('disables the backfill action and marks it busy', () => {
+    const { rerender } = render(<BackfillBanner state="offer" text="Not built" actionLabel="Build" actionDisabled />);
+    expect(screen.getByRole('button', { name: 'Build' })).toBeDisabled();
+    rerender(<BackfillBanner state="offer" text="Not built" actionLabel="Build" actionBusy />);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: /Build/ })).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('names the chapter marker by period and title', async () => {
+    const { container } = render(<ChapterMarker period="16 Dec" title="Price for the beta" flash />);
+    expect(screen.getByRole('separator', { name: '16 Dec, Price for the beta' })).toHaveClass('is-flash');
+    await expectNoA11yViolations(container);
+  });
 });

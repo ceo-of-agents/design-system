@@ -1146,6 +1146,10 @@
     "halo": {
       "$value": 0.4,
       "$description": "Start opacity of the live halo (fades to 0 over motion.duration.loop)."
+    },
+    "stale": {
+      "$value": 0.6,
+      "$description": "A reading kept after a failed refresh (UsageChip stale): clearly dimmed, still legible. Above halo (0.4) so the muted text keeps its contrast."
     }
   },
   "motion": {

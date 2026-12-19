@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- `UsageChip` `stale` (the last refresh failed and the previous reading stays, drawn dimmed) and token `opacity.stale` (0.6, CSS `--opacity-stale`). Refs #21.
+- Chat gaps, optional props with no change when unset: `ChatThread` `scrollerRef`, `stickToBottom`, `onAtEndChange` and `compact` (follows the width below 720 px when unset); `ChatMessage` `nameTooltip`, `copiedLabel` (a check and "Copied" after a copy), `onReply` and `replyLabel`, `instant` (no enter animation); `TurnStep` `avatar`; `ReplyQuote` `fullText` and static labels without `onJump`; `FileAttachment` `size`; `BackfillBanner` `actionDisabled` and `actionBusy`; `Toast` `actionIcon` (the action as an icon button with a Tooltip); `PermissionCard` `leaving`; `MarkdownBody` styling for inline reference buttons (`ds-markdown__code`); `TimelineTopic` `dateRange` and `flash`; `TimelinePeriod` `closedSummary`; `TimelineRail` `hideWhileDocked`; the topic line lets the wheel pass through to the thread; new `ChapterMarker` row (#31-#34).
 - Icons `badge-check`, `user`, `shield-check` and `shield-x` (Lucide drawings on the 20 px grid, like the other adapted icons) (#30).
 - `FileAttachment`, `ImageAttachment` and `ReplyChip` `leaving` and `onLeft` (optional): set `leaving` when `onRemove` is called and drop the item in `onLeft`, and the attachment fades out (fast, exit) and then its width and the gap beside it close (fold, move); one frame under reduced motion. Without them removal is instant, as before (#18).
 - Shell, connector and wizard gaps, optional props, no change when unset: `AppShell` `sideLabel` (names the side `<aside>`); `TopBar` `orgName` as a node with `orgTitle` for the native title, and `plugin.stepReplacesText` (the running step takes the label's place); `TurnedOffRow` `loading`, `turningOnLabel`, `disabled`; `ChatConnectorAction` `ariaLabel` and `disabled`; new `AddAccountConnectorForm` (name and address, Add with a pending state, field and form errors) for account-level connectors; `WizardSummary` `headingAction` (one action beside the group heading) and optional `editLabel` and `editAriaLabel` on a section (#21, #29, #35).
@@ -44,6 +46,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ChatMessage` delivery ticks: the second tick now overlaps the first by half its drawn width (`margin-inline-start` was one `space.4` step, now `space.8`), so the double tick reads as one mark. Size and colour unchanged.
 - `TurnActivity` steps close with the same fold as they open (fold, move, with a fade), like a `Disclosure`; under reduced motion it takes one frame. The closed list is inert (#19).
 - Spinner docs point to the Working mark (`StatusMark` `tone="live"`, shipped with motion v2) for a turn of the thread, not to the `Dot` (#17).
 - Status marks in `GetReadyScreen`, the `CreateOrgRun` checklist and the `CreateOrgDone` checklist: the check, alert and cross use the same size as the ring and spinner of the same list, and every mark is centred on the first text line of its row (a mark box as tall as that line) (#38).

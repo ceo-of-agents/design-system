@@ -16,6 +16,8 @@ export interface SettingsOrg {
   available?: boolean;
   /** Picture URL for the org tile beside the switcher; initials are drawn without it. */
   src?: string;
+  /** One or two letters for the org tile; without it they are derived from `name`. The org rail draws two. */
+  initials?: string;
 }
 
 export interface SettingsTabData {
@@ -101,7 +103,7 @@ export function SettingsPanel({
         <div className="ds-settings__body">
           <aside className="ds-settings__column">
             <div className="ds-settings__org">
-              <Avatar kind="org" size={24} name={org?.name ?? ''} src={org?.src} decorative />
+              <Avatar kind="org" size={24} name={org?.name ?? ''} src={org?.src} initials={org?.initials} decorative />
               <Select id={orgSelectId} aria-label={orgLabel} width="fill" value={orgId} onChange={(event) => onOrgChange?.(event.target.value)}>
                 {orgs.map((item) => (
                   <option key={item.id} value={item.id} disabled={item.available === false}>

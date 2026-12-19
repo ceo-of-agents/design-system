@@ -26,6 +26,13 @@ describe('SettingsPanel', () => {
     expect(container.querySelector('.ds-settings__org img')).toHaveAttribute('src', 'https://example.com/acme.png');
   });
 
+  it('draws the org tile initials: the given two letters, else derived from the name', () => {
+    const { container, rerender } = render(<SettingsPanel {...base} orgs={[{ id: 'acme', name: 'ACME', initials: 'AC' }]} onTabChange={() => undefined} onBack={() => undefined} />);
+    expect(container.querySelector('.ds-settings__org .ds-avatar')?.textContent).toBe('AC');
+    rerender(<SettingsPanel {...base} orgs={[{ id: 'acme', name: 'ACME' }]} onTabChange={() => undefined} onBack={() => undefined} />);
+    expect(container.querySelector('.ds-settings__org .ds-avatar')?.textContent).toBe('A');
+  });
+
   it('is a modal dialog with vertical tabs and a labelled tabpanel', () => {
     render(<SettingsPanel {...base} onTabChange={() => undefined} onBack={() => undefined}>content</SettingsPanel>);
     expect(screen.getByRole('dialog', { name: 'Settings' })).toHaveAttribute('aria-modal', 'true');

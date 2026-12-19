@@ -101,7 +101,7 @@ export type {
 } from './components/SkillsRow/SkillsRow';
 export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps, EmptyStateVariant } from './components/EmptyState/EmptyState';
-export { AttachmentList, FileAttachment, ImageAttachment, ReplyChip } from './components/Attachment/Attachment';
+export { AttachmentList, FileAttachment, ImageAttachment, ReplyChip, fileKindIcon } from './components/Attachment/Attachment';
 export type {
   AttachmentListProps,
   AttachmentStatus,
@@ -191,7 +191,9 @@ export { WizardSubhead, WizardHelp, WizardBody } from './components/CreateOrgWiz
 export type { WizardSubheadProps, WizardHelpProps, WizardBodyProps } from './components/CreateOrgWizard/WizardParts';
 export { WizardGateMoves } from './components/CreateOrgWizard/WizardGateMoves';
 export type { WizardGateMovesProps, GateMove } from './components/CreateOrgWizard/WizardGateMoves';
-export { ReplyQuotes, StreamingText, streamStep, defaultStreamPace, TopicLine, ChapterMarker, ThreadHead, InboxBanner, BackfillBanner, ErrorPlate } from './components/ChatThread/ChatParts';
+export { useThreadHistory } from './components/ChatThread/useThreadHistory';
+export type { ThreadHistory, ThreadHistoryOptions } from './components/ChatThread/useThreadHistory';
+export { ReplyQuotes, StreamingText, releasableMarkdown, streamStep, defaultStreamPace, TopicLine, ChapterMarker, ThreadHead, InboxBanner, BackfillBanner, ErrorPlate } from './components/ChatThread/ChatParts';
 export type { ReplyQuote, ReplyQuotesProps, StreamPace, StreamingTextProps, TopicLineProps, ChapterMarkerProps, ThreadHeadProps, InboxBannerProps, BackfillState, BackfillBannerProps, ErrorPlateProps } from './components/ChatThread/ChatParts';
 export { MarkdownBody } from './components/MarkdownBody/MarkdownBody';
 export type { MarkdownBodyProps } from './components/MarkdownBody/MarkdownBody';

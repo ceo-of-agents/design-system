@@ -10,6 +10,9 @@
   background: var(--color-bg-side);
   color: var(--color-text-primary);
 }
+.ds-org-rail { -webkit-app-region: drag; }
+.ds-org-rail.has-window-inset { padding-block-start: var(--size-topbar); }
+.ds-org-rail button, .ds-org-rail a, .ds-org-rail [role="button"] { -webkit-app-region: no-drag; }
 .ds-org-rail__title {
   margin: 0 0 var(--space-12);
   color: var(--color-text-muted);

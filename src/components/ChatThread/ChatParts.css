@@ -29,6 +29,32 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-stream__piece.ds-fade-in { animation: none; }
 }
+.ds-stream--markdown { display: block; }
+
+/*
+ * The caret: a teal bar (live work) after the last released character, `border-width.ring` wide and one text line high. It pulses its opacity
+ * between visible and faint on the one shared loop (the phase is set by useLivePhase / livePhaseValue), and pauses with the other loops when
+ * the window is hidden. When the stream ends it fades out (fast, exit) and is removed. Under reduced motion it is a static bar, removed at once.
+ */
+.ds-stream__caret {
+  display: inline-block;
+  inline-size: var(--border-width-ring);
+  block-size: 1lh; /* the spec says 1em; the lint forbids em, so the line height (one text line) stands in */
+  vertical-align: text-bottom;
+  background: var(--color-live-fg);
+  opacity: var(--opacity-visible);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+  animation: ds-stream-caret var(--motion-duration-loop) var(--motion-easing-move) infinite;
+  animation-delay: var(--ds-live-phase, calc(var(--motion-duration-frame) * 0));
+}
+.ds-stream__caret.is-leaving { opacity: var(--opacity-hidden); animation: none; }
+@keyframes ds-stream-caret {
+  from, to { opacity: var(--opacity-visible); }
+  50% { opacity: var(--opacity-faint); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-stream__caret { animation: none; transition: none; }
+}
 
 /*
  * Topic line: one sticky line over the top of the thread, `size.topicline` high, opaque so messages never show through.
@@ -51,6 +77,21 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
   color: var(--color-text-muted);
+}
+/* Exit: fades out and rises (fast, exit), then its height folds to nothing (fold, move) unless the line is overlaid. Coming back fades in (fast, appear). */
+.ds-topic-line {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-appear), transform var(--motion-duration-fast) var(--motion-easing-appear), height var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-topic-line.is-leaving {
+  opacity: var(--opacity-hidden);
+  transform: translateY(calc(-1 * var(--motion-distance-sm)));
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), transform var(--motion-duration-fast) var(--motion-easing-exit), height var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-topic-line.is-folding { height: 0; overflow: clip; border-bottom-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-topic-line,
+  .ds-topic-line.is-leaving { transition: opacity var(--motion-duration-frame) linear; }
+  .ds-topic-line.is-leaving { transform: none; }
 }
 /* The thread's own gutters, so the hairline and the ellipsis line up with the message column: compact below 720 (the host adds `is-compact` on the thread or on the line). */
 .ds-chat-thread.is-compact .ds-topic-line,

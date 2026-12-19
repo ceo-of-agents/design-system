@@ -35,6 +35,13 @@ describe('TopBar', () => {
     expect(heading.querySelector('em')).not.toBeNull();
   });
 
+  it('adds the window inset class only when asked', () => {
+    const { rerender } = render(<TopBar {...props()} />);
+    expect(screen.getByRole('banner')).not.toHaveClass('has-window-inset');
+    rerender(<TopBar {...props({ windowButtonsInset: true })} />);
+    expect(screen.getByRole('banner')).toHaveClass('has-window-inset');
+  });
+
   it('wires the toggles', async () => {
     const onChart = vi.fn();
     render(<TopBar {...props({ orgChart: { label: 'Open org chart', icon: <span />, pressed: true, onClick: onChart } })} />);

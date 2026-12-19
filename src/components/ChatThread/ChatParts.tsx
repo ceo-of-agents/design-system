@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { tokens } from '../../generated/tokens';
 import { Banner } from '../Banner/Banner';
@@ -6,8 +6,9 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
-import { cx } from '../_internal/refs';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
+import { durationMs, livePhaseValue, useLivePhase, usePrefersReducedMotion, usePresence } from '../_internal/motion';
+import { cx, mergeRefs } from '../_internal/refs';
 import { useIsTruncated } from '../_internal/truncation';
 
 /* ------------------------------------------------------------ Reply quotes */
@@ -100,22 +101,102 @@ export interface StreamingTextProps extends Omit<HTMLAttributes<HTMLSpanElement>
   /** False shows the whole text at once (a finished reply). */
   streaming?: boolean;
   pace?: StreamPace;
+  /**
+   * Streams Markdown: the app's safe renderer (https links only, no images, raw HTML as text, the same rules as `MarkdownBody`).
+   * The text released so far goes through it and the result is drawn in a `MarkdownBody`. The design system ships no parser.
+   * An unfinished inline marker (`*`, `**`, `_`, a backtick, `[` to `)`) is held back until it closes or the line ends, and an open code fence
+   * draws as a closed code block. Without it the text streams as plain text, as before.
+   */
+  renderMarkdown?: (text: string) => ReactNode;
 }
 
 const keepPieces = 6;
 
+const fenceLine = /^\s{0,3}(```|~~~)/;
+const isInFence = (text: string): boolean => text.split('\n').filter((line) => fenceLine.test(line)).length % 2 === 1;
+
 /**
- * Streamed text, buffered and released every frame. No caret; each new piece fades in and never slides; text already
- * shown never moves or re-wraps. Under reduced motion the pace stays and the fade goes.
+ * How much of `text` can be shown while it streams as Markdown: the whole text, minus an unclosed inline run on the last line
+ * (`*`, `**`, `_`, `__`, a backtick, or `[` before its `](...)` is complete), which waits for its closing marker or for the line to end.
+ * Inside an open code fence everything is shown.
+ */
+export function releasableMarkdown(text: string): string {
+  if (isInFence(text)) return text;
+  const lineStart = text.lastIndexOf('\n') + 1;
+  const line = text.slice(lineStart);
+  let hold = line.length;
+  const open = new Map<string, number>();
+  const bullet = /^\s*[*_-]\s/.test(line) ? line.search(/[*_-]/) : -1;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!;
+    if (ch === '`') {
+      if (open.has('`')) open.delete('`');
+      else open.set('`', i);
+      continue;
+    }
+    if (open.has('`')) continue;
+    if (ch !== '*' && ch !== '_') continue;
+    if (i === bullet) continue;
+    let token = ch;
+    while (line[i + token.length] === ch && token.length < 2) token += ch;
+    const prev = line[i - 1];
+    const next = line[i + token.length];
+    const opens = next !== undefined && !/\s/.test(next) && (ch === '*' || !prev || !/[A-Za-z0-9]/.test(prev));
+    const closes = prev !== undefined && !/\s/.test(prev) && (ch === '*' || !next || !/[A-Za-z0-9]/.test(next));
+    if (open.has(token) && closes) open.delete(token);
+    else if (opens) open.set(token, i);
+    // A trailing marker with nothing after it yet may still open (or close) the next character: wait for it.
+    else if (next === undefined && !open.has(token)) open.set(token, i);
+    i += token.length - 1;
+  }
+  for (const index of open.values()) hold = Math.min(hold, index);
+  const bracket = line.lastIndexOf('[');
+  if (bracket >= 0) {
+    const rest = line.slice(bracket);
+    if (!rest.includes(']') || /\]\([^)]*$/.test(rest) || /^\[[^\]]*\]$/.test(rest)) hold = Math.min(hold, bracket);
+  }
+  return text.slice(0, lineStart + hold);
+}
+
+/** The text handed to the renderer: an open code fence is closed, so it draws as a code block while it streams. */
+const closeOpenFence = (text: string): string => (isInFence(text) ? `${text}${text.endsWith('\n') ? '' : '\n'}\`\`\`` : text);
+
+const blockTags = new Set(['P', 'LI', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'DIV']);
+/** The last block of rendered Markdown: the paragraph, list item, table cell or code line the caret sits at the end of. */
+function lastBlock(root: HTMLElement): HTMLElement {
+  let el = root;
+  for (;;) {
+    const last = el.lastElementChild as HTMLElement | null;
+    if (last && (blockTags.has(last.tagName) || (last.tagName === 'CODE' && el.tagName === 'PRE'))) el = last;
+    else return el;
+  }
+}
+
+/** The streaming caret in plain-text mode: a teal bar on the shared live phase. */
+function Caret({ leaving }: { leaving: boolean }) {
+  const ref = useLivePhase<HTMLSpanElement>();
+  return <span ref={ref} aria-hidden="true" className={cx('ds-stream__caret', leaving && 'is-leaving')} />;
+}
+
+/**
+ * Streamed text, buffered and released every frame, with a teal caret after the last released character while it streams
+ * (it pulses on the shared live phase and is a static bar under reduced motion). In plain mode each new piece fades in and never
+ * slides; with `renderMarkdown` the text is drawn as Markdown, the caret carries the live signal and there is no piece fade. Text
+ * already shown never moves or re-wraps. When streaming ends the whole text shows and the caret fades out (fast, exit).
  */
 export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(function StreamingText(
-  { text, streaming = true, pace = defaultStreamPace, className, ...rest },
+  { text, streaming = true, pace = defaultStreamPace, renderMarkdown, className, ...rest },
   ref,
 ) {
   const reduced = usePrefersReducedMotion();
+  const markdown = typeof renderMarkdown === 'function';
+  const presence = usePresence(streaming, reduced ? 0 : durationMs('fast'));
   const [view, setView] = useState({ settled: '', pieces: [] as Array<{ id: number; text: string }> });
+  const [released, setReleased] = useState('');
   const state = useRef({ shown: 0, emitted: 0, id: 0, text: '' });
   const latest = useRef(text);
+  const root = useRef<HTMLSpanElement | null>(null);
+  const caretEl = useRef<HTMLSpanElement | null>(null);
   useEffect(() => {
     latest.current = text;
   }, [text]);
@@ -133,6 +214,7 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
         s.emitted = 0;
         s.text = '';
         setView({ settled: '', pieces: [] });
+        setReleased('');
       }
       const dt = last === null ? 0 : now - last;
       last = now;
@@ -143,22 +225,58 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
         s.emitted = count;
         s.text = full.slice(0, count);
         const id = s.id++;
-        setView((v) => {
-          const pieces = [...v.pieces, { id, text: piece }];
-          const old = pieces.splice(0, Math.max(0, pieces.length - keepPieces));
-          return { settled: v.settled + old.map((p) => p.text).join(''), pieces };
-        });
+        if (markdown) {
+          // Re-rendered at most once per frame; an unfinished marker waits.
+          const next = releasableMarkdown(s.text);
+          setReleased((current) => (current === next ? current : next));
+        } else {
+          setView((v) => {
+            const pieces = [...v.pieces, { id, text: piece }];
+            const old = pieces.splice(0, Math.max(0, pieces.length - keepPieces));
+            return { settled: v.settled + old.map((p) => p.text).join(''), pieces };
+          });
+        }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [streaming, pace]);
+  }, [streaming, pace, markdown]);
 
+  // Markdown mode: the rendered tree belongs to the app's renderer, so the caret is one node moved to the end of the last block after every render.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!markdown || !presence.mounted || !el) {
+      caretEl.current?.remove();
+      return;
+    }
+    if (!caretEl.current) {
+      const caret = document.createElement('span');
+      caret.setAttribute('aria-hidden', 'true');
+      caret.dataset.dsCaret = '';
+      caret.style.setProperty('--ds-live-phase', livePhaseValue());
+      caretEl.current = caret;
+    }
+    const caret = caretEl.current;
+    caret.className = cx('ds-stream__caret', presence.leaving && 'is-leaving');
+    caret.remove();
+    lastBlock(el).appendChild(caret);
+  });
+  useEffect(() => () => caretEl.current?.remove(), []);
+
+  const caret = presence.mounted && !markdown ? <Caret leaving={presence.leaving} /> : null;
+  if (markdown) {
+    return (
+      <span {...rest} ref={mergeRefs(ref, root)} className={cx('ds-stream', 'ds-stream--markdown', className)}>
+        <MarkdownBody>{renderMarkdown(closeOpenFence(streaming ? released : text))}</MarkdownBody>
+      </span>
+    );
+  }
   if (!streaming) {
     return (
       <span {...rest} ref={ref} className={cx('ds-stream', className)}>
         {text}
+        {caret}
       </span>
     );
   }
@@ -170,6 +288,7 @@ export const StreamingText = forwardRef<HTMLSpanElement, StreamingTextProps>(fun
           {p.text}
         </span>
       ))}
+      {caret}
     </span>
   );
 });
@@ -190,6 +309,13 @@ export interface TopicLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
    * stays where it is.
    */
   onJumpToTopicStart?: () => void;
+  /**
+   * Default true. Set it to false to take the line away: it fades out and rises by `motion.distance.sm` (fast, exit), then
+   * its height folds to nothing (fold, move) and it unmounts. Set it back to true while it leaves and it fades back in. One frame under reduced motion.
+   */
+  open?: boolean;
+  /** The line floats over the thread and takes no space: leaving then skips the fold. Default false. */
+  overlaid?: boolean;
 }
 
 interface TopicText {
@@ -208,9 +334,21 @@ function prefersReducedMotion(): boolean {
  * scrolls, so announcing it would be noise.
  */
 export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function TopicLine(
-  { period, title, prefix, jumpLabel, onJumpToTopicStart, className, ...rest },
+  { period, title, prefix, jumpLabel, onJumpToTopicStart, open = true, overlaid = false, className, ...rest },
   ref,
 ) {
+  const reducedMotion = usePrefersReducedMotion();
+  const fold = !overlaid && !reducedMotion;
+  const presence = usePresence(open, reducedMotion ? durationMs('frame') : durationMs('fast') + (fold ? durationMs('fold') : 0));
+  const [folding, setFolding] = useState(false);
+  useEffect(() => {
+    if (!presence.leaving || !fold) {
+      setFolding(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setFolding(true), durationMs('fast'));
+    return () => clearTimeout(timer);
+  }, [presence.leaving, fold]);
   const [leaving, setLeaving] = useState<TopicText | null>(null);
   const [shown, setShown] = useState<TopicText>({ period, title });
   const [titleNode, setTitleNode] = useState<HTMLButtonElement | null>(null);
@@ -227,8 +365,14 @@ export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function Top
     return () => clearTimeout(timer);
   }, [leaving]);
 
+  if (!presence.mounted) return null;
   return (
-    <div {...rest} ref={ref} className={cx('ds-topic-line', className)}>
+    <div
+      {...rest}
+      ref={ref}
+      className={cx('ds-topic-line', presence.leaving && 'is-leaving', folding && 'is-folding', className)}
+      {...(presence.leaving ? { inert: '', 'aria-hidden': true } : {})}
+    >
       <span className={cx('ds-topic-line__text', leaving && 'is-entering')}>
         <span className="ds-visually-hidden">{prefix}</span>
         <span className="ds-topic-line__period">{period}</span>

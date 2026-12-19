@@ -6,6 +6,25 @@
   height: 100%;
   background: var(--color-bg-page);
 }
+.ds-chat-thread__scroll:focus { outline: none; }
+/* Rows added above keep the reading position (see useThreadHistory). */
+.ds-chat-thread__scroll { overflow-anchor: auto; }
+.ds-chat-thread__sentinel { block-size: 0; margin-block-end: calc(-1 * var(--space-32)); }
+/* Older rows loading: a centred spinner, `space.16` above and below. */
+.ds-chat-thread__older { display: flex; justify-content: center; padding-block: var(--space-16); margin-block-end: calc(-1 * var(--space-32)); }
+
+/*
+ * Long threads: rows the reader cannot see are skipped by the browser (content-visibility: auto). It remembers each row's real height
+ * after its first paint, so the placeholder size only counts for rows never drawn. The live rows are never contained: the last two,
+ * a streaming row (`is-live` or `aria-busy`), and a row with focus or the pointer on it (so a tooltip is not clipped).
+ */
+.ds-thread-row { content-visibility: auto; contain-intrinsic-size: auto var(--space-96); }
+.ds-thread-row:nth-last-child(-n + 2),
+.ds-thread-row.is-live,
+.ds-thread-row[aria-busy="true"],
+.ds-thread-row:focus-within,
+.ds-thread-row:hover { content-visibility: visible; }
+
 .ds-chat-thread__scroll {
   flex: 1;
   min-height: 0;
@@ -35,7 +54,18 @@
   pointer-events: none;
   /* Jump to latest enters (fast, appear, distance sm) with the shared ds-enter keyframes. */
   animation: ds-enter var(--motion-duration-fast) var(--motion-easing-appear) both;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-appear), transform var(--motion-duration-fast) var(--motion-easing-appear);
 }
+/* Exit (fast, exit): it sinks back to where it came from. Coming back while it leaves returns to full opacity with no replay of the enter. */
+.ds-chat-thread__jump.is-back { animation: none; }
+.ds-chat-thread__jump.is-leaving {
+  animation: none;
+  opacity: var(--opacity-hidden);
+  transform: translateY(var(--motion-distance-sm));
+  pointer-events: none;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), transform var(--motion-duration-fast) var(--motion-easing-exit);
+}
+.ds-chat-thread__jump.is-leaving > * { pointer-events: none; }
 .ds-chat-thread__jump > * { pointer-events: auto; }
 .ds-chat-thread__jump .ds-icon-button { box-shadow: var(--shadow-sm); border-radius: var(--radius-capsule); }
 .ds-chat-thread__jump-dot {
@@ -207,7 +237,9 @@
 
 /* Reduced motion: messages use the shared one-frame fade (base.css); the jump button and the steps fade in one frame. */
 @media (prefers-reduced-motion: reduce) {
-  .ds-chat-thread__jump { animation: ds-fade-in var(--motion-duration-frame) linear both; }
+  .ds-chat-thread__jump { animation: ds-fade-in var(--motion-duration-frame) linear both; transition-duration: var(--motion-duration-frame); }
+  .ds-chat-thread__jump.is-leaving { animation: none; transform: none; transition-duration: var(--motion-duration-frame); }
+  .ds-chat-thread__jump.is-back { animation: none; }
   .ds-turn-activity__fold { transition-duration: var(--motion-duration-frame); }
 }
 

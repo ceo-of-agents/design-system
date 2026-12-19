@@ -161,9 +161,21 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, cl
   );
 }
 
+/** The icon for a file kind from its MIME type: `video` for video, `audio` for audio, `file-text` for PDF, `image` for images, `attach` for anything else. */
+export function fileKindIcon(mimeType?: string): IconName {
+  const type = (mimeType ?? '').toLowerCase().split(';')[0]?.trim() ?? '';
+  if (type.startsWith('video/')) return 'video';
+  if (type.startsWith('audio/')) return 'audio';
+  if (type === 'application/pdf') return 'file-text';
+  if (type.startsWith('image/')) return 'image';
+  return 'attach';
+}
+
 export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
-  /** Icon before the name. Default `attach`. */
+  /** Icon before the name. Default: from `mimeType` (see `fileKindIcon`), else `attach`. Wins over `mimeType`. */
   icon?: IconName;
+  /** The file's MIME type ("application/pdf"): picks the kind icon when `icon` is not passed. */
+  mimeType?: string;
   /** The file size as text ("2.4 MB"), after the name in secondary type. The app formats it. */
   size?: string;
   /** Message form: the whole chip is a button that opens the file with the system. */
@@ -174,7 +186,7 @@ export interface FileAttachmentProps extends AttachmentCommon, Omit<HTMLAttribut
 
 /** An attached file as a chip. Removable in the composer, openable in a message. Put it in an `AttachmentList`. */
 export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(function FileAttachment(
-  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, icon = 'attach', size, onOpen, openLabel, className, ...rest },
+  { name, status = 'ready', removeLabel, onRemove, uploadingLabel, errorLabel, leaving = false, onLeft, icon, mimeType, size, onOpen, openLabel, className, ...rest },
   ref,
 ) {
   const { liRef, remove, onKeyDown } = useItem(onRemove);
@@ -183,7 +195,7 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
     return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} leaving={leaving} onLeft={onLeft} className={className} />;
   }
   const uploading = status === 'uploading';
-  const lead = uploading ? <Spinner size={12} delay={0} label={uploadingLabel} /> : <Icon name={icon} size={12} />;
+  const lead = uploading ? <Spinner size={12} delay={0} label={uploadingLabel} /> : <Icon name={icon ?? fileKindIcon(mimeType)} size={12} />;
   const merged = mergeRefs(ref, liRef);
   if (onOpen && !onRemove) {
     return (

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
@@ -273,5 +273,55 @@ describe('ChatThread gaps', () => {
       <TurnActivity state="done" summary="2 steps" defaultOpen steps={[{ text: 'Asked Legal', avatar: { name: 'Legal', kind: 'department' } }, { text: 'Failed', failed: true, avatar: { name: 'Legal' } }]} />,
     );
     expect(container.querySelectorAll('.ds-turn-activity__step .ds-avatar')).toHaveLength(1);
+  });
+});
+
+describe('ChatThread jump button exit', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('sinks inert with its tooltip closed, then unmounts', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<ChatThread label="Chat" jumpLabel="Jump to latest" forceJump>x</ChatThread>);
+    expect(container.querySelector('.ds-chat-thread__jump')).toBeInTheDocument();
+    rerender(<ChatThread label="Chat" jumpLabel="Jump to latest">x</ChatThread>);
+    const jump = container.querySelector('.ds-chat-thread__jump') as HTMLElement;
+    expect(jump).toHaveClass('is-leaving');
+    expect(jump).toHaveAttribute('inert');
+    act(() => void vi.advanceTimersByTime(140));
+    expect(container.querySelector('.ds-chat-thread__jump')).toBeNull();
+  });
+
+  it('coming back while it leaves keeps the button and drops the exit', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<ChatThread label="Chat" jumpLabel="Jump to latest" forceJump>x</ChatThread>);
+    rerender(<ChatThread label="Chat" jumpLabel="Jump to latest">x</ChatThread>);
+    act(() => void vi.advanceTimersByTime(60));
+    rerender(<ChatThread label="Chat" jumpLabel="Jump to latest" forceJump>x</ChatThread>);
+    const jump = container.querySelector('.ds-chat-thread__jump') as HTMLElement;
+    expect(jump).not.toHaveClass('is-leaving');
+    expect(jump).toHaveClass('is-back');
+    act(() => void vi.advanceTimersByTime(500));
+    expect(container.querySelector('.ds-chat-thread__jump')).toBeInTheDocument();
+  });
+
+  it('moves focus to the log when the button is pressed', async () => {
+    const user = userEvent.setup();
+    render(<ChatThread label="Chat" jumpLabel="Jump to latest" forceJump>x</ChatThread>);
+    await user.click(screen.getByRole('button', { name: 'Jump to latest' }));
+    expect(screen.getByRole('log')).toHaveFocus();
+  });
+
+  it('leaves focus where onJump put it', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Composer</button>
+        <ChatThread label="Chat" jumpLabel="Jump to latest" forceJump onJump={() => screen.getByRole('button', { name: 'Composer' }).focus()}>x</ChatThread>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Jump to latest' }));
+    expect(screen.getByRole('button', { name: 'Composer' })).toHaveFocus();
   });
 });

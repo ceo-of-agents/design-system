@@ -91,6 +91,8 @@ export interface OrgRailProps extends Omit<HTMLAttributes<HTMLElement>, 'childre
   onOpenOrg?: () => void;
   /** Called by "Set icon…". */
   onSetIcon?: (id: string) => void;
+  /** Keep the top of the rail clear of the macOS window buttons in a frameless window (default false; leave it off on Windows). The rail is always a window drag region, with its controls excluded. */
+  windowButtonsInset?: boolean;
   /** Called by "Remove icon". */
   onRemoveIcon?: (id: string) => void;
   /** The Skills view is open: selected look and `aria-pressed`. */
@@ -182,6 +184,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
     onOpenSettings,
     onOpenAbout,
     noOrgOpen = false,
+    windowButtonsInset = false,
     copy: copyProp,
     className,
     ...rest
@@ -250,7 +253,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
   const motion = useListMotion<HTMLUListElement>(rows);
 
   return (
-    <nav {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-org-rail', className)}>
+    <nav {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-org-rail', windowButtonsInset && 'has-window-inset', className)}>
       <h2 id={titleId} className="ds-org-rail__title">
         {copy.title}
       </h2>

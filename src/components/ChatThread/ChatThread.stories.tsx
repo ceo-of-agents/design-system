@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
+import { useThreadHistory } from './useThreadHistory';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
 const meta: Meta<typeof ChatThread> = {
@@ -60,6 +61,44 @@ export const WithJumpButton: Story = {
     </div>
   ),
 };
+
+/** Scroll up in the thread: the button enters. Press it or scroll back to the end: it sinks and fades (fast, exit), then goes. Focus moves to the log after a press, never to the page body. One frame under reduced motion. */
+export const JumpButtonExit: Story = {
+  name: 'Jump button: enter and exit',
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args} jumpLabel="Jump to latest">
+        {Array.from({ length: 24 }, (_, i) => (
+          <ChatMessage key={i} author={i % 2 ? 'you' : 'assistant'} name={i % 2 ? 'You' : 'Sam'} time="09:42" instant>
+            Message {i + 1}. Scroll up to bring the jump button in.
+          </ChatMessage>
+        ))}
+      </ChatThread>
+    </div>
+  ),
+};
+
+function HistoryDemo() {
+  const total = 400;
+  const { start, topSentinelRef, loadingOlder } = useThreadHistory({ total, initial: 40, page: 30, onLoadOlder: () => new Promise((resolve) => setTimeout(resolve, 600)) });
+  return (
+    <div style={frame}>
+      <ChatThread label="Chat with Sam" stickToBottom loadingOlder={loadingOlder} topSentinelRef={start > 0 ? topSentinelRef : undefined}>
+        {Array.from({ length: total - start }, (_, i) => {
+          const n = start + i;
+          return (
+            <ChatMessage key={n} author={n % 2 ? 'you' : 'assistant'} name={n % 2 ? 'You' : 'Sam'} time="09:42" instant>
+              Message {n + 1} of {total}. Scroll up: older rows are added when the top comes within one screen, and your place holds.
+            </ChatMessage>
+          );
+        })}
+      </ChatThread>
+    </div>
+  );
+}
+
+/** A long thread: only the newest rows are drawn at first, older ones are paged in above (rows off screen are skipped by the browser). The log is busy while they load. */
+export const LongThread: Story = { name: 'Long thread (paged history)', render: () => <HistoryDemo /> };
 
 export const TurnMotion: Story = {
   name: 'Turn: live, then done',

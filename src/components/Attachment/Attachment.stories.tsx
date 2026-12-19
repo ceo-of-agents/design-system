@@ -185,3 +185,17 @@ export const OpenableThumbnails: Story = {
     </AttachmentList>
   ),
 };
+
+export const FileKinds: Story = {
+  name: 'File kinds (icon from the MIME type)',
+  decorators: [],
+  render: () => (
+    <AttachmentList label="Attachments">
+      <FileAttachment name="demo.mp4" mimeType="video/mp4" size="48 MB" onOpen={() => {}} />
+      <FileAttachment name="memo.m4a" mimeType="audio/mp4" size="3.1 MB" onOpen={() => {}} />
+      <FileAttachment name="quarterly-report-final.pdf" mimeType="application/pdf" size="2.4 MB" onOpen={() => {}} />
+      <FileAttachment name="chart.png" mimeType="image/png" size="210 KB" onOpen={() => {}} />
+      <FileAttachment name="notes.txt" mimeType="text/plain" size="2 KB" onOpen={() => {}} />
+    </AttachmentList>
+  ),
+};

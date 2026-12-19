@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
 import userEvent from '@testing-library/user-event';
 import { BackfillDialog, ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -32,6 +33,104 @@ describe('TimelineRail', () => {
     expect(screen.getByRole('button', { name: /^Nov/ })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onOpen).toHaveBeenCalledWith('m');
+  });
+});
+
+describe('TimelineRail keyboard', () => {
+  const three = [
+    { id: 'a', label: ['A'] as [string], ariaLabel: 'A period' },
+    { id: 'b', label: ['B'] as [string], ariaLabel: 'B period', current: true },
+    { id: 'c', label: ['C'] as [string], ariaLabel: 'C period' },
+  ];
+  const railOf = (extra = {}) => <TimelineRail label="Chat timeline" periods={three} expandLabel="Open" panelId="tl" {...extra} />;
+
+  it('is two Tab stops: the current period, then the expand button', async () => {
+    const user = userEvent.setup();
+    render(railOf());
+    expect(screen.getByRole('button', { name: 'A period' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: 'B period' })).toHaveAttribute('tabindex', '0');
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'B period' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
+  });
+
+  it('lands on the last period when none is current', () => {
+    render(railOf({ periods: three.map((p) => ({ ...p, current: false })) }));
+    expect(screen.getByRole('button', { name: 'C period' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('moves with Up and Down without wrapping, and with Home and End', async () => {
+    const user = userEvent.setup();
+    render(railOf());
+    screen.getByRole('button', { name: 'B period' }).focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    expect(screen.getByRole('button', { name: 'C period' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'C period' })).toHaveAttribute('tabindex', '0');
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('button', { name: 'A period' })).toHaveFocus();
+    await user.keyboard('{ArrowUp}');
+    expect(screen.getByRole('button', { name: 'A period' })).toHaveFocus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('button', { name: 'C period' })).toHaveFocus();
+  });
+
+  it('opens on Space and returns focus to the period that opened it when the panel closes', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const { rerender } = render(railOf({ onOpen }));
+    screen.getByRole('button', { name: 'C period' }).focus();
+    await user.keyboard(' ');
+    expect(onOpen).toHaveBeenCalledWith('c');
+    rerender(railOf({ onOpen, panelOpen: true }));
+    (document.activeElement as HTMLElement | null)?.blur();
+    rerender(railOf({ onOpen, panelOpen: false }));
+    expect(screen.getByRole('button', { name: 'C period' })).toHaveFocus();
+  });
+
+  it('returns focus to the expand button when that opened the panel', async () => {
+    const user = userEvent.setup();
+    const onExpand = vi.fn();
+    const { rerender } = render(railOf({ onExpand }));
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    rerender(railOf({ onExpand, panelOpen: true }));
+    (document.activeElement as HTMLElement | null)?.blur();
+    rerender(railOf({ onExpand, panelOpen: false }));
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
+  });
+
+  it('opens the period tooltip on keyboard focus', async () => {
+    const user = userEvent.setup();
+    render(railOf({ periods: three.map((p) => ({ ...p, tooltip: `Tip ${p.id}` })) }));
+    await user.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Tip b');
+  });
+
+  it('moves focus into the panel row of the period that opened it (initialFocusId)', () => {
+    render(
+      <TimelinePanel label="Timeline" title="Timeline" closeLabel="Close" searchLabel="Search" query="" clearLabel="Clear" initialFocusId="row-b">
+        <TimelinePeriod id="row-a" title="A" count={1}><TimelineTopic title="t" summary="s" /></TimelinePeriod>
+        <TimelinePeriod id="row-b" title="B" count={1}><TimelineTopic title="t" summary="s" /></TimelinePeriod>
+      </TimelinePanel>,
+    );
+    expect(document.getElementById('row-b')?.contains(document.activeElement)).toBe(true);
+  });
+
+  it('moves focus from a hidden rail to the panel when it docks', () => {
+    const { rerender } = render(
+      <div>
+        {railOf({ hideWhileDocked: true })}
+        <div id="tl"><div className="ds-tl-panel__body"><button type="button">First row</button></div></div>
+      </div>,
+    );
+    screen.getByRole('button', { name: 'B period' }).focus();
+    rerender(
+      <div>
+        {railOf({ hideWhileDocked: true, panelOpen: true })}
+        <div id="tl"><div className="ds-tl-panel__body"><button type="button">First row</button></div></div>
+      </div>,
+    );
+    expect(screen.getByRole('button', { name: 'First row' })).toHaveFocus();
   });
 });
 

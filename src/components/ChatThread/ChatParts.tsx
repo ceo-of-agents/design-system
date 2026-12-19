@@ -6,7 +6,7 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { durationMs, livePhaseStyle, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 import { useIsTruncated } from '../_internal/truncation';
 
@@ -190,6 +190,13 @@ export interface TopicLineProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
    * stays where it is.
    */
   onJumpToTopicStart?: () => void;
+  /**
+   * Default true. Set it to false to take the line away: it fades out and rises by `motion.distance.sm` (fast, exit), then
+   * its height folds to nothing (fold, move) and it unmounts. Set it back to true while it leaves and it fades back in. One frame under reduced motion.
+   */
+  open?: boolean;
+  /** The line floats over the thread and takes no space: leaving then skips the fold. Default false. */
+  overlaid?: boolean;
 }
 
 interface TopicText {
@@ -208,9 +215,21 @@ function prefersReducedMotion(): boolean {
  * scrolls, so announcing it would be noise.
  */
 export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function TopicLine(
-  { period, title, prefix, jumpLabel, onJumpToTopicStart, className, ...rest },
+  { period, title, prefix, jumpLabel, onJumpToTopicStart, open = true, overlaid = false, className, ...rest },
   ref,
 ) {
+  const reducedMotion = usePrefersReducedMotion();
+  const fold = !overlaid && !reducedMotion;
+  const presence = usePresence(open, reducedMotion ? durationMs('frame') : durationMs('fast') + (fold ? durationMs('fold') : 0));
+  const [folding, setFolding] = useState(false);
+  useEffect(() => {
+    if (!presence.leaving || !fold) {
+      setFolding(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setFolding(true), durationMs('fast'));
+    return () => clearTimeout(timer);
+  }, [presence.leaving, fold]);
   const [leaving, setLeaving] = useState<TopicText | null>(null);
   const [shown, setShown] = useState<TopicText>({ period, title });
   const [titleNode, setTitleNode] = useState<HTMLButtonElement | null>(null);
@@ -227,8 +246,14 @@ export const TopicLine = forwardRef<HTMLDivElement, TopicLineProps>(function Top
     return () => clearTimeout(timer);
   }, [leaving]);
 
+  if (!presence.mounted) return null;
   return (
-    <div {...rest} ref={ref} className={cx('ds-topic-line', className)}>
+    <div
+      {...rest}
+      ref={ref}
+      className={cx('ds-topic-line', presence.leaving && 'is-leaving', folding && 'is-folding', className)}
+      {...(presence.leaving ? { inert: '', 'aria-hidden': true } : {})}
+    >
       <span className={cx('ds-topic-line__text', leaving && 'is-entering')}>
         <span className="ds-visually-hidden">{prefix}</span>
         <span className="ds-topic-line__period">{period}</span>

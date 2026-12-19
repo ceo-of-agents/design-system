@@ -232,3 +232,54 @@ export const BackfillPass: Story = {
     />
   ),
 };
+
+/** Keyboard on the closed rail: Tab lands on the current period (one stop for the list), Up and Down move without wrapping, Home and End jump, Enter opens the panel on that period and focus moves into its row. Close or Escape returns focus to the button that opened it. The second Tab stop is the expand button. */
+export const RailKeyboard: Story = {
+  name: 'Rail keyboard (roving, focus in and back)',
+  render: () => <FocusFrame />,
+};
+
+function FocusFrame() {
+  const [open, setOpen] = useState(false);
+  const [from, setFrom] = useState<string | undefined>();
+  return (
+    <div style={{ display: 'flex', height: '100vh', position: 'relative' }}>
+      <TimelineRail
+        label="Chat timeline"
+        periods={periods}
+        expandLabel="Open the timeline (Cmd+J)"
+        expandShortcut="Meta+J"
+        panelId="tl-focus"
+        panelOpen={open}
+        onOpen={(id) => {
+          setFrom(id);
+          setOpen(true);
+        }}
+        onExpand={() => {
+          setFrom(undefined);
+          setOpen(true);
+        }}
+      />
+      {open ? (
+        <TimelinePanel
+          id="tl-focus"
+          label="Timeline"
+          title="Timeline"
+          closeLabel="Close timeline"
+          shortcut="Cmd+J"
+          searchLabel="Search the whole chat"
+          query=""
+          clearLabel="Clear search"
+          initialFocusId={from ? `tl-period-${from}` : undefined}
+          onClose={() => setOpen(false)}
+        >
+          {periods.map((p) => (
+            <TimelinePeriod key={p.id} id={`tl-period-${p.id}`} title={p.label.join(' ')} count={1} defaultOpen={false}>
+              <TimelineTopic title="A topic" summary="Its summary." />
+            </TimelinePeriod>
+          ))}
+        </TimelinePanel>
+      ) : null}
+    </div>
+  );
+}

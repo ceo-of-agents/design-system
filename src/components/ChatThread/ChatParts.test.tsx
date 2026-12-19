@@ -202,3 +202,56 @@ describe('quotes without a jump, backfill states and chapter marker', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('TopicLine exit', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const line = (extra = {}) => <TopicLine prefix="Topic in view: " period="16 Dec" title="Launch plan" jumpLabel="Go" {...extra} />;
+
+  it('fades out inert, folds, then unmounts', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(line());
+    rerender(line({ open: false }));
+    const el = container.querySelector('.ds-topic-line') as HTMLElement;
+    expect(el).toHaveClass('is-leaving');
+    expect(el).toHaveAttribute('inert');
+    expect(el).toHaveAttribute('aria-hidden', 'true');
+    expect(el).not.toHaveClass('is-folding');
+    act(() => void vi.advanceTimersByTime(140));
+    expect(el).toHaveClass('is-folding');
+    act(() => void vi.advanceTimersByTime(260));
+    expect(container.querySelector('.ds-topic-line')).toBeNull();
+  });
+
+  it('overlaid: no fold, gone after the fade', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(line({ overlaid: true }));
+    rerender(line({ overlaid: true, open: false }));
+    act(() => void vi.advanceTimersByTime(140));
+    expect(container.querySelector('.ds-topic-line')).toBeNull();
+  });
+
+  it('coming back while it leaves cancels the exit', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(line());
+    rerender(line({ open: false }));
+    act(() => void vi.advanceTimersByTime(100));
+    rerender(line({ open: true }));
+    const el = container.querySelector('.ds-topic-line') as HTMLElement;
+    expect(el).not.toHaveClass('is-leaving');
+    expect(el).not.toHaveAttribute('inert');
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(container.querySelector('.ds-topic-line')).toBeInTheDocument();
+  });
+
+  it('takes one frame under reduced motion, with no fold', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} })));
+    const { container, rerender } = render(line());
+    rerender(line({ open: false }));
+    act(() => void vi.advanceTimersByTime(20));
+    expect(container.querySelector('.ds-topic-line')).toBeNull();
+  });
+});

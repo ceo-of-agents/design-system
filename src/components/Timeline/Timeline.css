@@ -35,7 +35,8 @@
 .ds-tl-rail__period:hover { background: var(--color-bg-soft); }
 .ds-tl-rail__period[aria-current="true"] { background: var(--color-bg-selected); color: var(--color-text-primary); }
 .ds-tl-rail__period[aria-current="true"]:hover { background: var(--color-bg-soft-hover); }
-.ds-tl-rail__period:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: calc(var(--border-width-ring) * -1); }
+.ds-tl-rail__period:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
+.ds-tl-rail .ds-tl-rail__expand:focus-visible { outline-offset: var(--focus-offset-inset); }
 .ds-tl-rail__line { line-height: 1.1; }
 
 /* Scrim behind the overlay panel: same fill as the dialog scrim. */

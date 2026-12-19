@@ -102,3 +102,24 @@ function Changing() {
 
 /** Press "Next topic": the text crossfades. With reduced motion it changes at once. */
 export const TopicChange: Story = { name: 'Topic change', render: () => <Changing /> };
+
+function Leaving({ overlaid = false }: { overlaid?: boolean }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ display: 'grid', gap: 'var(--space-16)' }}>
+      <div style={column}>
+        <TopicLine open={open} overlaid={overlaid} prefix="Topic in view: " period="16-18 Dec" title="Price for the beta" jumpLabel="Go to the start of this topic: Price for the beta" />
+        <p style={{ margin: 0 }}>The thread starts here. Its first row moves up as the line folds away.</p>
+      </div>
+      <button type="button" onClick={() => setOpen(!open)}>
+        {open ? 'Take the line away' : 'Bring it back'}
+      </button>
+    </div>
+  );
+}
+
+/** Press "Take the line away": it fades and rises (fast, exit), then its 36 px folds to nothing (fold, move). Press again while it leaves and it fades back in. One frame under reduced motion. */
+export const Exit: Story = { name: 'Exit (fade, then fold)', render: () => <Leaving /> };
+
+/** The line floats over the thread (`overlaid`), so it takes no space and leaving skips the fold. */
+export const ExitOverlaid: Story = { name: 'Exit, overlaid (no fold)', render: () => <Leaving overlaid /> };

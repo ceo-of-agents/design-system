@@ -163,7 +163,7 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, cl
 
 /** The icon for a file kind from its MIME type: `video` for video, `audio` for audio, `file-text` for PDF, `image` for images, `attach` for anything else. */
 export function fileKindIcon(mimeType?: string): IconName {
-  const type = (mimeType ?? '').toLowerCase().split(';')[0].trim();
+  const type = (mimeType ?? '').toLowerCase().split(';')[0]?.trim() ?? '';
   if (type.startsWith('video/')) return 'video';
   if (type.startsWith('audio/')) return 'audio';
   if (type === 'application/pdf') return 'file-text';

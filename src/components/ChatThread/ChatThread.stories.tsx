@@ -61,6 +61,22 @@ export const WithJumpButton: Story = {
   ),
 };
 
+/** Scroll up in the thread: the button enters. Press it or scroll back to the end: it sinks and fades (fast, exit), then goes. Focus moves to the log after a press, never to the page body. One frame under reduced motion. */
+export const JumpButtonExit: Story = {
+  name: 'Jump button: enter and exit',
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args} jumpLabel="Jump to latest">
+        {Array.from({ length: 24 }, (_, i) => (
+          <ChatMessage key={i} author={i % 2 ? 'you' : 'assistant'} name={i % 2 ? 'You' : 'Sam'} time="09:42" instant>
+            Message {i + 1}. Scroll up to bring the jump button in.
+          </ChatMessage>
+        ))}
+      </ChatThread>
+    </div>
+  ),
+};
+
 export const TurnMotion: Story = {
   name: 'Turn: live, then done',
   parameters: {

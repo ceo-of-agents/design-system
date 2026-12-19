@@ -52,6 +52,21 @@
   letter-spacing: var(--tracking-small);
   color: var(--color-text-muted);
 }
+/* Exit: fades out and rises (fast, exit), then its height folds to nothing (fold, move) unless the line is overlaid. Coming back fades in (fast, appear). */
+.ds-topic-line {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-appear), transform var(--motion-duration-fast) var(--motion-easing-appear), height var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-topic-line.is-leaving {
+  opacity: var(--opacity-hidden);
+  transform: translateY(calc(-1 * var(--motion-distance-sm)));
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), transform var(--motion-duration-fast) var(--motion-easing-exit), height var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-topic-line.is-folding { height: 0; overflow: clip; border-bottom-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-topic-line,
+  .ds-topic-line.is-leaving { transition: opacity var(--motion-duration-frame) linear; }
+  .ds-topic-line.is-leaving { transform: none; }
+}
 /* The thread's own gutters, so the hairline and the ellipsis line up with the message column: compact below 720 (the host adds `is-compact` on the thread or on the line). */
 .ds-chat-thread.is-compact .ds-topic-line,
 .ds-topic-line.is-compact { padding-inline: var(--space-gutter-compact); }

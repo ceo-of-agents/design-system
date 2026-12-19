@@ -1,4 +1,4 @@
-import { forwardRef, useRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Dialog } from '../Dialog/Dialog';
 import { Button } from '../Button/Button';
@@ -7,8 +7,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Radio, RadioGroup } from '../Radio/Radio';
 import { TextInput } from '../TextInput/TextInput';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { rovingTarget } from '../_internal/roving';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
 
 export interface TimelineRailPeriod {
   id: string;
@@ -49,42 +48,82 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
   ref,
 ) {
   const list = useRef<HTMLUListElement | null>(null);
+  const rail = useRef<HTMLElement | null>(null);
+  const shown = periods.slice(0, 6);
+  // Roving tabindex: one Tab stop on the period list, on the current period (else the last). The expand button is the second stop.
+  const [active, setActive] = useState<string | undefined>(undefined);
+  const home = shown.find((p) => p.current)?.id ?? shown[shown.length - 1]?.id;
+  const tabStop = active && shown.some((p) => p.id === active) ? active : home;
+  const opener = useRef<string | null>(null);
+  const wasOpen = useRef(panelOpen);
+  const open = (id?: string) => {
+    opener.current = id ?? 'expand';
+    onOpen?.(id);
+  };
   const onKey = (event: KeyboardEvent<HTMLUListElement>) => {
     const items = Array.from(list.current?.querySelectorAll<HTMLElement>('button') ?? []);
-    const target = rovingTarget(items, document.activeElement, event.key, ['ArrowUp'], ['ArrowDown']);
-    if (target && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    const index = items.findIndex((item) => item === document.activeElement);
+    let target: HTMLElement | undefined;
+    if (event.key === 'ArrowUp') target = items[Math.max(0, index - 1)];
+    else if (event.key === 'ArrowDown') target = items[Math.min(items.length - 1, index + 1)];
+    else if (event.key === 'Home') target = items[0];
+    else if (event.key === 'End') target = items[items.length - 1];
+    if (target) {
       event.preventDefault();
       target.focus();
     }
   };
+  useEffect(() => {
+    const el = rail.current;
+    if (panelOpen && el?.contains(document.activeElement) && hideWhileDocked) {
+      // The rail leaves while docked: focus goes to the panel's first row, never to the page body.
+      const panel = panelId ? document.getElementById(panelId) : null;
+      panel?.querySelector<HTMLElement>('.ds-tl-panel__body button, .ds-tl-panel__body [tabindex]')?.focus();
+    }
+    if (!panelOpen && wasOpen.current && (!document.activeElement || document.activeElement === document.body)) {
+      // The panel closed: focus returns to the rail button that opened it.
+      const key = opener.current;
+      const target = key && key !== 'expand' ? el?.querySelector<HTMLElement>(`[data-period="${CSS.escape(key)}"]`) : el?.querySelector<HTMLElement>('.ds-tl-rail__expand');
+      (target ?? el?.querySelector<HTMLElement>('.ds-tl-rail__expand'))?.focus();
+    }
+    wasOpen.current = panelOpen;
+  }, [panelOpen, hideWhileDocked, panelId]);
+  const button = (p: TimelineRailPeriod) => (
+    <button
+      type="button"
+      data-period={p.id}
+      tabIndex={p.id === tabStop ? 0 : -1}
+      className="ds-tl-rail__period"
+      aria-current={p.current ? 'true' : undefined}
+      aria-label={p.ariaLabel}
+      onFocus={() => setActive(p.id)}
+      onClick={() => open(p.id)}
+    >
+      {p.label.map((line, i) => (
+        <span key={i} className="ds-tl-rail__line" aria-hidden="true">{line}</span>
+      ))}
+    </button>
+  );
   return (
     <aside
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, rail)}
       aria-label={label}
       className={cx('ds-tl-rail', hideWhileDocked && panelOpen && 'is-hidden', className)}
       {...(panelOpen ? { inert: '' } : {})}
       onClick={(event) => {
-        if (event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') onOpen?.();
+        if (event.target === event.currentTarget || (event.target as HTMLElement).tagName === 'UL') open();
       }}
     >
       <ul ref={list} className="ds-tl-rail__list" onKeyDown={onKey}>
-        {periods.slice(0, 6).map((p) => (
+        {shown.map((p) => (
           <li key={p.id}>
             {p.tooltip ? (
               <Tooltip content={p.tooltip} placement="right" describes>
-                <button type="button" className="ds-tl-rail__period" aria-current={p.current ? 'true' : undefined} aria-label={p.ariaLabel} onClick={() => onOpen?.(p.id)}>
-                  {p.label.map((line, i) => (
-                    <span key={i} className="ds-tl-rail__line" aria-hidden="true">{line}</span>
-                  ))}
-                </button>
+                {button(p)}
               </Tooltip>
             ) : (
-              <button type="button" className="ds-tl-rail__period" aria-current={p.current ? 'true' : undefined} aria-label={p.ariaLabel} onClick={() => onOpen?.(p.id)}>
-                {p.label.map((line, i) => (
-                  <span key={i} className="ds-tl-rail__line" aria-hidden="true">{line}</span>
-                ))}
-              </button>
+              button(p)
             )}
           </li>
         ))}
@@ -96,7 +135,10 @@ export const TimelineRail = forwardRef<HTMLElement, TimelineRailProps>(function 
         aria-controls={panelId}
         aria-keyshortcuts={expandShortcut}
         className="ds-tl-rail__expand"
-        onClick={onExpand}
+        onClick={() => {
+          opener.current = 'expand';
+          onExpand?.();
+        }}
       >
         <Icon name="chevron-right" />
       </IconButton>
@@ -124,6 +166,8 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   searchStatus?: string;
   /** Overlay look: edge and shadow, drawn over the chat, with a scrim behind it. A click on the scrim calls `onClose`. */
   overlay?: boolean;
+  /** Id of an element inside the panel (for example a `TimelinePeriod` `id`) that takes focus when the panel opens: the first button inside it, or the element itself. Leave it out to keep focus where it is. */
+  initialFocusId?: string;
   /** The tree (`Timeline` with `TimelinePeriod`s) or the search hits. */
   children?: ReactNode;
   /** Pass buttons under the tree ("Redo topics with the new rules"). */
@@ -132,14 +176,22 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
 
 /** The 360 px timeline panel: head with close, heading and shortcut, a search, the results or the tree, and the passes. */
 export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(function TimelinePanel(
-  { label, title, closeLabel, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, searchStatus, overlay = false, children, passes, className, onKeyDown, ...rest },
+  { label, title, closeLabel, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, searchStatus, overlay = false, initialFocusId, children, passes, className, onKeyDown, ...rest },
   ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
+  const panelEl = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!initialFocusId) return;
+    const target = panelEl.current?.querySelector<HTMLElement>(`#${CSS.escape(initialFocusId)}`);
+    if (!target) return;
+    const focusable = target.matches('button, [href], input, [tabindex]') ? target : target.querySelector<HTMLElement>('button, [href], input, [tabindex]');
+    focusable?.focus();
+  }, [initialFocusId]);
   const panel = (
     <div
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, panelEl)}
       role="region"
       aria-label={label}
       className={cx('ds-tl-panel', overlay && 'ds-tl-panel--overlay', className)}

@@ -11,7 +11,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs, useLivePhase } from '../_internal/motion';
+import { durationMs, useLivePhase, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 
 /* ------------------------------------------------------------------ Thread */
@@ -96,24 +96,47 @@ export const ChatThread = forwardRef<HTMLDivElement, ChatThreadProps>(function C
     stuck.current = true;
     update(true);
     onJump?.();
+    // The button is about to leave: focus goes to the log (programmatic, no ring) unless onJump moved it elsewhere.
+    const active = document.activeElement;
+    if (el && (!active || active === document.body || jumpRef.current?.contains(active))) el.focus({ preventScroll: true });
   };
 
   const showJump = Boolean(jumpLabel) && (forceJump || !atEnd);
-  const name = hasNewMessages && jumpLabelWithNew ? jumpLabelWithNew : jumpLabel;
+  const currentName = hasNewMessages && jumpLabelWithNew ? jumpLabelWithNew : jumpLabel;
+  const reducedMotion = usePrefersReducedMotion();
+  const jumpPresence = usePresence(Boolean(showJump && currentName), durationMs(reducedMotion ? 'frame' : 'fast'));
+  // Keep the last name and new-message state for the exit, so the button does not change as it fades.
+  const kept = useRef({ name: currentName, hasNew: hasNewMessages });
+  if (showJump && currentName) kept.current = { name: currentName, hasNew: hasNewMessages };
+  const { name, hasNew } = kept.current;
+  const jumpBack = useRef(false);
+  if (jumpPresence.leaving) jumpBack.current = true;
+  else if (!jumpPresence.mounted) jumpBack.current = false;
+  const jumpRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <div {...rest} ref={ref} className={cx('ds-chat-thread', (compact ?? narrow) && 'is-compact', className)}>
-      <div ref={mergeRefs(scroller, scrollerRef)} role="log" aria-live="polite" aria-label={label} aria-busy={busy || undefined} className="ds-chat-thread__scroll" onScroll={measure}>
+      <div ref={mergeRefs(scroller, scrollerRef)} role="log" aria-live="polite" aria-label={label} aria-busy={busy || undefined} tabIndex={-1} className="ds-chat-thread__scroll" onScroll={measure}>
         <div className="ds-chat-thread__content">{children}</div>
       </div>
-      {showJump && name ? (
-        <div className="ds-chat-thread__jump">
-          <Tooltip content={name}>
-            <IconButton variant="overlay" size="md" label={name} onClick={jump}>
+      {jumpPresence.mounted && name ? (
+        <div
+          ref={jumpRef}
+          className={cx('ds-chat-thread__jump', jumpPresence.leaving && 'is-leaving', jumpBack.current && !jumpPresence.leaving && 'is-back')}
+          {...(jumpPresence.leaving ? { inert: '' } : {})}
+        >
+          {jumpPresence.leaving ? (
+            <IconButton variant="overlay" size="md" label={name} tabIndex={-1}>
               <Icon name="chevron-down" size={20} />
             </IconButton>
-          </Tooltip>
-          {hasNewMessages ? <Dot ring size="sm" className="ds-chat-thread__jump-dot ds-pop" /> : null}
+          ) : (
+            <Tooltip content={name}>
+              <IconButton variant="overlay" size="md" label={name} onClick={jump}>
+                <Icon name="chevron-down" size={20} />
+              </IconButton>
+            </Tooltip>
+          )}
+          {hasNew ? <Dot ring size="sm" className="ds-chat-thread__jump-dot ds-pop" /> : null}
         </div>
       ) : null}
     </div>

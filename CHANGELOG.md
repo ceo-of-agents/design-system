@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Icons `badge-check`, `user`, `shield-check` and `shield-x` (Lucide drawings on the 20 px grid, like the other adapted icons) (#30).
+- `FileAttachment`, `ImageAttachment` and `ReplyChip` `leaving` and `onLeft` (optional): set `leaving` when `onRemove` is called and drop the item in `onLeft`, and the attachment fades out (fast, exit) and then its width and the gap beside it close (fold, move); one frame under reduced motion. Without them removal is instant, as before (#18).
 - `CreateOrgWizard` `stepsReadOnly` (the step list is plain text, not buttons; each step keeps `aria-current="step"` on the current one) and `stateWords` (`done`, `current`, `upcoming`: visually hidden words after each stage and step label, so the state is not only a mark or a colour). Nothing changes while they are unset.
 - `LinkButton` `variant="reference"` (an item, decision or chapter reference that shows the title only), with `handled` and `handledLabel` for an item that is no longer pending (secondary text, a check icon, hidden words, not a button).
 - `TimelinePeriod` `nested` (a week row indented one step under its month); `TimelinePanel` with `overlay` now draws a scrim behind the panel (the dialog scrim fill, a fade that is one frame under reduced motion) and a click on it calls `onClose`.
@@ -32,6 +34,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `TurnActivity` steps close with the same fold as they open (fold, move, with a fade), like a `Disclosure`; under reduced motion it takes one frame. The closed list is inert (#19).
+- Spinner docs point to the Working mark (`StatusMark` `tone="live"`, shipped with motion v2) for a turn of the thread, not to the `Dot` (#17).
 - Status marks in `GetReadyScreen`, the `CreateOrgRun` checklist and the `CreateOrgDone` checklist: the check, alert and cross use the same size as the ring and spinner of the same list, and every mark is centred on the first text line of its row (a mark box as tall as that line) (#38).
 - `CreateOrgFailed`: the cross next to the title is the largest icon size and is centred on the last line of the title, so it is no longer smaller than the title (#38).
 - `CreateOrgWizard` without a step list centres its content column at its usual width, like the Get ready screen; a `variant="stage"` view is centred the same way unless it brings its own width. With the step list nothing changes (#35).

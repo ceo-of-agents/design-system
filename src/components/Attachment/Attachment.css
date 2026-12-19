@@ -14,6 +14,25 @@
   max-width: 100%;
 }
 .ds-attachment-item { display: flex; min-width: 0; max-width: 100%; }
+/* Removed with a host that keeps the item mounted (`leaving`): it fades out (fast, exit), then its width and the
+   `space.8` gap beside it close (fold, move) so the row reflows smoothly. A browser without `interpolate-size` shows the
+   fade only, then the host drops the item. */
+.ds-attachment-item.is-leaving {
+  interpolate-size: allow-keywords;
+  width: 0;
+  margin-inline-end: calc(-1 * var(--space-8));
+  overflow: hidden;
+  opacity: var(--opacity-hidden);
+  pointer-events: none;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit),
+              width var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast),
+              margin-inline-end var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
+}
+/* In the message image grid the tiles keep their cells: the tile fades only. */
+.ds-attachment-list--grid > .ds-attachment-item.is-leaving { width: auto; margin-inline-end: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-attachment-item.is-leaving { transition: none; }
+}
 
 /* Chips: the file chip classes, plus a name that is cut in the middle (the head gets the ellipsis, the tail stays). */
 .ds-attachment { min-width: 0; max-width: 100%; }

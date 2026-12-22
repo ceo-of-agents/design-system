@@ -142,6 +142,8 @@
 .ds-skills-copy__anchor { display: flex; }
 .ds-skills-copy__main {
   --_row-bg: var(--color-bg-page);
+  /* Holds the visually hidden words inside the line. */
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex: 1 1 auto;
@@ -181,6 +183,8 @@
 .ds-skills-copy__user { box-shadow: 0 0 0 var(--border-width-ring) var(--_row-bg); }
 .ds-skills-copy__user + .ds-skills-copy__user { margin-inline-start: calc(var(--border-width-ring) * -1); }
 .ds-skills-copy__extra { margin-inline-start: var(--space-4); color: var(--color-text-muted); }
+.ds-skills-copy__initial::before,
+.ds-skills-copy__extra::before { content: attr(data-text); }
 
 /* The toggle looks like a Disclosure's summary; its text lines up with the text of the lines. */
 .ds-skills-row__toggle {

@@ -87,7 +87,8 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `OptionGroup`, `OptionRow` (single, multiple, other; letter or control mark; recommended) | default, hover, pressed, selected, focus-visible, disabled |
 | `PanelSection` (soft badge or plain count, trailing actions, compact) | expanded, collapsed, hover, pressed, focus-visible, count changing |
 | `Timeline`, `TimelinePeriod`, `TimelineTopic` (period, topic, here, found) | default, hover, pressed, focus-visible, here, found, expanded |
-| `Menu` (plain, rich, danger item, separators; button or context trigger; start or end aligned, flips) | default, hover and keyboard focus, pressed, disabled (skipped by Up and Down), danger |
+| `Menu` (plain, rich, danger item, separators; button or context trigger; start or end aligned, flips; radio items, groups, one level of submenu) | default, hover and keyboard focus, pressed, disabled (skipped by Up and Down), danger |
+| `ModelPicker` (model and effort in one trigger and menu; chat or field) | open, submenus, loading, failed, outside the list, long names, disabled |
 | `Popover` (title, key-value rows, actions; non-modal dialog) | default, first control focus-visible |
 | `Toast` (plain, success with Undo, error with Try again, notice), `ToastStack` (region, newest three, pause on hover and focus) | default, control hover, focus-visible; errors stay until dismissed |
 | `Banner` (warning, danger, neutral; alert or status) | default, action hover, pressed, focus-visible, loading |

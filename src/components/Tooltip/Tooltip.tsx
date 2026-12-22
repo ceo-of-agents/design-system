@@ -2,6 +2,7 @@ import { cloneElement, useCallback, useEffect, useId, useRef, useState } from 'r
 import type { FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react';
 import { tokens } from '../../tokens';
 import { ShortcutHint } from '../ShortcutHint/ShortcutHint';
+import { useTooltipPosition } from '../_internal/position';
 import { cx } from '../_internal/refs';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
@@ -34,7 +35,8 @@ export interface TooltipProps {
 
 /**
  * A small overlay that describes its trigger on hover and keyboard focus, after a delay.
- * Escape or leaving hides it. It is drawn next to the trigger (no portal), so an ancestor that clips overflow clips it too.
+ * Escape or leaving hides it. It stays next to its trigger in the DOM and is shown in the top layer (popover API), so no
+ * container clips it; it flips to the other side when there is no room and stays inside the window.
  */
 export function Tooltip({
   content,
@@ -81,6 +83,8 @@ export function Tooltip({
   );
 
   const visible = forceOpen ?? open;
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const side = useTooltipPosition(visible, tipRef, placement);
   const describedBy = [children.props['aria-describedby'] as string | undefined, describes ? id : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
@@ -101,10 +105,11 @@ export function Tooltip({
     >
       {cloneElement(children, { 'aria-describedby': describedBy })}
       <span
+        ref={tipRef}
         id={id}
         role="tooltip"
         hidden={!visible}
-        className={cx('ds-tooltip', `ds-tooltip--${placement}`, visible && 'is-open', leaving && 'is-leaving')}
+        className={cx('ds-tooltip', `ds-tooltip--${side}`, visible && 'is-open', leaving && 'is-leaving')}
       >
         <span>{content}</span>
         {shortcut ? <ShortcutHint>{shortcut}</ShortcutHint> : null}

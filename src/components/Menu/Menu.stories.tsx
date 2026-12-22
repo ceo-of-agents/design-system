@@ -17,7 +17,7 @@ const meta: Meta<typeof Menu> = {
     docs: {
       description: {
         component:
-          'A menu of actions on the overlay surface (`bg.overlay`, `shadow.sm`, radius `lg`). It opens only on a click or key, never on hover: Enter, Space or Down on a button trigger; the Menu key, Shift+F10 or a right click on a context target. The first item takes focus; Up, Down, Home, End and type-ahead move; Escape closes and returns focus to the trigger; Tab closes and moves on. It sits 8 px from the trigger, aligned to the start edge (end edge in the top bar), and flips to stay 8 px inside the window. Hover and keyboard focus share one `bg.soft` fill, the one place a fill replaces the focus ring. Do not nest a menu in a menu.',
+          'A menu of actions on the overlay surface (`bg.overlay`, `shadow.sm`, radius `lg`). It opens only on a click or key, never on hover: Enter, Space or Down on a button trigger; the Menu key, Shift+F10 or a right click on a context target. The first item takes focus; Up, Down, Home, End and type-ahead move; Escape closes and returns focus to the trigger; Tab closes and moves on. It sits 8 px from the trigger, aligned to the start edge (end edge in the top bar), and flips to stay 8 px inside the window. Hover and keyboard focus share one `bg.soft` fill, the one place a fill replaces the focus ring. It can hold radio items (with a check), named groups, a row with a submenu, and lines that cannot be chosen; it is at most the window minus 16 px high and scrolls. It is shown in the top layer, so no container clips it. Submenus go at most one level: Right, Enter, Space, click or hover (after the tooltip delay) opens one beside its row, Left or Escape goes back, a second Escape closes the menu.',
       },
     },
   },

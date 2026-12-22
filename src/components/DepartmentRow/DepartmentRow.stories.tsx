@@ -104,15 +104,19 @@ const motionNames = ['Sam', 'Riley', 'Jordan', 'Casey'];
 function MotionList() {
   const [names, setNames] = useState(motionNames.slice(0, 3));
   const [working, setWorking] = useState('Sam');
+  const [notice, setNotice] = useState(false);
   const missing = motionNames.find((n) => !names.includes(n));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)', width: 'var(--size-popover)' }}>
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
         <Button size="sm" disabled={!missing} onClick={() => missing && setNames([...names, missing])}>Add a row</Button>
         <Button size="sm" disabled={names.length === 0} onClick={() => setNames(names.slice(0, -1))}>Remove the last</Button>
+        <Button size="sm" disabled={names.length < 3} onClick={() => setNames(names.filter((_, i) => i !== 1))}>Remove the second</Button>
+        <Button size="sm" onClick={() => setNotice(!notice)}>Toggle content above</Button>
         <Button size="sm" onClick={() => setNames([...names].reverse())}>Reorder</Button>
         <Button size="sm" onClick={() => setWorking(working === 'Sam' ? '' : 'Sam')}>Toggle working</Button>
       </div>
+      {notice ? <p style={{ margin: 0, color: 'var(--color-text-muted)', font: 'var(--font-small)' }}>Content above the list. It moves the rows with it, without an animation.</p> : null}
       <DepartmentList label="Departments">
         {names.map((name) => (
           <DepartmentRow key={name} name={name} role="Role" {...base} working={name === working} />
@@ -124,6 +128,6 @@ function MotionList() {
 
 export const ListMotion: Story = {
   name: 'List motion',
-  parameters: { docs: { description: { story: 'Rows enter one after the other (at most 6 steps), a removed row fades out (fast) and then its gap closes (fold), a reordered row glides to its place (base), and the working Dot breathes on the shared 1600 ms rhythm. Under reduced motion rows appear and go at once and the Dot is steady.' } } },
+  parameters: { docs: { description: { story: 'Rows enter one after the other (at most 6 steps), a removed row fades out (fast) and then its gap closes (fold) in one movement while the rows above stay still, a reordered row glides to its place (base), content above the list that comes or goes never makes the rows glide, even at the next render, and the working Dot breathes on the shared 1600 ms rhythm. Under reduced motion rows appear and go at once and the Dot is steady.' } } },
   render: () => <MotionList />,
 };

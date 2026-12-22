@@ -73,3 +73,18 @@ export const States: Story = {
     <StateGrid states={['top bar'] as const} rows={Object.entries(variants).map(([label, props]) => ({ label, render: () => <TopBar {...props} /> }))} />
   ),
 };
+
+const longError = [
+  'exit code 1',
+  '  npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose',
+  '  https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b2a1',
+].join('\n');
+
+export const LongErrorDetails: Story = {
+  name: 'Plugin error: long details, open',
+  render: () => (
+    <div ref={(el) => el?.querySelector('details')?.setAttribute('open', '')}>
+      <TopBar {...base} plugin={{ text: 'Could not update the add-on', state: 'error', details: { label: 'Details', text: longError }, action: { label: 'Retry' } }} />
+    </div>
+  ),
+};

@@ -17,6 +17,7 @@
   letter-spacing: var(--tracking-code);
   color: var(--color-text-secondary);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .ds-question-block .ds-input { align-self: stretch; }
 .ds-question-card__footer { display: flex; align-items: center; gap: var(--space-8); }

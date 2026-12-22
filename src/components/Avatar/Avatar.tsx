@@ -77,6 +77,11 @@ export function customGlyph(background: string): 'ink' | 'paper' {
   return contrastRatio(ink.value, background) >= contrastRatio(paper.value, background) ? 'ink' : 'paper';
 }
 
+/** The one letter a tile of up to 20 px draws: of `initials` as typed, else of `name`. */
+export function avatarInitial(name: string, initials?: string): string {
+  return firstGrapheme(initials ?? deriveInitials(name)).toLocaleUpperCase();
+}
+
 /** A person, a department or an organisation tile. A picture, an icon or initials, on a token fill. */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   { kind = 'person', size: askedSize = 24, name, src, initials, look, color, icon, iconNode, onClick, label, decorative = false, problem, className, style, ...rest },
@@ -96,7 +101,6 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       }
     : undefined;
   const showIcon = hasFace && icon !== undefined;
-  const initialsText = initials ?? deriveInitials(name);
   const oneInitial = size <= 20;
   const fallback =
     iconNode !== undefined && iconNode !== null && iconNode !== false ? (
@@ -104,9 +108,9 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     ) : showIcon ? (
       size === 96 ? <Icon name={icon} size={20} className="ds-avatar__icon--96" /> : <Icon name={icon} size={size <= 24 ? 12 : 16} />
     ) : oneInitial ? (
-      firstGrapheme(initialsText).toLocaleUpperCase()
+      avatarInitial(name, initials)
     ) : (
-      initialsText
+      (initials ?? deriveInitials(name))
     );
   const asButton = onClick !== undefined && label !== undefined;
   const isDecorative = decorative || asButton;

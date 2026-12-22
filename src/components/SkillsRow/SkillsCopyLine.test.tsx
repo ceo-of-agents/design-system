@@ -33,7 +33,8 @@ describe('SkillsCopyLine', () => {
         <SkillsCopyLine title="Copy in Acme" note="Copied from Northwind" chips={[{ label: 'One' }, { label: 'Two' }, { label: 'Three' }]} users={[{ name: 'Design' }, { name: 'Sales' }]} usedByLabel={usedByLabel} />
       </ul>,
     );
-    expect(screen.getByRole('button')).toHaveAccessibleName('Copy in Acme, Copied from Northwind, One, Two, used by Design and Sales');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Copy in Acme Copied from Northwind One Two used by Design and Sales');
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-label');
     expect(screen.queryByText('Three')).toBeNull();
   });
 
@@ -45,7 +46,44 @@ describe('SkillsCopyLine', () => {
         <SkillsCopyLine title="Draft in Acme" chips={[{ label: 'Different' }]} />
       </ul>,
     );
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Copy in Acme, not connected', 'Northwind copy', 'Draft in Acme, Different']);
+    const [plain, labelled, draft] = screen.getAllByRole('button');
+    expect(plain).toHaveAccessibleName('Copy in Acme not connected');
+    expect(labelled).toHaveAccessibleName('Northwind copy');
+    expect(draft).toHaveAccessibleName('Draft in Acme Different');
+  });
+
+  // axe reads the visible text from the DOM text nodes of what is on screen. jsdom has no layout, so the elements hidden on
+  // screen are taken out here and the rest is compared as axe does, word by word and in order.
+  it('keeps the visible text inside the accessible name, with users and "+N" (WCAG 2.5.3)', () => {
+    render(
+      <ul>
+        <SkillsCopyLine title="Copy in Acme" note="Copied from Northwind" chips={[{ label: 'One' }, { label: 'Two' }]} users={['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ name }))} usedByLabel={usedByLabel} />
+        <SkillsCopyLine title="Copy in Juniper" users={[{ name: 'Sales', icon: 'check' }]} />
+        {line('Orchard')}
+      </ul>,
+    );
+    const names = ['Copy in Acme Copied from Northwind One Two used by A and B and C and D and E and F', 'Copy in Juniper Sales', 'Copy in Orchard not connected'];
+    screen.getAllByRole('button').forEach((button, i) => {
+      expect(button).toHaveAccessibleName(names[i]);
+      const shown = button.cloneNode(true) as HTMLElement;
+      shown.querySelectorAll('.ds-visually-hidden').forEach((hidden) => hidden.remove());
+      const visible = shown.textContent!.trim().replace(/\s+/g, ' ');
+      expect(visible).not.toBe('');
+      expect(`${names[i]} `.startsWith(`${visible} `)).toBe(true);
+    });
+  });
+
+  it('draws each user as its avatar kind, department by default', () => {
+    const { container } = render(
+      <ul>
+        <SkillsCopyLine title="Copy in Acme" users={[{ name: 'Chief of staff', kind: 'cos' }, { name: 'design' }]} />
+      </ul>,
+    );
+    const [cos, design] = container.querySelectorAll('.ds-avatar');
+    expect(cos).toHaveClass('ds-avatar--cos');
+    expect(cos).not.toHaveClass('ds-avatar--department', 'ds-avatar--look-neutral');
+    expect(design).toHaveClass('ds-avatar--department', 'ds-avatar--look-neutral');
+    expect(design!.querySelector('.ds-skills-copy__initial')).toHaveAttribute('data-text', 'D');
   });
 
   it('draws four avatars and +N, hidden from assistive technology', () => {
@@ -57,7 +95,8 @@ describe('SkillsCopyLine', () => {
     const stack = container.querySelector('.ds-skills-copy__users')!;
     expect(stack).toHaveAttribute('aria-hidden', 'true');
     expect(stack.querySelectorAll('.ds-avatar')).toHaveLength(4);
-    expect(stack).toHaveTextContent('+2');
+    expect(stack.querySelector('.ds-skills-copy__extra')).toHaveAttribute('data-text', '+2');
+    expect(stack.textContent).toBe('');
   });
 
   it('shows the full title in a Tooltip only when it is cut', async () => {

@@ -182,6 +182,16 @@ export const OneConnected: Story = { name: 'Copies: one connected', render: () =
 export const NotConnected: Story = { name: 'Copies: not connected', render: () => inList(copies('Weekly report', [line('Juniper Lane')])) };
 export const AdaptedCopy: Story = { name: 'Copies: adapted', render: () => inList(copies('Weekly report', [line('Harbor Studio', { chips: [copyChips.adapted], users: users('Design') })])) };
 export const OriginalChanged: Story = { name: 'Copies: original changed', render: () => inList(copies('Weekly report', [line('Harbor Studio', { chips: [copyChips.changed, copyChips.adapted], users: users('Design') })])) };
+export const MixedUsers: Story = {
+  name: 'Copies: chief of staff and departments',
+  render: () =>
+    inList(
+      copies('Weekly report', [
+        line('Harbor Studio', { users: [{ name: 'Chief of staff', kind: 'cos' }, { name: 'Design', look: 'blue' }, { name: 'Research', look: 'moss' }] }),
+        line('Northwind', { users: [{ name: 'Design', look: 'pink' }, { name: 'Chief of staff', kind: 'cos' }, ...users('Sales', 'Support', 'Finance', 'Product')] }),
+      ]),
+    ),
+};
 export const MoreThanThree: Story = { name: 'Copies: more than three', render: () => inList(copies('Weekly report', many)) };
 export const OriginalMissing: Story = {
   name: 'Copies: original missing',

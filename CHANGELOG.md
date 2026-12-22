@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Pointer: the invisible native input of `Checkbox` and `Radio` inherits the control's cursor (hand when enabled, not-allowed when disabled) instead of showing the arrow; a web link in `MarkdownBody` sets `cursor: pointer` and has a hover state (a thicker underline, as `Link`).
 - `Tooltip` (and so the truncation tooltips) is no longer cut off by containers that clip their content. It is shown in the top layer (popover API, `popover="manual"`), also inside dialogs, flips to another side when there is no room, stays 8 px inside the window and follows its trigger. It stays at the same place in the DOM, so focus, Escape and `aria-describedby` behave as before. No prop changes.
 - Code blocks wrap long lines, unbroken URLs and paths included, with no sideways scrolling: `MarkdownBody`, `SkillContent` shown as text, `TopBar` error details and the `QuestionCard` option preview. Line breaks and indentation are kept, and copying gives the original text. The opened `TopBar` error details are now a panel under the bar, inside its width, so the row above no longer moves. New stories with long lines for the four.
 - `FocusView` actions (Approve, Done, Answer) use the `quiet` button, the same as `WaitingCard`; the sheet no longer has a primary button. The `primary` prop of `WaitingCard` is unchanged.

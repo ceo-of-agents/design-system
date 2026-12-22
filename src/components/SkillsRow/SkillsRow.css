@@ -87,3 +87,124 @@
 /* Skeleton: the same two text lines, so the height does not jump when content arrives. */
 .ds-skills-row__ph { display: flex; align-items: center; min-height: 1lh; }
 .ds-skills-row--skeleton .ds-skills-row__main { cursor: default; }
+
+/* A row with copies: the original is the head, the copies are lines under it. Only the part under the pointer fills, so
+   the row itself stays unfilled. Copies are laid out against the list's own width. */
+.ds-skills-list:has(.ds-skills-row--grouped) {
+  width: 100%;
+  container: ds-skills-list / inline-size;
+}
+.ds-skills-row.ds-skills-row--grouped {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: none;
+}
+.ds-skills-row__head {
+  --_row-bg: var(--color-bg-page);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8) var(--space-8);
+  background: var(--_row-bg);
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-skills-row__head:hover,
+.ds-skills-row--grouped.is-hover > .ds-skills-row__head { --_row-bg: var(--color-bg-soft); }
+.ds-skills-row--selected > .ds-skills-row__head { --_row-bg: var(--color-bg-selected); }
+.ds-skills-row--grouped.is-focus,
+.ds-skills-row--grouped:has(.ds-skills-row__main:focus-visible) { outline: none; }
+.ds-skills-row--grouped.is-focus > .ds-skills-row__head,
+.ds-skills-row__head:has(.ds-skills-row__main:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+
+.ds-skills-row__copies {
+  margin: 0;
+  margin-inline: calc(var(--space-8) + var(--space-16)) var(--space-8);
+  padding: 0;
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-separator);
+  list-style: none;
+}
+.ds-skills-row__copies:last-child { margin-block-end: var(--space-8); }
+
+/* The lines past the third fold to no height; `visibility` also takes them out of the tab order. */
+.ds-skills-copy {
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+  block-size: auto;
+  transition: block-size var(--motion-duration-fold) var(--motion-easing-move),
+              visibility var(--motion-duration-fold) var(--motion-easing-move);
+}
+.ds-skills-copy.is-folded { block-size: 0; visibility: hidden; }
+.ds-skills-copy__anchor { display: flex; }
+.ds-skills-copy__main {
+  --_row-bg: var(--color-bg-page);
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  min-height: var(--space-32);
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  background: var(--_row-bg);
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-skills-copy__main:hover,
+.ds-skills-copy.is-hover .ds-skills-copy__main { --_row-bg: var(--color-bg-soft); }
+.ds-skills-copy__main:focus-visible,
+.ds-skills-copy.is-focus .ds-skills-copy__main {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: calc(var(--focus-width) * -1);
+}
+.ds-skills-copy__text { display: flex; flex: 0 1 auto; flex-direction: column; min-width: 0; }
+.ds-skills-copy__title,
+.ds-skills-copy__note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-skills-copy__note,
+.ds-skills-copy__not-connected,
+.ds-skills-copy__extra { font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-skills-copy__note { color: var(--color-text-secondary); }
+.ds-skills-copy__chips { display: flex; flex: none; gap: var(--space-4); }
+.ds-skills-copy__end { flex: none; margin-inline-start: auto; }
+.ds-skills-copy__not-connected { color: var(--color-text-muted); white-space: nowrap; }
+.ds-skills-copy__users { display: inline-flex; align-items: center; }
+.ds-skills-copy__user { box-shadow: 0 0 0 var(--border-width-ring) var(--_row-bg); }
+.ds-skills-copy__user + .ds-skills-copy__user { margin-inline-start: calc(var(--border-width-ring) * -1); }
+.ds-skills-copy__extra { margin-inline-start: var(--space-4); color: var(--color-text-muted); }
+
+/* The toggle looks like a Disclosure's summary; its text lines up with the text of the lines. */
+.ds-skills-row__toggle {
+  align-self: flex-start;
+  margin: 0 0 var(--space-8);
+  margin-inline-start: calc(var(--space-8) + var(--space-16) + var(--space-8));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-skills-row__toggle[aria-expanded="true"] .ds-disclosure__chevron { transform: none; }
+
+/* Narrow list (size.breakpoint.skills-compact): the avatars or "Not connected" go to a second line, under the name. */
+@container ds-skills-list (width < 560px) {
+  .ds-skills-copy__main { flex-wrap: wrap; row-gap: var(--space-4); }
+  /* A long name takes the line and the chips drop under it, so the name is never squeezed to a few letters. */
+  .ds-skills-copy__text { flex: 0 1 auto; max-width: 100%; }
+  .ds-skills-copy__chips { flex-wrap: wrap; }
+  .ds-skills-copy__end { flex: 0 0 100%; margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-skills-copy { transition: none; }
+}

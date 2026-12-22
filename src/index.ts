@@ -101,6 +101,8 @@ export type {
   SkillsRowChip,
   SkillsRowOrg,
 } from './components/SkillsRow/SkillsRow';
+export { SkillsCopyLine } from './components/SkillsRow/SkillsCopyLine';
+export type { SkillsCopyLineProps, SkillsCopyUser } from './components/SkillsRow/SkillsCopyLine';
 export { EmptyState } from './components/EmptyState/EmptyState';
 export type { EmptyStateProps, EmptyStateVariant } from './components/EmptyState/EmptyState';
 export { AttachmentList, FileAttachment, ImageAttachment, ReplyChip, fileKindIcon } from './components/Attachment/Attachment';

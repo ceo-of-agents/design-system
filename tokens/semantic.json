@@ -933,6 +933,10 @@
         "$value": "{dimension.600}",
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
       },
+      "skills-compact": {
+        "$value": "{dimension.560}",
+        "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
+      },
       "settings-compact": {
         "$value": "{dimension.760}",
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."

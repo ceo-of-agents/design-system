@@ -47,7 +47,7 @@ Each token has one value, in `$value`. The system is dark only: there is no them
 
 ### Breakpoints
 
-Regions adapt by their own width, not by the window. CSS `@container` conditions cannot read custom properties, so the three breakpoints (`size.breakpoint.centre-compact` 720, `composer-compact` 600, `settings-compact` 760) are exported in the typed `tokens` object (`tokens.size.breakpoint.*`) and any component CSS that needs one inlines the same value in its `@container` rule (atoms do not use them).
+Regions adapt by their own width, not by the window. CSS `@container` conditions cannot read custom properties, so the four breakpoints (`size.breakpoint.centre-compact` 720, `composer-compact` 600, `settings-compact` 760, `skills-compact` 560) are exported in the typed `tokens` object (`tokens.size.breakpoint.*`) and any component CSS that needs one inlines the same value in its `@container` rule (atoms do not use them).
 
 ### Department looks and avatars
 
@@ -97,7 +97,7 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Lightbox` (image, previous, next, counter, close) | first, middle, last image; control hover, focus-visible, pressed |
 | `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
 | `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |
-| `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton |
+| `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button, `copies`), `SkillsCopyLine` (note, two chips, department avatars or a "Not connected" text), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton, copies folded and open, narrow |
 | `EmptyState` (panel, icon, full, error, thread start) | each form |
 | `FileAttachment` (removable, openable), `ImageAttachment` (thumbnail, message tile), `ReplyChip`, `AttachmentList` (focus after removal) | default, hover, pressed, focus-visible, uploading, error |
 

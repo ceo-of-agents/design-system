@@ -6,7 +6,7 @@ import { Icon } from '../Icon/Icon';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx, mergeRefs } from '../_internal/refs';
-import { useListMotion } from '../DepartmentRow/useListMotion';
+import { useBlockMotion, useListMotion } from '../DepartmentRow/useListMotion';
 import { trapTab, useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { usePresence } from '../_internal/motion';
 
@@ -23,6 +23,9 @@ export interface DispatchItem {
   time?: string;
   /** Tooltip words; for Unknown, say the app lost track and what to do. */
   tooltip?: ReactNode;
+  /** Lines that belong to this task (its helpers, a note), under the row and inside it: they come and go with it, and the
+      tasks stay one list. */
+  detail?: ReactNode;
 }
 
 export interface DispatchListProps extends Omit<HTMLAttributes<HTMLUListElement>, 'children'> {
@@ -58,11 +61,12 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
       full
     );
     return (
-      <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`)}>
+      <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`, item.detail ? 'ds-dispatch-row--detail' : null)}>
         <StatusMark tone={item.state} />
         <Tooltip content={tip} className="ds-dispatch-row__anchor">
           {button}
         </Tooltip>
+        {item.detail ? <div className="ds-dispatch-row__detail">{item.detail}</div> : null}
       </li>
     );
   });
@@ -86,20 +90,29 @@ export interface HelpersBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   onOpen?: (item: DispatchItem) => void;
   /** Label of the list inside ("Helpers"). */
   listLabel: string;
+  /** `false`: the block closes its height and the gap around it while it fades, keeping what it last showed, then renders
+      nothing. Turning it `true` opens it the same way. Keep the component mounted and drive this prop. Default `true`. */
+  open?: boolean;
 }
 
 /** The Helpers block of the side panel: a status head and the same dispatch rows. Hide it a short time after the helpers end. */
 export const HelpersBlock = forwardRef<HTMLElement, HelpersBlockProps>(function HelpersBlock(
-  { label, head, working = true, items, onOpen, listLabel, className, ...rest },
+  { label, head, working = true, items, onOpen, listLabel, open = true, className, ...rest },
   ref,
 ) {
+  const block = useBlockMotion<HTMLElement>(open);
+  // While it closes, the block shows what it showed last: the caller has nothing left to say.
+  const last = useRef({ head, working, items });
+  if (open) last.current = { head, working, items };
+  if (!block.mounted) return null;
+  const shown = last.current;
   return (
-    <section {...rest} ref={ref} aria-label={label} className={cx('ds-helpers', className)}>
+    <section {...rest} ref={mergeRefs(ref, block.ref)} aria-label={label} className={cx('ds-helpers', className)}>
       <p role="status" className="ds-helpers__head">
-        <StatusMark tone={working ? 'working' : 'done'} />
-        <span>{head}</span>
+        <StatusMark tone={shown.working ? 'working' : 'done'} />
+        <span>{shown.head}</span>
       </p>
-      <DispatchList label={listLabel} items={items} onOpen={onOpen} />
+      <DispatchList label={listLabel} items={shown.items} onOpen={onOpen} />
     </section>
   );
 });

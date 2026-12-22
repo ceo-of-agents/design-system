@@ -18,9 +18,9 @@
   transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
 }
 .ds-waiting-card--compact .ds-waiting-card__inner { padding: var(--space-12) var(--space-16) var(--space-16); }
-/* In a list, only a card added after the list mounted enters (WaitingList marks it, and clears the mark when it ends):
-   cards there at mount, and cards shown again when the section opens, do not replay it. */
-.ds-waiting-list__item:not(.ds-waiting-list__item--new) > .ds-waiting-card { animation: none; }
+/* In a list the card does not move by itself: a card added after the list mounted has its space opened by the list
+   (useListMotion, fold), with no slide. */
+.ds-waiting-list__item > .ds-waiting-card { animation: none; }
 @keyframes ds-waiting-in {
   from { opacity: var(--opacity-hidden); translate: 0 var(--motion-distance-md); }
   to { opacity: var(--opacity-visible); translate: 0 0; }
@@ -33,7 +33,14 @@
   pointer-events: none;
   transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
 }
-.ds-waiting-card.is-leaving .ds-waiting-card__inner { opacity: var(--opacity-hidden); }
+/* The inner padding closes with the slot: it cannot be clipped away, and would be left for the removal to jump over. */
+.ds-waiting-card.is-leaving .ds-waiting-card__inner {
+  padding-block: 0;
+  opacity: var(--opacity-hidden);
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-easing-exit),
+    padding var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
+}
 
 .ds-waiting-card__head { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 .ds-waiting-card__slot { margin-inline-start: auto; }
@@ -129,7 +136,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ds-waiting-card { animation: ds-fade-in var(--motion-duration-frame) linear; }
-  .ds-waiting-card.is-leaving { transition: none; }
+  .ds-waiting-card.is-leaving,
+  .ds-waiting-card.is-leaving .ds-waiting-card__inner { transition: none; }
   .ds-waiting-card__pending { animation: none; }
   .ds-waiting-card__check { animation: none; stroke-dashoffset: 0; }
   .ds-waiting-card__marker { animation: none; }

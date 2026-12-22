@@ -1,5 +1,6 @@
-import { Children, forwardRef, isValidElement, useEffect, useRef } from 'react';
+import { Children, forwardRef, isValidElement } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
+import { useListMotion } from '../DepartmentRow/useListMotion';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { PanelSection } from '../PanelSection/PanelSection';
@@ -37,22 +38,16 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
   ref,
 ) {
   const items = Children.toArray(children);
-  const listRef = useRef<HTMLUListElement>(null);
-  const hasList = items.length > 0;
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return undefined;
-    // A native listener: the card's own animation ends here, and the mark goes with it (so nothing replays when the section opens).
-    const clear = (event: Event) => {
-      const target = event.target as Element;
-      if (target.classList.contains('ds-waiting-card')) target.parentElement?.classList.remove('ds-waiting-list__item--new');
-    };
-    list.addEventListener('animationend', clear);
-    return () => list.removeEventListener('animationend', clear);
-  }, [hasList]);
-  // Cards there at the first render do not enter; a card added later does, once (the mark goes when its animation ends).
-  const initial = useRef<Set<string> | null>(null);
-  if (initial.current === null) initial.current = new Set(items.map((item, index) => String(isValidElement(item) && item.key != null ? item.key : index)));
+  // Children.toArray keys each card, so a card that leaves closes its own slot and the others only move. A card runs its own
+  // exit before the caller removes it; a card that arrives opens its space here.
+  const motion = useListMotion<HTMLUListElement>(
+    items.map((item, index) => (
+      <li key={isValidElement(item) && item.key != null ? item.key : index} className="ds-waiting-list__item">
+        {item}
+      </li>
+    )),
+    { enter: 'fold', exit: false },
+  );
   const expand = (
     <IconButton size="sm" label={focusViewLabel} onClick={onOpenFocusView}>
       <Icon name="expand" size={16} />
@@ -73,19 +68,8 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       actions={count > 0 ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
     >
       {items.length > 0 ? (
-        <ul ref={listRef} className="ds-waiting-list__items">
-          {items.map((item, index) => {
-            // Children.toArray keys each card, so a card that leaves closes its own slot and the others only move.
-            const key = isValidElement(item) && item.key != null ? item.key : index;
-            return (
-              <li
-                key={key}
-                className={cx('ds-waiting-list__item', !initial.current?.has(String(key)) && 'ds-waiting-list__item--new')}
-              >
-                {item}
-              </li>
-            );
-          })}
+        <ul ref={motion.ref} className="ds-waiting-list__items">
+          {motion.children}
         </ul>
       ) : (
         <p className="ds-waiting-list__empty ds-fade-in">

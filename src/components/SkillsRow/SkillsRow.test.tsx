@@ -217,20 +217,20 @@ describe('SkillsList enter motion', () => {
 
   it('rows there at mount, and rows a filter brings back, do not play the enter', () => {
     const { container, rerender } = render(list(['a', 'b', 'c'], true));
-    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
     rerender(list(['b'], true));
     rerender(list(['a', 'b', 'c'], true));
     expect(container.querySelectorAll('li')).toHaveLength(3);
-    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
   });
 
   it('a row added to an unfiltered list enters; the skeleton row does not carry the class', () => {
     const { container, rerender } = render(list(['a']));
-    expect(container.querySelectorAll('.ds-enter')).toHaveLength(0);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
     rerender(list(['a', 'b']));
-    expect(container.querySelectorAll('.ds-enter')).toHaveLength(1);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(1);
     const { container: skeleton } = render(<SkillsRowSkeleton />);
-    expect(skeleton.querySelector('.ds-enter')).toBeNull();
+    expect(skeleton.querySelector('.ds-list-enter')).toBeNull();
   });
 
   it('reserves the scrollbar gutter on the scroll containers of the lists', () => {

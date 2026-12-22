@@ -21,22 +21,22 @@ describe('list motion (DepartmentList)', () => {
     reduced(false);
     const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
     const { container, getByRole } = render(<DepartmentList label="Departments">{rows(names, 'b')}</DepartmentList>);
-    expect(container.querySelectorAll('li.ds-enter')).toHaveLength(0);
+    expect(container.querySelectorAll('li.ds-list-enter')).toHaveLength(0);
     expect(getByRole('img', { name: 'Working' })).toHaveClass('ds-live-halo');
   });
 
-  it('enters only a row added after mount (staggered, at most 6 slots) and clears the class when it ends', () => {
+  it('enters only a row added after mount, with no stagger, and clears the class when it ends', () => {
     reduced(false);
     const { container, rerender } = render(<DepartmentList label="Departments">{rows(['a', 'b'])}</DepartmentList>);
     rerender(<DepartmentList label="Departments">{rows(['a', 'b', 'c', 'd'])}</DepartmentList>);
     const items = Array.from(container.querySelectorAll<HTMLElement>('li'));
-    expect(items.map((li) => li.classList.contains('ds-enter'))).toEqual([false, false, true, true]);
-    expect(items.slice(2).map((li) => li.style.getPropertyValue('--ds-stagger-index'))).toEqual(['0', '1']);
+    expect(items.map((li) => li.classList.contains('ds-list-enter'))).toEqual([false, false, true, true]);
+    items.forEach((li) => expect(li.style.getPropertyValue('--ds-stagger-index')).toBe(''));
     act(() => {
       items[2]?.dispatchEvent(new Event('animationend'));
     });
-    expect(items[2]).not.toHaveClass('ds-enter');
-    expect(items[3]).toHaveClass('ds-enter');
+    expect(items[2]).not.toHaveClass('ds-list-enter');
+    expect(items[3]).toHaveClass('ds-list-enter');
   });
 
   it('a filtered list has no enter, no exit and no glide: rows just appear and go', () => {
@@ -51,7 +51,7 @@ describe('list motion (DepartmentList)', () => {
     expect(container.querySelectorAll('li')).toHaveLength(1);
     rerender(list(['a', 'b', 'c']));
     expect(container.querySelectorAll('li')).toHaveLength(3);
-    expect(container.querySelectorAll('li.ds-enter, li.ds-list-leave')).toHaveLength(0);
+    expect(container.querySelectorAll('li.ds-list-enter, li.ds-list-leave')).toHaveLength(0);
   });
 
   it('measures rows without transforms: the glide reads offsetTop, never a rect', () => {
@@ -64,7 +64,7 @@ describe('list motion (DepartmentList)', () => {
     reduced(true);
     const { container, rerender } = render(<DepartmentList label="Departments">{rows(['a'])}</DepartmentList>);
     rerender(<DepartmentList label="Departments">{rows(['a', 'b'])}</DepartmentList>);
-    expect(container.querySelectorAll('li.ds-enter')).toHaveLength(0);
+    expect(container.querySelectorAll('li.ds-list-enter')).toHaveLength(0);
   });
 
   it('sets no stagger under reduced motion', () => {

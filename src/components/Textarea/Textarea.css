@@ -24,6 +24,10 @@
   letter-spacing: var(--tracking-body);
   resize: none;
 }
+/* A long placeholder stays on one line with an ellipsis: wrapped, it counts in scrollHeight and autosize grows the empty box.
+   Chromium draws the ellipsis only when the field itself has text-overflow too, and drops it while the field has focus. */
+.ds-textarea.ds-textarea--composer:placeholder-shown { text-overflow: ellipsis; }
+.ds-textarea.ds-textarea--composer::placeholder { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ds-textarea.ds-textarea--composer:hover:not(:disabled),
 .ds-textarea.ds-textarea--composer:focus-visible,
 .ds-textarea.ds-textarea--composer.is-focus {

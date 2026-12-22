@@ -230,6 +230,23 @@ describe('ComposerDropZone', () => {
   });
 });
 
+describe('Composer long placeholder', () => {
+  // jsdom does not lay out, so the test pins the rules that keep the empty box one line tall (measured in a real browser).
+  const css = readFileSync(join(__dirname, '../Textarea/Textarea.css'), 'utf8');
+
+  it('keeps the placeholder on one line, cut with an ellipsis, and only the placeholder', () => {
+    expect(css).toMatch(/\.ds-textarea--composer::placeholder\s*\{[^}]*overflow:\s*hidden;[^}]*white-space:\s*nowrap;[^}]*text-overflow:\s*ellipsis/);
+    expect(css).toMatch(/\.ds-textarea--composer:placeholder-shown\s*\{[^}]*text-overflow:\s*ellipsis/);
+    expect(css).not.toMatch(/\.ds-textarea--composer(:placeholder-shown)?\s*\{[^}]*white-space/);
+  });
+
+  it('keeps the whole placeholder and the accessible name for assistive technology', () => {
+    const long = 'Message Customer Research, Onboarding and Long Term Partnership Operations Team';
+    render(<Host placeholder={long} />);
+    expect(screen.getByRole('textbox', { name: 'Message Sam' })).toHaveAttribute('placeholder', long);
+  });
+});
+
 describe('Composer alignment', () => {
   // jsdom does not lay out, so the test pins the rule that keeps the buttons centred on the last line.
   const css = readFileSync(join(__dirname, 'Composer.css'), 'utf8');

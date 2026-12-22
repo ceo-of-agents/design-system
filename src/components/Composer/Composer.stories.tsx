@@ -114,6 +114,14 @@ export const WithAttachments: Story = {
   ),
 };
 
+const longName = 'Message Customer Research, Onboarding and Long Term Partnership Operations Team';
+
+export const LongPlaceholder: Story = {
+  name: 'Long placeholder',
+  parameters: { docs: { description: { story: 'A placeholder that does not fit on one line is cut with an ellipsis (at the edge while the box has focus, as browsers do): the empty box stays one line tall. Typed text still grows it. The whole placeholder stays in the attribute for assistive technology.' } } },
+  render: () => <Live textareaLabel={longName} placeholder={longName} />,
+};
+
 export const Alignment: Story = {
   name: 'Alignment (one line and four lines)',
   parameters: { docs: { description: { story: 'With one line, Attach and Send are centred on the text line. As the text grows they stay pinned to the bottom, centred on the last line.' } } },

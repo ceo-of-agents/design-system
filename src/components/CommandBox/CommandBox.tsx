@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { Button } from '../Button/Button';
+import { useCopyFeedback } from '../_internal/useCopyFeedback';
 
 export interface CommandBoxProps {
   /** The command, drawn in code type. */
@@ -18,15 +18,7 @@ export interface CommandBoxProps {
 
 /** A code block on a soft surface with two text buttons under it. Text buttons, not a copy icon. */
 export function CommandBox({ command, copyLabel, copiedLabel, copyFailedLabel, terminalLabel, onOpenTerminal, onCopy }: CommandBoxProps) {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const copy = async () => {
-    try {
-      const result = onCopy ? await onCopy(command) : await navigator.clipboard.writeText(command);
-      setState(result === false ? 'failed' : 'copied');
-    } catch {
-      setState('failed');
-    }
-  };
+  const { state, copy } = useCopyFeedback();
   const label = state === 'copied' ? copiedLabel : state === 'failed' ? copyFailedLabel : copyLabel;
   return (
     <div className="ds-command-box">
@@ -34,7 +26,7 @@ export function CommandBox({ command, copyLabel, copiedLabel, copyFailedLabel, t
         <code>{command}</code>
       </pre>
       <div className="ds-command-box__actions">
-        <Button size="sm" variant="quiet" onClick={copy}>
+        <Button size="sm" variant="quiet" onClick={() => copy(() => (onCopy ? onCopy(command) : navigator.clipboard.writeText(command)))}>
           {label}
         </Button>
         {terminalLabel ? (

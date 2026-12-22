@@ -70,6 +70,7 @@
 @import "./components/PermissionCard/PermissionCard.css";
 @import "./components/QuestionCard/QuestionCard.css";
 @import "./components/Composer/Composer.css";
+@import "./components/SelectionAction/SelectionAction.css";
 @import "./components/WaitingCard/WaitingCard.css";
 @import "./components/WaitingList/WaitingList.css";
 @import "./components/FocusView/FocusView.css";

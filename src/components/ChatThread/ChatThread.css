@@ -101,7 +101,16 @@
 .ds-chat-message--you .ds-chat-message__main { justify-content: flex-end; align-items: flex-start; gap: var(--space-8); }
 .ds-chat-message--you .ds-chat-message__main > .ds-avatar { flex: none; }
 .ds-chat-message--you .ds-chat-message__head { justify-self: start; }
-.ds-chat-message--you .ds-chat-message__col { flex: 0 1 auto; max-width: var(--size-message-max); justify-items: end; }
+.ds-chat-message--you .ds-chat-message__col {
+  flex: 0 1 auto;
+  /* Room beside the bubble at every width: the avatar, two gaps and the two actions. */
+  max-width: min(var(--size-message-max), 100% - (var(--size-avatar-24) + 2 * var(--space-8) + 2 * var(--size-control-md) + var(--space-4)));
+  justify-items: end;
+  /* A long quote or line is cut inside the column, never past it. */
+  grid-template-columns: minmax(0, auto);
+}
+.ds-chat-message--you .ds-chat-message__col > .ds-reply-quotes { grid-template-columns: minmax(0, auto); max-width: 100%; }
+.ds-chat-message__bubble { position: relative; display: grid; min-width: 0; max-width: 100%; }
 .ds-chat-message--you .ds-chat-message__body {
   box-sizing: border-box;
   padding: var(--space-12) var(--space-16);
@@ -112,13 +121,53 @@
 }
 .ds-chat-message--follow { gap: 0; }
 
-/* Tools: copy, reply and, on a continuation row, the time. Visible on hover and keyboard focus; the row keeps its height
-   while hidden, so showing it moves nothing and it never covers the content. */
-.ds-chat-message__tools { display: flex; align-items: center; gap: var(--space-4); opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
+/* Actions (copy, reply) and the time of a continuation row. Visible on hover and keyboard focus; their place is kept
+   while hidden, so showing them moves nothing and they never cover the content. */
+.ds-chat-message__tools,
+.ds-chat-message--you .ds-chat-message__hover-time { opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
 .ds-chat-message:hover .ds-chat-message__tools,
-.ds-chat-message:focus-within .ds-chat-message__tools { opacity: var(--opacity-visible); }
+.ds-chat-message:focus-within .ds-chat-message__tools,
+.ds-chat-message--you:hover .ds-chat-message__hover-time,
+.ds-chat-message--you:focus-within .ds-chat-message__hover-time { opacity: var(--opacity-visible); }
+.ds-chat-message__tools { display: flex; align-items: center; gap: var(--space-4); }
 /* A flex box, so a row with no buttons is only as high as the time's own line. */
 .ds-chat-message__hover-time { display: flex; padding-inline: var(--space-4); }
+/* Assistant: in flow under the text. With the actions, space.4 above them in place of the column's space.8. */
+.ds-chat-message--assistant .ds-chat-message__tools.has-actions { margin-block-start: calc(var(--space-4) - var(--space-8)); }
+/* User: beside the bubble on its start side. The actions sit space.4 above its bottom edge and the time at its top, so on a
+   one-line bubble (48 high) the 28 px actions start where the 16 px time ends. */
+.ds-chat-message--you .ds-chat-message__tools,
+.ds-chat-message--you .ds-chat-message__hover-time { position: absolute; inset-inline-end: calc(100% + var(--space-8)); white-space: nowrap; }
+.ds-chat-message--you .ds-chat-message__tools { inset-block-end: var(--space-4); }
+.ds-chat-message--you .ds-chat-message__hover-time { inset-block-start: 0; padding-inline: 0; }
+
+.ds-chat-message__tools .ds-icon-button[aria-disabled="true"],
+.ds-chat-message__tools .ds-icon-button[aria-disabled="true"]:hover,
+.ds-chat-message__tools .ds-icon-button[aria-disabled="true"]:active { background: var(--color-action-ghost-bg); color: var(--color-text-disabled); cursor: not-allowed; }
+
+/* The message an action acts on is marked while that action is hovered or has keyboard focus. */
+.ds-chat-message--you .ds-chat-message__body { transition: background-color var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-chat-message--you:has(.ds-chat-message__tools button:is(:hover, :focus-visible)) .ds-chat-message__body { background: var(--color-bg-soft-hover); }
+/* Assistant text has no plate of its own: one is drawn behind it, outside its box, so nothing moves. */
+.ds-chat-message--assistant .ds-chat-message__body { position: relative; z-index: 0; }
+.ds-chat-message--assistant .ds-chat-message__body::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-8));
+  z-index: -1;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-soft);
+  opacity: var(--opacity-hidden);
+  pointer-events: none;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-chat-message--assistant:has(.ds-chat-message__tools button:is(:hover, :focus-visible)) .ds-chat-message__body::before { opacity: var(--opacity-visible); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-chat-message__tools,
+  .ds-chat-message--you .ds-chat-message__hover-time,
+  .ds-chat-message--you .ds-chat-message__body,
+  .ds-chat-message--assistant .ds-chat-message__body::before { transition-duration: var(--motion-duration-frame); }
+}
 
 .ds-chat-message__delivery-note {
   display: flex;

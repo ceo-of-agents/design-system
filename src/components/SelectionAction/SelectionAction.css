@@ -1,0 +1,30 @@
+/* The bar beside a text selection. Shown in the top layer, placed by the component. */
+.ds-selection-action {
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-dropdown);
+  box-sizing: border-box;
+  width: max-content;
+  margin: 0;
+  overflow: visible;
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+  user-select: none;
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+}
+.ds-selection-action.is-leaving { animation: none; opacity: var(--opacity-hidden); pointer-events: none; }
+.ds-selection-action__message {
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-selection-action { animation-duration: var(--motion-duration-frame); transition-duration: var(--motion-duration-frame); }
+}

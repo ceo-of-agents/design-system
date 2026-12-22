@@ -101,6 +101,58 @@ describe('Composer', () => {
     expect(onRemove).toHaveBeenCalled();
   });
 
+  const quoted = { id: 'q', kind: 'quote' as const, label: 'Reply to Sam', text: 'The launch moves to Friday.', openLabel: 'Go to the quoted message', removeLabel: 'Remove the quote' };
+
+  it('a quote with a label is a block: label, text that jumps, remove; the old form stays without one', async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    const { container, rerender } = render(<Host chips={[{ ...quoted, onOpen, onRemove: () => undefined }]} />);
+    const chip = () => container.querySelector('.ds-composer__chip') as HTMLElement;
+    expect(chip()).toHaveClass('ds-composer__chip--block');
+    expect(chip().querySelector('.ds-composer__chip-label')).toHaveTextContent('Reply to Sam');
+    await user.click(screen.getByRole('button', { name: 'Go to the quoted message' }));
+    expect(onOpen).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Remove the quote' })).toHaveClass('ds-icon-button--sm');
+    await expectNoA11yViolations(container);
+    rerender(<Host chips={[{ ...quoted, label: undefined, onRemove: () => undefined }]} />);
+    expect(chip()).not.toHaveClass('ds-composer__chip--block');
+    expect(chip()).toHaveTextContent('The launch moves to Friday.');
+  });
+
+  it('a quote with no jump is plain text', () => {
+    render(<Host chips={[{ ...quoted, onRemove: () => undefined }]} />);
+    expect(screen.queryByRole('button', { name: 'Go to the quoted message' })).not.toBeInTheDocument();
+    expect(screen.getByText('The launch moves to Friday.')).toBeInTheDocument();
+  });
+
+  it('Esc removes the quote, keeps the resume chip and leaves focus and text in the input', async () => {
+    const onRemove = vi.fn();
+    const onResume = vi.fn();
+    const user = userEvent.setup();
+    render(<Host chips={[{ id: 'r', kind: 'resume', label: 'Resuming:', text: 'Plan', removeLabel: 'Stop resuming', onRemove: onResume }, { ...quoted, onRemove }]} />);
+    const box = screen.getByRole('textbox');
+    await user.type(box, 'draft');
+    await user.keyboard('{Escape}');
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onResume).not.toHaveBeenCalled();
+    expect(box).toHaveFocus();
+    expect(box).toHaveValue('draft');
+  });
+
+  it('removing the quote with its button returns focus to the input', async () => {
+    const user = userEvent.setup();
+    render(<Host chips={[{ ...quoted, onRemove: () => undefined }]} />);
+    await user.click(screen.getByRole('button', { name: 'Remove the quote' }));
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('reads the announcement politely', () => {
+    const { rerender } = render(<Host announcement="" />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    rerender(<Host announcement="Quoting Sam" />);
+    expect(screen.getByRole('status')).toHaveTextContent('Quoting Sam');
+  });
+
   it('disables the controls while the chat hands over', () => {
     render(<Host disabled placeholder="Waiting for the handoff…" />);
     expect(screen.getByRole('textbox')).toBeDisabled();

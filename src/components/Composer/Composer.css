@@ -74,6 +74,26 @@
 }
 .ds-composer__chip-button:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
 
+/* A quote with a label: a block across the shell with a start edge line, the label, then up to two lines of the quote. */
+.ds-composer__chip--block {
+  align-items: flex-start;
+  padding: 0 0 0 var(--space-8);
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-control);
+  border-radius: 0;
+  background: none;
+}
+.ds-composer__quote { flex: 1; display: grid; justify-items: start; min-width: 0; }
+.ds-composer__chip--block .ds-composer__chip-label { max-width: 100%; overflow-wrap: anywhere; }
+.ds-composer__chip--block .ds-composer__chip-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-width: 100%;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Lines under the shell */
 .ds-composer__note-line,
 .ds-composer__error { margin: var(--space-8) 0 0; font: var(--font-small); letter-spacing: var(--tracking-small); }

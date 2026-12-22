@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { defaultStreamPace, releasableMarkdown, BackfillBanner, ChapterMarker, ErrorPlate, InboxBanner, ReplyQuotes, StreamingCaret, StreamingText, streamStep, ThreadHead, TopicLine } from './ChatParts';
 
 const q = (id: string, text: string) => ({ id, text, label: `Go to your message: ${text}`, onJump: () => {} });
@@ -165,6 +166,66 @@ describe('banners', () => {
     expect(screen.getByRole('group', { name: 'Error' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Claude Code stopped unexpectedly.');
     expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('alert')).not.toHaveClass('ds-banner--details');
+    expect(screen.getByRole('alert').querySelector('.ds-banner__details')).toBeNull();
+  });
+
+  it('error plate puts a detail on its own row, after the message and the button', async () => {
+    const user = userEvent.setup();
+    const detail: string | undefined = 'API Error: 400 prompt is too long';
+    const { container } = render(
+      <ErrorPlate groupLabel="Error" actionLabel="Try again">
+        The context is full.
+        {detail !== undefined && <Disclosure label="Show details">{detail}</Disclosure>}
+      </ErrorPlate>,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveClass('ds-banner--details');
+    expect(alert).toHaveTextContent('The context is full.');
+    expect(alert.querySelector('.ds-banner__text')).toHaveTextContent(/^The context is full\.$/);
+    const row = alert.querySelector('.ds-banner__details') as HTMLElement;
+    expect(row).toContainElement(screen.getByText('Show details'));
+    expect(row.previousElementSibling).toContainElement(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByText('Show details'));
+    expect(row.querySelector('details')).toHaveAttribute('open');
+    await expectNoA11yViolations(container);
+  });
+
+  it('error plate drops the button under the message only when it has a detail and is narrow', () => {
+    const plates = (
+      <>
+        <ErrorPlate groupLabel="With detail" actionLabel="Try again">
+          Stopped.<Disclosure label="Show details">raw</Disclosure>
+        </ErrorPlate>
+        <ErrorPlate groupLabel="Plain" actionLabel="Try again">
+          Stopped.
+        </ErrorPlate>
+      </>
+    );
+    const banner = (name: string) => screen.getByRole('group', { name }).firstElementChild as HTMLElement;
+    // jsdom lays nothing out, so every banner measures 0 wide: narrower than `size.chat.min`.
+    const { unmount } = render(plates);
+    expect(banner('With detail')).toHaveAttribute('data-stacked', 'true');
+    expect(banner('Plain')).not.toHaveAttribute('data-stacked');
+    unmount();
+    const width = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 760 } as DOMRect);
+    render(plates);
+    expect(banner('With detail')).not.toHaveAttribute('data-stacked');
+    width.mockRestore();
+  });
+
+  it('error plate keeps the message in order and adds no detail row for a false detail', () => {
+    const detail: string | undefined = undefined;
+    const who = 'Claude Code';
+    render(
+      <ErrorPlate groupLabel="Error">
+        {who} stopped. <strong>Nothing was lost.</strong>
+        {detail !== undefined && <Disclosure label="Show details">{detail}</Disclosure>}
+      </ErrorPlate>,
+    );
+    const alert = screen.getByRole('alert');
+    expect(alert.querySelector('.ds-banner__text')).toHaveTextContent('Claude Code stopped. Nothing was lost.');
+    expect(alert.querySelector('.ds-banner__details')).toBeNull();
   });
 });
 

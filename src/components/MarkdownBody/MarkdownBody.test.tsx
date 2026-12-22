@@ -70,6 +70,13 @@ describe('MarkdownBody spacing (CSS contract)', () => {
     expect(css).toContain('.ds-markdown ul { list-style: disc; }');
     expect(css).not.toMatch(/\d+px/);
   });
+  it('keeps words whole in table cells and scrolls a wide table instead of squeezing it', () => {
+    expect(css).toContain('.ds-markdown table { display: block; max-width: 100%; overflow: auto;');
+    expect(css).toMatch(/\.ds-markdown td \{ max-width: var\(--size-panel-side\); overflow-wrap: break-word; \}/);
+    expect(css).toMatch(/\.ds-markdown :is\(th, td\) button \{ max-width: var\(--size-panel-side\);/);
+    expect(css).toContain('.ds-chat-message--you .ds-chat-message__body:has(.ds-markdown table) { max-width: 100%; }');
+    expect(css).toMatch(/\.ds-markdown table:focus-visible \{ outline: var\(--focus-width\) solid var\(--color-focus-ring\); outline-offset: var\(--focus-offset-inset\);/);
+  });
   it('keeps a DS gap after a leading block', () => {
     expect(css).toContain('* + .ds-markdown:not(.ds-markdown--inline) { margin-block-start: var(--space-16); }');
   });

@@ -1,8 +1,9 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Children, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { tokens } from '../../generated/tokens';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { Icon } from '../Icon/Icon';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -553,7 +554,11 @@ export const BackfillBanner = forwardRef<HTMLDivElement, BackfillBannerProps>(fu
 export interface ErrorPlateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
   /** The group's name ("Error"). */
   groupLabel: string;
-  /** The reason: "Claude Code stopped unexpectedly. Your next message starts it again." */
+  /**
+   * The reason: "Claude Code stopped unexpectedly. Your next message starts it again." A `Disclosure` passed as a direct
+   * child (not inside a fragment or another element) is the detail: it goes on its own row under the reason and the
+   * button, across the plate. A plate with a detail narrower than `size.chat.min` also puts the button under the reason.
+   */
   children: ReactNode;
   /** "Try again", "Start again" or "Ask {persona} to write it". Only the latest error carries its button. */
   actionLabel?: string;
@@ -561,15 +566,20 @@ export interface ErrorPlateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   actionBusy?: boolean;
 }
 
-/** A failure in the thread: a danger Banner with the reason and at most one button. */
+/** A failure in the thread: a danger Banner with the reason, at most one button and, under them, an optional detail. */
 export const ErrorPlate = forwardRef<HTMLDivElement, ErrorPlateProps>(function ErrorPlate(
   { groupLabel, children, actionLabel, onAction, actionBusy, className, ...rest },
   ref,
 ) {
+  const message: ReactNode[] = [];
+  const details: ReactNode[] = [];
+  for (const child of Children.toArray(children)) {
+    (isValidElement(child) && child.type === Disclosure ? details : message).push(child);
+  }
   return (
     <div {...rest} ref={ref} role="group" aria-label={groupLabel} className={cx('ds-error-plate', className)}>
-      <Banner tone="danger" role="alert" actionLabel={actionLabel} onAction={onAction} actionBusy={actionBusy}>
-        {children}
+      <Banner tone="danger" role="alert" actionLabel={actionLabel} onAction={onAction} actionBusy={actionBusy} details={details.length ? details : undefined}>
+        {message}
       </Banner>
     </div>
   );

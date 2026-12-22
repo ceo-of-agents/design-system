@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { CommandBox } from '../CommandBox/CommandBox';
+import { Disclosure } from '../Disclosure/Disclosure';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { ChapterMarker, ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
@@ -214,6 +216,51 @@ export const Errors: Story = {
         Claude Code stopped unexpectedly. Your next message starts it again.
       </ErrorPlate>
       <ErrorPlate groupLabel="Error">You reached the usage limit. It resets at 18:00.</ErrorPlate>
+    </div>
+  ),
+};
+
+const rawError =
+  'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"prompt is too long: 212431 tokens > 200000 maximum"},"request_id":"req_01HZX4PQ7M2N8V5KJ3RTYB6WCE"}\n    at async sendMessage (/Applications/Example.app/Contents/Resources/app/dist/main/agent/session.js:418:13)';
+
+const errorDetail = (open: boolean) => (
+  <Disclosure label="Show details" open={open}>
+    <CommandBox command={rawError} copyLabel="Copy details" copiedLabel="Copied" copyFailedLabel="Could not copy" />
+  </Disclosure>
+);
+
+const contextFull = 'The conversation is too long for the model. Start a new session to continue.';
+
+export const ErrorWithDetails: Story = {
+  render: () => (
+    <div style={wrap}>
+      <ErrorPlate groupLabel="Error" actionLabel="Start again">
+        {contextFull}
+        {errorDetail(false)}
+      </ErrorPlate>
+      <ErrorPlate groupLabel="Error" actionLabel="Try again">
+        Claude Code stopped unexpectedly.
+        {errorDetail(true)}
+      </ErrorPlate>
+      <ErrorPlate groupLabel="Error">
+        You reached the usage limit.
+        {errorDetail(false)}
+      </ErrorPlate>
+    </div>
+  ),
+};
+
+export const ErrorWithDetailsNarrow: Story = {
+  render: () => (
+    <div style={{ ...wrap, maxWidth: 'var(--size-popover)' }}>
+      <ErrorPlate groupLabel="Error" actionLabel="Start again">
+        {contextFull}
+        {errorDetail(false)}
+      </ErrorPlate>
+      <ErrorPlate groupLabel="Error" actionLabel="Start again">
+        {contextFull}
+        {errorDetail(true)}
+      </ErrorPlate>
     </div>
   ),
 };

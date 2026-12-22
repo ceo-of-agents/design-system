@@ -1,4 +1,4 @@
-import { computePosition, computeTooltipPosition } from './position';
+import { computePosition, computeTooltipPosition, computeSubmenuPosition } from './position';
 
 const viewport = { width: 1000, height: 800 };
 const size = { width: 200, height: 160 };
@@ -68,5 +68,36 @@ describe('computeTooltipPosition', () => {
   it('stays inside the window next to an edge', () => {
     expect(computeTooltipPosition({ ...tip, anchor: { top: 400, bottom: 436, left: 0, right: 40 }, placement: 'top' }).left).toBe(8);
     expect(computeTooltipPosition({ ...tip, anchor: { top: 400, bottom: 436, left: 970, right: 1000 }, placement: 'top' }).left).toBe(792);
+  });
+});
+
+describe('computePosition preferring the top', () => {
+  const base = { size: { width: 300, height: 200 }, viewport: { width: 960, height: 600 }, align: 'end' as const, gap: 8, margin: 8, prefer: 'top' as const };
+
+  it('opens above, end aligned, and below only when there is no room above', () => {
+    expect(computePosition({ ...base, anchor: { top: 540, bottom: 564, left: 700, right: 800 } })).toMatchObject({ top: 332, left: 500, side: 'top' });
+    expect(computePosition({ ...base, anchor: { top: 40, bottom: 64, left: 700, right: 800 } })).toMatchObject({ top: 72, side: 'bottom' });
+  });
+});
+
+describe('computeSubmenuPosition', () => {
+  const base = { viewport: { width: 960, height: 600 }, gap: 4, margin: 8 };
+  const size = { width: 200, height: 200 };
+
+  it('takes the end side when it fits, top aligned with its row', () => {
+    const result = computeSubmenuPosition({ ...base, size, menu: { top: 100, bottom: 400, left: 100, right: 400 }, row: { top: 300, bottom: 328, left: 108, right: 392 } });
+    expect(result).toEqual({ top: 300, left: 404, side: 'right' });
+  });
+
+  it('takes the start side at the end edge and stays inside the bottom edge', () => {
+    const result = computeSubmenuPosition({ ...base, size, menu: { top: 200, bottom: 560, left: 640, right: 940 }, row: { top: 500, bottom: 528, left: 648, right: 932 } });
+    expect(result).toEqual({ top: 392, left: 436, side: 'left' });
+  });
+
+  it('takes the roomier side and stays inside the window when neither fits', () => {
+    const result = computeSubmenuPosition({ ...base, size: { width: 300, height: 700 }, menu: { top: 8, bottom: 500, left: 200, right: 500 }, row: { top: 40, bottom: 68, left: 208, right: 492 } });
+    expect(result.side).toBe('right');
+    expect(result.left).toBe(504);
+    expect(result.top).toBe(8);
   });
 });

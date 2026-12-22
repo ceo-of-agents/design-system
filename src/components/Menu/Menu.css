@@ -7,10 +7,22 @@
   flex-direction: column;
   min-width: var(--size-menu-min);
   max-width: calc(100% - var(--space-16));
+  max-height: calc(var(--size-viewport) - var(--space-16));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   padding: var(--space-8);
   animation: ds-menu-in var(--motion-duration-fast) var(--motion-easing-appear);
 }
 .ds-menu[data-side="top"] { --_dy: var(--motion-distance-sm); }
+.ds-menu--sm { width: var(--size-menu-min); }
+.ds-menu--md { width: var(--size-popover); }
+.ds-menu--sub { --_dy: 0; }
+/* In the top layer the script sets top and left; this resets the browser's popover styles. */
+.ds-menu[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
 .ds-menu--inline {
   position: relative;
   z-index: auto;
@@ -30,6 +42,7 @@
 .ds-menu__item {
   box-sizing: border-box;
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
@@ -49,12 +62,64 @@
 .ds-menu__icon { flex: none; color: var(--color-text-secondary); }
 /* The label line is 20 px and the icon 16 px: 2 px centres the icon on the first line. */
 .ds-menu__item--rich .ds-menu__icon { margin-top: var(--space-2); }
-.ds-menu__text { display: flex; flex-direction: column; min-width: 0; }
+.ds-menu__group { display: flex; flex: none; flex-direction: column; }
+.ds-menu__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+/* Label and description wrap to two lines, then end with an ellipsis. */
+.ds-menu__text > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 .ds-menu__desc {
   color: var(--color-text-muted);
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
 }
+.ds-menu__mark,
+.ds-menu__value {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-menu__mark { margin-left: var(--space-4); }
+/* With an end value the label keeps its width and the value is what gets cut. */
+.ds-menu__item--valued .ds-menu__text { flex: 1 0 auto; }
+.ds-menu__value {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The end slot: the check of a radio item (kept empty when unchecked, so rows wrap alike) or the submenu chevron. */
+.ds-menu__end {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: var(--size-icon-16);
+  height: var(--size-icon-16);
+  color: var(--color-text-primary);
+}
+.ds-menu__item[aria-haspopup="menu"] .ds-menu__end { color: var(--color-text-secondary); }
+/* Same 2 px as the icon: centred on the title line of a rich row. */
+.ds-menu__item--rich .ds-menu__end { margin-top: var(--space-2); }
+
+.ds-menu__note {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+/* The text line is 18 px and the spinner 12 px: 2 px sits it on the first line. */
+.ds-menu__spinner { flex: none; margin-top: var(--space-2); }
 
 /* Hover and keyboard focus share one fill; focus-visible adds an inset ring below. */
 .ds-menu__item:hover:not([aria-disabled="true"]),
@@ -64,6 +129,8 @@
   background: var(--color-bg-soft);
   outline: none;
 }
+/* The row whose submenu is open stays filled. */
+.ds-menu__item[aria-expanded="true"] { background: var(--color-bg-soft); }
 /* Keyboard focus keeps the fill and adds an inset ring, so the ring is not clipped by the menu edge. */
 .ds-menu__item:focus-visible,
 .ds-menu__item.is-focus {
@@ -73,15 +140,15 @@
 .ds-menu__item:active:not([aria-disabled="true"]),
 .ds-menu__item.is-pressed { background: var(--color-bg-soft-hover); }
 /* Muted text on the pressed step is under 4.5:1, so the description steps up to secondary while pressed. */
-.ds-menu__item:active:not([aria-disabled="true"]) .ds-menu__desc,
-.ds-menu__item.is-pressed .ds-menu__desc { color: var(--color-text-secondary); }
+.ds-menu__item:active:not([aria-disabled="true"]) :is(.ds-menu__desc, .ds-menu__mark, .ds-menu__value),
+.ds-menu__item.is-pressed :is(.ds-menu__desc, .ds-menu__mark, .ds-menu__value) { color: var(--color-text-secondary); }
 
 .ds-menu__item--danger { color: var(--color-status-danger-fg); }
 .ds-menu__item--danger .ds-menu__icon { color: var(--color-status-danger-icon); }
 
 .ds-menu__item[aria-disabled="true"],
 .ds-menu__item[aria-disabled="true"] .ds-menu__icon,
-.ds-menu__item[aria-disabled="true"] .ds-menu__desc { color: var(--color-text-disabled); }
+.ds-menu__item[aria-disabled="true"] :is(.ds-menu__desc, .ds-menu__mark, .ds-menu__value, .ds-menu__end) { color: var(--color-text-disabled); }
 .ds-menu__item[aria-disabled="true"] { cursor: default; }
 
 .ds-menu__sep {

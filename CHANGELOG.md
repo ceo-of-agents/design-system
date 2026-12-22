@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ErrorPlate`: a `Disclosure` passed as a direct child now sits on its own row under the message and the button, and its opened content runs across the plate instead of being squeezed beside the button. The icon and the button line up with the first line of the message, also when it wraps. In a plate with a detail narrower than `size.chat.min`, the button takes its own row under the message. `Banner` takes a new optional `details` slot for it. Plates with a one-line message and no detail, and banners without `details`, look as before (#74).
 - `MarkdownBody` tables no longer break words in the middle in narrow messages: a table that does not fit scrolls sideways inside the message (from the keyboard too, with a focus ring), and a very long URL or path breaks inside a bounded column. New story `WideTable`.
 - A tooltip no longer covers an open menu or popover. `Tooltip` is closed and does not open, by hover or focus, while a `Menu` or `Popover` of its trigger (context menus included) or inside its anchor is open; it shows again on a new hover or focus afterwards, not because focus came back to the trigger. Tooltips of controls inside an open menu or dialog work as before. No prop changes.
 - `Menu` with `width: auto` is at most twice the menu minimum (and never wider than the window), so it again wraps a very long label, on two lines at most, instead of growing across the window. Short menus and the `sm` and `md` widths are unchanged.

@@ -46,6 +46,48 @@
     ". actions";
 }
 .ds-banner--actions[data-stacked] .ds-banner__actions { align-self: start; justify-self: start; margin-block-start: var(--space-8); }
+/*
+ * A detail under the message. The first row is the message with its icon and buttons; the icon and the buttons line up with
+ * the first line (that line with its padding is `size.control.md` high, so both are centred in that height). The detail has
+ * its own row, from the message's start edge to the end padding.
+ */
+.ds-banner__details { min-width: 0; }
+.ds-banner__details > .ds-disclosure > .ds-disclosure__body { padding-inline-start: 0; }
+.ds-banner--details:not(.ds-banner--titled) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon text actions"
+    ". details details";
+  align-items: start;
+  row-gap: 0;
+}
+.ds-banner--details:not(.ds-banner--titled) > .ds-banner__icon { grid-area: icon; margin-block-start: calc((var(--size-control-md) - var(--size-icon-16)) / 2); }
+.ds-banner--details:not(.ds-banner--titled) > .ds-banner__text { grid-area: text; }
+.ds-banner--details:not(.ds-banner--titled) > .ds-banner__actions { grid-area: actions; min-height: var(--size-control-md); }
+.ds-banner--details > .ds-banner__details { grid-area: details; }
+/* Narrower than `size.chat.min`: as in a titled banner, the buttons take their own row under the message, so it keeps the width. */
+.ds-banner--details:not(.ds-banner--titled)[data-stacked] {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon text"
+    ". actions"
+    ". details";
+}
+.ds-banner--details:not(.ds-banner--titled)[data-stacked] > .ds-banner__actions { justify-self: start; min-height: 0; margin-block-start: var(--space-8); }
+.ds-banner--titled.ds-banner--details {
+  grid-template-areas:
+    "icon title actions"
+    ". text text"
+    ". details details";
+}
+.ds-banner--titled.ds-banner--details[data-stacked] {
+  grid-template-areas:
+    "icon title"
+    ". text"
+    ". actions"
+    ". details";
+}
 .ds-banner--danger { background: var(--color-status-danger-bg); }
 .ds-banner--danger .ds-banner__icon { color: var(--color-status-danger-icon); }
 .ds-banner--neutral { background: var(--color-bg-soft); }

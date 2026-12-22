@@ -158,6 +158,10 @@ button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--c
 
 /* Error plate */
 .ds-error-plate { min-width: 0; }
+/* The icon and the button line up with the first line of the reason, also when it wraps. One line looks the same as in any banner. */
+.ds-error-plate > .ds-banner { align-items: flex-start; }
+.ds-error-plate > .ds-banner > .ds-banner__icon { margin-block-start: calc((var(--size-control-md) - var(--size-icon-16)) / 2); }
+.ds-error-plate > .ds-banner > .ds-banner__actions { min-height: var(--size-control-md); }
 
 button.ds-topic-line__title { pointer-events: auto; }
 

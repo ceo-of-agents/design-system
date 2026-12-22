@@ -22,6 +22,12 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
    * would wrap beside them.
    */
   heading?: ReactNode;
+  /**
+   * Extra content, usually a `Disclosure` with a raw error, on its own row under the message and the buttons. It runs from
+   * the start of the message to the banner's end padding, and the icon and the buttons then line up with the first line. In a
+   * banner narrower than `size.chat.min` the buttons take their own row between the message and this content.
+   */
+  details?: ReactNode;
   /** Label of the quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
   actionLabel?: string;
   /** Called when the action is pressed. */
@@ -56,12 +62,12 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   open?: boolean;
 }
 
-/** The width below which a titled banner puts its actions on their own row: `size.chat.min`. */
+/** The width below which a titled banner, or one with details, puts its actions on their own row: `size.chat.min`. */
 const stackBelow = parseInt(tokens.size.chat.min.value, 10);
 
 /**
- * Decides whether a titled banner's actions drop below the text: the banner is narrower than `size.chat.min`, or the
- * title does not fit on one line beside the actions. It tries the one-line layout first (the `data-stacked` attribute is
+ * Decides whether the actions of a titled banner, or of one with details, drop below the text: the banner is narrower than
+ * `size.chat.min`, or the title does not fit on one line beside the actions. It tries the one-line layout first (the `data-stacked` attribute is
  * set on the element, outside React's render, so the measure and the paint agree) and re-runs when the banner resizes.
  */
 function useStackedActions(enabled: boolean, watch: unknown) {
@@ -98,6 +104,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     tone = 'warning',
     children,
     heading,
+    details,
     actionLabel,
     onAction,
     actionBusy = false,
@@ -118,7 +125,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   const { mounted, leaving } = usePresence(open, reduced ? 0 : durationMs('fast') + durationMs('fold'));
   const hasActions = Boolean(actionLabel || secondaryLabel || primaryLabel);
   const titled = Boolean(heading);
-  const root = useStackedActions(titled && hasActions, `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`);
+  const root = useStackedActions((titled || Boolean(details)) && hasActions, `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`);
   const setRef = (node: HTMLDivElement | null) => {
     root.current = node;
     if (typeof ref === 'function') ref(node);
@@ -148,6 +155,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     const el = root.current;
     if (el && mounted) el.style.setProperty('--ds-banner-height', `${el.scrollHeight}px`);
   }, [mounted, leaving, root]);
+  const detailsRow = details ? <div className="ds-banner__details">{details}</div> : null;
   if (!mounted) return null;
   return (
     <div
@@ -155,7 +163,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       ref={setRef}
       role={role}
       {...(leaving ? { inert: '' } : {})}
-      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, className)}
+      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, detailsRow && 'ds-banner--details', className)}
     >
       <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
       {titled ? (
@@ -170,6 +178,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
           {actions}
         </>
       )}
+      {detailsRow}
     </div>
   );
 });

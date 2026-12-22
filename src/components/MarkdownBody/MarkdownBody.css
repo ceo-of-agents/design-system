@@ -68,6 +68,8 @@
 .ds-markdown th,
 .ds-markdown td { max-width: var(--size-panel-side); overflow-wrap: break-word; }
 .ds-markdown :is(th, td) button { max-width: var(--size-panel-side); text-align: start; }
+/* A cell that is only an amount (marked by the component) stays on one line: "€ 18,00" never breaks after the symbol. */
+.ds-markdown td[data-amount] { white-space: nowrap; }
 /* A table that scrolls takes keyboard focus by itself; the ring is inset so no scrolling parent clips it. */
 .ds-markdown table:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); border-radius: var(--radius-sm); }
 .ds-markdown hr { margin: var(--space-16) 0; border: 0; border-top: var(--border-width-hairline) solid var(--color-border-separator); }

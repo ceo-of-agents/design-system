@@ -12,6 +12,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `MarkdownBody` tables no longer break words in the middle in narrow messages: a table that does not fit scrolls sideways inside the message (from the keyboard too, with a focus ring), and a very long URL or path breaks inside a bounded column. New story `WideTable`.
 - A tooltip no longer covers an open menu or popover. `Tooltip` is closed and does not open, by hover or focus, while a `Menu` or `Popover` of its trigger (context menus included) or inside its anchor is open; it shows again on a new hover or focus afterwards, not because focus came back to the trigger. Tooltips of controls inside an open menu or dialog work as before. No prop changes.
 - `Menu` with `width: auto` is at most twice the menu minimum (and never wider than the window), so it again wraps a very long label, on two lines at most, instead of growing across the window. Short menus and the `sm` and `md` widths are unchanged.
 - `OrgRail`: after Escape in the "Add an org" menu, focus returns to the add tile instead of the page body.

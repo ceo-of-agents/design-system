@@ -83,7 +83,51 @@ export const HeadingsStacked: Story = {
   ),
 };
 
-const longCommand = 'npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose';
+const wideTable = (
+  <table>
+    <thead>
+      <tr><th>Section</th><th>Deliverables</th><th>Source</th><th>File</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Deliverables</td>
+        <td><a href="https://example.com/notes">Release notes</a></td>
+        <td>https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f</td>
+        <td><code>workspaces/harbor-studio/reports/weekly/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f/summary.md</code></td>
+        <td>Ready for a last read before it goes out to the whole team on Friday.</td>
+      </tr>
+      <tr>
+        <td>Open questions</td>
+        <td><button type="button" className="ds-markdown__code"><code>TASK-12</code></button></td>
+        <td><LinkButton variant="reference">Price for the beta</LinkButton></td>
+        <td><code>notes.md</code></td>
+        <td>None.</td>
+      </tr>
+    </tbody>
+  </table>
+);
+
+export const WideTable: Story = {
+  name: 'Table: wider than a narrow message',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Words in cells stay whole. A table that does not fit scrolls sideways inside the message, also from the keyboard (focus it, then use the arrow keys). An unbroken URL or path breaks inside a bounded column.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-timeline-panel)' }}>
+      <MarkdownBody>
+        <p>This week, by section.</p>
+        {wideTable}
+        <p>The table scrolls; the message does not.</p>
+      </MarkdownBody>
+    </div>
+  ),
+};
+
+const longCommand ='npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose';
 const longUrl = 'https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b2a1';
 
 export const LongCodeLines: Story = {

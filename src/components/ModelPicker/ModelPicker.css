@@ -1,0 +1,50 @@
+/* ModelPicker: the trigger, and the weight of a model's name. The menu is the Menu component. */
+.ds-model-picker__option .ds-menu__label { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-model-picker { display: inline-flex; min-width: 0; max-width: 100%; }
+.ds-model-picker__anchor { min-width: 0; max-width: 100%; }
+
+.ds-model-picker__trigger {
+  min-width: 0;
+  max-width: var(--size-tab-max);
+}
+/* The ring is inset, so a footer that clips cannot cut it. */
+.ds-model-picker__trigger:focus-visible,
+.ds-model-picker__trigger.is-focus { outline-offset: calc(var(--focus-width) * -1); }
+
+/* The name gives way with an ellipsis; the effort and the chevron never do. */
+.ds-model-picker__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.ds-model-picker__effort {
+  flex: none;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+.ds-model-picker__chevron { flex: none; color: var(--color-text-muted); }
+/* Muted text on the hover and pressed fills is under 4.5:1, so it steps up to secondary there. */
+.ds-model-picker__trigger:hover:not(:disabled) .ds-model-picker__effort,
+.ds-model-picker__trigger.is-hover .ds-model-picker__effort,
+.ds-model-picker__trigger.is-pressed .ds-model-picker__effort { color: var(--color-text-secondary); }
+.ds-model-picker__trigger:disabled :is(.ds-model-picker__name, .ds-model-picker__effort, .ds-model-picker__chevron) { color: var(--color-text-disabled); }
+
+/* Field: the look and width of a setting control. */
+.ds-model-picker__trigger--field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: var(--size-select-setting);
+  max-width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-model-picker__trigger--field .ds-model-picker__name { flex: 1; }
+.ds-model-picker__trigger--field:hover:not(:disabled) { border-color: var(--color-border-control-hover); }
+.ds-model-picker__trigger--field:disabled {
+  background: var(--color-bg-soft);
+  border-color: var(--color-border-disabled);
+  cursor: default;
+}

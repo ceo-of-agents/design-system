@@ -142,6 +142,14 @@
 .ds-chapter-card__meta { color: var(--color-text-muted); font: var(--font-caption); letter-spacing: var(--tracking-caption); }
 .ds-chapter-card__h { margin: 0 0 var(--space-4); color: var(--color-text-primary); font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 
+.ds-chapter-card__reason { align-self: center; color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-button--ghost.ds-chapter-card__go[aria-disabled="true"] {
+  background: var(--color-action-ghost-bg);
+  color: var(--color-text-disabled);
+  cursor: default;
+  scale: none;
+}
+
 @keyframes ds-tl-fade {
   from { opacity: var(--opacity-hidden); }
   to { opacity: var(--opacity-visible); }

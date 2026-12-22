@@ -67,7 +67,7 @@ export type { OptionGroupProps, OptionRowProps } from './components/OptionRow/Op
 export { PanelSection } from './components/PanelSection/PanelSection';
 export type { PanelSectionProps } from './components/PanelSection/PanelSection';
 export { Timeline, TimelinePeriod, TimelineTopic } from './components/TimelineRow/TimelineRow';
-export type { TimelineProps, TimelinePeriodProps, TimelineTopicProps } from './components/TimelineRow/TimelineRow';
+export type { TimelineProps, TimelinePeriodProps, TimelineTopicProps, TimelineTopicActions } from './components/TimelineRow/TimelineRow';
 export { Menu } from './components/Menu/Menu';
 export type { MenuProps, MenuEntry, MenuItemData, MenuSeparatorData, MenuNoteData, MenuGroupData, MenuSubmenu, MenuPlacement, MenuWidth } from './components/Menu/Menu';
 export { ModelPicker } from './components/ModelPicker/ModelPicker';
@@ -175,6 +175,8 @@ export { DepartmentsSection, TipBox } from './components/DepartmentsList/Departm
 export type { DepartmentsSectionProps, TipBoxProps } from './components/DepartmentsList/DepartmentsList';
 export { OrgChart, OrgChartNode, OrgLineSample, OrgDashedPillSample, orgColumns, orgRows, orgNodeName, orgSkillCount } from './components/OrgChart/OrgChart';
 export type { OrgChartProps, OrgChartNodeProps, OrgNodeData, OrgNodeStatus, OrgNodeSkills, OrgNodeWorkers, OrgSkillPill, OrgLegendItem, OrgSkillMarker, OrgSkillMarkerKind, OrgLooksNote, OrgHighlight } from './components/OrgChart/OrgChart';
+export { TopicLink, PickedUpRow } from './components/TopicLink/TopicLink';
+export type { TopicLinkProps, PickedUpRowProps } from './components/TopicLink/TopicLink';
 export { TimelineRail, TimelinePanel, TimelineHit, ChapterCard, BackfillDialog } from './components/Timeline/Timeline';
 export type { TimelineRailProps, TimelineRailPeriod, TimelinePanelProps, TimelineHitProps, ChapterCardProps, BackfillDialogProps } from './components/Timeline/Timeline';
 export { DispatchList, HelpersBlock, RunningWorkSheet } from './components/DispatchIndicator/DispatchIndicator';

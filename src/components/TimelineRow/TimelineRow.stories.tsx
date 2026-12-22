@@ -135,3 +135,36 @@ export const DatesSummaryAndFlash: Story = {
 };
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+const act = (title: string) => ({
+  onDetails: () => {},
+  detailsLabel: `Read the details: ${title}`,
+  detailsTooltip: 'Read the details',
+  goToChatLabel: `Go to chat: ${title}`,
+  goToChatTooltip: 'Go to chat',
+});
+
+const longTitle = 'Moving the ACME sign-in flow to the new session store before the December release';
+
+function ActionRows() {
+  return (
+    <Timeline aria-label="Timeline">
+      <TimelinePeriod title="This week" count={5}>
+        <TimelineTopic title="Login fix" dateRange="14 to 20 Dec" summary="Ada merged the fix for the sign-in loop." asOf="As of 3 Dec" actions={act('Login fix')} />
+        <TimelineTopic title="Pricing page" summary="Ada shared two layouts for the plans table." here actions={act('Pricing page')} />
+        <TimelineTopic title="Terms update" summary="ACME left two comments on the draft." unavailableReason="Not in this chat" actions={act('Terms update')} />
+        <TimelineTopic title={longTitle} summary="The title wraps to two lines, then an ellipsis." actions={act(longTitle)} />
+        <TimelineTopic title="Release notes" actions={act('Release notes')} />
+      </TimelinePeriod>
+    </Timeline>
+  );
+}
+
+export const WithActions: Story = {
+  name: 'Details and chat buttons',
+  render: () => (
+    <div style={{ width: 'var(--size-timeline-panel)' }}>
+      <ActionRows />
+    </div>
+  ),
+};

@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../Button/Button';
+import { CommandBox } from '../CommandBox/CommandBox';
 import { Icon } from '../Icon/Icon';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { HealthPopover } from '../HealthPopover/HealthPopover';
@@ -15,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, the app update (only when there is one), usage, health, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -44,6 +46,13 @@ const base: TopBarProps = {
 
 export const Default: Story = { render: () => <TopBar {...base} /> };
 
+const failedUpdate: NonNullable<TopBarProps['appUpdate']> = {
+  state: 'error',
+  label: 'Try again',
+  text: 'Update failed',
+  tooltip: 'The download stopped: no connection',
+};
+
 const variants: Record<string, TopBarProps> = {
   'up to date': base,
   'update available': {
@@ -63,6 +72,8 @@ const variants: Record<string, TopBarProps> = {
     plugin: { text: 'Could not update the add-on', state: 'error', details: { label: 'Details', text: 'exit code 1' }, action: { label: 'Retry' } },
   },
   'app update ready': { ...base, appUpdate: { state: 'ready', label: 'Restart to update', tooltip: 'Version 1.2.0 is ready: the app restarts to install it' } },
+  'update downloading': { ...base, appUpdate: { state: 'downloading', label: 'Update', text: 'Downloading the example update…' } },
+  'update failed': { ...base, appUpdate: failedUpdate },
   'side panel open': { ...base, sidePanel: { label: 'Hide side panel', icon: <Icon name="chat" size={16} />, expanded: true }, orgChart: { ...base.orgChart!, pressed: true } },
   'formatted org name': { ...base, orgName: <>Harbor <em>Studio</em></>, orgTitle: 'Harbor Studio' },
   'long org name': { ...base, orgName: 'Harbor Studio and the very long name of an org that does not fit in one line at all' },
@@ -86,5 +97,40 @@ export const LongErrorDetails: Story = {
     <div ref={(el) => el?.querySelector('details')?.setAttribute('open', '')}>
       <TopBar {...base} plugin={{ text: 'Could not update the add-on', state: 'error', details: { label: 'Details', text: longError }, action: { label: 'Retry' } }} />
     </div>
+  ),
+};
+
+export const FailedUpdateReason: Story = {
+  name: 'Update failed: reason shown',
+  parameters: { docs: { story: { inline: false, height: '320px' } } },
+  render: () => (
+    <div ref={(el) => el?.querySelector<HTMLButtonElement>('.ds-topbar__plugin.is-error button')?.focus()}>
+      <TopBar {...base} appUpdate={failedUpdate} />
+    </div>
+  ),
+};
+
+export const UpdatePopoverOpen: Story = {
+  name: 'Update popover open',
+  parameters: { docs: { story: { inline: false, height: '320px' } } },
+  render: () => (
+    <TopBar
+      {...base}
+      appUpdate={{
+        state: 'available',
+        label: 'Update the tool',
+        popover: {
+          title: 'Update the tool',
+          defaultOpen: true,
+          children: (
+            <>
+              <p>Run this command to install the example update.</p>
+              <CommandBox command="example-tool update" copyLabel="Copy command" copiedLabel="Copied" copyFailedLabel="Could not copy" />
+            </>
+          ),
+          actions: <Button size="sm" variant="quiet">Check again</Button>,
+        },
+      }}
+    />
   ),
 };

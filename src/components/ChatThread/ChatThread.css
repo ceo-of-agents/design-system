@@ -112,22 +112,13 @@
 }
 .ds-chat-message--follow { gap: 0; }
 
-/* Time of a continuation row: on hover and on keyboard focus within. */
-.ds-chat-message__hover-time {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  opacity: var(--opacity-hidden);
-  transition: opacity var(--motion-duration-fast) var(--motion-easing-move);
-}
-.ds-chat-message--follow:hover .ds-chat-message__hover-time,
-.ds-chat-message--follow:focus-within .ds-chat-message__hover-time { opacity: var(--opacity-visible); }
-.ds-chat-message--assistant.ds-chat-message--follow .ds-chat-message__hover-time { inset-inline-start: auto; inset-inline-end: 0; }
-
-/* Copy button: visible on hover and keyboard focus. */
-.ds-chat-message__tools { display: flex; gap: var(--space-4); opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
+/* Tools: copy, reply and, on a continuation row, the time. Visible on hover and keyboard focus; the row keeps its height
+   while hidden, so showing it moves nothing and it never covers the content. */
+.ds-chat-message__tools { display: flex; align-items: center; gap: var(--space-4); opacity: var(--opacity-hidden); transition: opacity var(--motion-duration-fast) var(--motion-easing-move); }
 .ds-chat-message:hover .ds-chat-message__tools,
 .ds-chat-message:focus-within .ds-chat-message__tools { opacity: var(--opacity-visible); }
+/* A flex box, so a row with no buttons is only as high as the time's own line. */
+.ds-chat-message__hover-time { display: flex; padding-inline: var(--space-4); }
 
 .ds-chat-message__delivery-note {
   display: flex;

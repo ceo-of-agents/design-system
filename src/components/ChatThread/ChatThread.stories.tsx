@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
+import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { useThreadHistory } from './useThreadHistory';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
@@ -270,6 +271,63 @@ export const AvatarButtons: Story = {
           Press the avatar to open the sender's look.
         </ChatMessage>
         <HandoffCard department="Design" title="Design handed over: logo" onAvatarClick={() => {}} avatarLabel="Open Design's look" />
+      </ChatThread>
+    </div>
+  ),
+};
+
+// An unbroken string with no break point first: it fills the whole first line at any width.
+const longLine = `${'0f9c2a7b4e1d8c6a5b3f9e2d'.repeat(8)} is the fingerprint of the full report.`;
+
+const followContent = (
+  <MarkdownBody>
+    <pre>
+      <code>{'npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md'}</code>
+    </pre>
+    <table>
+      <thead>
+        <tr><th>Section</th><th>Owner</th><th>State</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>What shipped</td><td>Engineering</td><td>Done</td><td>Ready for a last read before it goes out</td></tr>
+      </tbody>
+    </table>
+  </MarkdownBody>
+);
+
+export const FollowUpHoverTime: Story = {
+  name: 'Follow-up messages: hover time never covers content',
+  parameters: {
+    docs: {
+      description: {
+        story: 'On a follow-up row the time shows in the row of message tools, under the content, on hover and keyboard focus. The row keeps its height whether the time shows or not, so nothing moves.',
+      },
+    },
+  },
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args}>
+        <ChatMessage author="assistant" name="Sam" time="09:41" instant onCopy={() => {}} copyLabel="Copy message" onReply={() => {}} replyLabel="Reply to this message">
+          Here is the weekly report.
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:42" continuation instant onCopy={() => {}} copyLabel="Copy message" onReply={() => {}} replyLabel="Reply to this message">
+          {longLine}
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:43" continuation instant>
+          {followContent}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" instant onReply={() => {}} replyLabel="Reply to this message">
+          Thanks.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:45" continuation instant onReply={() => {}} replyLabel="Reply to this message">
+          {longLine}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:46" continuation instant>
+          {followContent}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:47" continuation instant delivery={{ state: 'taken', label: 'Read.' }}>
+          Ok.
+        </ChatMessage>
       </ChatThread>
     </div>
   ),

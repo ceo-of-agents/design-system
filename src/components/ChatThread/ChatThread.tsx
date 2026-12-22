@@ -13,6 +13,8 @@ import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs, useLivePhase, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
+import { useCopyFeedback } from '../_internal/useCopyFeedback';
+import type { CopyResult } from '../_internal/useCopyFeedback';
 
 /* ------------------------------------------------------------------ Thread */
 
@@ -193,14 +195,27 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   stopAndReplaceLabel?: string;
   /** Tooltip on the author's name (for an assistant, the model name). The name then takes focus so the tooltip opens from the keyboard. */
   nameTooltip?: ReactNode;
-  /** Copy button under an assistant message. */
-  onCopy?: () => void;
+  /**
+   * Copy button, for a message of either author. Leave it out while the message streams or has no text. Return `false`,
+   * throw or return a promise that rejects (or resolves to `false`) to report a failed copy.
+   */
+  onCopy?: () => CopyResult;
+  /** Accessible name of the copy button ("Copy your message, 09:41"). */
   copyLabel?: string;
-  /** After a copy the button shows a check and this name ("Copied") for a moment, announced politely. */
+  /** Tooltip of the copy button, when it should be shorter than its name ("Copy"). Default `copyLabel`. */
+  copyTooltip?: string;
+  /** After a copy the button shows a check and this name ("Copied") for `motion.duration.undo`, announced politely. */
   copiedLabel?: string;
-  /** Reply button under a message of either author (also for an older one). */
+  /** After a failed copy the button shows an alert icon and this name ("Could not copy") for the same time. */
+  copyFailedLabel?: string;
+  /** Reply button, for a message of either author. Leave it out while the message streams or has no text. */
   onReply?: () => void;
+  /** Accessible name of the reply button ("Reply to Sam, 09:42"). */
   replyLabel?: string;
+  /** Tooltip of the reply button, when it should be shorter than its name ("Reply"). Default `replyLabel`. */
+  replyTooltip?: string;
+  /** Set while replying is not possible: Reply stays focusable with `aria-disabled`, ignores presses and shows this reason in its tooltip. */
+  replyDisabledReason?: string;
   /** Skips the enter animation: for rows of the history that load with the thread. */
   instant?: boolean;
   /** Extra rows above the body: reply quotes, attachments. */
@@ -211,7 +226,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
 
 /** One message. A user message is a plate with a tail on the right; an assistant message has no plate. */
 export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function ChatMessage(
-  { author, name, time, dateTime, avatar, onAvatarClick, avatarLabel, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, nameTooltip, onCopy, copyLabel, copiedLabel, onReply, replyLabel, instant = false, above, className, children, ...rest },
+  { author, name, time, dateTime, avatar, onAvatarClick, avatarLabel, continuation = false, delivery, onStopAndReplace, stopAndReplaceLabel, nameTooltip, onCopy, copyLabel, copyTooltip, copiedLabel, copyFailedLabel, onReply, replyLabel, replyTooltip, replyDisabledReason, instant = false, above, className, children, ...rest },
   ref,
 ) {
   const nameId = useId();
@@ -223,22 +238,54 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
   const queued = delivery?.state === 'queued';
   /** Sent and read ticks sit inside the user's bubble. Withdrawn shows a word under it. */
   const ticks = author === 'you' && !!delivery && delivery.state !== 'withdrawn';
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), durationMs('undo'));
-    return () => clearTimeout(timer);
-  }, [copied]);
+  const feedback = useCopyFeedback(durationMs('undo'));
+  // A result with no label to show it stays silent; a failed copy never shows the check.
+  const copyResult = feedback.state === 'copied' ? copiedLabel : feedback.state === 'failed' ? copyFailedLabel : undefined;
+  const copyIcon = !copyResult ? 'copy' : feedback.state === 'copied' ? 'check' : 'alert';
   const nameEl = (
     <span className="ds-chat-message__name" aria-hidden={nameTooltip ? undefined : 'true'} tabIndex={nameTooltip ? 0 : undefined}>
       {name}
     </span>
   );
   const nameNode = nameTooltip ? <Tooltip content={nameTooltip}>{nameEl}</Tooltip> : nameEl;
-  const canCopy = author === 'assistant' && onCopy && copyLabel;
+  const canCopy = onCopy && copyLabel;
   const canReply = onReply && replyLabel;
-  // A follow-on row keeps its time in the tools row, under the content: space of its own, so it never covers text.
+  const hasActions = Boolean(canCopy || canReply);
+  // A follow-on row shows its time on hover: beside the bubble (user) or in the actions row (assistant), never over content.
   const hoverTime = continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null;
+  // Beside a user bubble the time is above the actions: their tooltips open below.
+  const tooltipSide = author === 'you' ? 'bottom' : 'top';
+  const actions = (
+    <>
+      {canCopy ? (
+        <Tooltip content={copyResult ?? copyTooltip ?? copyLabel} placement={tooltipSide}>
+          <IconButton size="md" label={copyResult ?? copyLabel} onClick={() => feedback.copy(onCopy)}>
+            <Icon name={copyIcon} size={16} />
+          </IconButton>
+        </Tooltip>
+      ) : null}
+      {canReply ? (
+        <Tooltip content={replyDisabledReason ?? replyTooltip ?? replyLabel} describes={Boolean(replyDisabledReason)} placement={tooltipSide}>
+          <IconButton size="md" label={replyLabel} aria-disabled={replyDisabledReason ? true : undefined} onClick={replyDisabledReason ? undefined : onReply}>
+            <Icon name="reply" size={16} />
+          </IconButton>
+        </Tooltip>
+      ) : null}
+    </>
+  );
+  const status = (
+    <span role="status" className="ds-visually-hidden">
+      {copyResult ?? ''}
+    </span>
+  );
+  const body = (
+    <div className={cx('ds-chat-message__body', ticks && 'has-ticks')}>
+      {ticks ? <div className="ds-chat-message__text">{children}</div> : children}
+      {ticks && delivery ? (
+        <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
+      ) : null}
+    </div>
+  );
   return (
     <article
       {...rest}
@@ -272,39 +319,30 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
             </div>
           ) : null}
           {above}
-          <div className={cx('ds-chat-message__body', ticks && 'has-ticks')}>
-            {ticks ? <div className="ds-chat-message__text">{children}</div> : children}
-            {ticks && delivery ? (
-              <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
-            ) : null}
-          </div>
-          {canCopy || canReply || hoverTime ? (
-            <div className="ds-chat-message__tools">
-              {/* On the far side of the content's edge, so the buttons stay where they are on a first row. */}
-              {author === 'you' ? hoverTime : null}
-              {canCopy ? (
-                <IconButton
-                  size="xs"
-                  label={copied && copiedLabel ? copiedLabel : copyLabel}
-                  onClick={() => {
-                    onCopy?.();
-                    if (copiedLabel) setCopied(true);
-                  }}
-                >
-                  <Icon name={copied && copiedLabel ? 'check' : 'copy'} size={12} />
-                </IconButton>
+          {author === 'you' ? (
+            // The time and the actions are placed against the bubble itself, out of flow.
+            <div className="ds-chat-message__bubble">
+              {body}
+              {hoverTime}
+              {hasActions ? (
+                <div className="ds-chat-message__tools">
+                  {actions}
+                  {status}
+                </div>
               ) : null}
-              {canReply ? (
-                <IconButton size="xs" label={replyLabel} onClick={onReply}>
-                  <Icon name="reply" size={12} />
-                </IconButton>
-              ) : null}
-              {author === 'assistant' ? hoverTime : null}
-              <span role="status" className="ds-visually-hidden">
-                {copied ? copiedLabel : ''}
-              </span>
             </div>
-          ) : null}
+          ) : (
+            <>
+              {body}
+              {hasActions || hoverTime ? (
+                <div className={cx('ds-chat-message__tools', hasActions && 'has-actions')}>
+                  {actions}
+                  {hoverTime}
+                  {status}
+                </div>
+              ) : null}
+            </>
+          )}
           {delivery && (queued || delivery.state === 'withdrawn') ? (
             <div className="ds-chat-message__delivery-note">
               {queued && onStopAndReplace && stopAndReplaceLabel ? (

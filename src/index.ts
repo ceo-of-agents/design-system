@@ -149,6 +149,10 @@ export type {
 } from './components/ChatThread/ChatThread';
 export { Composer, ComposerDropZone, ComposerHandoffChip } from './components/Composer/Composer';
 export type { ComposerProps, ComposerChipData, ComposerDropZoneProps, ComposerHandoffChipProps } from './components/Composer/Composer';
+export { SelectionAction } from './components/SelectionAction/SelectionAction';
+export type { SelectionActionProps } from './components/SelectionAction/SelectionAction';
+export type { AnchorBox } from './components/_internal/position';
+export type { CopyResult } from './components/_internal/useCopyFeedback';
 export { WaitingCard } from './components/WaitingCard/WaitingCard';
 export type {
   WaitingCardProps,

@@ -72,16 +72,19 @@ export const ComposerDropZone = forwardRef<HTMLDivElement, ComposerDropZoneProps
 
 export interface ComposerChipData {
   id: string;
-  /** `resume` and `reply` show a label before the text; `quote` is a button that jumps to the quoted message. */
+  /** `resume` and `reply` show a label before the text; `quote` holds a quoted message or passage and jumps to its source. */
   kind: 'resume' | 'quote' | 'reply';
-  /** The visible label before the text ("Resuming:", "Replying to:"). Not used by a quote. */
+  /**
+   * The visible label before the text ("Resuming:", "Replying to:"). On a quote it draws the block form: the label
+   * ("Reply to Sam") on its own line, then up to two lines of the text.
+   */
   label?: string;
   /** The title or first line (one line, ellipsis). */
   text: string;
   /** Accessible name of the remove button ("Stop resuming this chapter"). */
   removeLabel: string;
   onRemove: () => void;
-  /** Quote only: jumps to the quoted message. */
+  /** Quote only: jumps to the quoted message. Not set: the quote is plain text, not a button. */
   onOpen?: () => void;
   /** Quote only: accessible name of the jump button ("Go to the quoted message: {text}"). */
   openLabel?: string;
@@ -103,7 +106,7 @@ export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
   sendBlocked?: boolean;
   /** A notice above the shell, in the composer's column: same width and edges as the shell, 8 px above it (for example a handoff banner). */
   notice?: ReactNode;
-  /** Chips above the attachments: resume, quote, reply. */
+  /** Chips above the attachments: resume, quote, reply. Escape in the text area removes the quote or the reply chip. */
   chips?: ComposerChipData[];
   /** The attachments row (an `AttachmentList`). */
   attachments?: ReactNode;
@@ -132,6 +135,8 @@ export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
   selects?: ReactNode;
   /** A note such as "Applies from your next message". */
   note?: ReactNode;
+  /** Read politely to screen readers when it changes ("Quoting Sam", "Quote replaced", "Quote removed"). Not drawn. */
+  announcement?: string;
 }
 
 /** The message box: chips, attachments, the text area, Attach and Send, then the footer. Enter sends, Shift+Enter adds a line. */
@@ -161,6 +166,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
     handoffChip,
     selects,
     note,
+    announcement,
     className,
     ...rest
   },
@@ -185,12 +191,12 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       send();
       return;
     }
-    if (event.key === 'Escape') {
-      // Esc clears the reply chip only; resume and quote chips stay.
-      const reply = chips.find((chip) => chip.kind === 'reply');
-      if (reply) {
+    if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+      // Esc clears the reply context (a quote or the reply chip), the newest first; a resume chip stays.
+      const context = [...chips].reverse().find((chip) => chip.kind !== 'resume');
+      if (context) {
         event.preventDefault();
-        reply.onRemove();
+        context.onRemove();
       }
     }
   };
@@ -214,23 +220,40 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       <div className={cx('ds-composer', disabled && 'is-disabled', drop.over && 'is-dragover')}>
         {chips.length > 0 ? (
           <ul className="ds-composer__chips">
-            {chips.map((chip) => (
-              <li key={chip.id} className={cx('ds-composer__chip', `ds-composer__chip--${chip.kind}`)}>
-                {chip.kind === 'quote' ? (
+            {chips.map((chip) => {
+              const block = chip.kind === 'quote' && Boolean(chip.label);
+              const remove = () => {
+                chip.onRemove();
+                // The button goes with its chip: focus returns to the text area.
+                if (chip.kind !== 'resume') inner.current?.focus();
+              };
+              const text =
+                chip.kind === 'quote' && chip.onOpen ? (
                   <button type="button" className="ds-composer__chip-text ds-composer__chip-button" aria-label={chip.openLabel} onClick={chip.onOpen}>
                     {chip.text}
                   </button>
                 ) : (
                   <span className="ds-composer__chip-text">
-                    {chip.label ? <span className="ds-composer__chip-label">{chip.label} </span> : null}
+                    {chip.kind !== 'quote' && chip.label ? <span className="ds-composer__chip-label">{chip.label} </span> : null}
                     {chip.text}
                   </span>
-                )}
-                <IconButton size="xs" label={chip.removeLabel} onClick={chip.onRemove}>
-                  <Icon name="close" size={12} />
-                </IconButton>
-              </li>
-            ))}
+                );
+              return (
+                <li key={chip.id} className={cx('ds-composer__chip', `ds-composer__chip--${chip.kind}`, block && 'ds-composer__chip--block')}>
+                  {block ? (
+                    <div className="ds-composer__quote">
+                      <span className="ds-composer__chip-label">{chip.label}</span>
+                      {text}
+                    </div>
+                  ) : (
+                    text
+                  )}
+                  <IconButton size={block ? 'sm' : 'xs'} label={chip.removeLabel} onClick={remove}>
+                    <Icon name="close" size={block ? 16 : 12} />
+                  </IconButton>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
         {attachments ? <div className="ds-composer__attachments">{attachments}</div> : null}
@@ -263,6 +286,11 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
         </p>
       ) : null}
       {confirm}
+      {announcement !== undefined ? (
+        <span role="status" className="ds-visually-hidden">
+          {announcement}
+        </span>
+      ) : null}
       <div className="ds-composer__foot">
         {hintText ? (
           <p id={hintId} ref={setHintNode} className={cx('ds-composer__hint', hintCut && 'is-hidden')}>

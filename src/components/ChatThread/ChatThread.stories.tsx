@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
+import { ReplyQuotes } from './ChatParts';
 import { useThreadHistory } from './useThreadHistory';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
 
@@ -327,6 +328,70 @@ export const FollowUpHoverTime: Story = {
         </ChatMessage>
         <ChatMessage author="you" name="You" time="09:47" continuation instant delivery={{ state: 'taken', label: 'Read.' }}>
           Ok.
+        </ChatMessage>
+      </ChatThread>
+    </div>
+  ),
+};
+
+const actions = (name: string) => ({
+  onCopy: () => true,
+  copyLabel: `Copy message from ${name}`,
+  copyTooltip: 'Copy',
+  copiedLabel: 'Copied',
+  copyFailedLabel: 'Could not copy',
+  onReply: () => {},
+  replyLabel: `Reply to ${name}`,
+  replyTooltip: 'Reply',
+});
+
+const longText = 'We can move the launch to Friday if the copy is approved by Wednesday and the pricing page is updated. The two open questions about the trial need an answer before the notes go out, and somebody has to read the whole announcement once more on a phone.';
+
+export const MessageActions: Story = {
+  name: 'Message actions (both authors)',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Copy and Reply on every message with text. Beside the bubble for your messages, under the text for the others. They show on hover and keyboard focus; hovering one marks its own message. A message that streams or has no text takes no handlers and so has no actions.',
+      },
+    },
+  },
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args}>
+        <ChatMessage author="assistant" name="Sam" time="09:41" instant {...actions('Sam')}>
+          Here is the weekly report.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:42" instant {...actions('you')}>
+          Thanks.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:43" continuation instant {...actions('you')}>
+          Ok.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" instant {...actions('you')} above={<ReplyQuotes quotes={[{ id: 'q', text: longText, label: `Go to the quoted message: ${longText}`, onJump: () => {} }]} foldLabel="" showLabel="" hideLabel="" />}>
+          {longText}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:44" continuation instant {...actions('you')}>
+          {'npm run build\n\n| Section | Owner |\n| What shipped | Engineering |'}
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:45" instant {...actions('Sam')}>
+          {followContent}
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:46" continuation instant {...actions('Sam')}>
+          {longText}
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:47" instant {...actions('Sam')} onCopy={() => false}>
+          Copying this one fails.
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:48" continuation instant {...actions('Sam')} replyDisabledReason="You can reply once the handover is done">
+          Reply is not available for now.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:49" instant />
+        <ChatMessage author="assistant" name="Sam" time="09:50" instant aria-busy="true">
+          This one is still being written
+        </ChatMessage>
+        <ChatMessage author="assistant" name="Sam" time="09:51" continuation instant>
+          And so is this follow-up
         </ChatMessage>
       </ChatThread>
     </div>

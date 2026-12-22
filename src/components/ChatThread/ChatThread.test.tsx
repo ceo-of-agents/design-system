@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import userEvent from '@testing-library/user-event';
@@ -69,29 +69,43 @@ describe('ChatMessage', () => {
     expect(container.querySelector('.ds-chat-message__hover-time time')).toHaveTextContent('09:42');
   });
 
-  it.each([
-    ['assistant', 'Sam'],
-    ['you', 'You'],
-  ] as const)('a continuation row (%s) keeps the time in the tools row, under the content, never over it', (author, name) => {
+  it('an assistant follow-on row keeps the time in the actions row, under the content, never over it', () => {
     const { container, rerender } = render(
-      <ChatMessage author={author} name={name} time="09:42" continuation>
+      <ChatMessage author="assistant" name="Sam" time="09:42" continuation>
         More
       </ChatMessage>,
     );
     // With no buttons the row is still there, so the time has space of its own.
     expect(container.querySelector('.ds-chat-message__tools > .ds-chat-message__hover-time')).toBeInTheDocument();
+    expect(container.querySelector('.ds-chat-message__tools')).not.toHaveClass('has-actions');
     rerender(
-      <ChatMessage author={author} name={name} time="09:42" continuation onReply={() => {}} replyLabel="Reply">
+      <ChatMessage author="assistant" name="Sam" time="09:42" continuation onReply={() => {}} replyLabel="Reply">
         More
       </ChatMessage>,
     );
-    const tools = [...container.querySelectorAll('.ds-chat-message__tools > :not([role="status"])')];
-    const time = container.querySelector('.ds-chat-message__hover-time');
-    expect(tools).toHaveLength(2);
-    // The time sits on the far side of the content's edge, so the button does not move.
-    expect(tools.indexOf(time as Element)).toBe(author === 'you' ? 0 : 1);
-    // The stylesheet must not take it out of the flow and back over the content.
-    expect(readSrc('components/ChatThread/ChatThread.css')).not.toMatch(/__hover-time[^{}]*\{[^}]*position: absolute/);
+    const tools = container.querySelector('.ds-chat-message__tools') as HTMLElement;
+    expect(tools).toHaveClass('has-actions');
+    // After the button, so the button does not move between follow-on and first rows.
+    expect(tools.querySelector('.ds-tooltip-anchor')?.nextElementSibling).toBe(tools.querySelector('.ds-chat-message__hover-time'));
+  });
+
+  it('a user follow-on row puts the time and the actions beside the bubble', () => {
+    const { container, rerender } = render(
+      <ChatMessage author="you" name="You" time="09:42" continuation>
+        More
+      </ChatMessage>,
+    );
+    const bubble = () => container.querySelector('.ds-chat-message__bubble') as HTMLElement;
+    expect(bubble().querySelector(':scope > .ds-chat-message__hover-time time')).toHaveTextContent('09:42');
+    expect(container.querySelector('.ds-chat-message__tools')).not.toBeInTheDocument();
+    rerender(
+      <ChatMessage author="you" name="You" time="09:42" continuation onReply={() => {}} replyLabel="Reply">
+        More
+      </ChatMessage>,
+    );
+    expect([...bubble().children].map((el) => el.className)).toEqual(['ds-chat-message__body', 'ds-chat-message__hover-time', 'ds-chat-message__tools']);
+    const css = readSrc('components/ChatThread/ChatThread.css');
+    expect(css).toContain('inset-inline-end: calc(100% + var(--space-8))');
   });
 
   it('shows the delivery states: queued (one tick, Stop and replace), taken (two ticks), withdrawn (a word)', async () => {
@@ -404,5 +418,97 @@ describe('ChatMessage inline ticks', () => {
   it('lets the thread scroller span the full width, with the message column centred inside it', () => {
     expect(css).toMatch(/\.ds-chat-thread__scroll \{[^}]*flex: 1;[^}]*overflow-y: auto/);
     expect(css).toMatch(/\.ds-chat-thread__content \{[^}]*max-width: var\(--size-chat-max\);[^}]*margin: 0 auto/);
+  });
+});
+
+describe('ChatMessage actions', () => {
+  const copy = { copyLabel: 'Copy message', copiedLabel: 'Copied', copyFailedLabel: 'Could not copy' };
+  const icon = (button: HTMLElement) => button.querySelector('svg')?.outerHTML;
+
+  it.each(['assistant', 'you'] as const)('%s: Copy then Reply, at size md with a 16 px icon', (author) => {
+    render(
+      <ChatMessage author={author} name="Sam" onCopy={() => {}} {...copy} onReply={() => {}} replyLabel="Reply to Sam">
+        Hello <a href="#x">link</a>
+      </ChatMessage>,
+    );
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Copy message', 'Reply to Sam']);
+    buttons.forEach((b) => {
+      expect(b).toHaveClass('ds-icon-button--md', 'ds-icon-button--ghost');
+      expect(b.querySelector('svg')).toHaveClass('ds-icon--16');
+    });
+  });
+
+  it('has no actions without handlers (streaming, or no text)', () => {
+    render(
+      <ChatMessage author="assistant" name="Sam" {...copy} replyLabel="Reply">
+        Still writing
+      </ChatMessage>,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['nothing', () => undefined, 'Copied'],
+    ['false', () => false, 'Could not copy'],
+    ['a throw', () => { throw new Error('denied'); }, 'Could not copy'],
+    ['a resolved promise', () => Promise.resolve(), 'Copied'],
+    ['a promise of false', () => Promise.resolve(false), 'Could not copy'],
+    ['a rejection', () => Promise.reject(new Error('denied')), 'Could not copy'],
+  ])('copy answering %s shows and announces %s', async (_, onCopy, expected) => {
+    render(
+      <ChatMessage author="you" name="You" onCopy={onCopy as () => boolean} {...copy}>
+        Hello
+      </ChatMessage>,
+    );
+    const before = icon(screen.getByRole('button'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy message' })); });
+    expect(screen.getByRole('status')).toHaveTextContent(expected);
+    expect(icon(screen.getByRole('button', { name: expected }))).not.toBe(before);
+  });
+
+  it('keeps the result for motion.duration.undo, and a failure never shows the check', () => {
+    vi.useFakeTimers();
+    let ok = true;
+    render(
+      <ChatMessage author="assistant" name="Sam" onCopy={() => ok} {...copy}>
+        Hello
+      </ChatMessage>,
+    );
+    const button = screen.getByRole('button');
+    fireEvent.click(button);
+    const check = icon(button);
+    act(() => void vi.advanceTimersByTime(3999));
+    expect(button).toHaveAccessibleName('Copied');
+    act(() => void vi.advanceTimersByTime(1));
+    expect(button).toHaveAccessibleName('Copy message');
+    ok = false;
+    fireEvent.click(button);
+    expect(button).toHaveAccessibleName('Could not copy');
+    expect(icon(button)).not.toBe(check);
+    act(() => void vi.advanceTimersByTime(4000));
+    expect(button).toHaveAccessibleName('Copy message');
+    vi.useRealTimers();
+  });
+
+  it('a disabled reply stays focusable, ignores presses and gives its reason', async () => {
+    const onReply = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <ChatMessage author="assistant" name="Sam" onReply={onReply} replyLabel="Reply to Sam" replyDisabledReason="You can reply once the handover is done">
+        Hello
+      </ChatMessage>,
+    );
+    const button = screen.getByRole('button', { name: 'Reply to Sam' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAccessibleDescription('You can reply once the handover is done');
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.click(button);
+    expect(onReply).not.toHaveBeenCalled();
+    await expectNoA11yViolations(container);
   });
 });

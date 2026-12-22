@@ -176,6 +176,8 @@ export interface TooltipPositionInput {
   placement: TooltipSide;
   gap: number;
   margin: number;
+  /** False keeps it above or below (or beside): the two other sides are never tried. Default true. */
+  across?: boolean;
 }
 
 const opposite: Record<TooltipSide, TooltipSide> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
@@ -184,14 +186,14 @@ const opposite: Record<TooltipSide, TooltipSide> = { top: 'bottom', bottom: 'top
  * Centres the tooltip on one side of the anchor. When it does not fit there it takes the opposite side, then one of the
  * other two, then the roomier of the first pair. It always stays `margin` inside the window.
  */
-export function computeTooltipPosition({ anchor, size, viewport, placement, gap, margin }: TooltipPositionInput): { top: number; left: number; side: TooltipSide } {
+export function computeTooltipPosition({ anchor, size, viewport, placement, gap, margin, across: tryAcross = true }: TooltipPositionInput): { top: number; left: number; side: TooltipSide } {
   const room: Record<TooltipSide, number> = {
     top: anchor.top - gap - margin - size.height,
     bottom: viewport.height - margin - anchor.bottom - gap - size.height,
     left: anchor.left - gap - margin - size.width,
     right: viewport.width - margin - anchor.right - gap - size.width,
   };
-  const across: TooltipSide[] = placement === 'top' || placement === 'bottom' ? ['right', 'left'] : ['top', 'bottom'];
+  const across: TooltipSide[] = !tryAcross ? [] : placement === 'top' || placement === 'bottom' ? ['right', 'left'] : ['top', 'bottom'];
   const side =
     [placement, opposite[placement], ...across].find((candidate) => room[candidate] >= 0) ??
     (room[placement] >= room[opposite[placement]] ? placement : opposite[placement]);
@@ -262,4 +264,29 @@ export function useTooltipPosition(open: boolean, ref: RefObject<HTMLElement>, p
   }, [open, ref, placement]);
 
   return side ?? placement;
+}
+
+export interface SelectionPositionInput {
+  /** The box of the first line of the selection, in window pixels. */
+  firstLine: AnchorBox;
+  /** The box of its last line. */
+  lastLine: AnchorBox;
+  size: { width: number; height: number };
+  /** The box the bar stays inside, in window pixels. */
+  bounds: AnchorBox;
+  gap: number;
+  margin: number;
+}
+
+/**
+ * Centres a bar over the first line of a selection; with no room above it goes under the last line. It always stays
+ * `margin` inside `bounds`. Both cases are `computeTooltipPosition`, run in the coordinates of the bounds.
+ */
+export function computeSelectionPosition({ firstLine, lastLine, size, bounds, gap, margin }: SelectionPositionInput): { top: number; left: number; side: 'top' | 'bottom' } {
+  const inside = (box: AnchorBox): AnchorBox => ({ top: box.top - bounds.top, bottom: box.bottom - bounds.top, left: box.left - bounds.left, right: box.right - bounds.left });
+  const viewport = { width: bounds.right - bounds.left, height: bounds.bottom - bounds.top };
+  const side = inside(firstLine).top - gap - size.height >= margin ? 'top' : 'bottom';
+  const anchor = inside(side === 'top' ? firstLine : lastLine);
+  const result = computeTooltipPosition({ anchor, size, viewport, placement: side, gap, margin, across: false });
+  return { top: result.top + bounds.top, left: result.left + bounds.left, side };
 }

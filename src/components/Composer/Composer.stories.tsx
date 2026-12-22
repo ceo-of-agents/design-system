@@ -16,7 +16,7 @@ const meta: Meta<typeof Composer> = {
     docs: {
       description: {
         component:
-          'The message box. A raised shell holds chips, attachments and the input row (Attach, a text area that grows to eight lines, Send); the footer holds the hint on the left and, on the right, the handoff chip, three quiet selects and a note. Enter sends, Shift+Enter adds a line, Enter during IME composition does not send. Esc clears the reply chip. Focus-within darkens the hairline; a drag of files over the thread darkens it too and tints the shell, and both colour changes run in the fast time on the move curve. The text area grows by a fold (move), not by a jump. Wrap the thread and the composer in `ComposerDropZone` so a drag of files anywhere over the thread gives the shell the dragover look. Reduced motion: the colours change in one frame and the field grows at once.',
+          'The message box. A raised shell holds chips, attachments and the input row (Attach, a text area that grows to eight lines, Send); the footer holds the hint on the left and, on the right, the handoff chip, three quiet selects and a note. Enter sends, Shift+Enter adds a line, Enter during IME composition does not send. Esc removes the quote or the reply chip and leaves focus in the text area. A quote with a label is a block (label, up to two lines, remove at the top end). Focus-within darkens the hairline; a drag of files over the thread darkens it too and tints the shell, and both colour changes run in the fast time on the move curve. The text area grows by a fold (move), not by a jump. Wrap the thread and the composer in `ComposerDropZone` so a drag of files anywhere over the thread gives the shell the dragover look. Reduced motion: the colours change in one frame and the field grows at once.',
       },
     },
   },
@@ -76,6 +76,26 @@ export const WithChips: Story = {
         { id: 'p', kind: 'reply', label: 'Replying to:', text: 'Approve the launch copy', removeLabel: 'Stop replying to this item', onRemove: () => undefined },
       ]}
     />
+  ),
+};
+
+const block = {
+  id: 'q',
+  kind: 'quote' as const,
+  label: 'Reply to Sam',
+  removeLabel: 'Remove the quote',
+  onRemove: () => undefined,
+};
+
+export const QuoteBlock: Story = {
+  name: 'Quote block (short, long, cut, no jump)',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-16)' }}>
+      <Live chips={[{ ...block, text: 'The launch moves to Friday.', openLabel: 'Go to the quoted message: The launch moves to Friday.', onOpen: () => undefined }]} />
+      <Live chips={[{ ...block, text: 'We can move the launch to Friday if the copy is approved by Wednesday, the pricing page is updated, and the two open questions about the trial are answered before the notes go out to everyone on the list.', openLabel: 'Go to the quoted message: We can move the launch to Friday if the copy is approved by Wednesday, the pricing page is updated, and the two open questions about the trial are answered before the notes go out to everyone on the list.', onOpen: () => undefined }]} />
+      <Live chips={[{ ...block, label: 'Reply to your message, first 2,000 characters', text: 'First line\nSecond line\nThird line is not shown', openLabel: 'Go to the quoted message: First line Second line Third line is not shown', onOpen: () => undefined }]} />
+      <Live chips={[{ ...block, text: 'This message is no longer loaded, so there is no jump.' }]} />
+    </div>
   ),
 };
 

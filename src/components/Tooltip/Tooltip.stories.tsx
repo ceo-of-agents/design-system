@@ -1,5 +1,10 @@
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
+import { DepartmentList, DepartmentRow } from '../DepartmentRow/DepartmentRow';
+import { Dialog } from '../Dialog/Dialog';
+import { PanelSection } from '../PanelSection/PanelSection';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { Tooltip } from './Tooltip';
 import type { TooltipPlacement } from './Tooltip';
@@ -13,7 +18,7 @@ const meta: Meta<typeof Tooltip> = {
     docs: {
       description: {
         component:
-          'Describes its trigger on hover and keyboard focus after a short delay (the base duration token). Escape or leaving hides it. It is an overlay, so it is the one atom that casts a shadow (`shadow.sm`, radius `sm`). Drawn beside the trigger without a portal: an ancestor with clipped overflow clips it.',
+          'Describes its trigger on hover and keyboard focus after a short delay (the base duration token). Escape or leaving hides it. It is an overlay, so it is the one atom that casts a shadow (`shadow.sm`, radius `sm`). It is shown in the top layer (popover API), so containers and dialogs never clip it; it flips when there is no room, stays inside the window and follows its trigger.',
       },
     },
   },
@@ -57,3 +62,73 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'Placement grid (forced open)', render: () => <Grid /> };
+
+const box: CSSProperties = {
+  width: 'var(--size-popover)',
+  padding: 'var(--space-8)',
+  overflow: 'hidden',
+  border: 'var(--border-width-hairline) solid var(--color-border-separator)',
+};
+
+export const ClippingAncestors: Story = {
+  name: 'Inside clipping containers',
+  parameters: {
+    docs: { description: { story: 'A truncated row under a section heading, and a trigger in a transformed box that clips overflow. The tooltip is shown in the top layer, so neither clips it.' } },
+  },
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-56)', padding: 'var(--space-72)' }}>
+      <div style={box}>
+        <PanelSection title="Departments">
+          <DepartmentList label="Departments">
+            <DepartmentRow name="Quinn the very long department name" role="Customer Operations" />
+            <DepartmentRow name="Sam" role="Engineering" />
+          </DepartmentList>
+        </PanelSection>
+      </div>
+      <div style={{ ...box, transform: 'translateX(var(--space-24))' }}>
+        <Tooltip content="Archive this thread">
+          <Button>Archive</Button>
+        </Tooltip>
+      </div>
+    </div>
+  ),
+};
+
+function InDialogDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ padding: 'var(--space-72)' }}>
+      <Button onClick={() => setOpen(true)}>Open the dialog</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Archive the thread" closeLabel="Close">
+        <Tooltip content="Archived threads stay searchable" describes>
+          <Button>What happens?</Button>
+        </Tooltip>
+      </Dialog>
+    </div>
+  );
+}
+
+export const InDialog: Story = { name: 'Inside a dialog', render: () => <InDialogDemo /> };
+
+const corners: Array<{ label: string; placement: TooltipPlacement; style: CSSProperties }> = [
+  { label: 'Top left', placement: 'top', style: { top: 0, left: 0 } },
+  { label: 'Top right', placement: 'right', style: { top: 0, right: 0 } },
+  { label: 'Bottom left', placement: 'left', style: { bottom: 0, left: 0 } },
+  { label: 'Bottom right', placement: 'bottom', style: { bottom: 0, right: 0 } },
+];
+
+export const WindowEdges: Story = {
+  name: 'At the window edges (flips)',
+  parameters: { layout: 'fullscreen', docs: { story: { inline: false, height: '320px' } } },
+  render: () => (
+    <>
+      {corners.map((corner) => (
+        <div key={corner.label} style={{ position: 'fixed', ...corner.style }}>
+          <Tooltip placement={corner.placement} content="Archive this thread">
+            <Button>{corner.label}</Button>
+          </Tooltip>
+        </div>
+      ))}
+    </>
+  ),
+};

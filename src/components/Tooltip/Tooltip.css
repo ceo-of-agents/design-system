@@ -28,6 +28,15 @@
 .ds-tooltip--bottom { top: calc(100% + var(--_gap)); left: 50%; transform: translateX(-50%); }
 .ds-tooltip--left { right: calc(100% + var(--_gap)); top: 50%; transform: translateY(-50%); }
 .ds-tooltip--right { left: calc(100% + var(--_gap)); top: 50%; transform: translateY(-50%); }
+/* In the top layer the script sets top and left; this resets the rules above and the browser's popover styles. The
+   rules above stay for browsers without the popover API. */
+.ds-tooltip[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  transform: none;
+}
 
 .ds-tooltip::before { content: ""; position: absolute; }
 .ds-tooltip--top::before { left: 0; right: 0; top: 100%; height: var(--_gap); }

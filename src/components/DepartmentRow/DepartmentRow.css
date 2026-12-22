@@ -80,7 +80,8 @@
 .ds-dept-row--disabled:hover { background: var(--color-bg-transparent); }
 
 /* A row that is removed (useListMotion adds .ds-list-leave, still in the tree and inert): it fades (fast, exit), then its gap
-   closes (fold, move). Shared by every list that uses the hook. */
+   closes (fold, move), together with one row gap of the list (--ds-leave-gap, set by the hook), so nothing is left to jump when
+   the row is taken out. Shared by every list that uses the hook. */
 .ds-list-leave {
   overflow: hidden;
   pointer-events: none;
@@ -94,7 +95,7 @@
 }
 @keyframes ds-list-fold {
   from { max-height: var(--ds-leave-height, none); }
-  to { max-height: 0; min-height: 0; padding-block: 0; margin-block: 0; }
+  to { max-height: 0; min-height: 0; padding-block: 0; margin-block-start: 0; margin-block-end: calc(var(--ds-leave-gap) * -1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ds-list-leave { display: none; }

@@ -6,7 +6,9 @@
 .ds-timeline-period__meta { color: var(--color-text-muted); font: var(--font-caption); font-weight: var(--font-weight-regular); letter-spacing: var(--tracking-caption); }
 
 .ds-timeline-topics {
-  display: grid;
+  /* Flex, not grid: a leaving row (.ds-list-leave) closes one gap with a negative margin, which a grid track ignores. */
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
   margin: 0;
   padding: 0;

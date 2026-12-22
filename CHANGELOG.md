@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `FocusView` actions (Approve, Done, Answer) use the `quiet` button, the same as `WaitingCard`; the sheet no longer has a primary button. The `primary` prop of `WaitingCard` is unchanged.
 - `Dialog` and `ConfirmDialog` scrim: one `minmax(0, 1fr)` grid track in both directions, so a dialog with long content stays inside the viewport and its body scrolls (the title row and close button stay fixed) instead of growing past the window edge. New story `LongContent`.
 - `ChatMessage` follow-on rows: the time shown on hover and keyboard focus no longer covers the message. It sits in the tools row under the content (with Copy and Reply when they exist), which keeps its height while hidden, so nothing moves. A follow-on row with a time and no tools now has that row too. New story `FollowUpHoverTime`.
+- `useListMotion` (so `DepartmentList`, `SkillsList`, `OrgRail`, `DispatchList`, `TimelinePeriod`) moves rows from the right place (#62): places are measured inside the list, just before and after one render, so content above the list, or a list that was hidden, no longer makes rows glide; a leaving row closes its height and its row gap in one movement, with no jump or second glide; rows that leave close together keep their order; a row that comes back while leaving shows again. A removed row keeps its DOM node during the exit. `TimelinePeriod` topics are laid out with flex instead of grid (same look), so the gap can close.
 
 ### Changed
 

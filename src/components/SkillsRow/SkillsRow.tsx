@@ -1,14 +1,19 @@
-import { createContext, forwardRef, useCallback, useContext, useId, useState } from 'react';
+import { Children, createContext, forwardRef, useCallback, useContext, useId, useState, isValidElement } from 'react';
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
 import type { ChipTone } from '../Chip/Chip';
+import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useListMotion } from '../DepartmentRow/useListMotion';
+import { CopyFoldContext } from './SkillsCopyLine';
+
+/** Copy lines shown before the rest fold behind the toggle. */
+const SHOWN_COPIES = 3;
 
 /** `select`: the list selects a skill (listbox, options). `open`: each row only opens something (a list of button rows). */
 export type SkillsListMode = 'select' | 'open';
@@ -154,11 +159,28 @@ export interface SkillsRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onS
   onSelect?: () => void;
   /** The id of the option or button row. Default is generated. */
   rowId?: string;
+  /**
+   * `SkillsCopyLine` items drawn under the row, as a nested list. Three show; the rest open with a toggle.
+   * Only drawn in `open` mode, like the connect button: a listbox may only hold options.
+   */
+  copies?: ReactNode;
+  /** Accessible name of the nested list ("Copies of Weekly report"). Set it whenever there are `copies`. */
+  copiesLabel?: string;
+  /** Text of the toggle while closed, from the number of hidden lines ("Show 2 more copies"). Without it every line shows. */
+  moreCopiesLabel?: (hidden: number) => string;
+  /** Text of the toggle while open ("Show fewer"). */
+  fewerCopiesLabel?: string;
+  /** Controls whether all the copies show. Leave it out to let the row keep the state. */
+  copiesExpanded?: boolean;
+  /** Initial state when not controlled. Default `false`. */
+  defaultCopiesExpanded?: boolean;
+  /** Called with the next state when the toggle is pressed. */
+  onCopiesExpandedChange?: (expanded: boolean) => void;
 }
 
-/** One skill: name over a one-line description, chips, stacked org tiles and a connect button. Used inside `SkillsList`. */
+/** One skill: name over a one-line description, chips, stacked org tiles, a connect button and, under it, its copies. Used inside `SkillsList`. */
 export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function SkillsRow(
-  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, connectDisabled, connectDisabledReason, connectBusy, connectAriaLabel, aside, notConnectedText, selected = false, onSelect, rowId, className, ...rest },
+  { name, description, chips, orgs, orgsLabel, connectLabel, onConnect, connectDisabled, connectDisabledReason, connectBusy, connectAriaLabel, aside, notConnectedText, selected = false, onSelect, rowId, copies, copiesLabel, moreCopiesLabel, fewerCopiesLabel, copiesExpanded, defaultCopiesExpanded = false, onCopiesExpandedChange, className, ...rest },
   ref,
 ) {
   const generated = useId();
@@ -191,23 +213,23 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
       ) : null}
     </>
   );
+  const lines = mode === 'open' ? Children.toArray(copies) : [];
+  const [ownExpanded, setOwnExpanded] = useState(defaultCopiesExpanded);
+  const expanded = copiesExpanded ?? ownExpanded;
+  const hidden = moreCopiesLabel ? Math.max(0, lines.length - SHOWN_COPIES) : 0;
+  const grouped = lines.length > 0;
+  const copiesId = `${id}-copies`;
+  const toggle = () => {
+    setOwnExpanded(!expanded);
+    onCopiesExpandedChange?.(!expanded);
+  };
   const choose = () => {
     setActiveId(id);
     onSelect?.();
   };
 
-  return (
-    <li
-      {...rest}
-      ref={ref}
-      role={mode === 'select' ? 'presentation' : undefined}
-      className={cx(
-        'ds-skills-row',
-        selected && 'ds-skills-row--selected',
-        mode === 'select' && activeId === id && 'ds-skills-row--active',
-        className,
-      )}
-    >
+  const head = (
+    <>
       {mode === 'select' ? (
         <div id={id} role="option" aria-selected={selected} onClick={choose} className="ds-skills-row__main">
           {text}
@@ -235,6 +257,42 @@ export const SkillsRow = forwardRef<HTMLLIElement, SkillsRowProps>(function Skil
           ) : null}
         </span>
       ) : null}
+    </>
+  );
+
+  return (
+    <li
+      {...rest}
+      ref={ref}
+      role={mode === 'select' ? 'presentation' : undefined}
+      className={cx(
+        'ds-skills-row',
+        selected && 'ds-skills-row--selected',
+        grouped && 'ds-skills-row--grouped',
+        mode === 'select' && activeId === id && 'ds-skills-row--active',
+        className,
+      )}
+    >
+      {grouped ? (
+        <>
+          <div className="ds-skills-row__head">{head}</div>
+          <ul id={copiesId} aria-label={copiesLabel} className="ds-skills-row__copies">
+            {lines.map((line, index) => (
+              <CopyFoldContext.Provider key={isValidElement(line) ? line.key : index} value={hidden > 0 && !expanded && index >= SHOWN_COPIES}>
+                {line}
+              </CopyFoldContext.Provider>
+            ))}
+          </ul>
+          {hidden > 0 ? (
+            <button type="button" aria-expanded={expanded} aria-controls={copiesId} onClick={toggle} className="ds-disclosure__summary ds-skills-row__toggle">
+              <Icon name="chevron-down" size={16} className="ds-disclosure__chevron" />
+              <span>{expanded ? fewerCopiesLabel : moreCopiesLabel?.(hidden)}</span>
+            </button>
+          ) : null}
+        </>
+      ) : (
+        head
+      )}
     </li>
   );
 });

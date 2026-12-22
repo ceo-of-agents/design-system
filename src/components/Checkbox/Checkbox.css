@@ -17,6 +17,7 @@
   height: var(--size-check);
   margin: 0;
   opacity: var(--opacity-hidden);
+  cursor: inherit;
 }
 .ds-checkbox__box {
   box-sizing: border-box;

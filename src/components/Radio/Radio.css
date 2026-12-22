@@ -28,6 +28,7 @@
   height: var(--size-check);
   margin: 0;
   opacity: var(--opacity-hidden);
+  cursor: inherit;
 }
 .ds-radio__dot {
   box-sizing: border-box;

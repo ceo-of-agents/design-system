@@ -8,6 +8,7 @@ import { durationMs, spacePx, usePresence } from '../_internal/motion';
 import { computeSubmenuPosition, layoutSize, showInTopLayer, useAnchoredPosition, zoomOf } from '../_internal/position';
 import type { Align, AnchorBox } from '../_internal/position';
 import { cx, mergeRefs } from '../_internal/refs';
+import { TriggerOverlayContext, useTooltipHold } from '../_internal/tooltip-hold';
 
 /** `auto` (default): as wide as its content, at least the menu minimum. `sm` is that minimum, `md` the popover width. */
 export type MenuWidth = 'auto' | 'sm' | 'md';
@@ -463,6 +464,7 @@ export function Menu({
   const subId = useId();
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const { mounted, leaving, skipExit } = usePresence(open);
+  useTooltipHold(open && !inline);
   const triggerRef = useRef<HTMLElement | null>(null);
   const point = useRef<{ x: number; y: number } | null>(null);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
@@ -577,7 +579,7 @@ export function Menu({
 
   return (
     <>
-      {triggerEl}
+      <TriggerOverlayContext.Provider value={open}>{triggerEl}</TriggerOverlayContext.Provider>
       {mounted ? (
         <MenuList
           items={items}

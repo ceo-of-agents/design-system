@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- A tooltip no longer covers an open menu or popover. `Tooltip` is closed and does not open, by hover or focus, while a `Menu` or `Popover` of its trigger (context menus included) or inside its anchor is open; it shows again on a new hover or focus afterwards, not because focus came back to the trigger. Tooltips of controls inside an open menu or dialog work as before. No prop changes.
+- `Menu` with `width: auto` is at most twice the menu minimum (and never wider than the window), so it again wraps a very long label, on two lines at most, instead of growing across the window. Short menus and the `sm` and `md` widths are unchanged.
+- `OrgRail`: after Escape in the "Add an org" menu, focus returns to the add tile instead of the page body.
 - Pointer: the invisible native input of `Checkbox` and `Radio` inherits the control's cursor (hand when enabled, not-allowed when disabled) instead of showing the arrow; a web link in `MarkdownBody` sets `cursor: pointer` and has a hover state (a thicker underline, as `Link`).
 - `Tooltip` (and so the truncation tooltips) is no longer cut off by containers that clip their content. It is shown in the top layer (popover API, `popover="manual"`), also inside dialogs, flips to another side when there is no room, stays 8 px inside the window and follows its trigger. It stays at the same place in the DOM, so focus, Escape and `aria-describedby` behave as before. No prop changes.
 - Code blocks wrap long lines, unbroken URLs and paths included, with no sideways scrolling: `MarkdownBody`, `SkillContent` shown as text, `TopBar` error details and the `QuestionCard` option preview. Line breaks and indentation are kept, and copying gives the original text. The opened `TopBar` error details are now a panel under the bar, inside its width, so the row above no longer moves. New stories with long lines for the four.

@@ -6,6 +6,7 @@ import { usePresence } from '../_internal/motion';
 import { useAnchoredPosition } from '../_internal/position';
 import type { Align, AnchorBox } from '../_internal/position';
 import { cx, mergeRefs } from '../_internal/refs';
+import { TriggerOverlayContext, useTooltipHold } from '../_internal/tooltip-hold';
 
 export interface PopoverRow {
   /** The fact's name, in muted text. */
@@ -63,6 +64,7 @@ export function Popover({
   const titleId = useId();
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const { mounted, leaving, skipExit } = usePresence(open);
+  useTooltipHold(open && !inline);
   const triggerRef = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
 
@@ -161,7 +163,7 @@ export function Popover({
 
   return (
     <>
-      {triggerEl}
+      <TriggerOverlayContext.Provider value={open}>{triggerEl}</TriggerOverlayContext.Provider>
       {mounted ? surface({ panelRef: setPanel, style: position.style, side: position.side, align: position.align }) : null}
     </>
   );

@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { DepartmentList, DepartmentRow } from '../DepartmentRow/DepartmentRow';
 import { Dialog } from '../Dialog/Dialog';
+import { Menu } from '../Menu/Menu';
 import { PanelSection } from '../PanelSection/PanelSection';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { Tooltip } from './Tooltip';
@@ -130,5 +131,24 @@ export const WindowEdges: Story = {
         </div>
       ))}
     </>
+  ),
+};
+
+/** A context menu on a trigger with a tooltip: while the menu is open the tooltip stays closed. */
+export const WithContextMenu: Story = {
+  render: () => (
+    <div style={{ padding: 'var(--space-72)' }}>
+      <Tooltip content="Right click for actions" placement="bottom">
+        <Menu
+          contextMenu
+          label="Skill actions"
+          items={[
+            { id: 'open', label: 'Open' },
+            { id: 'all', label: 'Open the skills of a role with a very long name that has to wrap onto a second line and is then cut' },
+          ]}
+          trigger={<Button>code-review</Button>}
+        />
+      </Tooltip>
+    </div>
   ),
 };

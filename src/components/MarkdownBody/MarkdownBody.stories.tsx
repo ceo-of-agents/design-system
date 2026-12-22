@@ -127,6 +127,43 @@ export const WideTable: Story = {
   ),
 };
 
+const prices = [
+  ['Focaccia', 'Bakery', '€ 4,50', '40', 'Gluten'],
+  ['Tiramisù', 'Desserts', '€ 6,00', '25', 'Eggs, milk, gluten'],
+  ['Seafood platter', 'Main courses', '€ 1 200,50', '12', 'Shellfish, molluscs, fish'],
+  ['Lemon sorbet', 'Desserts', '€ 3,00', '30', 'None'],
+];
+
+export const TableAmounts: Story = {
+  name: 'Table: amounts stay on one line',
+  parameters: {
+    docs: {
+      description: {
+        story: 'A cell that is only a number with its symbol or unit does not break at its space, in any column alignment. Headers and text cells wrap as usual.',
+      },
+    },
+  },
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-chat-min)' }}>
+      {(['left', 'center', 'right'] as const).map((align) => (
+        <MarkdownBody key={align}>
+          <p>Price aligned {align}.</p>
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Category</th><th style={{ textAlign: align }}>Price</th><th>Pieces per day</th><th>Allergens</th></tr>
+            </thead>
+            <tbody>
+              {prices.map((row) => (
+                <tr key={row[0]}>{row.map((cell, i) => <td key={i} style={i === 2 ? { textAlign: align } : undefined}>{cell}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </MarkdownBody>
+      ))}
+    </div>
+  ),
+};
+
 const longCommand = 'npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose';
 const longUrl = 'https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b2a1';
 

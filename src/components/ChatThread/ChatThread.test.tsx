@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { ChatMessage, ChatThread, CommandMessage, DayDivider, HandoffCard, SystemLine, ThreadEmpty, TurnActivity } from './ChatThread';
+import { readSrc } from '../../../test/css-helpers';
 
 describe('avatar props reach Avatar (composites)', () => {
   it('HandoffCard and ChatMessage pass colour and iconNode through', () => {
@@ -66,6 +67,31 @@ describe('ChatMessage', () => {
     );
     expect(container.querySelector('.ds-chat-message__head')).not.toBeInTheDocument();
     expect(container.querySelector('.ds-chat-message__hover-time time')).toHaveTextContent('09:42');
+  });
+
+  it.each([
+    ['assistant', 'Sam'],
+    ['you', 'You'],
+  ] as const)('a continuation row (%s) keeps the time in the tools row, under the content, never over it', (author, name) => {
+    const { container, rerender } = render(
+      <ChatMessage author={author} name={name} time="09:42" continuation>
+        More
+      </ChatMessage>,
+    );
+    // With no buttons the row is still there, so the time has space of its own.
+    expect(container.querySelector('.ds-chat-message__tools > .ds-chat-message__hover-time')).toBeInTheDocument();
+    rerender(
+      <ChatMessage author={author} name={name} time="09:42" continuation onReply={() => {}} replyLabel="Reply">
+        More
+      </ChatMessage>,
+    );
+    const tools = [...container.querySelectorAll('.ds-chat-message__tools > :not([role="status"])')];
+    const time = container.querySelector('.ds-chat-message__hover-time');
+    expect(tools).toHaveLength(2);
+    // The time sits on the far side of the content's edge, so the button does not move.
+    expect(tools.indexOf(time as Element)).toBe(author === 'you' ? 0 : 1);
+    // The stylesheet must not take it out of the flow and back over the content.
+    expect(readSrc('components/ChatThread/ChatThread.css')).not.toMatch(/__hover-time[^{}]*\{[^}]*position: absolute/);
   });
 
   it('shows the delivery states: queued (one tick, Stop and replace), taken (two ticks), withdrawn (a word)', async () => {

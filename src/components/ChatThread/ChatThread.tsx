@@ -184,7 +184,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   onAvatarClick?: () => void;
   /** Accessible name of the avatar button (for example "Open Sam's look"). Needed with `onAvatarClick`. */
   avatarLabel?: string;
-  /** Same author as the row above: no avatar or name, the time shows on hover and keyboard focus, `space.8` above. */
+  /** Same author as the row above: no avatar or name, the time shows under the content on hover and keyboard focus, `space.8` above. */
   continuation?: boolean;
   /** Delivery ticks, only for messages sent in this run. */
   delivery?: { state: DeliveryState; label: string };
@@ -237,6 +237,8 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
   const nameNode = nameTooltip ? <Tooltip content={nameTooltip}>{nameEl}</Tooltip> : nameEl;
   const canCopy = author === 'assistant' && onCopy && copyLabel;
   const canReply = onReply && replyLabel;
+  // A follow-on row keeps its time in the tools row, under the content: space of its own, so it never covers text.
+  const hoverTime = continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null;
   return (
     <article
       {...rest}
@@ -262,7 +264,6 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
             <Avatar size={24} decorative name={name} {...avatar} kind={avatar?.kind ?? 'person'} />
           </AvatarSlot>
         ) : null}
-        {continuation && timeEl ? <span className="ds-chat-message__hover-time">{timeEl}</span> : null}
         <div className="ds-chat-message__col">
           {!continuation && author === 'you' ? (
             <div className="ds-chat-message__head">
@@ -277,8 +278,10 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
             ) : null}
           </div>
-          {canCopy || canReply ? (
+          {canCopy || canReply || hoverTime ? (
             <div className="ds-chat-message__tools">
+              {/* On the far side of the content's edge, so the buttons stay where they are on a first row. */}
+              {author === 'you' ? hoverTime : null}
               {canCopy ? (
                 <IconButton
                   size="xs"
@@ -296,6 +299,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
                   <Icon name="reply" size={12} />
                 </IconButton>
               ) : null}
+              {author === 'assistant' ? hoverTime : null}
               <span role="status" className="ds-visually-hidden">
                 {copied ? copiedLabel : ''}
               </span>

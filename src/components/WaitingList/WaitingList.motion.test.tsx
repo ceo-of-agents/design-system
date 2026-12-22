@@ -44,19 +44,24 @@ describe('WaitingList enter', () => {
 
   it('cards there at mount do not enter; a card added later does, once', () => {
     const { container, rerender } = render(list(['First', 'Second']));
-    expect(container.querySelectorAll('.ds-waiting-list__item--new')).toHaveLength(0);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
     rerender(list(['First', 'Second', 'Third']));
-    const fresh = container.querySelectorAll('.ds-waiting-list__item--new');
+    const fresh = container.querySelectorAll('.ds-list-enter');
     expect(fresh).toHaveLength(1);
     act(() => {
+      // The card's own animations end below the item: they do not take the class away.
       fresh[0]?.querySelector('.ds-waiting-card')?.dispatchEvent(new Event('animationend', { bubbles: true }));
     });
-    expect(container.querySelectorAll('.ds-waiting-list__item--new')).toHaveLength(0);
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(1);
+    act(() => {
+      fresh[0]?.dispatchEvent(new Event('animationend'));
+    });
+    expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
   });
 
-  it('the card animation applies only to a new item (CSS)', () => {
+  it('a card in the list does not slide in: the list opens its space (CSS)', () => {
     const css = readFileSync(join(__dirname, '../WaitingCard/WaitingCard.css'), 'utf8');
-    expect(css).toContain('.ds-waiting-list__item:not(.ds-waiting-list__item--new) > .ds-waiting-card { animation: none; }');
+    expect(css).toContain('.ds-waiting-list__item > .ds-waiting-card { animation: none; }');
   });
 });
 

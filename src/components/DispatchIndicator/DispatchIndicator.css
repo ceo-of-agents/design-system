@@ -13,6 +13,9 @@
 .ds-dispatch-row__anchor { flex: 1 1 auto; min-width: 0; }
 .ds-dispatch-row__tip-line { display: block; }
 .ds-dispatch-row { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.ds-dispatch-row--detail { flex-wrap: wrap; row-gap: 0; }
+.ds-dispatch-row--detail > .ds-dispatch-row__anchor { flex-basis: 0; }
+.ds-dispatch-row__detail { flex: 0 0 100%; min-width: 0; }
 .ds-dispatch-row__button {
   display: flex;
   min-width: 0;

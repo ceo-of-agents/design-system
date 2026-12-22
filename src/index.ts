@@ -159,6 +159,10 @@ export type {
   WaitingSequenceAction,
 } from './components/WaitingCard/WaitingCard';
 export { useUndoSequence } from './components/WaitingCard/useUndoSequence';
+export { useListMotion } from './components/DepartmentRow/useListMotion';
+export type { ListMotionOptions } from './components/DepartmentRow/useListMotion';
+export { useCalmRemoval } from './components/DepartmentRow/useCalmRemoval';
+export type { CalmRemovalOptions } from './components/DepartmentRow/useCalmRemoval';
 export { WaitingList } from './components/WaitingList/WaitingList';
 export type { WaitingListProps } from './components/WaitingList/WaitingList';
 export { FocusView } from './components/FocusView/FocusView';

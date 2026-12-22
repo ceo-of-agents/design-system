@@ -45,14 +45,16 @@
 .ds-markdown li > ol { margin-block: var(--space-4) 0; }
 .ds-markdown li + li { margin-top: var(--space-4); }
 .ds-markdown code { font: var(--font-code); letter-spacing: var(--tracking-code); font-variant-ligatures: none; font-feature-settings: "calt" 0; padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-soft); }
+/* Code blocks wrap, unbroken strings too: indentation and line breaks stay, and copying gives the original text. */
 .ds-markdown pre {
   max-width: 100%;
-  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-md);
   background: var(--color-bg-soft);
 }
-.ds-markdown pre code { padding: 0; background: none; white-space: pre; overflow-wrap: normal; }
+.ds-markdown pre code { padding: 0; background: none; }
 .ds-markdown blockquote { padding-inline-start: var(--space-12); border-inline-start: var(--border-width-hairline) solid var(--color-border-control); color: var(--color-text-secondary); }
 .ds-markdown table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; }
 .ds-markdown th,

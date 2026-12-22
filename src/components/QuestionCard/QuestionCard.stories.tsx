@@ -127,3 +127,24 @@ export const SendResolveAndLeave: Story = {
     );
   },
 };
+
+const longPreview = [
+  'npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose',
+  '  https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b2a1',
+].join('\n');
+
+export const LongPreview: Story = {
+  name: 'Preview: long command and unbroken URL',
+  args: {
+    questions: [
+      {
+        id: 'q1',
+        header: 'Command',
+        question: 'Which command should run?',
+        hint: 'Pick one',
+        otherLabel: 'Other: Which command should run?',
+        options: [{ value: 'sync', label: 'Sync the report', preview: longPreview }],
+      },
+    ],
+  },
+};

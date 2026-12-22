@@ -195,3 +195,24 @@ export const EditorErrorAndHiddenChecks: Story = {
   name: 'Editor, save error and hidden account checks',
   render: () => <SkillEditor {...editor} error="Could not save the file. Check that the folder is writable." accountChecksHidden />,
 };
+
+const longSource = [
+  '# Weekly report',
+  '',
+  '    npx example-sync --source https://example.com/workspaces/harbor-studio/reports/weekly --output ./build/reports/weekly-summary.md --include-drafts --verbose',
+  '',
+  'https://example.com/workspaces/harbor-studio/reports/weekly/2026/summary/attachments/0f9c2a7b4e1d8c6a5b3f9e2d1c0a8b7f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a291807f6e5d4c3b2a1',
+].join('\n');
+
+export const AsTextLongLines: Story = {
+  name: 'Shown as text: long command and unbroken URL',
+  render: () => (
+    <SkillDetail title="Weekly report" chips={[]} description="Writes the weekly summary.">
+      <SkillSection title="Content">
+        <SkillContent toggleLabel="Show as text" asText headerLabel="Header of SKILL.md">
+          {longSource}
+        </SkillContent>
+      </SkillSection>
+    </SkillDetail>
+  ),
+};

@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { spacePx } from './motion';
 
 export type Align = 'start' | 'end';
@@ -103,4 +103,102 @@ export function useAnchoredPosition(
     };
   }, [open, place]);
   return state;
+}
+
+export type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
+
+export interface TooltipPositionInput {
+  anchor: AnchorBox;
+  size: { width: number; height: number };
+  viewport: { width: number; height: number };
+  /** Preferred side of the anchor. */
+  placement: TooltipSide;
+  gap: number;
+  margin: number;
+}
+
+const opposite: Record<TooltipSide, TooltipSide> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+
+/**
+ * Centres the tooltip on one side of the anchor. When it does not fit there it takes the opposite side, then one of the
+ * other two, then the roomier of the first pair. It always stays `margin` inside the window.
+ */
+export function computeTooltipPosition({ anchor, size, viewport, placement, gap, margin }: TooltipPositionInput): { top: number; left: number; side: TooltipSide } {
+  const room: Record<TooltipSide, number> = {
+    top: anchor.top - gap - margin - size.height,
+    bottom: viewport.height - margin - anchor.bottom - gap - size.height,
+    left: anchor.left - gap - margin - size.width,
+    right: viewport.width - margin - anchor.right - gap - size.width,
+  };
+  const across: TooltipSide[] = placement === 'top' || placement === 'bottom' ? ['right', 'left'] : ['top', 'bottom'];
+  const side =
+    [placement, opposite[placement], ...across].find((candidate) => room[candidate] >= 0) ??
+    (room[placement] >= room[opposite[placement]] ? placement : opposite[placement]);
+  const centreX = (anchor.left + anchor.right - size.width) / 2;
+  const centreY = (anchor.top + anchor.bottom - size.height) / 2;
+  const top = side === 'top' ? anchor.top - gap - size.height : side === 'bottom' ? anchor.bottom + gap : centreY;
+  const left = side === 'left' ? anchor.left - gap - size.width : side === 'right' ? anchor.right + gap : centreX;
+  return {
+    top: clamp(top, margin, viewport.height - margin - size.height),
+    left: clamp(left, margin, viewport.width - margin - size.width),
+    side,
+  };
+}
+
+/**
+ * While `open`, shows the tooltip in the browser's top layer (`popover="manual"`, so no ancestor clips or transforms it
+ * and it works inside dialogs without leaving its place in the DOM) and keeps it beside its parent element, frame by
+ * frame, so scroll, resize and layout changes are all followed. It hides while the parent is scrolled or clipped out of
+ * view. Returns the side it ended up on. Without the popover API (server, old browsers, jsdom) it does nothing and the
+ * stylesheet places the tooltip beside its trigger.
+ */
+export function useTooltipPosition(open: boolean, ref: RefObject<HTMLElement>, placement: TooltipSide): TooltipSide {
+  const [side, setSide] = useState<TooltipSide | null>(null);
+
+  useLayoutEffect(() => {
+    const node = ref.current;
+    const anchor = node?.parentElement;
+    if (!open || !node || !anchor || typeof node.showPopover !== 'function') return undefined;
+    node.setAttribute('popover', 'manual');
+    node.showPopover();
+
+    let frame = 0;
+    const place = () => {
+      const { width, height } = node.getBoundingClientRect();
+      // Rects are in window pixels; `top` and `left` are scaled again by any CSS `zoom` the tooltip inherits.
+      const zoom = (node as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+      const result = computeTooltipPosition({
+        anchor: anchor.getBoundingClientRect(),
+        size: { width, height },
+        viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+        placement,
+        gap: spacePx('8') * zoom,
+        margin: spacePx('8') * zoom,
+      });
+      node.style.top = `${result.top / zoom}px`;
+      node.style.left = `${result.left / zoom}px`;
+      setSide(result.side);
+      frame = requestAnimationFrame(place);
+    };
+    place();
+
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver((entries) => {
+            node.style.visibility = entries[entries.length - 1]?.isIntersecting === false ? 'hidden' : '';
+          });
+    observer?.observe(anchor);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      // Removing the attribute also takes it out of the top layer.
+      node.removeAttribute('popover');
+      node.removeAttribute('style');
+      setSide(null);
+    };
+  }, [open, ref, placement]);
+
+  return side ?? placement;
 }

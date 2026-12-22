@@ -87,6 +87,75 @@ describe('Tooltip', () => {
     expect(tip).toHaveTextContent('E');
   });
 
+  describe('in the top layer', () => {
+    const rect = (top: number, left: number, width: number, height: number) =>
+      ({ top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+    // jsdom hides a `[popover]` it cannot open from role queries, so these read the element itself.
+    const tooltip = () => document.querySelector<HTMLElement>('[role="tooltip"]')!;
+    let anchorRect = rect(0, 0, 0, 0);
+    const showPopover = vi.fn();
+
+    beforeEach(() => {
+      anchorRect = rect(400, 400, 100, 36);
+      showPopover.mockClear();
+      // jsdom has neither the popover API nor layout.
+      HTMLElement.prototype.showPopover = showPopover;
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute('role') === 'tooltip' ? rect(0, 0, 200, 30) : anchorRect;
+      });
+      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      delete (HTMLElement.prototype as { showPopover?: unknown }).showPopover;
+    });
+
+    it('opens as a manual popover, placed beside the trigger, and keeps its place in the DOM', async () => {
+      const user = userEvent.setup({ delay: null });
+      setup();
+      const tip = tooltip();
+      expect(tip).not.toHaveAttribute('popover');
+      await user.tab();
+      await waitFor(() => expect(tip).toHaveAttribute('popover', 'manual'));
+      expect(tip).not.toHaveAttribute('hidden');
+      expect(showPopover).toHaveBeenCalledTimes(1);
+      expect(tip.style.top).toBe('362px');
+      expect(tip.style.left).toBe('350px');
+      expect(tip.parentElement).toHaveClass('ds-tooltip-anchor');
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(tip).not.toHaveAttribute('popover'));
+      expect(tip).not.toHaveAttribute('style');
+    });
+
+    it('flips when there is no room, follows the trigger and stops when it unmounts', async () => {
+      anchorRect = rect(0, 400, 100, 36);
+      const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+      const { unmount } = setup({ forceOpen: true });
+      const tip = tooltip();
+      expect(tip).toHaveClass('ds-tooltip--bottom');
+      expect(tip.style.top).toBe('44px');
+      anchorRect = rect(400, 100, 100, 36);
+      await waitFor(() => expect(tip.style.top).toBe('362px'));
+      expect(tip).toHaveClass('ds-tooltip--top');
+      unmount();
+      expect(cancel).toHaveBeenCalled();
+    });
+
+    it('stays inside a dialog that holds its trigger', () => {
+      render(
+        <div role="dialog" aria-label="Archive">
+          <Tooltip content="Kept in search" forceOpen>
+            <button type="button">What happens?</button>
+          </Tooltip>
+        </div>,
+      );
+      const tip = tooltip();
+      expect(screen.getByRole('dialog')).toContainElement(tip);
+      expect(tip).toHaveAttribute('popover', 'manual');
+    });
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = setup();
     await expectNoA11yViolations(container);

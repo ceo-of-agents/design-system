@@ -23,6 +23,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `Menu` with `width: auto` is at most twice the menu minimum (and never wider than the window), so it again wraps a very long label, on two lines at most, instead of growing across the window. Short menus and the `sm` and `md` widths are unchanged.
 - `MarkdownBody` tables: a cell that is only a number with its symbol or unit ("€ 18,00", "1 200", "25 %", "12 kg") stays on one line, in any column alignment, instead of breaking after the symbol in a narrow column. No prop changes. New story `TableAmounts` (#83).
 - `OrgRail`: after Escape in the "Add an org" menu, focus returns to the add tile instead of the page body.
+- `WaitingList` under reduced motion: a card that leaves takes its gap with it at once, so the rows below move in one step instead of two.
 - `ChatMessage`: a long reply quote above your message is cut with an ellipsis inside the column instead of running past its start edge.
 - `Composer`: a long placeholder no longer wraps and makes the empty box taller: it stays on one line, cut with an ellipsis, or at the edge while the box has focus, as browsers do (`Textarea` `composer` variant). The whole text stays in the `placeholder` attribute. New story `LongPlaceholder` (#78).
 - Pointer: the invisible native input of `Checkbox` and `Radio` inherits the control's cursor (hand when enabled, not-allowed when disabled) instead of showing the arrow; a web link in `MarkdownBody` sets `cursor: pointer` and has a hover state (a thicker underline, as `Link`).

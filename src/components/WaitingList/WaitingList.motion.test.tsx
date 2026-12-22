@@ -128,3 +128,31 @@ describe('WaitingList motion', () => {
     expect(screen.getByText('Nothing waiting on you')).toBeInTheDocument();
   });
 });
+
+describe('WaitingList leaving card, reduced motion', () => {
+  const css = readFileSync(join(__dirname, 'WaitingList.css'), 'utf8');
+  const reducedBlock = /@media \(prefers-reduced-motion: reduce\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/;
+
+  /** jsdom resolves specificity and order but skips media queries, so the sheet is given as the browser reads it. */
+  const transitionOfLeavingItem = (sheet: string) => {
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = sheet;
+    const { container, unmount } = render(
+      <WaitingList {...common} count={1} countLabel="waiting">
+        <WaitingCard key="a" {...card('First')} leaving />
+        <WaitingCard key="b" {...card('Second')} />
+      </WaitingList>,
+    );
+    const { transition } = getComputedStyle(container.querySelector('.ds-waiting-list__item')!);
+    unmount();
+    style.remove();
+    return transition;
+  };
+
+  it('the gap closes at once: the reduced-motion rule wins over the leaving rule', () => {
+    expect(css).toMatch(reducedBlock);
+    // Without the query the gap closes over the fold, after the fade.
+    expect(transitionOfLeavingItem(css.replace(reducedBlock, ''))).toContain('margin');
+    expect(transitionOfLeavingItem(css.replace(reducedBlock, '$1'))).toBe('none');
+  });
+});

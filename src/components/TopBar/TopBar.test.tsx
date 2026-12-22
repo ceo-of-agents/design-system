@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TopBar } from './TopBar';
-import type { TopBarProps } from './TopBar';
+import type { AppUpdate, TopBarProps } from './TopBar';
 
 const props = (over: Partial<TopBarProps> = {}): TopBarProps => ({
   orgName: 'Harbor Studio with a very long name',
@@ -87,5 +87,143 @@ describe('TopBar', () => {
     expect(screen.getByRole('button', { name: 'Update app' })).toBeInTheDocument();
     rerender(<TopBar {...props({ appUpdate: { state: 'error', label: 'Try again', text: 'Download failed' } })} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Download failed');
+  });
+});
+
+describe('TopBar update slot', () => {
+  const reason = 'The download stopped: no connection';
+  const failed: AppUpdate = { state: 'error', label: 'Try again', text: 'Update failed', tooltip: reason };
+  const withPopover: AppUpdate = {
+    ...failed,
+    popover: { title: 'Update the tool', children: <p>Run the example update.</p>, actions: <button type="button">Check again</button> },
+  };
+  const tip = () => screen.getByText(reason).closest('[role="tooltip"]');
+  const button = (name: string) => screen.getByRole('button', { name });
+  // Focus is handed over in a microtask after the slot is removed.
+  const settle = () => act(async () => {});
+
+  it('shows and describes the failure reason on hover', async () => {
+    render(<TopBar {...props({ appUpdate: failed })} />);
+    expect(tip()).not.toBeVisible();
+    await userEvent.hover(button('Try again'));
+    await waitFor(() => expect(tip()).toBeVisible());
+    expect(button('Try again')).toHaveAccessibleDescription(reason);
+  });
+
+  it('shows the failure reason on keyboard focus', async () => {
+    render(<TopBar {...props({ appUpdate: failed })} />);
+    await userEvent.tab();
+    expect(button('Try again')).toHaveFocus();
+    await waitFor(() => expect(tip()).toBeVisible());
+    expect(button('Try again')).toHaveAttribute('aria-describedby', tip()!.id);
+  });
+
+  it('shows and describes no tooltip without text', async () => {
+    render(<TopBar {...props({ appUpdate: { state: 'available', label: 'Update' } })} />);
+    await userEvent.hover(button('Update'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(button('Update')).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('keeps the same button and its focus from available to downloading to error', () => {
+    const { rerender } = render(<TopBar {...props({ appUpdate: { state: 'available', label: 'Update' } })} />);
+    const node = button('Update');
+    node.focus();
+    rerender(<TopBar {...props({ appUpdate: { state: 'downloading', label: 'Updating', text: 'Downloading…', tooltip: 'Example update' } })} />);
+    expect(button('Updating')).toBe(node);
+    expect(node).toHaveFocus();
+    rerender(<TopBar {...props({ appUpdate: withPopover })} />);
+    expect(button('Try again')).toBe(node);
+    expect(node).toHaveFocus();
+    rerender(<TopBar {...props({ appUpdate: { state: 'ready', label: 'Restart to update' } })} />);
+    expect(button('Restart to update')).toBe(node);
+    expect(node).toHaveFocus();
+    expect(node).not.toHaveAttribute('aria-haspopup');
+  });
+
+  it('stays focusable but ignores clicks while downloading', async () => {
+    const onClick = vi.fn();
+    render(<TopBar {...props({ appUpdate: { ...withPopover, state: 'downloading', label: 'Updating', text: 'Downloading…', onClick } })} />);
+    const node = button('Updating');
+    expect(node).not.toBeDisabled();
+    expect(node).toHaveAttribute('aria-disabled', 'true');
+    expect(node).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(node);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Downloading…');
+  });
+
+  it('opens its popover, keeps the tooltip closed and returns focus on Escape', async () => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    render(<TopBar {...props({ appUpdate: { ...withPopover, onClick, popover: { ...withPopover.popover!, onOpenChange } } })} />);
+    const node = button('Try again');
+    expect(node).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(node);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole('dialog', { name: 'Update the tool' })).toContainElement(document.activeElement as HTMLElement);
+    expect(node).toHaveAttribute('aria-expanded', 'true');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(tip()).not.toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    expect(node).toHaveFocus();
+    expect(node).toHaveAttribute('aria-expanded', 'false');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('takes the popover name and controlled open state', () => {
+    const popover = { ...withPopover.popover!, label: 'Tool update' };
+    const { rerender } = render(<TopBar {...props({ appUpdate: { ...failed, popover: { ...popover, open: false } } })} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(<TopBar {...props({ appUpdate: { ...failed, popover: { ...popover, open: true } } })} />);
+    expect(screen.getByRole('dialog', { name: 'Tool update' })).toBeInTheDocument();
+  });
+
+  it('moves focus to the button when only the popover goes away', async () => {
+    const { rerender } = render(<TopBar {...props({ appUpdate: withPopover })} />);
+    const node = button('Try again');
+    await userEvent.click(node);
+    rerender(<TopBar {...props({ appUpdate: failed })} />);
+    expect(node).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    rerender(<TopBar {...props({ appUpdate: withPopover })} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('moves focus to the next control when the slot goes away with its button focused', async () => {
+    const { rerender } = render(<TopBar {...props({ appUpdate: failed })} />);
+    button('Try again').focus();
+    rerender(<TopBar {...props()} />);
+    await settle();
+    expect(button('Open org chart')).toHaveFocus();
+  });
+
+  it('moves focus to the next control when the slot goes away with focus in its popover', async () => {
+    const { rerender } = render(<TopBar {...props({ appUpdate: withPopover })} />, { reactStrictMode: true });
+    await userEvent.click(button('Try again'));
+    expect(button('Check again')).toHaveFocus();
+    rerender(<TopBar {...props()} />);
+    await settle();
+    expect(button('Open org chart')).toHaveFocus();
+  });
+
+  it('moves focus to the previous control when none follows', async () => {
+    const only = { orgChart: undefined, sidePanel: undefined, plugin: { text: 'Tool v1', action: { label: 'Refresh' } } };
+    const { rerender } = render(<TopBar {...props({ ...only, appUpdate: failed })} />);
+    button('Try again').focus();
+    rerender(<TopBar {...props(only)} />);
+    await settle();
+    expect(button('Refresh')).toHaveFocus();
+  });
+
+  it('leaves focus alone when the slot goes away with focus elsewhere', async () => {
+    const { rerender } = render(<TopBar {...props({ appUpdate: failed })} />);
+    button('Show side panel').focus();
+    rerender(<TopBar {...props()} />);
+    await settle();
+    expect(button('Show side panel')).toHaveFocus();
   });
 });

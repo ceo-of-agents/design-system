@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react';
+import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Counter } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Disclosure } from '../Disclosure/Disclosure';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
+import { Popover } from '../Popover/Popover';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { getFocusable } from '../_internal/focus-trap';
 import { cx } from '../_internal/refs';
 
 export interface PluginStatus {
@@ -22,14 +25,27 @@ export interface PluginStatus {
   details?: { label: string; text: string };
 }
 
+/** One pending update: of the app, or of a tool it uses. */
 export interface AppUpdate {
   state: 'available' | 'downloading' | 'ready' | 'error';
   /** Button label ("Update app", "Restart to update", "Try again"). */
   label?: string;
   /** Status text while downloading, or the error text. */
   text?: string;
+  /** Shown under the button on hover and keyboard focus, in any state (why it failed, what is waiting). */
   tooltip?: string;
   onClick?: () => void;
+  /** The button also opens a `Popover`. */
+  popover?: {
+    title: string;
+    /** Accessible name of the popover. Default: the title. */
+    label?: string;
+    children?: ReactNode;
+    actions?: ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+  };
 }
 
 export interface TopBarProps {
@@ -38,6 +54,7 @@ export interface TopBarProps {
   /** Plain text for the native `title` when `orgName` is not a string. */
   orgTitle?: string;
   plugin?: PluginStatus;
+  /** The slot for one update, of the app or of a tool it uses. Absent when there is none. */
   appUpdate?: AppUpdate;
   /** Usage chips: a `UsageChip`. */
   usage?: ReactNode;
@@ -95,33 +112,90 @@ function Plugin({ plugin }: { plugin: PluginStatus }) {
   );
 }
 
+interface UpdateTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  update: AppUpdate;
+}
+
+/** The update button in its tooltip. `Popover` clones it, so the props it adds go on to the button. */
+const UpdateTrigger = forwardRef<HTMLButtonElement, UpdateTriggerProps>(function UpdateTrigger(
+  { update, onClick, 'aria-haspopup': hasPopup, 'aria-expanded': expanded, 'aria-controls': controls, ...rest },
+  ref,
+) {
+  const downloading = update.state === 'downloading';
+  const popup = update.popover ? { 'aria-haspopup': hasPopup, 'aria-expanded': expanded, 'aria-controls': controls } : null;
+  return (
+    <Tooltip content={update.tooltip} placement="bottom" describes={Boolean(update.tooltip)} forceOpen={update.tooltip ? undefined : false}>
+      <Button {...rest} {...popup} ref={ref} size="sm" variant="quiet" loading={downloading} aria-disabled={downloading || undefined} onClick={onClick}>
+        {update.label}
+      </Button>
+    </Tooltip>
+  );
+});
+
+/** Keeps focus in the bar when `slot` leaves it while holding focus. */
+function handOverFocus(slot: HTMLElement) {
+  const bar = slot.closest('header');
+  if (!bar || !slot.contains(document.activeElement)) return;
+  const others = getFocusable(bar).filter((element) => !slot.contains(element));
+  const next =
+    others.find((element) => slot.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) ?? others[others.length - 1];
+  // After the removal, and only if focus was really lost.
+  queueMicrotask(() => {
+    if (next?.isConnected && (!document.activeElement || document.activeElement === document.body)) next.focus();
+  });
+}
+
 function Update({ update }: { update: AppUpdate }) {
-  if (update.state === 'error') {
-    return (
-      <div className="ds-topbar__plugin is-error">
-        <span role="alert" className="ds-topbar__plugin-text">
+  const { popover } = update;
+  const slot = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  // `Popover` stays in the tree with or without `popover`, so the button is never remounted.
+  const [ownOpen, setOwnOpen] = useState<boolean | null>(null);
+  if (!popover && ownOpen !== null) setOwnOpen(null);
+  const open = popover ? (popover.open ?? ownOpen ?? popover.defaultOpen ?? false) : false;
+  const setOpen = (next: boolean) => {
+    if (!popover) return;
+    setOwnOpen(next);
+    popover.onOpenChange?.(next);
+  };
+  // The last one given still fills the surface while it fades out.
+  const last = useRef(popover);
+  if (popover) last.current = popover;
+  const shown = last.current;
+
+  useLayoutEffect(() => {
+    const node = slot.current;
+    return () => {
+      if (node) handOverFocus(node);
+    };
+  }, []);
+  const hasPopover = Boolean(popover);
+  useLayoutEffect(() => {
+    if (!hasPopover && slot.current?.querySelector('[role="dialog"]')?.contains(document.activeElement)) button.current?.focus();
+  }, [hasPopover]);
+
+  return (
+    <div ref={slot} className={cx('ds-topbar__plugin', update.state === 'error' && 'is-error')}>
+      {update.state === 'error' ? (
+        <span key="error" role="alert" className="ds-topbar__plugin-text">
           <Icon name="alert" size={12} /> {update.text}
         </span>
-        <Button size="sm" variant="quiet" onClick={update.onClick}>
-          {update.label}
-        </Button>
-      </div>
-    );
-  }
-  const downloading = update.state === 'downloading';
-  const button = (
-    <Button size="sm" variant="quiet" loading={downloading} disabled={downloading} onClick={update.onClick}>
-      {update.label}
-    </Button>
-  );
-  return (
-    <div className="ds-topbar__plugin">
-      {downloading ? (
-        <span role="status" aria-live="polite" className="ds-topbar__plugin-text">
+      ) : update.state === 'downloading' ? (
+        <span key="progress" role="status" aria-live="polite" className="ds-topbar__plugin-text">
           {update.text}
         </span>
       ) : null}
-      {update.tooltip ? <Tooltip content={update.tooltip} placement="bottom">{button}</Tooltip> : button}
+      <Popover
+        title={shown?.title ?? ''}
+        label={shown?.label ?? shown?.title ?? ''}
+        actions={shown?.actions}
+        open={open}
+        onOpenChange={setOpen}
+        align="end"
+        trigger={<UpdateTrigger ref={button} update={update} onClick={update.onClick} />}
+      >
+        {shown?.children}
+      </Popover>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Dialog } from '../Dialog/Dialog';
 import { Button } from '../Button/Button';
@@ -7,6 +7,9 @@ import { IconButton } from '../IconButton/IconButton';
 import { Radio, RadioGroup } from '../Radio/Radio';
 import { TextInput } from '../TextInput/TextInput';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { PickedUpRow } from '../TopicLink/TopicLink';
+import type { PickedUpRowProps } from '../TopicLink/TopicLink';
+import { useReasonAnnouncer } from '../_internal/reason';
 import { cx, mergeRefs } from '../_internal/refs';
 
 export interface TimelineRailPeriod {
@@ -292,9 +295,16 @@ export interface ChapterCardProps {
   /** "This card has problems:" and the plain sentences. */
   problemsLabel?: string;
   problems?: string[];
-  /** Footer actions: ghost "Show in chat" (only when the topic has messages) and primary "Resume". */
+  /** Footer actions: a ghost "Go to chat" (drawn when `showLabel` is set; pass it for every topic) and primary "Resume". */
   showLabel?: string;
   onShow?: () => void;
+  /**
+   * The topic has no messages in this chat: the reason, shown beside the ghost button ("Not in this chat"). The button
+   * stays focusable with `aria-disabled`, announces the reason when pressed and does not call `onShow`.
+   */
+  showDisabledReason?: string;
+  /** The "Picked up from" row at the end of the body. */
+  pickedUp?: PickedUpRowProps;
   resumeLabel: string;
   onResume?: () => void;
   /** Draw in place, for documentation. */
@@ -304,8 +314,10 @@ export interface ChapterCardProps {
 /** The chapter card: a small dialog with the chapter's summary, where it stands and what is still open. */
 export function ChapterCard({
   open, onClose, title, closeLabel, meta, summary, standsHeading, stands, openHeading, stillOpen, problemsLabel, problems,
-  showLabel, onShow, resumeLabel, onResume, inline,
+  showLabel, onShow, showDisabledReason, pickedUp, resumeLabel, onResume, inline,
 }: ChapterCardProps) {
+  const reasonId = useId();
+  const { announce, region } = useReasonAnnouncer(showDisabledReason);
   return (
     <Dialog
       open={open}
@@ -316,8 +328,19 @@ export function ChapterCard({
       inline={inline}
       actions={
         <>
+          {showLabel && showDisabledReason ? (
+            <span id={reasonId} className="ds-chapter-card__reason">
+              {showDisabledReason}
+            </span>
+          ) : null}
           {showLabel ? (
-            <Button variant="ghost" onClick={onShow}>
+            <Button
+              variant="ghost"
+              className="ds-chapter-card__go"
+              aria-disabled={showDisabledReason ? true : undefined}
+              aria-describedby={showDisabledReason ? reasonId : undefined}
+              onClick={showDisabledReason ? announce : onShow}
+            >
               {showLabel}
             </Button>
           ) : null}
@@ -346,6 +369,8 @@ export function ChapterCard({
             </ul>
           </section>
         ) : null}
+        {pickedUp ? <PickedUpRow {...pickedUp} /> : null}
+        {region}
         {problems && problems.length > 0 ? (
           <section>
             <p className="ds-chapter-card__h">{problemsLabel}</p>

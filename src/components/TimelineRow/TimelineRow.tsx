@@ -1,8 +1,13 @@
-import { forwardRef, useState } from 'react';
+import { createContext, forwardRef, useContext, useId, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { PanelSection } from '../PanelSection/PanelSection';
 import type { PanelSectionProps } from '../PanelSection/PanelSection';
-import { cx } from '../_internal/refs';
+import { Icon } from '../Icon/Icon';
+import { IconButton } from '../IconButton/IconButton';
+import { Tooltip } from '../Tooltip/Tooltip';
+import { useReasonAnnouncer } from '../_internal/reason';
+import { cx, mergeRefs } from '../_internal/refs';
+import { useTimelineKeys } from './useTimelineKeys';
 import { useListMotion } from '../DepartmentRow/useListMotion';
 
 export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
@@ -12,14 +17,33 @@ export interface TimelineProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-/** The timeline list: period rows with their topics, and the polite status region for search results. */
-export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ status, className, children, ...rest }, ref) {
+const InTimeline = createContext(false);
+
+/**
+ * The timeline list: period rows with their topics, and the polite status region for search results. When its topics
+ * have actions it is one Tab stop, walked with the arrow keys.
+ */
+export const Timeline = forwardRef<HTMLDivElement, TimelineProps>(function Timeline({ status, className, children, onFocus, onKeyDown, ...rest }, ref) {
+  const root = useRef<HTMLDivElement>(null);
+  const keys = useTimelineKeys(root);
   return (
-    <div {...rest} ref={ref} className={cx('ds-timeline', className)}>
+    <div
+      {...rest}
+      ref={mergeRefs(ref, root)}
+      className={cx('ds-timeline', className)}
+      onFocus={(event) => {
+        onFocus?.(event);
+        keys.onFocus(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        keys.onKeyDown(event);
+      }}
+    >
       <div role="status" className="ds-visually-hidden">
         {status}
       </div>
-      {children}
+      <InTimeline.Provider value>{children}</InTimeline.Provider>
     </div>
   );
 });
@@ -72,6 +96,19 @@ export const TimelinePeriod = forwardRef<HTMLElement, TimelinePeriodProps>(funct
   );
 });
 
+export interface TimelineTopicActions {
+  /** Opens the topic's details. */
+  onDetails: () => void;
+  /** Accessible name of the details button ("Read the details: {title}"). */
+  detailsLabel: string;
+  /** Tooltip of the details button ("Read the details"). */
+  detailsTooltip: string;
+  /** Accessible name of the chat button ("Go to chat: {title}"). Pressing it calls the row's `onClick`. */
+  goToChatLabel: string;
+  /** Tooltip of the chat button and of the main area ("Go to chat"). */
+  goToChatTooltip: string;
+}
+
 export interface TimelineTopicProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'children' | 'aria-current'> {
   /** The topic title. */
   title: string;
@@ -87,6 +124,14 @@ export interface TimelineTopicProps extends Omit<ButtonHTMLAttributes<HTMLButton
   flash?: boolean;
   /** The topic's dates in caption type under the title ("14 to 20 Dec"). */
   dateRange?: string;
+  /** Two buttons at the end of the title line, always visible: read the details, go to chat. The main area takes the chat tooltip. */
+  actions?: TimelineTopicActions;
+  /**
+   * The topic has no messages in this chat: the reason, shown under the summary ("Not in this chat"). The main area and
+   * the chat button stay focusable with `aria-disabled` and announce it when pressed; `onClick` is not called. The
+   * details button still works.
+   */
+  unavailableReason?: string;
 }
 
 function marked(text: string, query: string | undefined): ReactNode {
@@ -108,26 +153,70 @@ function marked(text: string, query: string | undefined): ReactNode {
   return out.length > 0 ? out : text;
 }
 
-/** A topic row: a button that moves the thread to that topic. It is a list item of its period. */
+/** A topic row: a button that moves the thread to that topic, with optional details and chat buttons beside it. It is a list item of its period. */
 export const TimelineTopic = forwardRef<HTMLButtonElement, TimelineTopicProps>(function TimelineTopic(
-  { title, summary, asOf, here = false, highlight, flash = false, dateRange, type = 'button', className, ...rest },
+  { title, summary, asOf, here = false, highlight, flash = false, dateRange, actions, unavailableReason, type = 'button', className, onClick, ...rest },
   ref,
 ) {
   const found = Boolean(highlight) && `${title} ${summary ?? ''}`.toLowerCase().includes((highlight as string).toLowerCase());
+  const id = useId();
+  const inList = useContext(InTimeline);
+  const unavailable = Boolean(unavailableReason);
+  const { announce, region } = useReasonAnnouncer(unavailableReason);
+  const press: typeof onClick = unavailable ? () => announce() : onClick;
+  // With buttons beside it the row is named by its title alone; the rest describes it.
+  const named = Boolean(actions || unavailable) && rest['aria-label'] === undefined;
+  const described = unavailable ? `${id}-reason` : [dateRange && `${id}-range`, summary && `${id}-summary`, asOf && `${id}-asof`].filter(Boolean).join(' ');
+  const main = (
+    <button
+      {...rest}
+      ref={ref}
+      type={type}
+      onClick={press}
+      aria-current={here ? 'location' : undefined}
+      aria-disabled={unavailable ? true : rest['aria-disabled']}
+      aria-labelledby={named ? `${id}-title` : rest['aria-labelledby']}
+      aria-describedby={named ? described || undefined : rest['aria-describedby']}
+      className={cx('ds-timeline-topic', here && 'is-here', found && 'is-found', flash && 'is-flash', unavailable && 'is-unavailable', className)}
+    >
+      <span id={`${id}-title`} className="ds-timeline-topic__title">{marked(title, highlight)}</span>
+      {dateRange ? <span id={`${id}-range`} className="ds-timeline-topic__range">{dateRange}</span> : null}
+      {summary ? <span id={`${id}-summary`} className="ds-timeline-topic__summary">{marked(summary, highlight)}</span> : null}
+      {asOf ? <span id={`${id}-asof`} className="ds-timeline-topic__asof">{asOf}</span> : null}
+      {unavailable ? <span id={`${id}-reason`} className="ds-timeline-topic__reason">{unavailableReason}</span> : null}
+    </button>
+  );
   return (
-    <li className="ds-timeline-topics__item">
-      <button
-        {...rest}
-        ref={ref}
-        type={type}
-        aria-current={here ? 'location' : undefined}
-        className={cx('ds-timeline-topic', here && 'is-here', found && 'is-found', flash && 'is-flash', className)}
-      >
-        <span className="ds-timeline-topic__title">{marked(title, highlight)}</span>
-        {dateRange ? <span className="ds-timeline-topic__range">{dateRange}</span> : null}
-        {summary ? <span className="ds-timeline-topic__summary">{marked(summary, highlight)}</span> : null}
-        {asOf ? <span className="ds-timeline-topic__asof">{asOf}</span> : null}
-      </button>
+    <li className={cx('ds-timeline-topics__item', actions && 'ds-timeline-topics__item--actions')}>
+      {actions ? (
+        <>
+          <Tooltip content={unavailableReason ?? actions.goToChatTooltip} className="ds-timeline-topic__tip">
+            {main}
+          </Tooltip>
+          <span className="ds-timeline-topic-actions">
+            <Tooltip content={actions.detailsTooltip}>
+              <IconButton size="sm" label={actions.detailsLabel} tabIndex={inList ? -1 : undefined} onClick={actions.onDetails}>
+                <Icon name="expand" size={16} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip content={unavailableReason ?? actions.goToChatTooltip}>
+              <IconButton
+                size="sm"
+                label={actions.goToChatLabel}
+                tabIndex={inList ? -1 : undefined}
+                aria-disabled={unavailable ? true : undefined}
+                aria-describedby={unavailable ? `${id}-reason` : undefined}
+                onClick={press}
+              >
+                <Icon name="chat" size={16} />
+              </IconButton>
+            </Tooltip>
+          </span>
+        </>
+      ) : (
+        main
+      )}
+      {region}
     </li>
   );
 });

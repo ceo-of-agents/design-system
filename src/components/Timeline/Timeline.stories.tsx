@@ -285,3 +285,53 @@ function FocusFrame() {
     </div>
   );
 }
+
+const topicActions = (title: string) => ({
+  onDetails: () => {},
+  detailsLabel: `Read the details: ${title}`,
+  detailsTooltip: 'Read the details',
+  goToChatLabel: `Go to chat: ${title}`,
+  goToChatTooltip: 'Go to chat',
+});
+
+/** A window too narrow to dock the panel: it lies over the chat, at its full width. */
+export const OverlayWithTopicActions: StoryObj = {
+  name: 'Narrow overlay with topic actions',
+  render: () => (
+    <div style={{ position: 'relative', width: 'var(--size-chat-min)', height: '100vh' }}>
+      <TimelinePanel label="Timeline" title="Timeline" searchLabel="Search the whole chat" query="" clearLabel="Clear search" overlay>
+        <TimelineList>
+          <TimelinePeriod title="December" count={1}>
+            <TimelinePeriod nested title="This week" count={3}>
+              <TimelineTopic title="Moving the ACME sign-in flow to the new session store before the December release" summary="Ada wrote the plan." actions={topicActions('Sign-in flow')} />
+              <TimelineTopic title="Terms update" summary="ACME left two comments." unavailableReason="Not in this chat" actions={topicActions('Terms update')} />
+              <TimelineTopic title="Release notes" actions={topicActions('Release notes')} />
+            </TimelinePeriod>
+          </TimelinePeriod>
+        </TimelineList>
+      </TimelinePanel>
+    </div>
+  ),
+};
+
+const cardArgs = {
+  open: true,
+  inline: true,
+  onClose: () => {},
+  title: 'Login fix',
+  closeLabel: 'Close',
+  meta: ['Opened 3 Dec.'],
+  summary: 'Ada merged the fix for the sign-in loop.',
+  showLabel: 'Go to chat',
+  resumeLabel: 'Resume',
+};
+
+export const CardGoToChat: StoryObj = {
+  name: 'Card with and without messages',
+  render: () => (
+    <div className="ds-kit-stack">
+      <ChapterCard {...cardArgs} />
+      <ChapterCard {...cardArgs} showDisabledReason="Not in this chat" pickedUp={{ label: 'Picked up from: Pricing page', onClick: () => {}, unavailableReason: 'Not in this chat' }} />
+    </div>
+  ),
+};

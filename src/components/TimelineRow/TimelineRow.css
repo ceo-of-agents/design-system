@@ -35,12 +35,19 @@
 .ds-timeline-topic.is-hover { background: var(--color-bg-soft); }
 .ds-timeline-topic:active,
 .ds-timeline-topic.is-pressed { background: var(--color-bg-soft-hover); transition-duration: var(--motion-duration-press); }
+/* The ring is drawn inside the row: the period section clips what hangs over its sides. */
+.ds-timeline-topic:focus-visible,
 .ds-timeline-topic.is-focus {
   outline: var(--focus-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: var(--focus-offset-inset);
 }
 
 .ds-timeline-topic__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font: var(--font-ui-strong);
   letter-spacing: var(--tracking-ui-strong);
 }
@@ -64,6 +71,25 @@
   color: var(--color-text-muted);
 }
 
+/* Two buttons at the end of the title line. They are siblings of the main button, laid over the room the title leaves. */
+.ds-timeline-topics__item--actions { position: relative; }
+.ds-timeline-topic__tip { display: flex; }
+.ds-timeline-topics__item--actions .ds-timeline-topic__title { padding-inline-end: calc(var(--size-control-sm) * 2 + var(--space-4)); }
+.ds-timeline-topic-actions {
+  position: absolute;
+  /* The 24 px buttons centre on the 20 px title line. */
+  inset-block-start: calc(var(--space-8) - var(--space-2));
+  inset-inline-end: var(--space-8);
+  display: flex;
+  gap: var(--space-4);
+}
+.ds-timeline-topic-actions .ds-icon-button { --_fg: var(--color-text-muted); }
+.ds-timeline-topics__item--actions:hover .ds-icon-button,
+.ds-timeline-topics__item--actions:focus-within .ds-icon-button { --_fg: var(--color-text-primary); }
+/* The row stays filled while the pointer is on one of its buttons. */
+.ds-timeline-topics__item--actions:hover .ds-timeline-topic { background: var(--color-bg-soft); }
+.ds-timeline-topics__item--actions .ds-timeline-topic:active { background: var(--color-bg-soft-hover); }
+
 /* Here: the topic in view. Soft fill and weight, not a coloured edge. */
 .ds-timeline-topic[aria-current="location"] { background: var(--color-bg-selected); }
 .ds-timeline-topic[aria-current="location"] .ds-timeline-topic__title { font-weight: var(--font-weight-strong); }
@@ -83,6 +109,26 @@
 /* Pressed: muted text on the pressed fill is below 4.5:1, so the stale note steps up to secondary. */
 .ds-timeline-topic:active .ds-timeline-topic__asof,
 .ds-timeline-topic.is-pressed .ds-timeline-topic__asof { color: var(--color-text-secondary); }
+
+/* No messages in this chat: still content to read, so secondary and not the disabled colour; no hover or press fill. */
+.ds-timeline-topic__reason {
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+}
+.ds-timeline-topic.is-unavailable { cursor: default; }
+.ds-timeline-topic.is-unavailable .ds-timeline-topic__title { color: var(--color-text-secondary); }
+.ds-timeline-topics__item .ds-timeline-topic.is-unavailable:not([aria-current="location"]),
+.ds-timeline-topics__item--actions:hover .ds-timeline-topic.is-unavailable:not([aria-current="location"]) { background: var(--color-bg-transparent); }
+.ds-timeline-topics__item--actions:hover .ds-timeline-topic[aria-current="location"],
+.ds-timeline-topic.is-unavailable[aria-current="location"] { background: var(--color-bg-selected); }
+.ds-timeline-topic-actions .ds-icon-button[aria-disabled="true"],
+.ds-timeline-topic-actions .ds-icon-button[aria-disabled="true"]:active {
+  background: var(--color-action-ghost-bg);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  scale: none;
+}
 
 /* Found flash: the row lights up once on the soft hover fill, over the loop duration. One frame under reduced motion. */
 @keyframes ds-timeline-flash {

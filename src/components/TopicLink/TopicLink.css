@@ -1,0 +1,24 @@
+/* Both anchors must not be boxes of their own: the link wraps with the sentence, the button leaves the line height alone. */
+.ds-tooltip-anchor.ds-topic-link__tip { display: inline; }
+.ds-topic-link__slot { position: relative; padding-inline-end: var(--size-control-sm); }
+.ds-tooltip-anchor.ds-topic-link__details {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  translate: 0 -50%;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+}
+
+/* No messages in this chat: still readable text, no longer drawn as a link to follow. */
+.ds-topic-link__link.is-unavailable,
+.ds-picked-up .ds-link[aria-disabled="true"] {
+  color: var(--color-text-secondary);
+  text-decoration-style: dotted;
+  text-decoration-thickness: var(--border-width-hairline);
+  cursor: default;
+}
+
+.ds-picked-up { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); }
+.ds-picked-up .ds-link { text-align: start; }
+.ds-picked-up__reason { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }

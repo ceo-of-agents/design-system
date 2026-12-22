@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Details and chat on every topic: `TimelineTopic` takes `actions` (two always-visible buttons after the title, details then chat, and a tooltip on the main area) and `unavailableReason` (a topic with no messages in the chat: main area and chat button `aria-disabled` with the reason, details still work). A `Timeline` whose topics have actions is one Tab stop: Up and Down between rows, Right and Left along a row. New `TopicLink` (a topic reference inside a message, with its details button) and `PickedUpRow`. `ChapterCard` takes `showDisabledReason` and `pickedUp`. Topic titles now stop at two lines. All new props are optional.
 - `SelectionAction`: the floating bar beside a text selection, with a Reply button or a sentence, over the first line or under the last, 8 px inside its container. The app detects the selection and binds the shortcut.
 - `ChatMessage`: `copyFailedLabel`, `copyTooltip`, `replyTooltip` and `replyDisabledReason`. A failed copy shows an alert icon and never the check.
 - `Composer`: a `quote` chip with a `label` is drawn as a block (label, up to two lines, `sm` remove button); new prop `announcement` for a polite screen reader message. New types `AnchorBox` and `CopyResult`.
@@ -13,6 +14,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- The focus ring of a `TimelineTopic` is drawn inside the row, so its sides are no longer clipped by the period section.
 - `TopBar` `appUpdate`: the `tooltip` (such as the reason of a failure) shows in every state, the button stays the same element and focusable while downloading (`aria-disabled` instead of `disabled`), and focus moves to the next control when the slot goes away (#76).
 - `ErrorPlate`: a `Disclosure` passed as a direct child now sits on its own row under the message and the button, and its opened content runs across the plate instead of being squeezed beside the button. The icon and the button line up with the first line of the message, also when it wraps. In a plate with a detail narrower than `size.chat.min`, the button takes its own row under the message. `Banner` takes a new optional `details` slot for it. Plates with a one-line message and no detail, and banners without `details`, look as before (#74).
 - `MarkdownBody` tables no longer break words in the middle in narrow messages: a table that does not fit scrolls sideways inside the message (from the keyboard too, with a focus ring), and a very long URL or path breaks inside a bounded column. New story `WideTable`.

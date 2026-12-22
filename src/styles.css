@@ -38,6 +38,7 @@
 @import "./components/OptionRow/OptionRow.css";
 @import "./components/PanelSection/PanelSection.css";
 @import "./components/TimelineRow/TimelineRow.css";
+@import "./components/TopicLink/TopicLink.css";
 @import "./components/_internal/overlay.css";
 @import "./components/Menu/Menu.css";
 @import "./components/Popover/Popover.css";

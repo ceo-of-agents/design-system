@@ -296,7 +296,7 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
             { id: 'create', label: copy.createOrg, description: copy.createOrgHint, icon: 'folder-plus', onSelect: onCreateOrg },
             { id: 'open', label: copy.openOrg, description: copy.openOrgHint, icon: 'folder-open', onSelect: onOpenOrg },
           ]}
-          trigger={<AddTile label={copy.addOrg} open={addOpen} />}
+          trigger={<AddTile label={copy.addOrg} />}
         />
       </div>
       <div className="ds-org-rail__foot">
@@ -330,11 +330,17 @@ export const OrgRail = forwardRef<HTMLElement, OrgRailProps>(function OrgRail(
   );
 });
 
-/** The add tile. While its menu is open it shows `aria-expanded` and its tooltip is off. */
-const AddTile = forwardRef<HTMLButtonElement, { label: string; open: boolean } & Omit<OrgTileProps, 'name' | 'label'>>(function AddTile(
-  { label, open, ...rest },
+/**
+ * The add tile. While its menu is open it shows `aria-expanded` and its tooltip stays closed. The tooltip is always
+ * there: wrapping the button only at times would replace it, and focus returning from the menu would be lost.
+ */
+const AddTile = forwardRef<HTMLButtonElement, { label: string } & Omit<OrgTileProps, 'name' | 'label'>>(function AddTile(
+  { label, ...rest },
   ref,
 ) {
-  const tile = <OrgTile {...rest} ref={ref} add name={label} className="ds-org-rail__add-tile" />;
-  return open ? tile : <Tooltip placement="right" content={label}>{tile}</Tooltip>;
+  return (
+    <Tooltip placement="right" content={label}>
+      <OrgTile {...rest} ref={ref} add name={label} className="ds-org-rail__add-tile" />
+    </Tooltip>
+  );
 });

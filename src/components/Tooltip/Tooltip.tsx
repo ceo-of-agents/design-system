@@ -1,9 +1,10 @@
-import { cloneElement, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { cloneElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react';
 import { tokens } from '../../tokens';
 import { ShortcutHint } from '../ShortcutHint/ShortcutHint';
 import { useTooltipPosition } from '../_internal/position';
 import { cx } from '../_internal/refs';
+import { TooltipHoldContext, TriggerOverlayContext } from '../_internal/tooltip-hold';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -37,6 +38,8 @@ export interface TooltipProps {
  * A small overlay that describes its trigger on hover and keyboard focus, after a delay.
  * Escape or leaving hides it. It stays next to its trigger in the DOM and is shown in the top layer (popover API), so no
  * container clips it; it flips to the other side when there is no room and stays inside the window.
+ * While a `Menu` or `Popover` of the trigger, or one inside the anchor, is open, it is closed and stays closed: it shows
+ * again on a new hover or focus after that overlay has closed, not because focus came back to the trigger.
  */
 export function Tooltip({
   content,
@@ -58,12 +61,37 @@ export function Tooltip({
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   }, []);
+  // Menus and popovers that hold this tooltip closed: its own trigger's, and any inside the anchor.
+  const triggerOverlayOpen = useContext(TriggerOverlayContext);
+  const holdOuter = useContext(TooltipHoldContext);
+  const holds = useRef(0);
+  const dismiss = useCallback(() => {
+    clear();
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    // No exit fade: it would play over the overlay that just opened.
+    setOpen(false);
+    setLeaving(false);
+  }, [clear]);
+  const hold = useCallback(() => {
+    holds.current += 1;
+    dismiss();
+    const releaseOuter = holdOuter?.();
+    return () => {
+      holds.current -= 1;
+      releaseOuter?.();
+    };
+  }, [dismiss, holdOuter]);
+  useLayoutEffect(() => {
+    if (triggerOverlayOpen) dismiss();
+  }, [triggerOverlayOpen, dismiss]);
   const show = useCallback(() => {
+    // Focus moving inside an open overlay, or back to the trigger as it closes, lands here before the hold is gone.
+    if (triggerOverlayOpen || holds.current > 0) return;
     clear();
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     setLeaving(false);
     timer.current = setTimeout(() => setOpen(true), delay);
-  }, [clear, delay]);
+  }, [clear, delay, triggerOverlayOpen]);
   const hide = useCallback(() => {
     clear();
     if (!open) return;
@@ -103,7 +131,7 @@ export function Tooltip({
         }
       }}
     >
-      {cloneElement(children, { 'aria-describedby': describedBy })}
+      <TooltipHoldContext.Provider value={hold}>{cloneElement(children, { 'aria-describedby': describedBy })}</TooltipHoldContext.Provider>
       <span
         ref={tipRef}
         id={id}

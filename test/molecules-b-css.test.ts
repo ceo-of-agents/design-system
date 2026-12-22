@@ -27,7 +27,7 @@ describe('overlay surface, menu and popover', () => {
     expect(body).toContain('z-index: var(--z-dropdown)');
     expect(body).toContain('min-width: var(--size-menu-min)');
     expect(body).toContain('padding: var(--space-8)');
-    expect(body).toContain('max-width: calc(100% - var(--space-16))');
+    expect(body).toContain('max-width: min(calc(var(--size-menu-min) * 2), calc(100% - var(--space-16)))');
   });
 
   it('items are control.md high, radius.sm, and hover and keyboard focus share the soft fill', () => {

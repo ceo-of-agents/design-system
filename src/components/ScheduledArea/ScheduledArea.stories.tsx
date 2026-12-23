@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Banner } from '../Banner/Banner';
+import { ScheduledDetail } from '../ScheduledDetail/ScheduledDetail';
 import { Select } from '../Select/Select';
 import type { StatusTone } from '../StatusMark/StatusMark';
 import { ScheduledArea } from './ScheduledArea';
@@ -295,6 +296,29 @@ export const FilterAndSearch: Story = { render: () => <Searching /> };
 
 export const Detail: Story = {
   render: () => <Frame {...head} backLabel="All scheduled tasks" detail={<p>The detail of one task is drawn here.</p>} />,
+};
+
+/** A task opened: the back button is the view's, the detail draws none. */
+export const TaskDetail: Story = {
+  name: 'Detail of a task',
+  render: () => (
+    <Frame
+      {...head}
+      backLabel="All scheduled tasks"
+      detail={
+        <ScheduledDetail
+          name="Decisions from the channel"
+          owner={{ name: people.nora.name, avatar: { look: people.nora.look } }}
+          ownerLine="In charge: Nora (Product)"
+          frequency="Every weekday at 08:30"
+          nextRun="Next: tomorrow at 08:30"
+          actions={[{ id: 'run', label: 'Run now' }, { id: 'pause', label: 'Pause' }, { id: 'edit', label: 'Edit' }]}
+          more={menu}
+          runs={{ title: 'Runs', note: 'This list may be missing some runs.', emptyLabel: 'No run found yet.' }}
+        />
+      }
+    />
+  ),
 };
 
 /** Italian strings, which are longer: nothing is cut but a long name. */

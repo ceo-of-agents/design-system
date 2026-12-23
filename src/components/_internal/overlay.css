@@ -22,3 +22,20 @@
 .ds-menu[data-side="right"],
 .ds-popover[data-side="right"] { transform-origin: left top; }
 .ds-menu[data-side="left"] { transform-origin: right top; }
+
+/* Floating surfaces inherit `drag` from a drag area around them in the DOM, which then blocks all mouse input. */
+.ds-tooltip,
+.ds-menu,
+.ds-popover,
+.ds-selection-action,
+.ds-toast-stack,
+.ds-dialog,
+.ds-focus-view,
+.ds-work-sheet,
+.ds-lightbox > *,
+.ds-topbar__details pre { -webkit-app-region: no-drag; }
+/* Full-window layers stop the inheritance with `initial`, which makes no region: the window's drag strip stays
+   (`none` computes to `no-drag` in Chromium). */
+.ds-scrim,
+.ds-focus-view-layer,
+.ds-work-sheet-layer { -webkit-app-region: initial; }

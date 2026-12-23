@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Floating surfaces (tooltips, menus, popovers, the selection bar, toasts, dialogs, lightbox, focus view, work sheet and the `TopBar` error details) set their own `-webkit-app-region`, so they no longer inherit `drag` from a drag area around them. In Electron on macOS an open `OrgRail` tooltip stopped all mouse input to the page.
+- `Tooltip` opens on focus only when the trigger matches `:focus-visible`, and not when the window is activated again with the trigger still focused, so it no longer opens by itself. Hover, Tab and Escape are unchanged.
 - The focus ring of a `TimelineTopic` is drawn inside the row, so its sides are no longer clipped by the period section.
 - `TopBar` `appUpdate`: the `tooltip` (such as the reason of a failure) shows in every state, the button stays the same element and focusable while downloading (`aria-disabled` instead of `disabled`), and focus moves to the next control when the slot goes away (#76).
 - `SkillsCopyLine`: a user can carry its avatar `kind` (default `department`), so the chief of staff is a circle in its own colour. The accessible name of a line now comes from its content, with the users as visually hidden words, so it contains the visible text in order (axe `label-content-name-mismatch`, WCAG 2.5.3) and no longer joins the parts with commas; `label` still replaces it (#77).

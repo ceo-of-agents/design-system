@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { durationMs } from '../_internal/motion';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
+import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels } from '../WaitingCard/sample';
 import { WaitingList } from './WaitingList';
@@ -16,7 +17,7 @@ const meta: Meta<typeof WaitingList> = {
     docs: {
       description: {
         component:
-          'The "Waiting on you" section of the side panel: a toggle with the count badge (violet, the one place) and the focus view button, then the cards `space.12` apart, then the old-format hint. The first card with an affirmative action carries the one primary button; the rest are quiet. When the last card leaves, "Nothing waiting on you" fades in after its slot has closed; nothing celebrates.',
+          'The "Waiting on you" section of the side panel: a toggle with the count badge (violet, the one place) and the focus view button (only with `onOpenFocusView` and a count above zero), then the cards `space.12` apart, then the old-format hint. The first card with an affirmative action carries the one primary button; the rest are quiet. When the last card leaves, "Nothing waiting on you" fades in after its slot has closed; nothing celebrates.',
       },
     },
   },
@@ -26,6 +27,7 @@ const meta: Meta<typeof WaitingList> = {
     countLabel: '3 waiting on you',
     focusViewLabel: 'Open focus view',
     focusViewShortcut: 'Cmd+Shift+F',
+    onOpenFocusView: () => undefined,
     emptyLabel: 'Nothing waiting on you',
   },
 };
@@ -75,6 +77,28 @@ export const OldFormat: Story = {
     <div style={{ maxWidth: 'var(--size-panel-side)' }}>
       <WaitingList {...args}>
         <WaitingCard {...base} kind="neutral" kindLabel="" />
+      </WaitingList>
+    </div>
+  ),
+};
+
+export const OnlyProblems: Story = {
+  name: 'Only problem cards, no focus view',
+  args: { count: 2, countLabel: '2 waiting on you', onOpenFocusView: undefined },
+  parameters: { docs: { description: { story: 'With only `WaitingProblemCard`s a focus view has nothing to show, so the app gives no `onOpenFocusView` and the section has no button.' } } },
+  render: (args) => (
+    <div style={{ maxWidth: 'var(--size-panel-side)' }}>
+      <WaitingList {...args}>
+        {['Customer questions', 'Weekly summary'].map((task) => (
+          <WaitingProblemCard
+            key={task}
+            compact
+            title={`${task}: the last run failed`}
+            chipLabel="Scheduled"
+            actions={[{ id: 'run', label: 'Run again', onClick: () => undefined }]}
+            dismiss={{ label: 'Dismiss', onClick: () => undefined }}
+          />
+        ))}
       </WaitingList>
     </div>
   ),

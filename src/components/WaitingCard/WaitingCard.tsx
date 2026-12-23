@@ -46,7 +46,7 @@ export interface WaitingCardLabels {
   sendingOption: (key: string) => string;
   /** "Sent to {cosName}": the full text, with the name in it. */
   sentTo: string;
-  /** "Option {key}" (the accessible name of a long-option button is the full label). */
+  /** "Option {key}" (the accessible name of a long-option button is this text, then the full label). */
   optionButton: (key: string) => string;
   /** "{count} items below" or "1 item below". */
   itemsBelow: (count: number) => string;
@@ -383,7 +383,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
                   variant="quiet"
                   disabled={disabled}
                   data-action={`option:${option.key}`}
-                  aria-label={longOptions ? option.label : undefined}
+                  aria-label={longOptions ? `${labels.optionButton(option.key)}: ${option.label}` : undefined}
                   onClick={() => begin({ type: 'option', key: option.key })}
                 >
                   {longOptions ? (

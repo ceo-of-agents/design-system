@@ -77,6 +77,7 @@
 @import "./components/Composer/Composer.css";
 @import "./components/SelectionAction/SelectionAction.css";
 @import "./components/WaitingCard/WaitingCard.css";
+@import "./components/WaitingProblemCard/WaitingProblemCard.css";
 @import "./components/WaitingList/WaitingList.css";
 @import "./components/FocusView/FocusView.css";
 @import "./components/DepartmentsList/DepartmentsList.css";

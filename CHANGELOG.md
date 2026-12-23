@@ -19,6 +19,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `TextInput` `search`: the whole field, icon included, sets `-webkit-app-region: no-drag`. In a window drag strip (such as the `SkillsArea` one) a press on the icon moved the window instead of focusing the field.
 - Floating surfaces (tooltips, menus, popovers, the selection bar, toasts, dialogs, lightbox, focus view, work sheet and the `TopBar` error details) set their own `-webkit-app-region`, so they no longer inherit `drag` from a drag area around them. In Electron on macOS an open `OrgRail` tooltip stopped all mouse input to the page.
 - `Tooltip` opens on focus only when the trigger matches `:focus-visible`, and not when the window is activated again with the trigger still focused, so it no longer opens by itself. Hover, Tab and Escape are unchanged.
 - The focus ring of a `TimelineTopic` is drawn inside the row, so its sides are no longer clipped by the period section.

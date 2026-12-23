@@ -109,6 +109,22 @@ describe('AppShell without sideResize', () => {
 });
 
 describe('AppShell with sideResize', () => {
+  it('writes the panel width in the observer callback, before React renders again', () => {
+    render(<Shell initial={480} />);
+    expect(width()).toBe('480px');
+    // Inside one act, state updates wait for its end: what is read here is what the callback itself wrote.
+    const seen: string[] = [];
+    act(() => {
+      for (const to of [960, 1280]) {
+        windowWidth = to;
+        observers.forEach((fire) => fire());
+        seen.push(`${width()} of ${handle().getAttribute('aria-valuenow')}`);
+      }
+    });
+    expect(seen).toEqual(['360px of 480', '480px of 480']);
+    expect(commit).not.toHaveBeenCalled();
+  });
+
   it('draws a separator for the panel, between the centre and the panel', () => {
     render(<Shell />);
     const node = handle();

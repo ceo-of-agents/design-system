@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DispatchList } from '../DispatchIndicator/DispatchIndicator';
 import type { DispatchItem } from '../DispatchIndicator/DispatchIndicator';
 import { useCalmRemoval } from '../DepartmentRow/useCalmRemoval';
+import { PanelSection } from '../PanelSection/PanelSection';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { AppShell } from './AppShell';
 import type { SideResize } from './AppShell';
@@ -338,6 +339,45 @@ function Tasks({ ids }: { ids: string[] }) {
     </div>
   );
 }
+
+describe('section titles while the width changes', () => {
+  const section = (
+    <PanelSection title="Waiting on you">
+      <p>cards</p>
+    </PanelSection>
+  );
+  const cut = (yes: boolean) => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('ds-section-head__title') && yes ? 200 : 0;
+    });
+  };
+
+  it('gives a cut title a tooltip with the whole of it', async () => {
+    vi.useFakeTimers();
+    cut(true);
+    render(<Shell side={section} />);
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Waiting on you' }).parentElement!);
+    act(() => vi.advanceTimersByTime(260));
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Waiting on you');
+  });
+
+  it('shows none while the title fits, and keeps the same button when it starts to be cut', () => {
+    cut(false);
+    render(<Shell side={section} />);
+    const button = screen.getByRole('button', { name: 'Waiting on you' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    cut(true);
+    act(() => observers.forEach((fire) => fire()));
+    expect(screen.getByRole('button', { name: 'Waiting on you' })).toBe(button);
+  });
+
+  it('wraps nothing without sideResize', () => {
+    cut(true);
+    render(<AppShell rail={null} side={section} sideOpen sideLabel="Side panel">centre</AppShell>);
+    expect(screen.getByRole('button', { name: 'Waiting on you' }).parentElement).toHaveClass('ds-section-head');
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+  });
+});
 
 describe('lists while the width changes', () => {
   it('holds ended lines until the release, and moves nothing', () => {

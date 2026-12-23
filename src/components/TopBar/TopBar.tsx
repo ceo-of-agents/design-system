@@ -71,6 +71,8 @@ export interface TopBarProps {
     waiting?: number;
     /** Name of the Badge ("3 waiting on you"). */
     waitingLabel?: string;
+    /** The shortcut that toggles the panel, in plain words ("Cmd+Option+S"). With it the button has a tooltip: the label and the shortcut. */
+    shortcut?: string;
     onClick?: () => void;
   };
   /** Keep the start of the bar clear of the macOS window buttons in a frameless window (default false; leave it off on Windows). The bar is always a window drag region, with its controls excluded. */
@@ -203,6 +205,17 @@ function Update({ update }: { update: AppUpdate }) {
 /** The top bar: org name on the left, status and toggles on the right. A `<header>`. */
 export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, orgChart, sidePanel, windowButtonsInset = false, className }: TopBarProps) {
   const showBadge = sidePanel && !sidePanel.expanded && (sidePanel.waiting ?? 0) > 0;
+  const sideButton = sidePanel ? (
+    <IconButton
+      size="sm"
+      label={sidePanel.label}
+      aria-expanded={sidePanel.expanded}
+      aria-controls={sidePanel.controls ?? 'side-panel'}
+      onClick={sidePanel.onClick}
+    >
+      {sidePanel.icon}
+    </IconButton>
+  ) : null;
   return (
     <header className={cx('ds-topbar', windowButtonsInset && 'has-window-inset', className)}>
       <h2 className="ds-topbar__title" title={typeof orgName === 'string' ? orgName : orgTitle}>
@@ -220,15 +233,13 @@ export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, or
         ) : null}
         {sidePanel ? (
           <span className="ds-topbar__side">
-            <IconButton
-              size="sm"
-              label={sidePanel.label}
-              aria-expanded={sidePanel.expanded}
-              aria-controls={sidePanel.controls ?? 'side-panel'}
-              onClick={sidePanel.onClick}
-            >
-              {sidePanel.icon}
-            </IconButton>
+            {sideButton && sidePanel.shortcut ? (
+              <Tooltip content={sidePanel.label} shortcut={sidePanel.shortcut} placement="bottom">
+                {sideButton}
+              </Tooltip>
+            ) : (
+              sideButton
+            )}
             {showBadge ? (
               <Counter count={sidePanel.waiting ?? 0} ring role="img" aria-hidden={undefined} aria-label={sidePanel.waitingLabel} className="ds-topbar__badge" />
             ) : null}

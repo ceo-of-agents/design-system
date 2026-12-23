@@ -95,4 +95,77 @@ describe('createReadingAnchor', () => {
     heights.set(lines[0]!, 90);
     expect(anchor.restore()).toBe(0);
   });
+
+  it('takes the reading edge from `top`, and the box top when it is above the box or not a number', () => {
+    for (const [top, expected] of [[36, 110], [-20, 90 + 20], [NaN, 90 + 20]] as const) {
+      const { scroller, lines, heights } = layout(8);
+      scroller.scrollTop = 90;
+      const anchor = createReadingAnchor(scroller, { top: () => top });
+      // Line 4 starts at 30: under the sticky 36 it is the one being read. Growth below the plain top line counts only then.
+      heights.set(lines[2]!, 60);
+      expect(anchor.restore()).toBe(top === 36 ? 20 : 0);
+      expect(scroller.scrollTop).toBe(top === 36 ? expected : 90);
+      anchor.dispose();
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('keeps the same line through consecutive resizes, clamped or not, until the reader scrolls', async () => {
+    const { scroller, lines, heights } = layout(8);
+    let width = 256;
+    Object.defineProperty(scroller, 'clientWidth', { get: () => width });
+    const total = () => lines.reduce((sum, line) => sum + heights.get(line)!, 0);
+    Object.defineProperty(scroller, 'clientHeight', { get: () => 100 });
+    Object.defineProperty(scroller, 'scrollHeight', { get: () => Math.max(100, total()) });
+    // As a browser does, `scrollTop` stays inside the content.
+    let top = 0;
+    Object.defineProperty(scroller, 'scrollTop', {
+      get: () => Math.min(top, total() - 100),
+      set: (value: number) => (top = Math.max(0, Math.min(value, total() - 100))),
+    });
+    scroller.scrollTop = 90;
+    const anchor = createReadingAnchor(scroller);
+    const resize = (next: number, height: number) => {
+      width = next;
+      lines.forEach((line) => heights.set(line, height));
+      top = scroller.scrollTop; // clamped by layout
+      scroller.dispatchEvent(new Event('scroll'));
+      anchor.restore();
+    };
+    // So wide that everything nearly fits: the correction cannot be made in full.
+    resize(480, 13);
+    expect(scroller.scrollTop).toBe(4);
+    await new Promise((r) => setTimeout(r, 80));
+    // A change that does not move the held line keeps it.
+    lines[7]!.setAttribute('data-time', '2 min');
+    await new Promise((r) => setTimeout(r, 40));
+    resize(256, 40);
+    expect(scroller.scrollTop).toBe(90);
+    // The reader scrolls: from here the line at the new top is held.
+    scroller.scrollTop = 170;
+    scroller.dispatchEvent(new Event('scroll'));
+    await new Promise((r) => setTimeout(r, 40));
+    resize(300, 20);
+    expect(scroller.scrollTop).toBe(60);
+    anchor.dispose();
+  });
+
+  it('treats a change of padding alone as a resize, and corrects a late row measure with it', async () => {
+    const { scroller, lines, heights } = layout(8);
+    Object.defineProperty(scroller, 'clientWidth', { get: () => 600 });
+    scroller.style.paddingLeft = '40px';
+    scroller.scrollTop = 90;
+    const anchor = createReadingAnchor(scroller);
+    scroller.style.paddingLeft = '24px';
+    heights.set(lines[0]!, 60);
+    // The change of the padding is itself a mutation: with a resize pending it must not move the mark.
+    await new Promise((r) => setTimeout(r, 40));
+    expect(anchor.restore()).toBe(20);
+    // Rows measured again in the next frame still belong to that resize.
+    heights.set(lines[1]!, 50);
+    lines[1]!.setAttribute('data-measured', '');
+    await new Promise((r) => setTimeout(r, 25));
+    expect(scroller.scrollTop).toBe(120);
+    anchor.dispose();
+  });
 });

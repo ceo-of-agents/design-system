@@ -2,11 +2,21 @@
  * Keeps the reading position of a scroller while its content rewraps: it remembers the line at the top of the visible area
  * and, after a layout change, corrects `scrollTop` so that line stays at the same height.
  * The line is found from element and range boxes, not by hit testing, so an overlay over the scroller does not hide it.
+ * The same line is held through consecutive resizes: a new one is picked only when the reader scrolls or the content
+ * changes without a resize.
  */
 import { zoomOf } from '../_internal/position';
 
+export interface ReadingAnchorOptions {
+  /**
+   * The window y (as from `getBoundingClientRect`) where reading starts, for a scroller with something sticky or floating
+   * over its top. Read on every capture and restore. A value above the scroller's box, or not finite, means the box top.
+   */
+  top?: () => number;
+}
+
 export interface ReadingAnchor {
-  /** Remembers the line now at the top of the visible area. Done by itself on scroll and on content changes. */
+  /** Remembers the line now at the top of the visible area. Done by itself when the reader scrolls or the content changes. */
   capture(): void;
   /** Puts the remembered line back at its height. Returns the pixels added to `scrollTop`. Done by itself on resize. */
   restore(): number;
@@ -76,38 +86,78 @@ function findTop(root: Element, edge: number): { text?: { node: Text; at: number
   return { text, element: text?.node.parentElement ?? leaf };
 }
 
-export function createReadingAnchor(scroller: HTMLElement): ReadingAnchor {
+export function createReadingAnchor(scroller: HTMLElement, options: ReadingAnchorOptions = {}): ReadingAnchor {
   let marks: Mark[] = [];
-  /** The scroller's size at the last capture: while it differs, a resize is waiting for `restore`. */
+  /** The content box at the last capture or restore: while it differs, a resize is waiting for `restore`. */
   let size = '';
+  /** `scrollTop` as last left here. A scroll event that finds another value was not ours. */
+  let expected = 0;
+  /** Where the held line was left, from the reading edge. Clamped at an end of the scroll, it is not at its mark's offset. */
+  let placed = NaN;
+  let scrolled = false;
   let frame = 0;
-  const sizeNow = () => `${scroller.clientWidth}x${scroller.clientHeight}`;
-  const topEdge = () => scroller.getBoundingClientRect().top + scroller.clientTop;
+  /** Frames left in which a content change belongs to the last resize (rows measured again after it). */
+  let settling = 0;
+  let settleFrame = 0;
+
+  // The content box, not the client box: a change of padding alone rewraps the text too.
+  const sizeNow = () => {
+    const style = getComputedStyle(scroller);
+    const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    return `${scroller.clientWidth - padding}x${scroller.clientHeight}`;
+  };
+  const readingEdge = () => {
+    const box = scroller.getBoundingClientRect().top + scroller.clientTop;
+    const top = options.top?.();
+    return top !== undefined && Number.isFinite(top) && top > box ? top : box;
+  };
+  const held = () => {
+    const rect = marks[0]?.rect();
+    return rect ? rect.top - readingEdge() : NaN;
+  };
+  const note = () => {
+    size = sizeNow();
+    expected = scroller.scrollTop;
+    placed = held();
+    scrolled = false;
+  };
 
   const capture = () => {
     marks = [];
-    size = sizeNow();
-    if (scroller.scrollTop <= 0 || !scroller.getBoundingClientRect().height) return;
-    const edge = topEdge();
-    const { text, element } = findTop(scroller, edge);
-    const add = (rect: Mark['rect']) => {
-      const box = rect();
-      if (box) marks.push({ rect, offset: box.top - edge });
-    };
-    if (text) add(() => charRect(text.node, text.at, text.at + 1));
-    // The element, the one after it and its ancestors stand in when the line itself is taken out of the document.
-    const stand = (target: Element) => add(() => (target.isConnected ? present(target.getBoundingClientRect()) : null));
-    for (let node = element; node && node !== scroller; node = node.parentElement ?? undefined) {
-      stand(node);
-      if (node === element && node.nextElementSibling) stand(node.nextElementSibling);
+    if (scroller.scrollTop > 0 && scroller.getBoundingClientRect().height) {
+      const edge = readingEdge();
+      const { text, element } = findTop(scroller, edge);
+      const add = (rect: Mark['rect']) => {
+        const box = rect();
+        if (box) marks.push({ rect, offset: box.top - edge });
+      };
+      if (text) add(() => charRect(text.node, text.at, text.at + 1));
+      // The element, the one after it and its ancestors stand in when the line itself is taken out of the document.
+      const stand = (target: Element) => add(() => (target.isConnected ? present(target.getBoundingClientRect()) : null));
+      for (let node = element; node && node !== scroller; node = node.parentElement ?? undefined) {
+        stand(node);
+        if (node === element && node.nextElementSibling) stand(node.nextElementSibling);
+      }
     }
+    note();
+  };
+
+  const settle = () => {
+    settleFrame = --settling > 0 ? requestAnimationFrame(settle) : 0;
   };
 
   const restore = () => {
-    if (scroller.scrollTop <= 0 || !scroller.getBoundingClientRect().height) return 0;
-    const edge = topEdge();
+    if (!scroller.getBoundingClientRect().height) return 0;
+    if (sizeNow() !== size) {
+      cancelAnimationFrame(settleFrame);
+      settling = 3;
+      settleFrame = requestAnimationFrame(settle);
+    }
+    // No early return at `scrollTop` 0: a line held before the content fitted whole is still owed its place.
+    const edge = readingEdge();
     let applied = 0;
-    for (const mark of marks) {
+    let used = -1;
+    for (const [index, mark] of marks.entries()) {
       const rect = mark.rect();
       if (!rect) continue;
       const delta = (rect.top - edge - mark.offset) / zoomOf(scroller);
@@ -116,9 +166,12 @@ export function createReadingAnchor(scroller: HTMLElement): ReadingAnchor {
         scroller.scrollTop = before + delta;
         applied = scroller.scrollTop - before;
       }
+      used = index;
       break;
     }
-    capture();
+    // A stand-in was used, or nothing was left, or the reader has moved on: pick the line again.
+    if (used !== 0 || scrolled) capture();
+    else note();
     return applied;
   };
 
@@ -126,16 +179,39 @@ export function createReadingAnchor(scroller: HTMLElement): ReadingAnchor {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      if (sizeNow() === size) capture();
+      if (sizeNow() !== size) return;
+      if (scrolled) capture();
+      else if (settling) restore();
+      // Unmoved, the held line stays; the comparison is false when it is gone, too.
+      else if (!(Math.abs(held() - placed) < 1)) capture();
     });
   };
 
-  // Resize observer callbacks run after layout and before paint, so the correction is never seen as a jump.
+  const onScroll = () => {
+    const now = scroller.scrollTop;
+    const delta = now - expected;
+    // Our own correction, or nothing.
+    if (Math.abs(delta) < 1) return;
+    // Less content pulled `scrollTop` back to the end: not the reader.
+    const clamped = delta < 0 && now >= scroller.scrollHeight - scroller.clientHeight - 1;
+    if (!clamped) {
+      scrolled = true;
+      // With a resize still to be restored, the offsets move by what the reader scrolled, so it is not undone.
+      if (sizeNow() !== size) {
+        for (const mark of marks) mark.offset -= delta * zoomOf(scroller);
+        expected = now;
+      }
+    }
+    schedule();
+  };
+
+  // Resize observer callbacks run after layout and before paint, so the correction is never seen as a jump. The content box
+  // is observed, so a change of padding alone is seen as well.
   const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => void restore());
   resize?.observe(scroller);
   const mutation = typeof MutationObserver === 'undefined' ? null : new MutationObserver(schedule);
   mutation?.observe(scroller, { subtree: true, childList: true, characterData: true, attributes: true });
-  scroller.addEventListener('scroll', schedule, { passive: true });
+  scroller.addEventListener('scroll', onScroll, { passive: true });
   scroller.addEventListener('transitionend', schedule);
   capture();
 
@@ -144,11 +220,13 @@ export function createReadingAnchor(scroller: HTMLElement): ReadingAnchor {
     restore,
     dispose() {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(settleFrame);
       frame = 0;
+      settling = 0;
       marks = [];
       resize?.disconnect();
       mutation?.disconnect();
-      scroller.removeEventListener('scroll', schedule);
+      scroller.removeEventListener('scroll', onScroll);
       scroller.removeEventListener('transitionend', schedule);
     },
   };

@@ -73,6 +73,34 @@
   .ds-waiting-card__title-text.is-clamped,
   .ds-waiting-card__body.is-clamped { -webkit-line-clamp: 6; line-clamp: 6; }
 }
+/* A narrow side panel (resizable only): nothing in a card runs past its edge. The tracks may go under their content, a
+   button that has no room shrinks and wraps its label, and the age or due text keeps its place at the end. What fits is
+   drawn as anywhere else. */
+@container ds-side-panel (min-width: 0) {
+  .ds-waiting-card,
+  .ds-waiting-card__inner,
+  .ds-waiting-card__foot,
+  .ds-waiting-card__body-wrap,
+  .ds-waiting-card__children { grid-template-columns: minmax(0, 1fr); }
+  .ds-waiting-card__head { flex-wrap: wrap; }
+  .ds-waiting-card__slot { flex: none; white-space: nowrap; }
+  .ds-waiting-card__actions > .ds-button {
+    height: auto;
+    min-height: var(--size-control-sm);
+    min-width: 0;
+    max-width: 100%;
+    /* With the 20 px label line this is the small control's own height, so a one-line button does not grow. */
+    padding-block: var(--space-2);
+    /* A label on several lines reads as an option row does: from the top left, in a box that is not a capsule. */
+    align-items: flex-start;
+    border-radius: var(--radius-lg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .ds-waiting-card__pending > span,
+  .ds-waiting-card__option-list { min-width: 0; overflow-wrap: anywhere; }
+}
 .ds-waiting-card__status,
 .ds-waiting-card__note { margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
 .ds-waiting-card__option-list { margin: 0; padding: 0; list-style: none; font: var(--font-small); color: var(--color-text-secondary); }

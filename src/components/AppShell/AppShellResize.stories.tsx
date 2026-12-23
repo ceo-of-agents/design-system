@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { DepartmentList, DepartmentRow } from '../DepartmentRow/DepartmentRow';
 import { DispatchList } from '../DispatchIndicator/DispatchIndicator';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
+import { WaitingList } from '../WaitingList/WaitingList';
 import { sampleLabels } from '../WaitingCard/sample';
 import { AppShell } from './AppShell';
 
@@ -44,7 +46,22 @@ const content = (
 
 const block = (name: string) => <div style={{ padding: 'var(--space-16)', color: 'var(--color-text-muted)', font: 'var(--font-small)' }}>{name}</div>;
 
-function Shell({ initial = null, timeline = false }: { initial?: number | null; timeline?: boolean }) {
+const options = [
+  { key: 'A', label: 'Publish it today with the yearly discount under the button' },
+  { key: 'B', label: 'Wait for the review of the refund terms' },
+  { key: 'C', label: 'Cancel' },
+];
+
+const narrow = (
+  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-16)', padding: 'var(--space-16) var(--space-12)' }}>
+    <WaitingList title="Waiting on you for an answer today" count={2} countLabel="2 waiting on you" focusViewLabel="Open focus view" emptyLabel="Nothing waiting on you">
+      <WaitingCard compact kind="decide" kindLabel="Decide" urgency="high" urgencyLabel="High" title="When does the price page go out?" options={options} ageLabel="today" labels={sampleLabels} />
+      <WaitingCard compact kind="approve" kindLabel="Approve" title="Send the invoice" ageLabel="1 day overdue" overdue labels={{ ...sampleLabels, approve: 'Approve and send to the accountant now', decline: 'Decline' }} />
+    </WaitingList>
+  </div>
+);
+
+function Shell({ initial = null, timeline = false, side = content }: { initial?: number | null; timeline?: boolean; side?: ReactNode }) {
   const [width, setWidth] = useState(initial);
   return (
     <div style={{ height: 'var(--size-viewport)', maxHeight: '100vh' }}>
@@ -54,7 +71,7 @@ function Shell({ initial = null, timeline = false }: { initial?: number | null; 
         timeline={timeline ? <div style={{ width: 'var(--size-timeline-panel)', background: 'var(--color-bg-raised)' }}>{block('Timeline')}</div> : undefined}
         timelineMode={timeline ? 'docked' : 'auto'}
         timelineOpen={timeline}
-        side={content}
+        side={side}
         sideOpen
         sideLabel="Side panel"
         sideResize={{
@@ -78,3 +95,5 @@ export const Maximum: Story = { render: () => <Shell initial={480} /> };
 export const TimelineDocked: Story = { render: () => <Shell initial={480} timeline /> };
 /** Over 400 px of content: two-line tasks and six lines of card text. */
 export const WideContent: Story = { render: () => <Shell initial={440} /> };
+/** At the minimum: long option and action labels wrap inside the card, and a cut heading has a tooltip. */
+export const NarrowCards: Story = { render: () => <Shell initial={256} side={narrow} /> };

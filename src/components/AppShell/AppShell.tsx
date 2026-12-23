@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { PanelResizeContext } from '../_internal/panel-resize';
+import { InResizablePanelContext, PanelResizeContext } from '../_internal/panel-resize';
 import { cx } from '../_internal/refs';
 import { ResizeHandle } from '../ResizeHandle/ResizeHandle';
 import { createReadingAnchor } from './reading-anchor';
@@ -249,7 +249,7 @@ export function AppShell({
               className={cx('ds-app-shell__side', resizable && 'ds-app-shell__side--resizable')}
               hidden={!sideOpen}
             >
-              {side}
+              <InResizablePanelContext.Provider value={resizable}>{side}</InResizablePanelContext.Provider>
             </aside>
           ) : null}
         </div>

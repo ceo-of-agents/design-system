@@ -46,6 +46,12 @@ const base: TopBarProps = {
 
 export const Default: Story = { render: () => <TopBar {...base} /> };
 
+/** With `sidePanel.shortcut` the toggle has a tooltip with the label and the shortcut. */
+export const SidePanelShortcut: Story = {
+  parameters: { docs: { story: { inline: false, height: '160px' } } },
+  render: () => <TopBar {...base} sidePanel={{ ...base.sidePanel!, shortcut: 'Cmd+Option+S' }} />,
+};
+
 const failedUpdate: NonNullable<TopBarProps['appUpdate']> = {
   state: 'error',
   label: 'Try again',

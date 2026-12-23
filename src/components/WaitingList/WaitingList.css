@@ -1,6 +1,8 @@
 /* Flex, not grid: a card's gap opens and closes with a negative margin, which a grid track ignores. */
 .ds-waiting-list__items { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
 .ds-waiting-list__item { min-width: 0; }
+/* A card that takes focus draws its ring inside itself: the section's fold (overflow: hidden) would clip an outer one. */
+.ds-waiting-list__item > .ds-waiting-card:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
 /* A card that leaves closes its height itself (fold, after its fade); its gap closes with it, so removing it moves nothing. */
 .ds-waiting-list__item:has(> .ds-waiting-card.is-leaving):not(:only-child) {
   margin-block-end: calc(var(--space-12) * -1);

@@ -163,6 +163,8 @@ export type {
   WaitingSequenceAction,
 } from './components/WaitingCard/WaitingCard';
 export { useUndoSequence } from './components/WaitingCard/useUndoSequence';
+export { WaitingProblemCard } from './components/WaitingProblemCard/WaitingProblemCard';
+export type { WaitingProblemCardProps, WaitingProblemAction } from './components/WaitingProblemCard/WaitingProblemCard';
 export { useListMotion } from './components/DepartmentRow/useListMotion';
 export type { ListMotionOptions } from './components/DepartmentRow/useListMotion';
 export { useCalmRemoval } from './components/DepartmentRow/useCalmRemoval';

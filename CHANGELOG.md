@@ -17,6 +17,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `ChatMessage`: `copyFailedLabel`, `copyTooltip`, `replyTooltip` and `replyDisabledReason`. A failed copy shows an alert icon and never the check.
 - `Composer`: a `quote` chip with a `label` is drawn as a block (label, up to two lines, `sm` remove button); new prop `announcement` for a polite screen reader message. New types `AnchorBox` and `CopyResult`.
 - `TopBar`: the `appUpdate` slot takes a `popover` (title, body, actions, controlled or not) that its button opens, so it can carry any update, of the app or of a tool it uses (#76).
+- `WaitingProblemCard`: a problem with something that runs by itself, in "Waiting on you" beside the `WaitingCard`s, with one or two named actions and Dismiss. Its title is never cut and its buttons wrap in a narrow panel.
 
 ### Fixed
 

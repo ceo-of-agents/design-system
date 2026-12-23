@@ -148,7 +148,7 @@ function Panel({ title }: { title: string }) {
   const count = leaving || gone ? 2 : 3;
   const waiting = { avatar, ageLabel: 'today', labels: sampleLabels, compact: true };
   return (
-    <WaitingList title={title} count={count} countLabel={`${count} waiting on you`} focusViewLabel="Open focus view" emptyLabel="Nothing waiting on you">
+    <WaitingList title={title} count={count} countLabel={`${count} waiting on you`} focusViewLabel="Open focus view" onOpenFocusView={() => undefined} emptyLabel="Nothing waiting on you">
       <WaitingCard key="copy" {...waiting} kind="approve" kindLabel="Approve" title="Approve the launch copy" body="The draft of the launch note is ready for a last read." primary />
       {gone ? null : (
         <WaitingProblemCard

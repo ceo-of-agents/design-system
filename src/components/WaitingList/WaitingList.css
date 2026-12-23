@@ -7,7 +7,7 @@
   transition: margin var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ds-waiting-list__item { transition: none; }
+  .ds-waiting-list__item:has(> .ds-waiting-card.is-leaving):not(:only-child) { transition: none; }
 }
 /* The last card has left: the still empty state fades in once (the shared ds-fade-in: base, appear). */
 .ds-waiting-list__empty {

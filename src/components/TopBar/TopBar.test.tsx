@@ -227,3 +227,18 @@ describe('TopBar update slot', () => {
     expect(button('Show side panel')).toHaveFocus();
   });
 });
+
+describe('TopBar scheduled toggle', () => {
+  it('sits right before the org chart toggle, and leaves the bar unchanged when absent', async () => {
+    const onClick = vi.fn();
+    const orgChart = { label: 'Open org chart', icon: null, pressed: false };
+    const { rerender } = render(<TopBar orgName="Harbor" orgChart={orgChart} />);
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Open org chart']);
+    rerender(<TopBar orgName="Harbor" orgChart={orgChart} scheduled={{ label: 'Scheduled', icon: null, pressed: true, onClick }} />);
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Scheduled', 'Open org chart']);
+    const toggle = screen.getByRole('button', { name: 'Scheduled' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(toggle);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});

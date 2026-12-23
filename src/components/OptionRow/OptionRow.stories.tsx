@@ -110,3 +110,17 @@ export const Multiple: Story = {
     </div>
   ),
 };
+
+/** `plain`: a button with no mark and no selection, outside any group. */
+export const Plain: Story = {
+  render: () => (
+    <div style={{ ...narrow, display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>
+      <OptionRow plain label="Every Friday draft a summary of the week for me to check" />
+      <OptionRow plain label="Every Monday list what is late on our board" description="It only reports to you." />
+      <OptionRow plain className="is-hover" label="Hover" />
+      <OptionRow plain className="is-pressed" label="Pressed" />
+      <OptionRow plain className="is-focus" label="Focus-visible" />
+      <OptionRow plain disabled label="Disabled" description="It cannot be chosen now." />
+    </div>
+  ),
+};

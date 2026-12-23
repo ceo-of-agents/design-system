@@ -63,7 +63,7 @@ export type { FormFieldProps, FormFieldVariant, FormFieldControlProps } from './
 export { SettingsRow, SettingsGroup } from './components/SettingsRow/SettingsRow';
 export type { SettingsRowProps, SettingsRowControlProps, SettingsGroupProps } from './components/SettingsRow/SettingsRow';
 export { OptionGroup, OptionRow } from './components/OptionRow/OptionRow';
-export type { OptionGroupProps, OptionRowProps } from './components/OptionRow/OptionRow';
+export type { OptionGroupProps, OptionRowProps, OptionRowPlainProps } from './components/OptionRow/OptionRow';
 export { PanelSection } from './components/PanelSection/PanelSection';
 export type { PanelSectionProps } from './components/PanelSection/PanelSection';
 export { Timeline, TimelinePeriod, TimelineTopic } from './components/TimelineRow/TimelineRow';
@@ -193,6 +193,12 @@ export { SettingsPanel, SettingsApplyBar, SettingsNote, SettingsFacts } from './
 export type { SettingsPanelProps, SettingsOrg, SettingsTabData, SettingsApplyBarProps, SettingsFact } from './components/SettingsPanel/SettingsPanel';
 export { SkillsArea } from './components/SkillsArea/SkillsArea';
 export type { SkillsAreaProps, SkillsFilterGroup, SkillsFilterOption } from './components/SkillsArea/SkillsArea';
+export { ScheduledArea } from './components/ScheduledArea/ScheduledArea';
+export type { ScheduledAreaProps, ScheduledEmpty, ScheduledExample, ScheduledMenuAction } from './components/ScheduledArea/ScheduledArea';
+export { ScheduledGroup } from './components/ScheduledArea/ScheduledGroup';
+export type { ScheduledGroupProps } from './components/ScheduledArea/ScheduledGroup';
+export { ScheduledRow } from './components/ScheduledArea/ScheduledRow';
+export type { ScheduledRowProps } from './components/ScheduledArea/ScheduledRow';
 export { ChangeLookModal } from './components/ChangeLookModal/ChangeLookModal';
 export type { ChangeLookModalProps, ChangeLookLabels, LookValue, LookTabId, LookSubject, LookCrop, LookWheel } from './components/ChangeLookModal/ChangeLookModal';
 export { hexToHsl, hslToHex, normaliseHex, wheelPoint } from './components/ChangeLookModal/colour-math';

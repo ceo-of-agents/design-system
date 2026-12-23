@@ -68,8 +68,10 @@
   --_fg: var(--color-action-destructive-solid-fg);
 }
 
-/* Disabled: the disabled tokens for every variant, never opacity. These rules (0,2,0) out-rank the variant
+/* `aria-disabled` looks the same and stays focusable. A loading button that also carries it keeps its loading look.
+   Disabled: the disabled tokens for every variant, never opacity. These rules (0,2,0) out-rank the variant
    rules (0,1,0) above. The hover and pressed values are pinned too, so a forced state class cannot undo them. */
+.ds-button[aria-disabled="true"]:not([aria-busy="true"]),
 .ds-button:disabled {
   --_bg: var(--color-action-disabled-bg);
   --_bg-hover: var(--color-action-disabled-bg);
@@ -79,6 +81,7 @@
   cursor: default;
 }
 /* Ghost keeps no fill when disabled. */
+.ds-button--ghost[aria-disabled="true"]:not([aria-busy="true"]),
 .ds-button--ghost:disabled {
   --_bg: var(--color-action-ghost-bg);
   --_bg-hover: var(--color-action-ghost-bg);

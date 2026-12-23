@@ -85,6 +85,7 @@
 @import "./components/GetReadyScreen/GetReadyScreen.css";
 @import "./components/SettingsPanel/SettingsPanel.css";
 @import "./components/SkillsArea/SkillsArea.css";
+@import "./components/ScheduledArea/ScheduledArea.css";
 @import "./components/ChangeLookModal/ChangeLookModal.css";
 @import "./components/CreateOrgWizard/CreateOrgWizard.css";
 @import "./components/CreateOrgWizard/CreateOrgScreens.css";

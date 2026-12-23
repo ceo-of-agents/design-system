@@ -87,7 +87,7 @@ const skillDepartments: OrgNodeData[] = [
     workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'], descriptions: { 'sam-reader': 'Reads code and answers questions about it.' } },
     skills: {
       countLabel: '3 skills',
-      ariaLabel: '3 for Sam, one needs a check. Open skills.',
+      ariaLabel: '3 skills for Sam, one needs a check. Open skills.',
       marker: 'needs-check',
       moreLabel: '+1',
       pills: [
@@ -100,7 +100,7 @@ const skillDepartments: OrgNodeData[] = [
     ...departments[1]!,
     skills: {
       countLabel: '2 skills',
-      ariaLabel: '2 for Lee. Open skills.',
+      ariaLabel: '2 skills for Lee. Open skills.',
       pills: [{ id: 'brand', name: 'brand-voice', markers: [{ kind: 'changed', label: 'The original changed' }] }],
     },
   },

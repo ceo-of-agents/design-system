@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { OrgChart, OrgChartNode, orgChipFit, orgColumns, orgRows, orgSkillCount } from './OrgChart';
+import { OrgChart, OrgChartNode, orgChipFit, orgColumns, orgNodeName, orgRows, orgSkillCount } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
 import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -82,7 +82,7 @@ describe('OrgChart', () => {
 
   it('names a node with its status and helpers', () => {
     render(chart());
-    expect(screen.getByRole('treeitem', { name: /Sam, Engineering, Opus, Working\. Helpers: sam-reader/ })).toBeInTheDocument();
+    expect(screen.getByRole('treeitem', { name: /Sam, Engineering, Opus, Working, 4 skills\. Helpers: sam-reader/ })).toBeInTheDocument();
   });
 
   it('shows the error banner and no tree', () => {
@@ -198,7 +198,7 @@ describe('OrgChartNode worker chips', () => {
 describe('OrgChart skills layer (static)', () => {
   const pillsFor = (extra = {}) => {
     const deps: OrgNodeData[] = [
-      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 for Sam. Open skills.', moreLabel: '+2', pills: [
+      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam. Open skills.', moreLabel: '+2', pills: [
         { id: 'a', name: 'code-review', markers: [{ kind: 'needs-check', label: 'Needs a check' }, { kind: 'adapted', label: 'Adapted by this org' }], usedByCosLabel: 'Used by Robin' },
         { id: 'b', name: 'release', plugin: 'ship', markers: [{ kind: 'changed', label: 'The original changed' }, { kind: 'needs-tools', label: 'Needs tools or plugin files' }] },
       ] } },
@@ -220,10 +220,10 @@ describe('OrgChart skills layer (static)', () => {
 
   it('shows only the count and the most urgent marker icon; the note is in the aria-label', () => {
     const deps: OrgNodeData[] = [
-      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 for Sam, one needs a check. Open skills.', marker: 'needs-check' } },
+      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam, one needs a check. Open skills.', marker: 'needs-check' } },
     ];
     const { container } = render(chart({ departments: deps }));
-    const button = screen.getByRole('button', { name: '3 for Sam, one needs a check. Open skills.' });
+    const button = screen.getByRole('button', { name: '3 skills for Sam, one needs a check. Open skills.' });
     expect(button.textContent).toBe('3 skills');
     expect(button.querySelector('.ds-org-pill__marker--needs-check svg')).not.toBeNull();
     expect(container.querySelectorAll('.ds-org-node__skills')).toHaveLength(1);
@@ -474,7 +474,7 @@ describe('OrgChart motion', () => {
 describe('OrgChart optional hooks (#42)', () => {
   const skilled = (extra = {}, countLabel: string | null = '2 skills') => {
     const deps: OrgNodeData[] = [
-      { ...departments[0]!, skills: { countLabel: countLabel ?? undefined, ariaLabel: countLabel ? '2 for Sam. Open skills.' : undefined, moreLabel: '+2', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release' }] } },
+      { ...departments[0]!, skills: { countLabel: countLabel ?? undefined, ariaLabel: countLabel ? '2 skills for Sam. Open skills.' : undefined, moreLabel: '+2', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release' }] } },
       departments[1]!,
     ];
     return chart({ departments: deps, skillsSwitchLabel: 'Show skills', showSkills: true, moreSkillsLabel: '+4 more skills', ...extra });
@@ -645,7 +645,7 @@ describe('OrgChart scheduled line', () => {
     expect(container.querySelector('.ds-org-node__scheduled')).toBeNull();
   });
 
-  it('is a button after the status and before the look problem, described by the node name and not part of it', () => {
+  it('is a button after the status and before the look problem, described by the node name and part of its name', () => {
     const { node, link } = setup({ lookProblem: 'The look could not be read' });
     expect(link.tagName).toBe('BUTTON');
     expect(link).toHaveAttribute('tabindex', '0');
@@ -653,7 +653,7 @@ describe('OrgChart scheduled line', () => {
     expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(link.previousElementSibling).toHaveClass('ds-org-node__status');
     expect(link.nextElementSibling).toHaveClass('ds-org-node__look-problem');
-    expect(node.getAttribute('aria-label')).not.toContain('scheduled');
+    expect(node.getAttribute('aria-label')).toContain('Working, 2 scheduled, The look could not be read, 4 skills. Helpers:');
   });
 
   it('calls only its own handler on click, Enter and Space', async () => {
@@ -709,5 +709,57 @@ describe('OrgChart scheduled line', () => {
   it('has no axe violations', async () => {
     const { container } = setup({ lookProblem: 'The look could not be read' });
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('OrgChart label in name', () => {
+  const everything: OrgNodeData = {
+    id: 'eng',
+    kind: 'department',
+    name: 'Sam',
+    role: 'Engineering',
+    model: 'Opus',
+    status: { kind: 'working', text: 'Working' },
+    scheduled: { label: '2 scheduled', onClick: () => {} },
+    lookProblem: 'The look could not be read',
+    skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam, one needs a check. Open skills.', marker: 'needs-check' },
+    workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker'] },
+  };
+
+  it('names a node with every text it draws, in the drawn order', () => {
+    expect(orgNodeName(everything, 'Helpers')).toBe('Sam, Engineering, Opus, Working, 2 scheduled, The look could not be read, 3 skills. Helpers: sam-reader, sam-worker, Sonnet.');
+  });
+
+  it('names a node with only some of the parts', () => {
+    const { id, kind, name, role, scheduled, skills } = everything;
+    expect(orgNodeName({ id, kind, name, scheduled }, 'Helpers')).toBe('Sam, 2 scheduled.');
+    expect(orgNodeName({ id, kind, name, role, skills }, 'Helpers')).toBe('Sam, Engineering, 3 skills.');
+    expect(orgNodeName({ id, kind, name, skills: { pills: [] } }, 'Helpers')).toBe('Sam.');
+  });
+
+  it('keeps the name of a node without a scheduled line or a skill count', () => {
+    const plain = { ...everything, scheduled: undefined, skills: undefined };
+    expect(orgNodeName(plain, 'Helpers')).toBe('Sam, Engineering, Opus, Working, The look could not be read. Helpers: sam-reader, sam-worker, Sonnet.');
+  });
+
+  it('puts no description on a node', () => {
+    render(chart({ departments: [everything] }));
+    for (const node of screen.getAllByRole('treeitem')) expect(node).not.toHaveAttribute('aria-description');
+  });
+
+  // axe's label-content-name-mismatch rule needs a canvas, which jsdom lacks, so this compares the words itself.
+  // The avatar is left out: its initial is a picture, not part of the label.
+  const words = (text: string) => ` ${(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ')} `;
+  const drawn = (el: Element) => {
+    const copy = el.cloneNode(true) as Element;
+    copy.querySelectorAll('.ds-avatar').forEach((a) => a.remove());
+    return words(copy.textContent ?? '');
+  };
+
+  it('has the drawn words, in order, in the name of every node and count button', () => {
+    const { container } = render(chart({ cos: { ...cosWithSkills, scheduled: everything.scheduled }, departments: [everything, ...twoRowDepartments.slice(1)] }));
+    const found = [...screen.getAllByRole('treeitem'), ...container.querySelectorAll('.ds-org-node__skills button')];
+    expect(found.length).toBeGreaterThan(10);
+    for (const el of found) expect(words(el.getAttribute('aria-label') ?? '')).toContain(drawn(el));
   });
 });

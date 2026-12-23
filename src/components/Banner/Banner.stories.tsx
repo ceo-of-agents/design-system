@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
+import { Disclosure } from '../Disclosure/Disclosure';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { ForceState } from '../_internal/overlay-story-kit';
 import type { ForcedState } from '../_internal/overlay-story-kit';
@@ -139,6 +140,64 @@ export const TitledTitleWraps: Story = {
     <div style={{ width: 'var(--size-chat-min)' }}>
       <Banner tone="danger" heading="Sync failed because the connection to your machine was lost twice in a row" actionLabel="Try again" secondaryLabel="Dismiss">
         Your changes are not saved.
+      </Banner>
+    </div>
+  ),
+};
+
+// About the content column of a 960 px window; there is no token for it.
+const narrowColumn = 490;
+const narrowStack = { display: 'grid', gap: 'var(--space-8)', maxWidth: narrowColumn } as const;
+
+const exportError = (
+  <Disclosure label="Show details">
+    <p style={{ margin: 0 }}>The server closed the connection before the file was complete.</p>
+  </Disclosure>
+);
+
+/** Under `size.chat.min`, one button sits under the text too, spaced like two: 8 px below the text, 12 px above the detail. */
+export const DetailsAndOneActionNarrow: Story = {
+  name: 'Details and one action (narrow)',
+  render: () => (
+    <div style={narrowStack}>
+      <Banner tone="danger" actionLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+      <Banner tone="danger" heading="Export failed" actionLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+    </div>
+  ),
+};
+
+/** Under `size.chat.min`, two buttons sit under the text, with the detail after them, with or without a title. */
+export const DetailsAndTwoActionsNarrow: Story = {
+  name: 'Details and two actions (narrow)',
+  render: () => (
+    <div style={narrowStack}>
+      <Banner tone="danger" actionLabel="Dismiss" primaryLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+      <Banner tone="danger" heading="Export failed" actionLabel="Dismiss" primaryLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+    </div>
+  ),
+};
+
+/** Under `size.chat.min`, two buttons sit under the text whatever its length. */
+export const TwoActionsNarrow: Story = {
+  name: 'Two actions (narrow)',
+  render: () => (
+    <div style={narrowStack}>
+      <Banner actionLabel="Keep this copy" primaryLabel="Refresh now">
+        The list of saved reports could not be refreshed, so some of them may be out of date. Refresh it now, or keep working with the copy on this computer.
+      </Banner>
+      <Banner tone="neutral" actionLabel="Later" primaryLabel="Restart">
+        A new version is ready.
+      </Banner>
+      <Banner heading="Reports are out of date" actionLabel="Later" primaryLabel="Refresh now">
+        The last refresh did not finish.
       </Banner>
     </div>
   ),

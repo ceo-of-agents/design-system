@@ -29,6 +29,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `OrgChart`: a node's accessible name now includes its scheduled line and its skill count, in the drawn order ("Sam, Engineering, Opus, Working, 2 scheduled, 3 skills."), and the node has no `aria-description` anymore; the sample and story names of the skill count buttons start with the visible label ("3 skills for Sam"), which `ariaLabel` must do. Nodes without a scheduled line or a count keep their name.
 - `WaitingList` draws the focus view button only when `onOpenFocusView` is given and `count` is above zero; before, a list without the handler showed a button that did nothing.
 - `ScheduledDetail` with no `actions`: the "..." menu sits at the end of the head, centred on the first line of the name, instead of alone on a line of its own. New stories `NoActions` and `NoActionsLongName` (#97).
 - `AppShell` with `sideResize`: when the window changes size, the panel takes its new width in the same frame, so the chat is not drawn under its floor for one frame.

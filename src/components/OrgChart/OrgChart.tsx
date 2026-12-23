@@ -64,7 +64,10 @@ export interface OrgSkillPill {
 export interface OrgNodeSkills {
   /** Label of the count button ("3 skills" or "No skills"). Leave it out to draw no count line (for example when skills are off): the pills and the "+n" pill still draw. */
   countLabel?: string;
-  /** Accessible name of the count button ("3 for Sam, one needs a check. Open skills."). The note lives here, not in the visible label. */
+  /**
+   * Accessible name of the count button ("3 skills for Sam, one needs a check. Open skills."). It must start with
+   * `countLabel`, so the name holds the visible words. The note lives here, not in the visible label.
+   */
   ariaLabel?: string;
   /** The most urgent marker among the role's skills: its 12 px icon follows the count label. Words belong in `ariaLabel`. */
   marker?: OrgSkillMarkerKind;
@@ -112,8 +115,8 @@ export interface OrgNodeData {
   lookProblem?: string;
   /**
    * A quiet link line under the status ("2 scheduled"). It is a button of its own, with its own tab stop, apart from the
-   * node's action (it works on an inert node too); its accessible description is the node's name, whose accessible name
-   * does not include it.
+   * node's action (it works on an inert node too); its accessible description is the node's name. The label is also part
+   * of the node's accessible name.
    */
   scheduled?: { label: string; onClick: () => void };
 }
@@ -172,8 +175,9 @@ function statusMark(status: OrgNodeStatus): ReactNode {
   }
 }
 
+/** The node's accessible name: every text the node draws, in the order it is drawn, then the helpers. */
 export function orgNodeName(node: OrgNodeData, helpersLabel: string): string {
-  const head = [node.name, node.role, node.model, node.status?.text, node.lookProblem].filter(Boolean).join(', ');
+  const head = [node.name, node.role, node.model, node.status?.text, node.scheduled?.label, node.lookProblem, node.skills?.countLabel].filter(Boolean).join(', ');
   const w = node.workers;
   const helpers = w && w.names.length > 0 ? ` ${helpersLabel}: ${w.names.join(', ')}${w.model ? `, ${w.model}` : ''}.` : '';
   return `${head}.${helpers}`;
@@ -265,7 +269,6 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-setsize={setSize}
       aria-disabled={node.inert || undefined}
       aria-label={orgNodeName(node, helpersLabel)}
-      aria-description={node.skills?.countLabel}
       data-node-id={node.id}
       className={cx('ds-org-node', node.inert && 'is-inert', hasCount && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
       {...(leaving ? { inert: '' } : {})}
@@ -305,12 +308,16 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         } : undefined}
         label={node.onAvatarClick ? node.avatarLabel : undefined}
       />
+      {/* The spaces between the texts draw nothing in these flex boxes. They keep the words apart in the node's text content. */}
       <div className="ds-org-node__text">
         <span className="ds-org-node__name">{node.name}</span>
+        {' '}
         {node.role || node.model ? (
           <span className="ds-org-node__role">{[node.role, node.model].filter(Boolean).join(', ')}</span>
         ) : null}
+        {' '}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
+        {' '}
         {node.scheduled ? (
           <button
             type="button"
@@ -328,6 +335,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
             <span className="ds-org-node__scheduled-text">{node.scheduled.label}</span>
           </button>
         ) : null}
+        {' '}
         {node.lookProblem ? (
           <span className="ds-org-node__look-problem">
             <Icon name="alert" size={12} />
@@ -335,6 +343,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
           </span>
         ) : null}
       </div>
+      {' '}
       {node.skills && hasCount ? (
         <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Button variant="ghost" size="sm" aria-label={node.skills.ariaLabel} onClick={node.skills.onOpen}>

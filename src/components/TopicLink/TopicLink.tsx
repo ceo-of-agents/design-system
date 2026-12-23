@@ -42,26 +42,29 @@ export const TopicLink = forwardRef<HTMLSpanElement, TopicLinkProps>(function To
   const press = unavailable ? announce : onClick;
   return (
     <span {...rest} className={cx('ds-topic-link', className)}>
-      <Tooltip content={unavailableReason ?? tooltip} className="ds-topic-link__tip">
-        {/* A span, not a button: a button is one box and cannot wrap with the sentence. */}
-        <span
-          ref={ref}
-          role="link"
-          tabIndex={0}
-          aria-disabled={unavailable ? true : undefined}
-          aria-describedby={unavailable ? id : undefined}
-          className={cx('ds-link', 'ds-topic-link__link', unavailable && 'is-unavailable')}
-          onClick={press}
-          onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {
-            if (event.key !== 'Enter' || event.repeat) return;
-            event.preventDefault();
-            press();
-          }}
-        >
-          {title}
-        </span>
-      </Tooltip>
-      {/* The slot is inline padding after a word joiner, so no line can break between the last word and the button. */}
+      {/* The room for the button is inline padding that closes right after the link text, so it wraps with the last word. */}
+      <span className="ds-topic-link__text">
+        <Tooltip content={unavailableReason ?? tooltip} className="ds-topic-link__tip">
+          {/* A span, not a button: a button is one box and cannot wrap with the sentence. */}
+          <span
+            ref={ref}
+            role="link"
+            tabIndex={0}
+            aria-disabled={unavailable ? true : undefined}
+            aria-describedby={unavailable ? id : undefined}
+            className={cx('ds-link', 'ds-topic-link__link', unavailable && 'is-unavailable')}
+            onClick={press}
+            onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {
+              if (event.key !== 'Enter' || event.repeat) return;
+              event.preventDefault();
+              press();
+            }}
+          >
+            {title}
+          </span>
+        </Tooltip>
+      </span>
+      {/* Zero width, after a word joiner: the button hangs from here back over that padding. */}
       <span className="ds-topic-link__slot">
         {'\u2060'}
         <Tooltip content={detailsTooltip} className="ds-topic-link__details">

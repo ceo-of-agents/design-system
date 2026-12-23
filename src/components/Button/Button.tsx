@@ -27,7 +27,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   children?: ReactNode;
 }
 
-/** A native button for one action. `primary` is the one ink button of a view; every other action is `quiet` or `ghost`. */
+/** A native button for one action. `primary` is the one ink button of a view; every other action is `quiet` or `ghost`. With `aria-disabled` it looks disabled and ignores clicks, but stays focusable. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = 'quiet',
@@ -44,8 +44,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
+  // `aria-disabled` keeps the button focusable (so its reason can be read) while it looks and acts disabled.
+  const inert = rest['aria-disabled'] === true || rest['aria-disabled'] === 'true';
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (loading) {
+    if (loading || inert) {
       event.preventDefault();
       return;
     }

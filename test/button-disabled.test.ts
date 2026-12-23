@@ -45,3 +45,10 @@ describe('Button disabled styling (stylesheet contract)', () => {
     expect(body).toMatch(/--color-action-disabled-fg:\s*\S+/);
   });
 });
+
+describe('Button aria-disabled styling (stylesheet contract)', () => {
+  it('shares the disabled rules, and leaves a loading button its loading look', () => {
+    expect(buttonCss).toContain('.ds-button[aria-disabled="true"]:not([aria-busy="true"]),\n.ds-button:disabled {');
+    expect(buttonCss).toContain('.ds-button--ghost[aria-disabled="true"]:not([aria-busy="true"]),\n.ds-button--ghost:disabled {');
+  });
+});

@@ -72,3 +72,19 @@ describe('floating surfaces never inherit a window drag area (stylesheet contrac
     expect(offending).toEqual([]);
   });
 });
+
+describe('a search field in a window drag area (stylesheet contract)', () => {
+  it('the whole field is no-drag, icon included, not only the input', () => {
+    expect(own('.ds-search')).toEqual(['no-drag']);
+    expect(own('.ds-search__icon').filter((value) => value !== 'no-drag')).toEqual([]);
+  });
+
+  it('a press on the icon reaches the input under it', () => {
+    const icon = rules.find((r) => r.selector === '.ds-search__icon');
+    expect(icon?.body).toMatch(/pointer-events:\s*none/);
+  });
+
+  it('the rest of the strip still drags the window', () => {
+    expect(own('.ds-skills-area__strip.has-window-inset')).toEqual(['drag']);
+  });
+});

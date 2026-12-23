@@ -25,7 +25,6 @@ const meta: Meta<typeof ScheduledDetail> = {
   component: ScheduledDetail,
   parameters: { layout: 'padded', docs: { description: { component: 'One scheduled task opened. The column around it sets the width and the padding.' } } },
   args: {
-    backLabel: 'All scheduled tasks',
     name: 'Decisions from the channel',
     owner: { name: owner.name, avatar: owner.avatar },
     ownerLine: 'In charge: Nora (Product)',
@@ -107,3 +106,9 @@ export const AnotherAccount: Story = {
   },
 };
 export const Narrow: Story = { decorators: [(Story) => <div style={{ maxWidth: 'calc(var(--space-96) * 3.5)' }}><Story /></div>] };
+/** With no `actions` there is no button row: the menu ends the head. */
+export const NoActions: Story = { name: 'No actions', args: { actions: undefined } };
+export const NoActionsLongName: Story = {
+  name: 'No actions, long name',
+  args: { actions: undefined, name: 'Weekly comparison of the two customer tables, with the differences listed one by one and a note for each' },
+};

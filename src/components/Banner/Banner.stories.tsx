@@ -155,6 +155,21 @@ const exportError = (
   </Disclosure>
 );
 
+/** Under `size.chat.min`, one button sits under the text too, spaced like two: 8 px below the text, 12 px above the detail. */
+export const DetailsAndOneActionNarrow: Story = {
+  name: 'Details and one action (narrow)',
+  render: () => (
+    <div style={narrowStack}>
+      <Banner tone="danger" actionLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+      <Banner tone="danger" heading="Export failed" actionLabel="Try again" details={exportError}>
+        The export stopped before it finished. Nothing was changed.
+      </Banner>
+    </div>
+  ),
+};
+
 /** Under `size.chat.min`, two buttons sit under the text, with the detail after them, with or without a title. */
 export const DetailsAndTwoActionsNarrow: Story = {
   name: 'Details and two actions (narrow)',

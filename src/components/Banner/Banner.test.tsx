@@ -37,7 +37,7 @@ describe('Banner', () => {
     const css = readFileSync(join(__dirname, 'Banner.css'), 'utf8');
     expect(css).toMatch(/\.ds-banner--titled \.ds-banner__actions\s*\{[^}]*grid-area:\s*actions[^}]*align-self:\s*center/);
     expect(css).toMatch(/\.ds-banner--actions\[data-stacked\]\s*\{[^}]*"icon title"\s*"\. text"\s*"\. actions"/);
-    expect(css).toMatch(/\.ds-banner--actions\[data-stacked\] \.ds-banner__actions\s*\{[^}]*justify-self:\s*start[^}]*margin-block-start:\s*var\(--space-8\)/);
+    expect(css).toMatch(/\.ds-banner--actions\[data-stacked\] \.ds-banner__actions\s*\{[^}]*justify-self:\s*start[^}]*margin-block-start:\s*0;/);
   });
 
   it('takes a second quiet action ("Dismiss") after the first, both quiet and small', async () => {
@@ -169,31 +169,25 @@ describe('Banner', () => {
       ['a title and a detail', { heading: 'Out of date', details: 'The server closed the connection.' }],
     ])('puts them under the text with %s', (_, props) => {
       render(two(props));
-      expect(banner()).toHaveClass('ds-banner--two-actions');
-      expect(banner()).toHaveAttribute('data-narrow', 'true');
       expect(banner()).toHaveAttribute('data-stacked', 'true');
     });
 
     it('keeps them beside the text of an untitled banner at 560', () => {
       width = 560;
       render(two());
-      expect(banner()).not.toHaveAttribute('data-narrow');
       expect(banner()).not.toHaveAttribute('data-stacked');
     });
 
-    it('stacks a wide banner whose title wraps without marking it narrow', () => {
+    it('stacks a wide banner whose title wraps', () => {
       width = 560;
       vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(260);
       vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
       render(two({ heading: 'A long title' }));
       expect(banner()).toHaveAttribute('data-stacked', 'true');
-      expect(banner()).not.toHaveAttribute('data-narrow');
     });
 
     it('never moves the single action of an untitled banner', () => {
       render(<Banner actionLabel="Later">A new version is ready.</Banner>);
-      expect(banner()).not.toHaveClass('ds-banner--two-actions');
-      expect(banner()).not.toHaveAttribute('data-narrow');
       expect(banner()).not.toHaveAttribute('data-stacked');
     });
 
@@ -219,14 +213,15 @@ describe('Banner', () => {
     });
   });
 
-  it('spaces two buttons under 560: 8 below the text, 12 above a detail (stylesheet contract)', () => {
+  it('spaces buttons under the text: 8 px below the text, 12 px above a detail (stylesheet contract)', () => {
     const css = readFileSync(join(__dirname, 'Banner.css'), 'utf8');
-    // Untitled: no row gap, so the margins are the spaces.
-    expect(css).toMatch(/\.ds-banner--two-actions:not\(\.ds-banner--titled\)\[data-narrow\] > \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*var\(--space-8\)/);
-    expect(css).toMatch(/\.ds-banner--two-actions:not\(\.ds-banner--titled\)\[data-narrow\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-12\)/);
+    // Untitled: no row gap and `space.4` of padding under the text, so `space.4` more makes 8.
+    expect(css).toMatch(/\.ds-banner:not\(\.ds-banner--titled\)\[data-stacked\] > \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*var\(--space-4\)/);
+    expect(css).toMatch(/\.ds-banner:not\(\.ds-banner--titled\)\[data-stacked\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-12\)/);
     // Titled: the row gap is `space.8`, so 0 and `space.4` are added to it.
-    expect(css).toMatch(/\.ds-banner--two-actions\.ds-banner--titled\[data-narrow\] > \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*0;/);
-    expect(css).toMatch(/\.ds-banner--two-actions\.ds-banner--titled\[data-narrow\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-4\)/);
+    expect(css).toMatch(/\.ds-banner--actions\[data-stacked\] \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*0;/);
+    expect(css).toMatch(/\.ds-banner--actions\[data-stacked\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-4\)/);
+    expect(css).not.toMatch(/data-narrow|two-actions/);
   });
 
   it('takes a second, primary action after the quiet one', async () => {

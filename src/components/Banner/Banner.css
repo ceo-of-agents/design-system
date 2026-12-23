@@ -37,7 +37,13 @@
 .ds-banner__title { display: block; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui); }
 /* Beside the buttons the title keeps to one line, so a title that does not fit is detected and the buttons drop down. */
 .ds-banner--actions:not([data-stacked]) .ds-banner__title { overflow: hidden; white-space: nowrap; }
-/* Narrower than `size.chat.min`, or a title that would wrap: the buttons take their own row below the last line of text, `space.8` down, under the title. */
+/*
+ * Narrower than `size.chat.min`, or a title that would wrap: the buttons take their own row below the text, under the title.
+ *
+ * Spacing, whenever the buttons sit under the text (`data-stacked`): 8 px visible between the text and the buttons and 12 px
+ * between the buttons and a detail, for one button or two, with or without a title, at any width. Here the grid's row gap is
+ * `space.8`, so the buttons add nothing to it and a detail adds `space.4`.
+ */
 .ds-banner--actions[data-stacked] {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
@@ -45,19 +51,19 @@
     ". text"
     ". actions";
 }
-.ds-banner--actions[data-stacked] .ds-banner__actions { align-self: start; justify-self: start; margin-block-start: var(--space-8); }
+.ds-banner--actions[data-stacked] .ds-banner__actions { align-self: start; justify-self: start; margin-block-start: 0; }
 /*
  * A detail under the message. The first row is the message with its icon and buttons; the icon and the buttons line up with
  * the first line (that line with its padding is `size.control.md` high, so both are centred in that height). The detail has
  * its own row, from the message's start edge to the end padding.
  *
- * Two buttons in a banner narrower than `size.chat.min` (`data-narrow`) use the same grid, with or without a detail: with no
- * detail its row is empty.
+ * An untitled banner whose buttons sit under the text uses the same grid, with or without a detail: with no detail its row
+ * is empty.
  */
 .ds-banner__details { min-width: 0; }
 .ds-banner__details > .ds-disclosure > .ds-disclosure__body { padding-inline-start: 0; }
 .ds-banner--details:not(.ds-banner--titled),
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] {
+.ds-banner:not(.ds-banner--titled)[data-stacked] {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
@@ -67,23 +73,25 @@
   row-gap: 0;
 }
 .ds-banner--details:not(.ds-banner--titled) > .ds-banner__icon,
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] > .ds-banner__icon { grid-area: icon; margin-block-start: calc((var(--size-control-md) - var(--size-icon-16)) / 2); }
+.ds-banner:not(.ds-banner--titled)[data-stacked] > .ds-banner__icon { grid-area: icon; margin-block-start: calc((var(--size-control-md) - var(--size-icon-16)) / 2); }
 .ds-banner--details:not(.ds-banner--titled) > .ds-banner__text,
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] > .ds-banner__text { grid-area: text; }
+.ds-banner:not(.ds-banner--titled)[data-stacked] > .ds-banner__text { grid-area: text; }
 .ds-banner--details:not(.ds-banner--titled) > .ds-banner__actions,
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] > .ds-banner__actions { grid-area: actions; min-height: var(--size-control-md); }
+.ds-banner:not(.ds-banner--titled)[data-stacked] > .ds-banner__actions { grid-area: actions; min-height: var(--size-control-md); }
 .ds-banner--details > .ds-banner__details { grid-area: details; }
-/* Narrower than `size.chat.min`: as in a titled banner, the buttons take their own row under the message, so it keeps the width. */
-.ds-banner--details:not(.ds-banner--titled)[data-stacked],
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] {
+/*
+ * Buttons under the message, so it keeps the width. There is no row gap and the text has `space.4` of its own padding below,
+ * so the buttons add `space.4` to make 8 px, and a detail is `space.12` below them.
+ */
+.ds-banner:not(.ds-banner--titled)[data-stacked] {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     "icon text"
     ". actions"
     ". details";
 }
-.ds-banner--details:not(.ds-banner--titled)[data-stacked] > .ds-banner__actions,
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] > .ds-banner__actions { justify-self: start; min-height: 0; margin-block-start: var(--space-8); }
+.ds-banner:not(.ds-banner--titled)[data-stacked] > .ds-banner__actions { justify-self: start; min-height: 0; margin-block-start: var(--space-4); }
+.ds-banner:not(.ds-banner--titled)[data-stacked] > .ds-banner__details { margin-block-start: var(--space-12); }
 .ds-banner--titled.ds-banner--details {
   grid-template-areas:
     "icon title actions"
@@ -97,13 +105,7 @@
     ". actions"
     ". details";
 }
-/*
- * Two buttons in a banner narrower than `size.chat.min`: `space.8` under the text and `space.12` between them and a detail.
- * A titled banner already has `space.8` from its row gap, so its margins make up the difference.
- */
-.ds-banner--two-actions.ds-banner--titled[data-narrow] > .ds-banner__actions { margin-block-start: 0; }
-.ds-banner--two-actions.ds-banner--titled[data-narrow] > .ds-banner__details { margin-block-start: var(--space-4); }
-.ds-banner--two-actions:not(.ds-banner--titled)[data-narrow] > .ds-banner__details { margin-block-start: var(--space-12); }
+.ds-banner--actions[data-stacked] > .ds-banner__details { margin-block-start: var(--space-4); }
 .ds-banner--danger { background: var(--color-status-danger-bg); }
 .ds-banner--danger .ds-banner__icon { color: var(--color-status-danger-icon); }
 .ds-banner--neutral { background: var(--color-bg-soft); }

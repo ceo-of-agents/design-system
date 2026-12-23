@@ -19,13 +19,14 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   /**
    * A title line above the text. The icon and the buttons then sit on this first line, centred on it. The buttons drop to
    * their own row below the text, aligned with the title, when the banner is narrower than `size.chat.min` or the title
-   * would wrap beside them.
+   * would wrap beside them. Buttons under the text are always 8 px below it, and any `details` 12 px below them.
    */
   heading?: ReactNode;
   /**
    * Extra content, usually a `Disclosure` with a raw error, on its own row under the message and the buttons. It runs from
    * the start of the message to the banner's end padding, and the icon and the buttons then line up with the first line. In a
-   * banner narrower than `size.chat.min` the buttons take their own row between the message and this content.
+   * banner narrower than `size.chat.min` the buttons take their own row between the message and this content. Whenever the
+   * buttons sit under the text, they are 8 px below it and this content is 12 px below them.
    */
   details?: ReactNode;
   /** Label of the quiet button: the fix ("Check again", "Ask"). Pair every banner with a fix. */
@@ -37,8 +38,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   /**
    * Label of a second quiet action, drawn after the first ("Dismiss", "Use the new one"). A banner has at most two buttons:
    * use this or `primaryLabel`, not both.
-   * In a banner narrower than `size.chat.min`, two buttons always take their own row under the text, aligned with its start
-   * and `space.8` below it, and any `details` follow `space.12` below them, with or without a `heading`.
+   * In a banner narrower than `size.chat.min`, two buttons always take their own row under the text, aligned with its start,
+   * with or without a `heading`. Buttons under the text, one or two, are 8 px below it and any `details` 12 px below them.
    */
   secondaryLabel?: string;
   /** Called when the second quiet action is pressed. */
@@ -72,10 +73,10 @@ const stackBelow = parseInt(tokens.size.chat.min.value, 10);
 
 /**
  * Decides where the actions sit, for a titled banner, one with details or one with two actions. Narrower than
- * `size.chat.min`, the element gets `data-narrow` and the actions drop below the text (`data-stacked`): the width alone
- * decides. Wider, only a titled banner can stack, when its title does not fit on one line beside the actions: it tries that
- * line first. The attributes are set on the element, outside React's render, so the measure and the paint agree. It
- * measures again when the banner resizes or `watch` changes.
+ * `size.chat.min` they drop below the text (`data-stacked`): the width alone decides. Wider, only a titled banner can
+ * stack, when its title does not fit on one line beside the actions: it tries that line first. Every stacked banner has the
+ * same spacing: 8 px from text to actions, 12 px from actions to details. The attribute is set on the element, outside
+ * React's render, so the measure and the paint agree. It measures again when the banner resizes or `watch` changes.
  */
 function useStackedActions(enabled: boolean, watch: unknown) {
   const root = useRef<HTMLDivElement | null>(null);
@@ -83,7 +84,6 @@ function useStackedActions(enabled: boolean, watch: unknown) {
     const el = root.current;
     if (!el) return;
     const narrow = el.getBoundingClientRect().width < stackBelow;
-    setFlag(el, 'data-narrow', narrow);
     const title = narrow ? null : el.querySelector<HTMLElement>('.ds-banner__title');
     // The title keeps to one line only while the actions are beside it.
     if (title) el.removeAttribute('data-stacked');
@@ -91,7 +91,6 @@ function useStackedActions(enabled: boolean, watch: unknown) {
   }, []);
   useLayoutEffect(() => {
     if (!enabled) {
-      root.current?.removeAttribute('data-narrow');
       root.current?.removeAttribute('data-stacked');
       return undefined;
     }
@@ -99,7 +98,7 @@ function useStackedActions(enabled: boolean, watch: unknown) {
     const el = root.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
     let frame = 0;
-    const layout = () => `${el.hasAttribute('data-narrow')} ${el.hasAttribute('data-stacked')}`;
+    const layout = () => el.hasAttribute('data-stacked');
     const observer = new ResizeObserver(() => {
       const before = layout();
       measure();
@@ -194,7 +193,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       ref={setRef}
       role={role}
       {...(leaving ? { inert: '' } : {})}
-      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, detailsRow && 'ds-banner--details', twoActions && 'ds-banner--two-actions', className)}
+      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, detailsRow && 'ds-banner--details', className)}
     >
       <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
       {titled ? (

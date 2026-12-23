@@ -3,6 +3,7 @@ import type { FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react';
 import { tokens } from '../../tokens';
 import { ShortcutHint } from '../ShortcutHint/ShortcutHint';
 import { useTooltipPosition } from '../_internal/position';
+import type { AnchorBox } from '../_internal/position';
 import { cx } from '../_internal/refs';
 import { TooltipHoldContext, TriggerOverlayContext } from '../_internal/tooltip-hold';
 
@@ -32,6 +33,8 @@ export interface TooltipProps {
   forceOpen?: boolean;
   /** Extra class on the element that wraps the trigger. */
   className?: string;
+  /** The box to point at instead of the trigger's, in window pixels (for a trigger much longer than the tooltip). */
+  anchorBox?: () => AnchorBox | null;
 }
 
 /**
@@ -51,6 +54,7 @@ export function Tooltip({
   children,
   forceOpen,
   className,
+  anchorBox,
 }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -115,7 +119,7 @@ export function Tooltip({
   const tipRef = useRef<HTMLSpanElement>(null);
   // The trigger that had focus when the window was deactivated: the browser focuses it again on activation.
   const keptFocus = useRef<EventTarget | null>(null);
-  const side = useTooltipPosition(visible, tipRef, placement);
+  const side = useTooltipPosition(visible, tipRef, placement, anchorBox);
   const describedBy = [children.props['aria-describedby'] as string | undefined, describes ? id : undefined].filter(Boolean).join(' ') || undefined;
 
   return (

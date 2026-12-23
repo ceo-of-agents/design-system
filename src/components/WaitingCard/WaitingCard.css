@@ -68,6 +68,11 @@
 .ds-waiting-card__body { margin: 0; font: var(--font-body); letter-spacing: var(--tracking-body); color: var(--color-text-secondary); overflow-wrap: anywhere; white-space: pre-wrap; }
 .ds-waiting-card__title-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .ds-waiting-card__body.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* Wide side panel (resizable only). 400px is size.breakpoint.panel-wide: CSS cannot read a custom property in a container query. */
+@container ds-side-panel (min-width: 400px) {
+  .ds-waiting-card__title-text.is-clamped,
+  .ds-waiting-card__body.is-clamped { -webkit-line-clamp: 6; line-clamp: 6; }
+}
 .ds-waiting-card__status,
 .ds-waiting-card__note { margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
 .ds-waiting-card__option-list { margin: 0; padding: 0; list-style: none; font: var(--font-small); color: var(--color-text-secondary); }

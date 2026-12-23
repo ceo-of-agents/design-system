@@ -35,6 +35,20 @@
 }
 .ds-app-shell__side[hidden] { display: none; }
 
+/* Resizable (opt-in). The width is set on the panel by script and is not inherited, so a drag restyles nothing else. */
+@property --ds-side-width {
+  syntax: "*";
+  inherits: false;
+}
+.ds-app-shell__side--resizable {
+  width: var(--ds-side-width, var(--size-panel-side));
+  container: ds-side-panel / inline-size;
+}
+.ds-app-shell__side--resizable[data-glide] { transition: width var(--motion-duration-base) var(--motion-easing-move); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-app-shell__side--resizable[data-glide] { transition: none; }
+}
+
 .ds-app-shell__timeline { display: flex; flex: none; }
 .ds-app-shell__timeline--overlay {
   position: absolute;

@@ -1,0 +1,85 @@
+/* A 12 px hit area that takes no room: it starts at the panel's edge line and lies over the panel's left padding. */
+.ds-resize-handle {
+  position: relative;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex: none;
+  width: var(--space-12);
+  margin-inline-end: calc(var(--space-12) * -1);
+  -webkit-app-region: no-drag;
+}
+.ds-resize-handle > .ds-tooltip-anchor { display: flex; width: 100%; }
+.ds-resize-handle__edge {
+  position: relative;
+  width: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.ds-resize-handle__edge[data-limit="max"] { cursor: e-resize; }
+.ds-resize-handle__edge[data-limit="min"] { cursor: w-resize; }
+.ds-resize-handle__edge:focus-visible { outline: var(--focus-width) solid var(--color-bg-transparent); }
+
+/* The line and its grip. Borders, not backgrounds, so forced colours keep them. */
+.ds-resize-handle__edge::before,
+.ds-resize-handle__edge::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  opacity: var(--opacity-hidden);
+  pointer-events: none;
+}
+.ds-resize-handle__edge::before {
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: var(--border-width-ring) solid var(--color-border-control);
+}
+.ds-resize-handle__edge::after {
+  inset-block-start: calc(50% - var(--size-marker-height) / 2);
+  inset-inline-start: calc((var(--border-width-ring) - var(--size-marker-width)) / 2);
+  width: var(--size-marker-width);
+  height: var(--size-marker-height);
+  border-radius: var(--radius-capsule);
+  background: var(--color-border-control);
+}
+
+/* Hover waits for the pointer to rest, so crossing the edge does not flash. */
+.ds-resize-handle__edge:hover::before,
+.ds-resize-handle__edge:hover::after,
+.ds-resize-handle.is-hover .ds-resize-handle__edge::before,
+.ds-resize-handle.is-hover .ds-resize-handle__edge::after {
+  opacity: var(--opacity-visible);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-appear) var(--motion-duration-fast);
+}
+.ds-resize-handle__edge:focus-visible::before,
+.ds-resize-handle__edge:focus-visible::after,
+.ds-resize-handle.is-focus .ds-resize-handle__edge::before,
+.ds-resize-handle.is-focus .ds-resize-handle__edge::after {
+  border-color: var(--color-focus-ring);
+  opacity: var(--opacity-visible);
+  transition-delay: calc(var(--motion-duration-frame) * 0);
+}
+.ds-resize-handle__edge:focus-visible::after,
+.ds-resize-handle.is-focus .ds-resize-handle__edge::after { background: var(--color-focus-ring); }
+.ds-resize-handle__edge.is-dragging::before,
+.ds-resize-handle__edge.is-dragging::after,
+.ds-resize-handle.is-dragging .ds-resize-handle__edge::before,
+.ds-resize-handle.is-dragging .ds-resize-handle__edge::after {
+  border-color: var(--color-border-control-hover);
+  opacity: var(--opacity-visible);
+  transition: none;
+}
+.ds-resize-handle__edge.is-dragging::after,
+.ds-resize-handle.is-dragging .ds-resize-handle__edge::after { background: var(--color-border-control-hover); }
+
+/* Over everything while dragging: embedded pages cannot take the pointer, and the cursor stays the same. */
+.ds-resize-shield {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tooltip);
+  cursor: col-resize;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+.ds-resize-shield[data-limit="max"] { cursor: e-resize; }
+.ds-resize-shield[data-limit="min"] { cursor: w-resize; }

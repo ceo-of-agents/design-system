@@ -215,7 +215,12 @@ export function computeTooltipPosition({ anchor, size, viewport, placement, gap,
  * view. Returns the side it ended up on. Without the popover API (server, old browsers, jsdom) it does nothing and the
  * stylesheet places the tooltip beside its trigger.
  */
-export function useTooltipPosition(open: boolean, ref: RefObject<HTMLElement>, placement: TooltipSide): TooltipSide {
+export function useTooltipPosition(
+  open: boolean,
+  ref: RefObject<HTMLElement>,
+  placement: TooltipSide,
+  anchorBox?: () => AnchorBox | null,
+): TooltipSide {
   const [side, setSide] = useState<TooltipSide | null>(null);
 
   useLayoutEffect(() => {
@@ -231,7 +236,7 @@ export function useTooltipPosition(open: boolean, ref: RefObject<HTMLElement>, p
       // Rects are in window pixels; `top` and `left` are scaled again by any CSS `zoom` the tooltip inherits.
       const zoom = (node as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
       const result = computeTooltipPosition({
-        anchor: anchor.getBoundingClientRect(),
+        anchor: anchorBox?.() ?? anchor.getBoundingClientRect(),
         size: { width, height },
         viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
         placement,
@@ -261,7 +266,7 @@ export function useTooltipPosition(open: boolean, ref: RefObject<HTMLElement>, p
       node.removeAttribute('style');
       setSide(null);
     };
-  }, [open, ref, placement]);
+  }, [open, ref, placement, anchorBox]);
 
   return side ?? placement;
 }

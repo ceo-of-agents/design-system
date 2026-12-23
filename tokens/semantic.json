@@ -677,11 +677,23 @@
       "min": {
         "$value": "{dimension.560}",
         "$description": "Minimum width of the chat column."
+      },
+      "floor": {
+        "$value": "{dimension.448}",
+        "$description": "Narrowest chat area a resized side panel leaves while the timeline is not docked open."
       }
     },
     "panel": {
       "side": {
         "$value": "{dimension.300}"
+      },
+      "side-min": {
+        "$value": "{dimension.256}",
+        "$description": "Narrowest resizable side panel."
+      },
+      "side-max": {
+        "$value": "{dimension.480}",
+        "$description": "Widest resizable side panel."
       }
     },
     "timeline": {
@@ -925,6 +937,10 @@
       }
     },
     "breakpoint": {
+      "panel-wide": {
+        "$value": "{dimension.400}",
+        "$description": "Container width of the side panel content from which it takes its wide form; CSS @container cannot read custom properties, so the value is literal there."
+      },
       "centre-compact": {
         "$value": "{dimension.720}",
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."

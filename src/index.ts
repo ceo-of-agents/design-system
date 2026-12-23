@@ -116,7 +116,13 @@ export type {
 
 // Organisms
 export { AppShell } from './components/AppShell/AppShell';
-export type { AppShellProps, ShellAnnouncements, TimelineMode } from './components/AppShell/AppShell';
+export type { AppShellProps, ShellAnnouncements, SideResize, TimelineMode } from './components/AppShell/AppShell';
+export { sideLayout } from './components/AppShell/side-layout';
+export type { SideLayout, SideLayoutInput } from './components/AppShell/side-layout';
+export { createReadingAnchor } from './components/AppShell/reading-anchor';
+export type { ReadingAnchor } from './components/AppShell/reading-anchor';
+export { ResizeHandle } from './components/ResizeHandle/ResizeHandle';
+export type { ResizeHandleProps } from './components/ResizeHandle/ResizeHandle';
 export { OrgRail, orgTileName, orgRailCopy } from './components/OrgRail/OrgRail';
 export type { OrgRailProps, OrgRailCopy, RailOrg } from './components/OrgRail/OrgRail';
 export { TopBar } from './components/TopBar/TopBar';

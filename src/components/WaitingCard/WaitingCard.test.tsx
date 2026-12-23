@@ -1,10 +1,12 @@
-import { act, render, screen } from '@testing-library/react';
+import { composeStories } from '@storybook/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
+import * as stories from './WaitingCard.stories';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
-import { sampleLabels as labels } from './sample';
+import { askOwner, hostileQuote, reportQuote, reportSource, sampleLabels as labels } from './sample';
 
 const base: WaitingCardProps = {
   kind: 'approve',
@@ -283,5 +285,192 @@ describe('WaitingCard', () => {
   it('has no detectable accessibility violations', async () => {
     const { container } = render(<WaitingCard {...base} primary urgency="high" urgencyLabel="High" ageLabel="today" />);
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('WaitingCard from a report', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const report: WaitingCardProps = { ...base, tagLabel: 'Scheduled', source: reportSource, quote: reportQuote, actions: [askOwner] };
+  const texts = () => screen.getAllByRole('button').map((b) => b.textContent);
+  const reportStories = Object.entries(composeStories(stories)).filter(([name]) => name.startsWith('FromReport'));
+
+  it.each(reportStories)('story %s has no axe violations', async (_name, Story) => {
+    const { container } = render(<Story />);
+    await expectNoA11yViolations(container);
+  });
+
+  it('orders head, title, body, source, quote, status and foot, with the tag between kind and urgency', () => {
+    const { container } = render(<WaitingCard {...report} urgency="high" urgencyLabel="High" />);
+    const inner = container.querySelector('.ds-waiting-card__inner')!;
+    expect([...inner.children].map((el) => el.classList[0])).toEqual([
+      'ds-waiting-card__head',
+      'ds-waiting-card__title',
+      'ds-waiting-card__body-wrap',
+      'ds-waiting-card__report',
+      'ds-waiting-card__status',
+      'ds-waiting-card__foot',
+    ]);
+    expect([...container.querySelectorAll('.ds-waiting-card__head .ds-chip')].map((c) => c.textContent)).toEqual(['Approve', 'Scheduled', 'High']);
+  });
+
+  it('shows the tag without a kind chip', () => {
+    const { container } = render(<WaitingCard {...base} kind="neutral" tagLabel="Scheduled" />);
+    expect([...container.querySelectorAll('.ds-chip')].map((c) => c.textContent)).toEqual(['Scheduled']);
+  });
+
+  it.each([
+    ['approve', {}, ['Approve', 'Decline', 'Ask Leo', 'Reply']],
+    ['task', {}, ['Done', 'Ask Leo', 'Reply']],
+    ['neutral', {}, ['Ask Leo', 'Reply']],
+    ['decide', {}, ['Answer', 'Ask Leo', 'Reply']],
+    ['decide', { options: [{ key: 'A', label: 'One' }, { key: 'B', label: 'Two' }] }, ['A One', 'B Two', 'Ask Leo', 'Reply']],
+    ['group', {}, ['Ask Leo', '0 items below']],
+  ] as const)('%s: named actions come after the buttons of the kind and before Reply', (kind, extra, expected) => {
+    render(<WaitingCard {...base} body={undefined} {...extra} options={'options' in extra ? [...extra.options] : undefined} kind={kind} actions={[askOwner]} />);
+    expect(texts()).toEqual(expected);
+  });
+
+  it('draws a foot on a group card only when it has actions, above the children', () => {
+    const { container, rerender } = render(<WaitingCard {...base} kind="group" groupItems={<span>child</span>} />);
+    expect(container.querySelector('.ds-waiting-card__foot')).not.toBeInTheDocument();
+    rerender(<WaitingCard {...base} kind="group" groupItems={<span>child</span>} actions={[askOwner]} />);
+    const foot = container.querySelector('.ds-waiting-card__foot')!;
+    expect(foot.nextElementSibling).toHaveClass('ds-waiting-card__group');
+    expect(within(foot as HTMLElement).queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument();
+  });
+
+  it('a named action calls its own handler and starts no undo window; a reason disables it', async () => {
+    const onClick = vi.fn();
+    const onAction = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<WaitingCard {...base} onAction={onAction} actions={[{ ...askOwner, onClick }]} />);
+    await user.click(screen.getByRole('button', { name: 'Ask Leo' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onAction).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    rerender(<WaitingCard {...base} disabledReason="Not now." actions={[{ ...askOwner, onClick }]} />);
+    expect(screen.getByRole('button', { name: 'Ask Leo' })).toBeDisabled();
+  });
+
+  it('a busy named action is aria-busy, shows its busy label and ignores presses', async () => {
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    render(<WaitingCard {...base} actions={[{ ...askOwner, onClick, busy: true, busyLabel: 'Asking' }]} />);
+    const button = screen.getByRole('button', { name: 'Asking' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('a pending undo puts the named actions away with the others', async () => {
+    const user = userEvent.setup();
+    render(<WaitingCard {...report} />);
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(screen.queryByRole('button', { name: 'Ask Leo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+  });
+
+  it('quotes the report as one text node, never as markup or a link', () => {
+    const { container } = render(<WaitingCard {...report} quote={hostileQuote} source={undefined} />);
+    const bdi = container.querySelector('blockquote > bdi')!;
+    expect(bdi.childNodes).toHaveLength(1);
+    expect(bdi.firstChild!.nodeType).toBe(Node.TEXT_NODE);
+    expect(bdi.textContent).toBe(hostileQuote);
+    expect(container.querySelector('blockquote b, blockquote a')).not.toBeInTheDocument();
+  });
+
+  it('attributes the quote to its source with figure, figcaption and blockquote', () => {
+    const { container, rerender } = render(<WaitingCard {...report} />);
+    const figure = container.querySelector('figure')!;
+    expect(figure.querySelector(':scope > figcaption a')).toBeInTheDocument();
+    expect(figure.querySelector('blockquote')).toHaveTextContent(reportQuote);
+    rerender(<WaitingCard {...report} source={undefined} />);
+    expect(container.querySelector('figure blockquote')).toBeInTheDocument();
+    expect(container.querySelector('figcaption')).not.toBeInTheDocument();
+    rerender(<WaitingCard {...report} quote={undefined} />);
+    expect(container.querySelector('figure')).not.toBeInTheDocument();
+    expect(container.querySelector('p.ds-waiting-card__source a')).toBeInTheDocument();
+  });
+
+  it('the source link leaves the app, says so, and does not open the card', async () => {
+    const onOpen = vi.fn();
+    const onClick = vi.fn((event?: unknown) => event);
+    const user = userEvent.setup();
+    render(<WaitingCard {...report} onOpen={onOpen} source={{ ...reportSource, onClick }} />);
+    const link = screen.getByRole('link', { name: `${reportSource.label} (opens in the browser)` });
+    expect(link).toHaveAttribute('href', reportSource.href);
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.querySelector('.ds-icon')).toBeInTheDocument();
+    await user.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('a source with no address is a link-styled button that does not open the card', async () => {
+    const onOpen = vi.fn();
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    render(<WaitingCard {...report} onOpen={onOpen} source={{ label: 'From Weekly numbers', onClick }} />);
+    await user.click(screen.getByRole('button', { name: 'From Weekly numbers' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('a cut quote has its own Show more', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.tagName === 'BLOCKQUOTE' ? 200 : 0;
+    });
+    const user = userEvent.setup();
+    const { container } = render(<WaitingCard {...report} />);
+    const quote = container.querySelector('blockquote')!;
+    expect(quote).toHaveClass('is-clamped');
+    const more = screen.getByRole('button', { name: 'Show more' });
+    expect(more).toHaveAttribute('aria-controls', quote.id);
+    await user.click(more);
+    expect(quote).not.toHaveClass('is-clamped');
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('a quote hidden at first gets Show more when the observer fires, without a resizable shell', () => {
+    let cut = false;
+    const observed = new Map<Element, () => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private fire: () => void) {}
+        observe(el: Element) {
+          observed.set(el, this.fire);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return cut && this.tagName === 'BLOCKQUOTE' ? 200 : 0;
+    });
+    const { container } = render(<WaitingCard {...report} />);
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
+    cut = true;
+    act(() => observed.get(container.querySelector('blockquote')!)!());
+    expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('works on a card nested in a group', () => {
+    render(<WaitingCard {...base} kind="group" groupItems={<WaitingCard {...report} title="Child" />} />);
+    const child = screen.getByRole('article', { name: 'Child' });
+    expect(child).toHaveClass('ds-waiting-card--fluid');
+    expect(within(child).getByRole('link')).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: base.title })).not.toHaveClass('ds-waiting-card--fluid');
+  });
+
+  it('without the new props adds no class and no element', () => {
+    const { container } = render(<WaitingCard {...base} actions={[]} />);
+    expect(container.querySelector('.ds-waiting-card--fluid, figure, blockquote, .ds-waiting-card__source, .ds-waiting-card__quote-wrap')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.ds-chip')).toHaveLength(1);
   });
 });

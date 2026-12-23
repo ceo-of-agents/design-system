@@ -167,6 +167,7 @@ export type {
   WaitingUrgency,
   WaitingOption,
   WaitingSequenceAction,
+  WaitingCardAction,
 } from './components/WaitingCard/WaitingCard';
 export { useUndoSequence } from './components/WaitingCard/useUndoSequence';
 export { WaitingProblemCard } from './components/WaitingProblemCard/WaitingProblemCard';

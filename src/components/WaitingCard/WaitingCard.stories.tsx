@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
+import { AppShell } from '../AppShell/AppShell';
 import { Button } from '../Button/Button';
 import { Link } from '../Link/Link';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
+import { WaitingList } from '../WaitingList/WaitingList';
+import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
-import { sampleLabels } from './sample';
+import { askOwner, hostileQuote, italianLabels, reportCard, reportQuote, reportSource, sampleLabels } from './sample';
 
 const meta: Meta<typeof WaitingCard> = {
   title: 'Organisms/WaitingCard',
@@ -191,3 +194,138 @@ export const NestedUnderActions: Story = {
   },
   decorators: [narrow],
 };
+
+/** The card of an item born from a run's report: nothing from the meta args but what `reportCard` says. */
+const fromReport = (props: Partial<WaitingCardProps> = {}): Story => ({
+  args: { ...reportCard, body: undefined, status: undefined, ageTooltip: undefined, primary: false, ...props },
+  decorators: [narrow],
+});
+
+export const FromReportDecide: Story = {
+  ...fromReport(),
+  parameters: {
+    docs: {
+      description: {
+        story: '`tagLabel`, `source`, `quote` and `actions`. The body is the app\'s own words; the quote is the run\'s, smaller, with a leading bar, and always plain text.',
+      },
+    },
+  },
+};
+export const FromReportApprove: Story = fromReport({
+  kind: 'approve',
+  kindLabel: 'Approve',
+  title: 'Send the weekly summary to the team',
+  body: 'The summary is written and waits for your OK.',
+  quote: 'I left out the two refunds that are still open, so the total may go down next week.',
+  actions: [],
+  primary: true,
+});
+export const FromReportTask: Story = fromReport({
+  kind: 'task',
+  kindLabel: 'Your task',
+  title: 'Add the missing prices to the sheet',
+  quote: 'Three rows have no price and I could not find one anywhere.',
+});
+
+const reportChildren = (
+  <>
+    <WaitingCard {...reportCard} compact tagLabel={undefined} source={undefined} ageLabel={undefined} />
+    <WaitingCard
+      compact
+      kind="task"
+      kindLabel="Your task"
+      title="Add the missing prices to the sheet"
+      quote="Three rows have no price and I could not find one anywhere."
+      actions={[askOwner]}
+      labels={sampleLabels}
+    />
+  </>
+);
+const reportGroup: WaitingCardProps = {
+  kind: 'group',
+  kindLabel: 'Group',
+  tagLabel: 'Scheduled',
+  title: 'Weekly numbers: 2 things for you',
+  source: reportSource,
+  actions: [askOwner],
+  groupCount: 2,
+  groupItems: reportChildren,
+  labels: sampleLabels,
+};
+export const FromReportGroup: Story = fromReport({ ...reportGroup, quote: undefined, avatar: undefined, ageLabel: undefined });
+
+export const FromReportHostileQuote: Story = {
+  ...fromReport({ quote: hostileQuote }),
+  parameters: { docs: { description: { story: 'What a run wrote stays text: no markup, no links, and a direction override cannot reorder anything outside the quote.' } } },
+};
+
+const longNames: WaitingCardProps[] = [
+  {
+    ...reportCard,
+    urgency: 'high',
+    urgencyLabel: 'High',
+    ageLabel: '1 day overdue',
+    overdue: true,
+    source: { ...reportSource, label: 'From Collect the questions customers asked about plans, refunds and invoices, run yesterday at 09:00' },
+    actions: [{ ...askOwner, label: 'Ask Alexandra Bartholomew-Castellanos (Customer support)' }],
+  },
+  {
+    ...reportCard,
+    kind: 'approve',
+    kindLabel: 'Da approvare',
+    tagLabel: 'Programmati',
+    urgency: 'high',
+    urgencyLabel: 'Alta',
+    ageLabel: 'in ritardo di 1 giorno',
+    overdue: true,
+    title: 'Quale totale dei nuovi clienti è quello giusto?',
+    source: { label: 'Da Riepilogo_settimanale_delle_richieste_di_rimborso, esecuzione di ieri alle 09:00', href: 'https://example.com/run/2', externalHint: 'si apre nel browser' },
+    quote: 'Le due tabelle riportano 41 e 44 nuovi clienti: non so quale usare.',
+    actions: [{ ...askOwner, label: 'Chiedi a Leonardo (Amministrazione e contabilità)' }],
+    labels: italianLabels,
+  },
+];
+export const FromReportLongNames: Story = {
+  render: () => (
+    <div style={{ maxWidth: 'var(--size-panel-side)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-16)' }}>
+      {longNames.map((card) => (
+        <WaitingCard key={card.title} {...card} compact />
+      ))}
+    </div>
+  ),
+};
+
+function InShell({ initial }: { initial: number | null }) {
+  const [width, setWidth] = useState(initial);
+  return (
+    <div style={{ height: 'var(--size-viewport)', maxHeight: '100vh' }}>
+      <AppShell
+        rail={<div style={{ height: '100%', background: 'var(--color-bg-side)' }} />}
+        topBar={<header style={{ height: 'var(--size-topbar)' }} />}
+        side={
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', padding: 'var(--space-16) var(--space-12)' }}>
+            <WaitingList title="Waiting on you" count={4} countLabel="4 waiting on you" focusViewLabel="Open focus view" emptyLabel="Nothing waiting on you">
+              <WaitingCard compact kind="approve" kindLabel="Approve" title="Approve the launch copy" body="The draft of the launch note is ready for a last read." labels={sampleLabels} primary />
+              <WaitingCard {...reportCard} compact quote={`${reportQuote} The first table was updated on Monday, the second one on Friday, and neither says which refunds it counts.`} />
+              <WaitingCard {...reportGroup} compact />
+              <WaitingProblemCard compact title="Customer questions: the last run failed" chipLabel="Scheduled" actions={[{ id: 'run', label: 'Run again' }]} dismiss={{ label: 'Dismiss' }} />
+            </WaitingList>
+          </div>
+        }
+        sideOpen
+        sideLabel="Side panel"
+        sideResize={{
+          width,
+          label: 'Side panel width',
+          valueText: (px) => `${px} pixels`,
+          hint: 'Drag to change the width. Double click to reset it.',
+          onCommit: setWidth,
+        }}
+      >
+        <div />
+      </AppShell>
+    </div>
+  );
+}
+export const FromReportInPanel: Story = { parameters: { layout: 'fullscreen' }, render: () => <InShell initial={null} /> };
+export const FromReportInPanelWide: Story = { parameters: { layout: 'fullscreen' }, render: () => <InShell initial={480} /> };

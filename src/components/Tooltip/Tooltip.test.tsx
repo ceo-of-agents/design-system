@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from './Tooltip';
 import { expectNoA11yViolations } from '../_internal/axe';
@@ -59,6 +59,80 @@ describe('Tooltip', () => {
     await screen.findByRole('tooltip');
     await user.tab();
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+  });
+
+  describe('focus that was not asked for', () => {
+    const wait = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 120)));
+    afterEach(() => vi.restoreAllMocks());
+
+    function pair() {
+      render(
+        <div>
+          <Tooltip content="Skills" delay={40}>
+            <button type="button">Skills</button>
+          </Tooltip>
+          <button type="button">Other</button>
+        </div>,
+      );
+      return screen.getByRole('button', { name: 'Skills' });
+    }
+    // What the browser sends when the window is deactivated and activated again: the trigger stays `activeElement`.
+    const leaveWindow = (button: HTMLElement) => fireEvent.focusOut(button);
+    const backToWindow = (button: HTMLElement) => fireEvent.focusIn(button);
+
+    it('closes when the window is deactivated and does not reopen when it comes back', async () => {
+      const user = userEvent.setup({ delay: null });
+      const button = pair();
+      await user.tab();
+      await screen.findByRole('tooltip');
+      expect(button).toHaveFocus();
+      leaveWindow(button);
+      await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+      backToWindow(button);
+      await wait();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      // Every later activation too.
+      leaveWindow(button);
+      backToWindow(button);
+      await wait();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('opens on a real focus after the focus left the trigger', async () => {
+      const user = userEvent.setup({ delay: null });
+      const button = pair();
+      await user.tab();
+      await screen.findByRole('tooltip');
+      leaveWindow(button);
+      backToWindow(button);
+      await user.tab();
+      await user.tab({ shift: true });
+      expect(button).toHaveFocus();
+      await screen.findByRole('tooltip');
+    });
+
+    it('opens on a real focus when the window came back without focusing the trigger', async () => {
+      const user = userEvent.setup({ delay: null });
+      const button = pair();
+      await user.tab();
+      await screen.findByRole('tooltip');
+      leaveWindow(button);
+      // The focus was moved while the window was away: the next focus comes from another control.
+      fireEvent.focusIn(button, { relatedTarget: screen.getByRole('button', { name: 'Other' }) });
+      await screen.findByRole('tooltip');
+    });
+
+    it('does not open when code focuses the trigger after a pointer interaction', async () => {
+      const matches = Element.prototype.matches;
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
+        return selector === ':focus-visible' ? false : matches.call(this, selector);
+      });
+      const button = pair();
+      act(() => button.focus());
+      await wait();
+      expect(button).toHaveFocus();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
   });
 
   it('stays open while the pointer is over the tooltip itself', async () => {

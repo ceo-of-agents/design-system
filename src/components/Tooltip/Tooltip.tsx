@@ -35,7 +35,8 @@ export interface TooltipProps {
 }
 
 /**
- * A small overlay that describes its trigger on hover and keyboard focus, after a delay.
+ * A small overlay that describes its trigger on hover and keyboard focus (`:focus-visible`), after a delay. It does not
+ * open again only because the window was activated while the trigger had focus.
  * Escape or leaving hides it. It stays next to its trigger in the DOM and is shown in the top layer (popover API), so no
  * container clips it; it flips to the other side when there is no room and stays inside the window.
  * While a `Menu` or `Popover` of the trigger, or one inside the anchor, is open, it is closed and stays closed: it shows
@@ -112,6 +113,8 @@ export function Tooltip({
 
   const visible = forceOpen ?? open;
   const tipRef = useRef<HTMLSpanElement>(null);
+  // The trigger that had focus when the window was deactivated: the browser focuses it again on activation.
+  const keptFocus = useRef<EventTarget | null>(null);
   const side = useTooltipPosition(visible, tipRef, placement);
   const describedBy = [children.props['aria-describedby'] as string | undefined, describes ? id : undefined].filter(Boolean).join(' ') || undefined;
 
@@ -120,8 +123,15 @@ export function Tooltip({
       className={cx('ds-tooltip-anchor', className)}
       onMouseEnter={show}
       onMouseLeave={hide}
-      onFocus={show}
+      onFocus={(event: FocusEvent<HTMLSpanElement>) => {
+        const back = keptFocus.current === event.target && !event.relatedTarget;
+        keptFocus.current = null;
+        // Not `:focus-visible`: code moved focus here after a pointer interaction, such as closing a screen by mouse.
+        if (!back && event.target.matches(':focus-visible')) show();
+      }}
       onBlur={(event: FocusEvent<HTMLSpanElement>) => {
+        // A blur that leaves the element focused is the window being deactivated.
+        if (document.activeElement === event.target) keptFocus.current = event.target;
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hide();
       }}
       onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {

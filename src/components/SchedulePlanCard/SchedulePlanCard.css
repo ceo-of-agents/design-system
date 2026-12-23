@@ -1,0 +1,39 @@
+.ds-schedule-plan { container: ds-schedule-plan / inline-size; width: 100%; max-width: var(--size-message-max); min-width: 0; }
+.ds-schedule-plan .ds-card__title { overflow-wrap: anywhere; }
+.ds-schedule-plan .ds-card__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.ds-schedule-plan__owner {
+  display: grid;
+  grid-template-columns: calc(var(--space-96) + var(--space-16)) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: start;
+}
+.ds-schedule-plan__owner-label {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  line-height: var(--size-avatar-20);
+}
+.ds-schedule-plan__owner-value { display: grid; gap: var(--space-4); min-width: 0; }
+.ds-schedule-plan__owner-who { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.ds-schedule-plan__owner-name { min-width: 0; color: var(--color-text-primary); font: var(--font-ui); letter-spacing: var(--tracking-ui); overflow-wrap: anywhere; }
+.ds-schedule-plan__owner-note {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  overflow-wrap: anywhere;
+}
+.ds-schedule-plan__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+/* A button that cannot act takes a line of its own, with the reason beside it. */
+.ds-schedule-plan__action { display: contents; }
+.ds-schedule-plan__action.is-blocked { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-width: 0; }
+.ds-schedule-plan__reason {
+  flex: 1 1 0;
+  min-width: calc(var(--space-96) * 2);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+/* Narrow: the owner's label sits over the value, as the rows under it do. */
+@container ds-schedule-plan (width < 340px) {
+  .ds-schedule-plan__owner { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); }
+}

@@ -1,0 +1,82 @@
+.ds-fact-list {
+  container: ds-fact-list / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
+  color: var(--color-text-primary);
+  text-align: start;
+}
+.ds-fact-list--titled {
+  padding-top: var(--space-12);
+  border-top: var(--border-width-hairline) solid var(--color-border-edge);
+}
+.ds-fact-list__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+}
+.ds-fact-list__rows { display: grid; gap: var(--space-8); margin: 0; }
+/* The label column is space.96 plus space.16 wide (112). */
+.ds-fact-list__row {
+  display: grid;
+  grid-template-columns: calc(var(--space-96) + var(--space-16)) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: baseline;
+}
+.ds-fact-list__row > dt {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  overflow-wrap: anywhere;
+}
+.ds-fact-list__row > dd {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  min-width: 0;
+  margin: 0;
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  overflow-wrap: anywhere;
+}
+.ds-fact-list__lines { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.ds-fact-list__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); }
+.ds-fact-list__state,
+.ds-fact-list__detail,
+.ds-fact-list__note {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-fact-list__note { margin: 0; overflow-wrap: anywhere; }
+/* The mark sits on the last line of a wrapped warning. */
+.ds-fact-list__warning {
+  display: flex;
+  align-items: last baseline;
+  gap: var(--space-4);
+  color: var(--color-status-warning-fg);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-fact-list__warning .ds-icon { flex: none; align-self: flex-end; margin-bottom: var(--space-2); color: var(--color-status-warning-icon); }
+
+/* The difference form: "Now" and "New", each over its own words. */
+.ds-fact-list__change { display: grid; gap: var(--space-8); margin: 0; }
+.ds-fact-list__change dt {
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-fact-list__change dd { margin: 0; }
+
+/*
+ * Narrow list: the label sits over its value. A container query cannot read a custom property, so the width is written here.
+ * A list in a card should stack when the card is under 380px wide: the card's padding on both sides takes 40px of that,
+ * so the list itself turns at 340px, the same width as the owner row of the plan card.
+ */
+@container ds-fact-list (width < 340px) {
+  .ds-fact-list__row { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); }
+}

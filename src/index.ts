@@ -234,3 +234,11 @@ export type { RoleSkillsPanelProps, RoleSkillMode, RoleSkillRow, RoleSkillCandid
 export { ConnectorsGroup, ConnectorsList, ConnectorsNote, CatalogRow, LocalConnectorRow, ChatConnectorRow, TurnedOffRow, PatternList, AddConnectorForm, AddAccountConnectorForm, DepartmentConnectors, RequestConnectorForm, ConnectorConfirmDialog, PermissionRuleGroup } from './components/SettingsConnectors/SettingsConnectors';
 export type { CatalogRowProps, LocalConnectorRowProps, ChatConnectorRowProps, ChatConnectorAction, TurnedOffRowProps, AddConnectorFormProps, AddAccountConnectorFormProps, DepartmentConnectorsProps, GrantedConnector, RequestConnectorFormProps, ConnectorConfirmDialogProps, PermissionRule } from './components/SettingsConnectors/SettingsConnectors';
 export { usePrefersReducedMotion, useLivePhase, livePhaseStyle, staggerIndex, staggerStyle } from './components/_internal/motion';
+export { FactList } from './components/FactList/FactList';
+export type { FactListProps, Fact, FactLine, FactAction } from './components/FactList/FactList';
+export { SchedulePlanCard } from './components/SchedulePlanCard/SchedulePlanCard';
+export type { SchedulePlanCardProps, PlanAction, PlanGroup, PlanLink, PlanOwner } from './components/SchedulePlanCard/SchedulePlanCard';
+export { RunRow } from './components/RunRow/RunRow';
+export type { RunRowProps, RunDetail, RunLink, RunSection } from './components/RunRow/RunRow';
+export { ScheduledDetail } from './components/ScheduledDetail/ScheduledDetail';
+export type { ScheduledDetailProps, DetailAction } from './components/ScheduledDetail/ScheduledDetail';

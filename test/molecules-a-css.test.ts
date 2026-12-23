@@ -166,3 +166,20 @@ describe('Timeline row (stylesheet contract)', () => {
     expect(select).toContain('border-color: var(--color-border-disabled)');
   });
 });
+
+describe('dispatch rows under a department row (stylesheet contract)', () => {
+  const css = readSrc('components/DispatchIndicator/DispatchIndicator.css');
+
+  it('adds no space above the first task', () => {
+    expect(rule(css, '.ds-dispatch-list')).toContain('padding: 0 var(--space-8) var(--space-4) calc(');
+  });
+
+  it('their holder takes back the list gap, on the holder so that the line motion opens and closes it', () => {
+    expect(rule(css, '.ds-dept-list > :has(> .ds-dispatch-list)')).toContain('margin-block-start: calc(var(--space-4) * -1)');
+    expect(rule(readSrc('components/DepartmentRow/DepartmentRow.css'), '.ds-dept-list')).toContain('gap: var(--space-4)');
+  });
+
+  it('the helpers block keeps the space above its rows', () => {
+    expect(rule(css, '.ds-helpers .ds-dispatch-list')).toContain('padding-block-start: var(--space-4)');
+  });
+});

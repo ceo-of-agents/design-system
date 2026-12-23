@@ -3,12 +3,16 @@
   flex-direction: column;
   gap: var(--space-8);
   margin: 0;
-  padding: var(--space-4) var(--space-8) var(--space-4) calc(var(--space-8) + var(--size-avatar-28) + var(--space-12));
+  padding: 0 var(--space-8) var(--space-4) calc(var(--space-8) + var(--size-avatar-28) + var(--space-12));
   list-style: none;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
 }
+/* Under a department row the tasks belong to that row: whatever holds them in the department list takes back the list
+   gap, so the first task is closer to its row than the next row is. On the holder, not on the list: the line motion
+   moves the holder's margin and clips its content, so the space opens and closes with it. */
+.ds-dept-list > :has(> .ds-dispatch-list) { margin-block-start: calc(var(--space-4) * -1); }
 /* The Tooltip anchor around the button takes the rest of the row and may shrink: the text cell then truncates. */
 .ds-dispatch-row__anchor { flex: 1 1 auto; min-width: 0; }
 .ds-dispatch-row__tip-line { display: block; }
@@ -38,7 +42,7 @@
 .ds-dispatch-row__time { flex: none; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: pre; }
 
 .ds-helpers { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: 100%; }
-.ds-helpers .ds-dispatch-list { padding-inline-start: var(--space-8); }
+.ds-helpers .ds-dispatch-list { padding-block-start: var(--space-4); padding-inline-start: var(--space-8); }
 .ds-helpers__head {
   display: flex;
   align-items: center;

@@ -2,6 +2,7 @@ import { Children, Component, createElement, isValidElement, useLayoutEffect, us
 import type { ReactElement, ReactNode, RefObject } from 'react';
 import { tokens } from '../../tokens';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { useIsPanelResizing } from '../_internal/panel-resize';
 import { isStill, moveRow, movementDelay, rowGapOf } from './list-movement';
 import type { Movement } from './list-movement';
 
@@ -58,14 +59,16 @@ export interface ListMotionOptions {
  * Changes close together: a movement never restarts. A row added while one runs waits for it to end (with the other rows
  * waiting), a row removed while it appears, or added back while it leaves, turns round from where it is.
  * A removed row keeps its DOM node, inert, until its animation ends; a timer takes it out if the event never comes.
- * No motion: a filtered list, reduced motion, a hidden document or list, a closed section or one that is opening or closing,
+ * No motion: a filtered list, a side panel being resized, reduced motion, a hidden document or list, a closed section or one that is opening or closing,
  * and a list inside a row that is itself leaving (one movement per change). A row added while the list's own wrapper is
  * still appearing waits for the wrapper.
  * Attach `ref` to the list element (`ul`/`ol`/`div`, a flex column) whose direct children are the rows and render the
  * returned `children` inside it. Rows need stable keys. The classes live in DepartmentRow.css.
  */
 export function useListMotion<T extends HTMLElement>(children: ReactNode, options: ListMotionOptions = {}): { ref: RefObject<T>; children: ReactNode } {
-  const still = Boolean(options.filtered);
+  const resizing = useIsPanelResizing();
+  // A width change is not a list change: while the side panel is resized, rows rewrap and come and go at once.
+  const still = Boolean(options.filtered) || resizing;
   const exits = options.exit ?? true;
   const enter = options.enter ?? 'base';
   const ref = useRef<T>(null);
@@ -162,11 +165,13 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
 export function useBlockMotion<T extends HTMLElement>(open: boolean): { mounted: boolean; ref: RefObject<T> } {
   const ref = useRef<T>(null);
   const reduced = usePrefersReducedMotion();
+  const resizing = useIsPanelResizing();
+  const instant = reduced || resizing;
   const [mounted, setMounted] = useState(open);
   const was = useRef(open);
   const movement = useRef<Movement>({ start: 0, end: 0 });
   if (open && !mounted) setMounted(true);
-  const present = open || (mounted && !reduced);
+  const present = open || (mounted && !instant);
 
   // Every render on purpose, like above: it acts only when `open` changed, so its state change cannot loop.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,7 +181,7 @@ export function useBlockMotion<T extends HTMLElement>(open: boolean): { mounted:
     was.current = open;
     if (!block) return;
     const parent = block.parentElement;
-    const atOnce = reduced || !parent || isStill(parent);
+    const atOnce = instant || !parent || isStill(parent);
     const gap = parent && parent.childElementCount > 1 ? rowGapOf(parent) : 0;
     if (open) {
       if (!atOnce) moveRow(block, 'enter', { gap, delay: movementDelay(movement.current, parent), movement: movement.current });
@@ -185,8 +190,8 @@ export function useBlockMotion<T extends HTMLElement>(open: boolean): { mounted:
   });
 
   useLayoutEffect(() => {
-    if (!open && reduced) setMounted(false);
-  }, [open, reduced]);
+    if (!open && instant) setMounted(false);
+  }, [open, instant]);
 
   return { mounted: present, ref };
 }

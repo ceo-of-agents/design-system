@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { durationMs } from '../_internal/motion';
+import { useIsPanelResizing } from '../_internal/panel-resize';
 
 export interface CalmRemovalOptions<T> {
   /** When it changes (another workspace), the new items show as given: nothing is held over. */
@@ -22,6 +23,7 @@ function keyboardFocusIn(element: HTMLElement): boolean {
  * returned ones; attach the returned `ref` to the element that holds them.
  * - Nothing leaves while the pointer is over that element or keyboard focus (`:focus-visible`) is inside it, so a control never
  *   moves under a click or a key press. Focus left by a mouse click holds nothing.
+ * - Nothing leaves while the side panel of the surrounding `AppShell` is being resized (the hook must be used inside it).
  * - After one removal the next waits `motion.duration.loop` (1600 ms), and every item that is due by then goes with it.
  * An item kept this way stays in its place with the value it had last. A hidden document applies changes at once. The rules
  * hold under reduced motion too: they are about where things are, not about movement.
@@ -38,6 +40,7 @@ export function useCalmRemoval<T>(
   }, []);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [, redraw] = useState(0);
+  const resizing = useIsPanelResizing();
   const again = useCallback(() => redraw((n) => n + 1), []);
   /** What was shown last, the pointer over the element, and the time of the last removal. */
   const shown = useRef<{ items: readonly T[]; resetKey?: string }>({ items, resetKey });
@@ -74,7 +77,7 @@ export function useCalmRemoval<T>(
     released.current.clear();
     if (held.length === 0) return undefined;
     const hidden = document.visibilityState === 'hidden';
-    if (!hidden && (over.current || (element !== null && keyboardFocusIn(element)))) return undefined;
+    if (!hidden && (resizing || over.current || (element !== null && keyboardFocusIn(element)))) return undefined;
     const release = () => {
       held.forEach((item) => released.current.add(keyOf(item)));
       last.current = Date.now();

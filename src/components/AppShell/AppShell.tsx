@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { InResizablePanelContext, PanelResizeContext } from '../_internal/panel-resize';
 import { cx } from '../_internal/refs';
+import { ResizeHandle } from '../ResizeHandle/ResizeHandle';
+import { createReadingAnchor } from './reading-anchor';
+import { defaultSideWidth, sideLayout, sideRange } from './side-layout';
 
 export type TimelineMode = 'auto' | 'docked' | 'overlay';
 
@@ -11,6 +15,23 @@ export interface ShellAnnouncements {
   phase?: string;
   /** Dispatch sentence ("2 tasks working"). Announced politely. */
   dispatch?: string;
+}
+
+export interface SideResize {
+  /** The width the person chose, or null for the default. */
+  width: number | null;
+  /** Accessible name of the handle ("Side panel width"). */
+  label: string;
+  /** The handle's value in words ("300 pixels"). */
+  valueText: (px: number) => string;
+  /** Tooltip of the handle. */
+  hint?: ReactNode;
+  /** No handle, for example while the panel loads. The panel keeps its width. */
+  disabled?: boolean;
+  /** Every step of a drag or a key. */
+  onChange?: (px: number) => void;
+  /** Store the value and pass it back as `width`; null means the default. A window resize never calls it. */
+  onCommit: (px: number | null) => void;
 }
 
 export interface AppShellProps {
@@ -34,6 +55,11 @@ export interface AppShellProps {
   sideId?: string;
   /** Accessible name of the side panel `<aside>` ("Side panel"). Unnamed while unset. */
   sideLabel?: string;
+  /**
+   * Makes the side panel resizable; without it the panel has its fixed width. With it, `timelineOpen` with
+   * `timelineMode="docked"` means the timeline panel is docked open now, and its width is kept free.
+   */
+  sideResize?: SideResize;
   /** Visually hidden polite status messages. Text comes from the caller. */
   announcements?: ShellAnnouncements;
   /** Debounce of the waiting announcement, in milliseconds. */
@@ -48,6 +74,16 @@ function tokenSize(name: string): number | null {
   const value = parseFloat(raw);
   if (Number.isNaN(value)) return null;
   return raw.endsWith('rem') ? value * parseFloat(getComputedStyle(root).fontSize) : value;
+}
+
+/**
+ * Compact by the centre's outer width: its padding changes with the answer, so the width inside it would flip back and
+ * forth. The threshold is the content breakpoint plus both wide gutters.
+ */
+function isOuterCompact(centre: HTMLElement): boolean {
+  const at = tokenSize('--size-breakpoint-centre-compact');
+  const gutter = tokenSize('--space-gutter');
+  return at !== null && gutter !== null && centre.offsetWidth > 0 && centre.offsetWidth < at + 2 * gutter;
 }
 
 function useDebounced<T>(value: T, delay: number): T {
@@ -75,6 +111,7 @@ export function AppShell({
   sideOpen = false,
   sideId = 'side-panel',
   sideLabel,
+  sideResize,
   announcements,
   waitingDelay = 1000,
   className,
@@ -83,22 +120,48 @@ export function AppShell({
   const centre = useRef<HTMLElement | null>(null);
   const [bodyWidth, setBodyWidth] = useState<number | null>(null);
   const [centreWidth, setCentreWidth] = useState<number | null>(null);
+  const [outerCompact, setOuterCompact] = useState(false);
+  const [resizing, setResizing] = useState(false);
+  const [, redraw] = useState(0);
+  const aside = useRef<HTMLElement | null>(null);
+  /** The width of a drag or of keys not committed yet. */
+  const live = useRef<number | null>(null);
+  const resizable = sideResize !== undefined;
+  const hasSide = Boolean(side);
+  /** This render's `paint`, for the ResizeObserver callback. */
+  const latestPaint = useRef<(width: number | null) => void>(() => {});
 
   useLayoutEffect(() => {
     if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        if (entry.target === body.current) setBodyWidth(entry.contentRect.width);
+        if (entry.target === body.current) {
+          if (resizable) {
+            // React paints the new state a frame later, so the panel takes its width now, without a glide.
+            aside.current?.removeAttribute('data-glide');
+            latestPaint.current(entry.contentRect.width);
+          }
+          setBodyWidth(entry.contentRect.width);
+        }
+        // A boolean, so a drag does not render the shell on every frame.
+        else if (resizable) setOuterCompact(isOuterCompact(entry.target as HTMLElement));
         else setCentreWidth(entry.contentRect.width);
       }
     });
     if (body.current) observer.observe(body.current);
     if (centre.current) observer.observe(centre.current);
     return () => observer.disconnect();
-  }, []);
+  }, [resizable]);
+
+  // Measured before the first paint, so the chosen width does not arrive one frame late.
+  useLayoutEffect(() => {
+    if (!resizable) return;
+    if (body.current?.clientWidth) setBodyWidth(body.current.clientWidth);
+    if (centre.current?.offsetWidth) setOuterCompact(isOuterCompact(centre.current));
+  }, [resizable]);
 
   let docked = timelineMode === 'docked';
-  if (timelineMode === 'auto' && bodyWidth !== null) {
+  if (timelineMode === 'auto' && bodyWidth !== null && !resizable) {
     const need = [
       tokenSize('--size-timeline-rail'),
       tokenSize('--size-timeline-panel'),
@@ -107,12 +170,76 @@ export function AppShell({
     ];
     docked = need.every((part) => part !== null) && bodyWidth >= need.reduce<number>((sum, part) => sum + (part ?? 0), 0);
   }
+  /** The width rule for a body of this width; null when the panel is not resizable. */
+  const fit = (width: number | null) => {
+    if (!sideResize) return null;
+    let docks = timelineMode === 'docked';
+    if (timelineMode === 'auto' && width !== null) {
+      docks = sideLayout({ bodyWidth: width, savedWidth: sideResize.width, timelineOpen, sideOpen }).timelineDocks;
+    }
+    return { docks, ...sideRange(width ?? Infinity, sideResize.width, timelineOpen && docks) };
+  };
+  const layout = fit(bodyWidth);
+  if (layout) docked = layout.docks;
   const compactAt = centreWidth === null ? null : tokenSize('--size-breakpoint-centre-compact');
-  const compact = compactAt !== null && centreWidth !== null && centreWidth < compactAt;
+  const compact = resizable ? outerCompact : compactAt !== null && centreWidth !== null && centreWidth < compactAt;
+
+  // Written on the panel itself, and not inherited: a drag restyles nothing else.
+  const paint = (width: number | null) => {
+    const node = aside.current;
+    if (!node) return;
+    const next = fit(width);
+    if (next) {
+      const px = live.current === null ? next.width : Math.min(next.max, Math.max(next.min, live.current));
+      node.style.setProperty('--ds-side-width', `${px}px`);
+    } else if (node.hasAttribute('style')) {
+      node.style.removeProperty('--ds-side-width');
+      node.removeAttribute('data-glide');
+    }
+  };
+  useLayoutEffect(() => {
+    latestPaint.current = paint;
+    paint(bodyWidth);
+  });
+
+  useLayoutEffect(() => {
+    if (!resizable || !aside.current) return undefined;
+    const anchor = createReadingAnchor(aside.current);
+    return () => anchor.dispose();
+  }, [resizable, hasSide]);
 
   const waiting = useDebounced(announcements?.waiting, waitingDelay);
 
-  return (
+  const handle =
+    sideResize && layout && side && sideOpen && !sideResize.disabled && bodyWidth !== null && layout.min < layout.max ? (
+      <ResizeHandle
+        label={sideResize.label}
+        valueText={sideResize.valueText}
+        hint={sideResize.hint}
+        controls={sideId}
+        value={layout.width}
+        min={layout.min}
+        max={layout.max}
+        defaultValue={defaultSideWidth(layout.min, layout.max)}
+        onChange={sideResize.onChange}
+        onCommit={(px) => {
+          live.current = null;
+          sideResize.onCommit(px);
+          // Painted again with whatever the app now passes as `width`.
+          redraw((n) => n + 1);
+        }}
+        onPreview={(px, glide) => {
+          live.current = px;
+          aside.current?.toggleAttribute('data-glide', Boolean(glide));
+          // Going back (null) is painted by the next render, which has the app's newest width.
+          if (px !== null) paint(bodyWidth);
+          else redraw((n) => n + 1);
+        }}
+        onResizingChange={setResizing}
+      />
+    ) : null;
+
+  const shell = (
     <div className={cx('ds-app-shell', className)}>
       <div className="ds-app-shell__rail">{rail}</div>
       <div className="ds-app-shell__main">
@@ -129,9 +256,16 @@ export function AppShell({
           <main ref={centre} className="ds-app-shell__centre" data-compact={compact || undefined}>
             {children}
           </main>
+          {handle}
           {side ? (
-            <aside id={sideId} aria-label={sideLabel} className="ds-app-shell__side" hidden={!sideOpen}>
-              {side}
+            <aside
+              ref={aside}
+              id={sideId}
+              aria-label={sideLabel}
+              className={cx('ds-app-shell__side', resizable && 'ds-app-shell__side--resizable')}
+              hidden={!sideOpen}
+            >
+              <InResizablePanelContext.Provider value={resizable}>{side}</InResizablePanelContext.Provider>
             </aside>
           ) : null}
         </div>
@@ -147,4 +281,6 @@ export function AppShell({
       </div>
     </div>
   );
+
+  return <PanelResizeContext.Provider value={!resizable ? 'none' : resizing ? 'resizing' : 'idle'}>{shell}</PanelResizeContext.Provider>;
 }

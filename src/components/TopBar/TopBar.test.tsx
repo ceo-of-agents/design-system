@@ -54,6 +54,18 @@ describe('TopBar', () => {
     expect(side).toHaveAttribute('aria-controls', 'side-panel');
   });
 
+  it('gives the side panel toggle a tooltip with its shortcut, only when there is one', () => {
+    const { rerender } = render(<TopBar {...props()} />);
+    const plain = () => screen.getByRole('button', { name: 'Show side panel' });
+    expect(plain().parentElement).toHaveClass('ds-topbar__side');
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+    rerender(<TopBar {...props({ sidePanel: { label: 'Show side panel', icon: <span />, expanded: false, shortcut: 'Cmd+Option+S' } })} />);
+    const tip = screen.getByRole('tooltip', { hidden: true });
+    expect(tip).toHaveTextContent('Show side panelCmd+Option+S');
+    expect(tip.querySelector('.ds-shortcut-hint')).toHaveTextContent('Cmd+Option+S');
+    expect(plain()).toHaveAttribute('aria-describedby', tip.id);
+  });
+
   it('shows the waiting badge only while the side panel is hidden', () => {
     const { rerender } = render(<TopBar {...props()} />);
     expect(screen.getByRole('img', { name: '3 waiting on you' })).toBeInTheDocument();

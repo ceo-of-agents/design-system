@@ -9,6 +9,7 @@ import { ProgressBar } from '../ProgressBar/ProgressBar';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { useCanPanelResize } from '../_internal/panel-resize';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from './useUndoSequence';
 import type { UndoPending } from './useUndoSequence';
@@ -181,6 +182,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   ref,
 ) {
   const reduced = usePrefersReducedMotion();
+  const widthChanges = useCanPanelResize();
   const titleId = useId();
   const bodyId = useId();
   const groupId = useId();
@@ -215,9 +217,15 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
 
   useLayoutEffect(() => {
     const el = bodyRef.current ?? (titleClamps ? titleTextRef.current : null);
-    if (!el || expanded) return;
-    setMeasured(el.scrollHeight > el.clientHeight + 1);
-  }, [body, bodyContent, title, titleContent, titleClamps, expanded]);
+    if (!el || expanded) return undefined;
+    const measure = () => setMeasured(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    // Where the card's width can change, "Show more" follows the text as it rewraps.
+    if (!widthChanges || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [body, bodyContent, title, titleContent, titleClamps, expanded, widthChanges]);
 
   // Focus: Approve moves focus to Undo; Undo returns it to the action button.
   useEffect(() => {

@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Resizable side panel, opt-in: `AppShell` takes `sideResize` and draws the new `ResizeHandle` (drag, double click, arrow keys). New exports `sideLayout` (the width rule) and `createReadingAnchor` (keeps the reading position while text rewraps). While the width changes, list motion is off and `useCalmRemoval` holds ended items; a wide panel shows task lines on two lines and more of a waiting card. New tokens `size.panel.side-min`, `size.panel.side-max`, `size.chat.floor` and `size.breakpoint.panel-wide`; `Tooltip` takes an optional `anchorBox`. `createReadingAnchor` takes `top` for a scroller with something over its top, and holds the same line through consecutive resizes. In the resizable panel a narrow waiting card wraps its buttons and a cut section title has a tooltip. Without `sideResize` nothing changes.
+- `TopBar`: `sidePanel.shortcut` gives the side panel toggle a tooltip with its label and the shortcut.
 - `ScheduledArea`, `ScheduledGroup` and `ScheduledRow`: the list of scheduled tasks, a view for the main column that follows its own width. Head with the reading time and refresh, filter and search, groups that open and close, loading, empty (with examples), a last line and a `detail` slot.
 - `TopBar`: an optional `scheduled` toggle, before the org chart one.
 - `OptionRow`: a `plain` form, a button without the radio or checkbox mark, usable outside an `OptionGroup`.
@@ -21,6 +23,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `AppShell` with `sideResize`: when the window changes size, the panel takes its new width in the same frame, so the chat is not drawn under its floor for one frame.
 - `WaitingCard` with `longOptions`: the accessible name of an option button now starts with its visible text ("Option A") and then has the full label, instead of the label alone (axe `label-content-name-mismatch`, WCAG 2.5.3) (#95).
 - `TopicLink` at the end of a paragraph or list item: its details button stays on the line of the last word, instead of sitting between two lines over the link and adding an empty line, also when the title is one long word (#91).
 - `TextInput` `search`: the whole field, icon included, sets `-webkit-app-region: no-drag`. In a window drag strip (such as the `SkillsArea` one) a press on the icon moved the window instead of focusing the field.

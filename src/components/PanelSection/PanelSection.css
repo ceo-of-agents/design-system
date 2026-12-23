@@ -36,6 +36,8 @@
   cursor: pointer;
   transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
 }
+/* The tooltip's anchor in a resizable side panel: it takes the toggle's place in the row. */
+.ds-section-head__anchor { min-width: 0; align-self: stretch; }
 .ds-section-head--compact .ds-section-head__toggle { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
 .ds-section-head__toggle:hover,
 .ds-section-head__toggle.is-hover { background: var(--color-bg-soft); }

@@ -62,6 +62,7 @@
 
 /* Organisms */
 @import "./components/AppShell/AppShell.css";
+@import "./components/ResizeHandle/ResizeHandle.css";
 @import "./components/OrgRail/OrgRail.css";
 @import "./components/TopBar/TopBar.css";
 @import "./components/UsageChip/UsageChip.css";

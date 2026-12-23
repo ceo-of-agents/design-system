@@ -110,6 +110,12 @@ export interface OrgNodeData {
   avatarLabel?: string;
   /** The look file of this role has a problem ("The look could not be read"): a warning line under the name, and the words join the node's accessible name. */
   lookProblem?: string;
+  /**
+   * A quiet link line under the status ("2 scheduled"). It is a button of its own, with its own tab stop, apart from the
+   * node's action (it works on an inert node too); its accessible description is the node's name, whose accessible name
+   * does not include it.
+   */
+  scheduled?: { label: string; onClick: () => void };
 }
 
 export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
@@ -305,6 +311,23 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
           <span className="ds-org-node__role">{[node.role, node.model].filter(Boolean).join(', ')}</span>
         ) : null}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
+        {node.scheduled ? (
+          <button
+            type="button"
+            className="ds-org-node__scheduled"
+            tabIndex={0}
+            // An inert node is disabled; this button is not.
+            aria-disabled={node.inert ? false : undefined}
+            aria-description={node.name}
+            onClick={(event) => {
+              event.stopPropagation();
+              node.scheduled?.onClick();
+            }}
+          >
+            <Icon name="clock" size={12} />
+            <span className="ds-org-node__scheduled-text">{node.scheduled.label}</span>
+          </button>
+        ) : null}
         {node.lookProblem ? (
           <span className="ds-org-node__look-problem">
             <Icon name="alert" size={12} />

@@ -23,9 +23,6 @@ export interface DetailAction {
 }
 
 export interface ScheduledDetailProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
-  /** "All scheduled tasks". */
-  backLabel: string;
-  onBack?: () => void;
   /** The task's name. It also names the section. */
   name: string;
   /** Heading level of the name. The sections are one level lower, their groups two. Default 2. */
@@ -40,7 +37,7 @@ export interface ScheduledDetailProps extends Omit<HTMLAttributes<HTMLElement>, 
   nextRun?: string;
   /** Quiet small buttons. None is ever filled. */
   actions?: DetailAction[];
-  /** The `more` menu, with the accessible name of its button. */
+  /** The `more` menu, with the accessible name of its button. It ends the button row; with no `actions` it sits at the end of the head, on the first line of the name. */
   more?: { label: string; items: MenuEntry[] };
   /** A problem or a notice: a `Banner`, a `ConfirmBar`. */
   problem?: ReactNode;
@@ -66,9 +63,12 @@ export interface ScheduledDetailProps extends Omit<HTMLAttributes<HTMLElement>, 
   focusHeading?: boolean;
 }
 
-/** One scheduled task opened: who is in charge, what can be done, its runs and what it does. The parent sets the column. */
+/**
+ * One scheduled task opened: who is in charge, what can be done, its runs and what it does. The parent sets the column.
+ * It draws no back button: the view around it does (`ScheduledArea`).
+ */
 export const ScheduledDetail = forwardRef<HTMLElement, ScheduledDetailProps>(function ScheduledDetail(
-  { backLabel, onBack, name, headingLevel = 2, owner, ownerLine, ownerNote, frequency, nextRun, actions = [], more, problem, runs, what, focusHeading = false, className, ...rest },
+  { name, headingLevel = 2, owner, ownerLine, ownerNote, frequency, nextRun, actions = [], more, problem, runs, what, focusHeading = false, className, ...rest },
   ref,
 ) {
   const titleId = useId();
@@ -80,13 +80,22 @@ export const ScheduledDetail = forwardRef<HTMLElement, ScheduledDetailProps>(fun
   const Sub = `h${headingLevel + 1}` as 'h3';
   const groupLevel = (headingLevel + 2) as 3 | 4 | 5 | 6;
   const rows = Children.toArray(runs?.children);
+  const hasActions = actions.length > 0;
+  const moreMenu = more ? (
+    <Menu
+      label={more.label}
+      items={more.items}
+      trigger={
+        <IconButton size="sm" label={more.label}>
+          <Icon name="more" size={16} />
+        </IconButton>
+      }
+    />
+  ) : null;
 
   return (
     <section {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-scheduled-detail', className)}>
-      <Button size="sm" variant="ghost" className="ds-scheduled-detail__back" leadingIcon={<Icon name="chevron-left" size={16} />} onClick={onBack}>
-        {backLabel}
-      </Button>
-      <div className="ds-scheduled-detail__head">
+      <div className={cx('ds-scheduled-detail__head', !hasActions && moreMenu && 'has-more')}>
         <Avatar size={40} decorative name={owner.name} {...owner.avatar} />
         <div className="ds-scheduled-detail__about">
           <Heading ref={headingRef} id={titleId} tabIndex={-1} className="ds-scheduled-detail__name">
@@ -99,8 +108,9 @@ export const ScheduledDetail = forwardRef<HTMLElement, ScheduledDetailProps>(fun
             {nextRun ? <span>{nextRun}</span> : null}
           </p>
         </div>
+        {!hasActions && moreMenu ? <div className="ds-scheduled-detail__more">{moreMenu}</div> : null}
       </div>
-      {actions.length > 0 || more ? (
+      {hasActions ? (
         <div className="ds-scheduled-detail__actions">
           {actions.map((action) => (
             <Button
@@ -114,17 +124,7 @@ export const ScheduledDetail = forwardRef<HTMLElement, ScheduledDetailProps>(fun
               {action.busy && action.busyLabel ? action.busyLabel : action.label}
             </Button>
           ))}
-          {more ? (
-            <Menu
-              label={more.label}
-              items={more.items}
-              trigger={
-                <IconButton size="sm" label={more.label}>
-                  <Icon name="more" size={16} />
-                </IconButton>
-              }
-            />
-          ) : null}
+          {moreMenu}
         </div>
       ) : null}
       {problem}

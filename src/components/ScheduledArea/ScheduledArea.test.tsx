@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { composeStories } from '@storybook/react';
+import * as stories from './ScheduledArea.stories';
 import { ScheduledArea } from './ScheduledArea';
 import type { ScheduledAreaProps } from './ScheduledArea';
 import { ScheduledGroup } from './ScheduledGroup';
@@ -133,6 +135,15 @@ describe('ScheduledArea', () => {
     (document.activeElement as HTMLElement).blur();
     rerender(<ScheduledArea {...base}>{list}</ScheduledArea>);
     expect(row).toHaveFocus();
+  });
+
+  it('shows exactly one back button over a real detail', async () => {
+    const { TaskDetail } = composeStories(stories);
+    const { container } = render(<TaskDetail />);
+    expect(screen.getByRole('region', { name: 'Decisions from the channel' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'All scheduled tasks' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Back to chat' })).toBeNull();
+    await expectNoA11yViolations(container);
   });
 
   it('has a live region that is there before its text, and a last line', async () => {

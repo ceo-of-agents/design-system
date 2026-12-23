@@ -252,3 +252,24 @@ export const LegendFooterTallOrg: Story = {
     </ViewHeight>
   ),
 };
+
+const scheduled = (label: string) => ({ label, onClick: () => undefined });
+const scheduledDepartments = departments.map((d, i) => {
+  if (i === 0) return { ...d, scheduled: scheduled('2 scheduled') };
+  if (i === 2) return { ...d, scheduled: scheduled('1 scheduled') };
+  if (i === 3) return { ...d, scheduled: scheduled('12 scheduled, the next one tomorrow at 08:30') };
+  return d;
+});
+export const ScheduledLine: Story = {
+  name: 'Scheduled line',
+  parameters: { docs: { description: { story: '`OrgNodeData.scheduled` draws a quiet link line after the status. It is its own button and tab stop, apart from the node, and it works on an inert node too. A long label ends in an ellipsis; the node grows in height only.' } } },
+  args: { cos: { ...cos, scheduled: scheduled('3 scheduled') }, departments: scheduledDepartments, columns: 4 },
+};
+export const ScheduledLineWithSkills: Story = {
+  name: 'Scheduled line, look problem and skills shown',
+  args: {
+    ...skillsArgs,
+    cos: { ...cosWithSkills, scheduled: scheduled('3 scheduled') },
+    departments: skillDepartments.map((d, i) => (i === 0 ? { ...d, lookProblem: 'The look could not be read', scheduled: scheduled('2 scheduled') } : d)),
+  },
+};

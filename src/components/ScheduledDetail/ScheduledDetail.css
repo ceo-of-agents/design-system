@@ -15,6 +15,11 @@
 .ds-scheduled-detail__head > .ds-avatar { flex: none; }
 .ds-scheduled-detail__about { min-width: 0; overflow-wrap: anywhere; }
 .ds-scheduled-detail__about p { margin: 0; }
+/* With no actions the menu ends the head: the head fills the column and the name keeps clear of the menu. */
+.ds-scheduled-detail__head.has-more { justify-self: stretch; }
+.has-more > .ds-scheduled-detail__about { flex: 1 1 auto; }
+/* A box one title line tall, so the button is centred on the first line of the name, however long the name is. */
+.ds-scheduled-detail__more { flex: none; display: flex; align-items: center; height: 1lh; font: var(--font-title); }
 .ds-scheduled-detail__name,
 .ds-scheduled-detail__title { margin: 0; font: var(--font-title); letter-spacing: var(--tracking-title); }
 .ds-scheduled-detail__owner { font: var(--font-ui); letter-spacing: var(--tracking-ui); }

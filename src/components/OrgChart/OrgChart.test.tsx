@@ -630,3 +630,84 @@ describe('OrgChart optional hooks (#42)', () => {
     expect(container.querySelector('.ds-org-chart')).not.toHaveAttribute('cosbadgeonsharedonly');
   });
 });
+
+describe('OrgChart scheduled line', () => {
+  const setup = (more: Partial<OrgNodeData> = {}) => {
+    const calls = { scheduled: vi.fn(), activate: vi.fn(), escape: vi.fn() };
+    const list = departments.map((d, i) => (i === 0 || d.inert ? { ...d, ...(i === 0 ? more : {}), scheduled: { label: '2 scheduled', onClick: calls.scheduled } } : d));
+    const view = render(chart({ departments: list, onActivate: calls.activate, onEscape: calls.escape }));
+    const node = view.container.querySelector<HTMLElement>('[data-node-id="eng"]')!;
+    return { ...view, calls, node, link: within(node).getByRole('button', { name: '2 scheduled' }) };
+  };
+
+  it('draws nothing without the prop', () => {
+    const { container } = render(chart());
+    expect(container.querySelector('.ds-org-node__scheduled')).toBeNull();
+  });
+
+  it('is a button after the status and before the look problem, described by the node name and not part of it', () => {
+    const { node, link } = setup({ lookProblem: 'The look could not be read' });
+    expect(link.tagName).toBe('BUTTON');
+    expect(link).toHaveAttribute('tabindex', '0');
+    expect(link).toHaveAttribute('aria-description', 'Sam');
+    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(link.previousElementSibling).toHaveClass('ds-org-node__status');
+    expect(link.nextElementSibling).toHaveClass('ds-org-node__look-problem');
+    expect(node.getAttribute('aria-label')).not.toContain('scheduled');
+  });
+
+  it('calls only its own handler on click, Enter and Space', async () => {
+    const user = userEvent.setup();
+    const { link, calls } = setup();
+    await user.click(link);
+    link.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(calls.scheduled).toHaveBeenCalledTimes(3);
+    expect(calls.activate).not.toHaveBeenCalled();
+  });
+
+  it('lets Escape reach the chart and ignores the arrow keys', async () => {
+    const user = userEvent.setup();
+    const { link, calls } = setup();
+    link.focus();
+    await user.keyboard('{ArrowDown}{ArrowUp}{ArrowLeft}{ArrowRight}{Home}{End}');
+    expect(link).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(calls.escape).toHaveBeenCalledOnce();
+  });
+
+  it('works on an inert node, which stays inert', async () => {
+    const { container, calls } = setup();
+    const node = container.querySelector<HTMLElement>('[data-node-id="leg"]')!;
+    const link = within(node).getByRole('button', { name: '2 scheduled' });
+    expect(node).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('aria-disabled', 'false');
+    await userEvent.click(link);
+    expect(calls.scheduled).toHaveBeenCalledOnce();
+    expect(calls.activate).not.toHaveBeenCalled();
+  });
+
+  it.each([['lit', { lit: true }], ['dimmed', { dimmed: true }]])('works on a %s node', async (_name, state) => {
+    const onClick = vi.fn();
+    render(<OrgChartNode node={{ ...departments[0]!, scheduled: { label: '2 scheduled', onClick } }} level={3} {...state} helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" workersMoreLabel={moreLabel} />);
+    await userEvent.click(screen.getByRole('button', { name: '2 scheduled' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('is out of reach on a leaving node', () => {
+    render(<OrgChartNode node={{ ...departments[0]!, scheduled: { label: '2 scheduled', onClick: () => {} } }} level={3} leaving helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" workersMoreLabel={moreLabel} />);
+    expect(screen.getByRole('button', { name: '2 scheduled', hidden: true }).closest('[inert]')).not.toBeNull();
+  });
+
+  it('keeps a hit target and cuts a long label with an ellipsis', () => {
+    const css = readFileSync(resolve(__dirname, 'OrgChart.css'), 'utf8');
+    expect(css).toMatch(/\.ds-org-node__scheduled \{[^}]*min-height: var\(--size-hit-min\)/);
+    expect(css).toMatch(/\.ds-org-node__scheduled-text \{[^}]*text-overflow: ellipsis/);
+  });
+
+  it('has no axe violations', async () => {
+    const { container } = setup({ lookProblem: 'The look could not be read' });
+    await expectNoA11yViolations(container);
+  });
+});

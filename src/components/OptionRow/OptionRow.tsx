@@ -131,16 +131,52 @@ export interface OptionRowProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   recommended?: string;
   /** Makes this the "Other" row: when it is selected, a small Text input appears under the row. Pass the input's props, including its `aria-label`. */
   otherInput?: Omit<TextInputProps, 'size' | 'variant'>;
+  plain?: false;
 }
 
-/** One option: a mark, a label, an optional "Recommended" chip and description. Selected shows as a 2 px ink ring and a heavier label, never a tint. */
-export const OptionRow = forwardRef<HTMLButtonElement, OptionRowProps>(function OptionRow(
-  { value, label, description, letter, recommended, otherInput, className, onClick, type = 'button', disabled, ...rest },
-  ref,
-) {
+/** A row that is just a button: no mark, no selection, no group needed. For a list of examples to start from. */
+export interface OptionRowPlainProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'role' | 'value' | 'children' | 'aria-checked'> {
+  plain: true;
+  /** The option itself, in sentence case. */
+  label: ReactNode;
+  /** One sentence with the consequence. It describes the row (`aria-describedby`). */
+  description?: ReactNode;
+}
+
+/** One option: a mark, a label, an optional "Recommended" chip and description. Selected shows as a 2 px ink ring and a heavier label, never a tint. With `plain` it is a button with no mark, usable outside an `OptionGroup`. */
+export const OptionRow = forwardRef<HTMLButtonElement, OptionRowProps | OptionRowPlainProps>(function OptionRow(props, ref) {
   const ctx = useContext(Context);
-  if (!ctx) throw new Error('OptionRow must be used inside OptionGroup');
   const base = useId();
+  if (props.plain) {
+    const { label, description, className, type = 'button', ...rest } = props;
+    delete (rest as { plain?: boolean }).plain;
+    return (
+      <div className="ds-option-item">
+        <button
+          {...rest}
+          ref={ref}
+          type={type}
+          aria-labelledby={`${base}-label`}
+          aria-describedby={description ? `${base}-desc` : undefined}
+          className={cx('ds-option', 'ds-option--plain', className)}
+        >
+          <span className="ds-option__body">
+            <span id={`${base}-label`} className="ds-option__label">
+              {label}
+            </span>
+            {description ? (
+              <span id={`${base}-desc`} className="ds-option__desc">
+                {description}
+              </span>
+            ) : null}
+          </span>
+        </button>
+      </div>
+    );
+  }
+  const { value, label, description, letter, recommended, otherInput, className, onClick, type = 'button', disabled, ...rest } = props;
+  delete (rest as { plain?: boolean }).plain;
+  if (!ctx) throw new Error('OptionRow must be used inside OptionGroup');
   const labelId = `${base}-label`;
   const chipId = `${base}-chip`;
   const descId = `${base}-desc`;

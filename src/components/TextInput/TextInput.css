@@ -70,6 +70,8 @@
 .ds-search {
   position: relative;
   display: block;
+  /* The icon sits outside the input and would inherit `drag` from a window drag strip: the whole field opts out. */
+  -webkit-app-region: no-drag;
 }
 .ds-search .ds-input { padding-left: var(--space-40); }
 .ds-search__icon {

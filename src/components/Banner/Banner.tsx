@@ -37,13 +37,18 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   /**
    * Label of a second quiet action, drawn after the first ("Dismiss", "Use the new one"). A banner has at most two buttons:
    * use this or `primaryLabel`, not both.
+   * In a banner narrower than `size.chat.min`, two buttons always take their own row under the text, aligned with its start
+   * and `space.8` below it, and any `details` follow `space.12` below them, with or without a `heading`.
    */
   secondaryLabel?: string;
   /** Called when the second quiet action is pressed. */
   onSecondary?: () => void;
   /** Puts the second quiet action in its loading state while it runs. */
   secondaryBusy?: boolean;
-  /** Label of a second action, drawn after the quiet one as the one primary small button ("Install"). Only when the state has a clear next step. */
+  /**
+   * Label of a second action, drawn after the quiet one as the one primary small button ("Install"). Only when the state has a clear next step.
+   * With `actionLabel` it makes two buttons, which sit under the text in a narrow banner as `secondaryLabel` says.
+   */
   primaryLabel?: string;
   /** Called when the primary action is pressed. */
   onPrimary?: () => void;
@@ -62,38 +67,60 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   open?: boolean;
 }
 
-/** The width below which a titled banner, or one with details, puts its actions on their own row: `size.chat.min`. */
+/** The width below which a banner can put its actions on their own row: `size.chat.min`. */
 const stackBelow = parseInt(tokens.size.chat.min.value, 10);
 
 /**
- * Decides whether the actions of a titled banner, or of one with details, drop below the text: the banner is narrower than
- * `size.chat.min`, or the title does not fit on one line beside the actions. It tries the one-line layout first (the `data-stacked` attribute is
- * set on the element, outside React's render, so the measure and the paint agree) and re-runs when the banner resizes.
+ * Decides where the actions sit, for a titled banner, one with details or one with two actions. Narrower than
+ * `size.chat.min`, the element gets `data-narrow` and the actions drop below the text (`data-stacked`): the width alone
+ * decides. Wider, only a titled banner can stack, when its title does not fit on one line beside the actions: it tries that
+ * line first. The attributes are set on the element, outside React's render, so the measure and the paint agree. It
+ * measures again when the banner resizes or `watch` changes.
  */
 function useStackedActions(enabled: boolean, watch: unknown) {
   const root = useRef<HTMLDivElement | null>(null);
   const measure = useCallback(() => {
     const el = root.current;
     if (!el) return;
-    el.removeAttribute('data-stacked');
-    const title = el.querySelector<HTMLElement>('.ds-banner__title');
     const narrow = el.getBoundingClientRect().width < stackBelow;
-    const wraps = title ? title.scrollWidth > title.clientWidth : false;
-    if (narrow || wraps) el.setAttribute('data-stacked', 'true');
+    setFlag(el, 'data-narrow', narrow);
+    const title = narrow ? null : el.querySelector<HTMLElement>('.ds-banner__title');
+    // The title keeps to one line only while the actions are beside it.
+    if (title) el.removeAttribute('data-stacked');
+    setFlag(el, 'data-stacked', narrow || (title !== null && title.scrollWidth > title.clientWidth));
   }, []);
   useLayoutEffect(() => {
     if (!enabled) {
+      root.current?.removeAttribute('data-narrow');
       root.current?.removeAttribute('data-stacked');
       return undefined;
     }
     measure();
     const el = root.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
+    let frame = 0;
+    const layout = () => `${el.hasAttribute('data-narrow')} ${el.hasAttribute('data-stacked')}`;
+    const observer = new ResizeObserver(() => {
+      const before = layout();
+      measure();
+      if (layout() === before) return;
+      // Moving the buttons changes the height of the observed banner during its own notification, which the browser
+      // reports as a loop error. Stop observing and start again on the next frame.
+      observer.disconnect();
+      frame = requestAnimationFrame(() => observer.observe(el));
+    });
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [enabled, measure, watch]);
   return root;
+}
+
+function setFlag(el: HTMLElement, name: string, on: boolean) {
+  if (on) el.setAttribute(name, 'true');
+  else el.removeAttribute(name);
 }
 
 const iconFor = { warning: 'alert', danger: 'alert', neutral: 'info' } as const;
@@ -125,7 +152,11 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   const { mounted, leaving } = usePresence(open, reduced ? 0 : durationMs('fast') + durationMs('fold'));
   const hasActions = Boolean(actionLabel || secondaryLabel || primaryLabel);
   const titled = Boolean(heading);
-  const root = useStackedActions((titled || Boolean(details)) && hasActions, `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`);
+  const twoActions = [actionLabel, secondaryLabel, primaryLabel].filter(Boolean).length === 2;
+  const root = useStackedActions(
+    mounted && hasActions && (titled || Boolean(details) || twoActions),
+    `${String(heading)}|${actionLabel}|${secondaryLabel}|${primaryLabel}`,
+  );
   const setRef = (node: HTMLDivElement | null) => {
     root.current = node;
     if (typeof ref === 'function') ref(node);
@@ -163,7 +194,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       ref={setRef}
       role={role}
       {...(leaving ? { inert: '' } : {})}
-      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, detailsRow && 'ds-banner--details', className)}
+      className={cx('ds-banner', `ds-banner--${tone}`, leaving && 'is-leaving', titled ? 'ds-banner--titled' : null, titled && hasActions ? 'ds-banner--actions' : null, detailsRow && 'ds-banner--details', twoActions && 'ds-banner--two-actions', className)}
     >
       <Icon name={iconFor[tone]} size={16} className="ds-banner__icon" />
       {titled ? (

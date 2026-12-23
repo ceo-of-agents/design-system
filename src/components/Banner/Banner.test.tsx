@@ -4,6 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { Banner } from './Banner';
+import type { BannerProps } from './Banner';
 
 describe('Banner', () => {
   it('defaults to a warning with an icon, the text and one quiet small button', () => {
@@ -120,6 +121,112 @@ describe('Banner', () => {
       const second = render(<Banner heading="Title">Text</Banner>);
       expect(second.container.firstElementChild).not.toHaveAttribute('data-stacked');
     });
+  });
+
+  describe('where two actions sit under 560', () => {
+    let observers: Array<() => void> = [];
+    let frames: Array<() => void> = [];
+    let observe = vi.fn();
+    let disconnect = vi.fn();
+    let width = 490;
+    beforeEach(() => {
+      observers = [];
+      frames = [];
+      width = 490;
+      observe = vi.fn();
+      disconnect = vi.fn();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            observers.push(callback);
+          }
+          observe = observe;
+          disconnect = disconnect;
+        },
+      );
+      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => frames.push(callback));
+      vi.stubGlobal('cancelAnimationFrame', () => {});
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ width }) as DOMRect);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+    const two = (props: Partial<BannerProps> = {}) => (
+      <Banner actionLabel="Later" primaryLabel="Refresh" {...props}>
+        {props.children ?? 'A new version is ready.'}
+      </Banner>
+    );
+    const banner = () => document.querySelector('.ds-banner') as HTMLElement;
+    const resize = () => act(() => observers.forEach((callback) => callback()));
+
+    it.each<[string, Partial<BannerProps>]>([
+      ['a short text', {}],
+      ['a long text', { children: 'The list of saved reports could not be refreshed, so some of them may be out of date.' }],
+      ['a title', { heading: 'Out of date' }],
+      ['a detail', { details: 'The server closed the connection.' }],
+      ['a title and a detail', { heading: 'Out of date', details: 'The server closed the connection.' }],
+    ])('puts them under the text with %s', (_, props) => {
+      render(two(props));
+      expect(banner()).toHaveClass('ds-banner--two-actions');
+      expect(banner()).toHaveAttribute('data-narrow', 'true');
+      expect(banner()).toHaveAttribute('data-stacked', 'true');
+    });
+
+    it('keeps them beside the text of an untitled banner at 560', () => {
+      width = 560;
+      render(two());
+      expect(banner()).not.toHaveAttribute('data-narrow');
+      expect(banner()).not.toHaveAttribute('data-stacked');
+    });
+
+    it('stacks a wide banner whose title wraps without marking it narrow', () => {
+      width = 560;
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(260);
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200);
+      render(two({ heading: 'A long title' }));
+      expect(banner()).toHaveAttribute('data-stacked', 'true');
+      expect(banner()).not.toHaveAttribute('data-narrow');
+    });
+
+    it('never moves the single action of an untitled banner', () => {
+      render(<Banner actionLabel="Later">A new version is ready.</Banner>);
+      expect(banner()).not.toHaveClass('ds-banner--two-actions');
+      expect(banner()).not.toHaveAttribute('data-narrow');
+      expect(banner()).not.toHaveAttribute('data-stacked');
+    });
+
+    it('measures a banner that mounts closed and opens later', () => {
+      const { rerender } = render(two({ open: false }));
+      expect(banner()).toBeNull();
+      rerender(two());
+      expect(banner()).toHaveAttribute('data-stacked', 'true');
+    });
+
+    it('stops observing for one frame when a resize moves the buttons, and only then', () => {
+      width = 600;
+      render(two());
+      resize();
+      expect(disconnect).not.toHaveBeenCalled();
+      width = 490;
+      resize();
+      expect(banner()).toHaveAttribute('data-stacked', 'true');
+      expect(disconnect).toHaveBeenCalledOnce();
+      expect(observe).toHaveBeenCalledOnce();
+      act(() => frames.forEach((callback) => callback()));
+      expect(observe).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('spaces two buttons under 560: 8 below the text, 12 above a detail (stylesheet contract)', () => {
+    const css = readFileSync(join(__dirname, 'Banner.css'), 'utf8');
+    // Untitled: no row gap, so the margins are the spaces.
+    expect(css).toMatch(/\.ds-banner--two-actions:not\(\.ds-banner--titled\)\[data-narrow\] > \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*var\(--space-8\)/);
+    expect(css).toMatch(/\.ds-banner--two-actions:not\(\.ds-banner--titled\)\[data-narrow\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-12\)/);
+    // Titled: the row gap is `space.8`, so 0 and `space.4` are added to it.
+    expect(css).toMatch(/\.ds-banner--two-actions\.ds-banner--titled\[data-narrow\] > \.ds-banner__actions\s*\{[^}]*margin-block-start:\s*0;/);
+    expect(css).toMatch(/\.ds-banner--two-actions\.ds-banner--titled\[data-narrow\] > \.ds-banner__details\s*\{[^}]*margin-block-start:\s*var\(--space-4\)/);
   });
 
   it('takes a second, primary action after the quiet one', async () => {

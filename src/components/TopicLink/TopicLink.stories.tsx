@@ -65,6 +65,24 @@ export const NearTheLineEnd: Story = {
   ),
 };
 
+/** Nothing follows the link: the button still stays on the line of the last word and no empty line appears. */
+export const EndsAParagraph: Story = {
+  name: 'Ends a paragraph',
+  render: () => (
+    <div className="ds-kit-stack">
+      {['40%', '43%', '46%', '49%', '52%', '55%'].map((width) => (
+        <div key={width} style={{ width }}>
+          <MarkdownBody>
+            <p>
+              Ada agreed the plan in <TopicLink {...link('the pricing page for ACME')} />
+            </p>
+          </MarkdownBody>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const PickedUp: Story = {
   name: 'Picked up from',
   render: () => (

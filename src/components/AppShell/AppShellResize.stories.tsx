@@ -54,7 +54,7 @@ const options = [
 
 const narrow = (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-16)', padding: 'var(--space-16) var(--space-12)' }}>
-    <WaitingList title="Waiting on you for an answer today" count={2} countLabel="2 waiting on you" focusViewLabel="Open focus view" emptyLabel="Nothing waiting on you">
+    <WaitingList title="Waiting on you for an answer today" count={2} countLabel="2 waiting on you" focusViewLabel="Open focus view" onOpenFocusView={() => {}} emptyLabel="Nothing waiting on you">
       <WaitingCard compact kind="decide" kindLabel="Decide" urgency="high" urgencyLabel="High" title="When does the price page go out?" options={options} ageLabel="today" labels={sampleLabels} />
       <WaitingCard compact kind="approve" kindLabel="Approve" title="Send the invoice" ageLabel="1 day overdue" overdue labels={{ ...sampleLabels, approve: 'Approve and send to the accountant now', decline: 'Decline' }} />
     </WaitingList>

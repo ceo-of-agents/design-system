@@ -29,6 +29,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `WaitingList` draws the focus view button only when `onOpenFocusView` is given and `count` is above zero; before, a list without the handler showed a button that did nothing.
 - `ScheduledDetail` with no `actions`: the "..." menu sits at the end of the head, centred on the first line of the name, instead of alone on a line of its own. New stories `NoActions` and `NoActionsLongName` (#97).
 - `AppShell` with `sideResize`: when the window changes size, the panel takes its new width in the same frame, so the chat is not drawn under its floor for one frame.
 - `WaitingCard` with `longOptions`: the accessible name of an option button now starts with its visible text ("Option A") and then has the full label, instead of the label alone (axe `label-content-name-mismatch`, WCAG 2.5.3) (#95).

@@ -10,14 +10,15 @@ import { cx } from '../_internal/refs';
 export interface WaitingListProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
   /** The section title ("Waiting on you"). */
   title: string;
-  /** How many items ask you. Drives the badge, the focus view button and the empty line. */
+  /** How many items ask you. Drives the badge and the empty line; above zero it also lets the focus view button show. */
   count: number;
   /** Accessible name of the badge ("3 waiting on you"). */
   countLabel: string;
-  /** "Open focus view": the button's name and tooltip. Shown only while at least one item asks you. */
+  /** "Open focus view": the button's name and tooltip. Used only when the button shows (see `onOpenFocusView`). */
   focusViewLabel: string;
   /** The shortcut in plain words ("Cmd+Shift+F"). */
   focusViewShortcut?: string;
+  /** Opens the focus view. The button shows only when this is given and at least one item asks you. */
   onOpenFocusView?: () => void;
   /** "Nothing waiting on you". */
   emptyLabel: string;
@@ -32,7 +33,7 @@ export interface WaitingListProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   children?: ReactNode;
 }
 
-/** The "Waiting on you" section of the side panel: a toggle with a count, the focus view button, then the cards. */
+/** The "Waiting on you" section of the side panel: a toggle with a count, the focus view button (only with `onOpenFocusView`), then the cards. */
 export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function WaitingList(
   { title, count, countLabel, focusViewLabel, focusViewShortcut, onOpenFocusView, emptyLabel, oldFormatHint, unparsed, open, defaultOpen, onOpenChange, className, children, ...rest },
   ref,
@@ -65,7 +66,7 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       className={cx('ds-waiting-list', className)}
-      actions={count > 0 ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
+      actions={count > 0 && onOpenFocusView ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
     >
       {items.length > 0 ? (
         <ul ref={motion.ref} className="ds-waiting-list__items">

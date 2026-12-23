@@ -97,10 +97,10 @@ describe('WaitingCard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Sending option B…');
   });
 
-  it('long options are listed as text and buttons read "Option {key}" with the label as the name', () => {
+  it('long options are listed as text and buttons read "Option {key}", named by that text then the label', () => {
     render(<WaitingCard {...base} kind="decide" kindLabel="Decide" longOptions options={[{ key: 'A', label: 'A very long label' }, { key: 'B', label: 'Another long label' }]} />);
     expect(screen.getByText('A. A very long label')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'A very long label' })).toHaveTextContent('Option A');
+    expect(screen.getByRole('button', { name: 'Option A: A very long label' })).toHaveTextContent('Option A');
   });
 
   it('Decide with fewer than two options shows Answer and Reply, and Answer does not start the window', async () => {

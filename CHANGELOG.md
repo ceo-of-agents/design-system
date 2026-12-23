@@ -20,6 +20,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `WaitingCard` with `longOptions`: the accessible name of an option button now starts with its visible text ("Option A") and then has the full label, instead of the label alone (axe `label-content-name-mismatch`, WCAG 2.5.3) (#95).
 - `TopicLink` at the end of a paragraph or list item: its details button stays on the line of the last word, instead of sitting between two lines over the link and adding an empty line, also when the title is one long word (#91).
 - `TextInput` `search`: the whole field, icon included, sets `-webkit-app-region: no-drag`. In a window drag strip (such as the `SkillsArea` one) a press on the icon moved the window instead of focusing the field.
 - Floating surfaces (tooltips, menus, popovers, the selection bar, toasts, dialogs, lightbox, focus view, work sheet and the `TopBar` error details) set their own `-webkit-app-region`, so they no longer inherit `drag` from a drag area around them. In Electron on macOS an open `OrgRail` tooltip stopped all mouse input to the page.

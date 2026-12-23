@@ -5,7 +5,8 @@ describe('WaitingCard in a resizable side panel (stylesheet contract)', () => {
   const css = readSrc('components/WaitingCard/WaitingCard.css');
   const start = css.indexOf('@container ds-side-panel (min-width: 0)');
   const block = css.slice(start, css.indexOf('\n}\n', start));
-  const outside = css.replace(block, '');
+  // The fluid modifier and the report block wrap at any width; only cards with those classes get them.
+  const outside = css.replace(block, '').replace(/^[^{}\n]*(?:\n[^{}\n]*,)*[^{}]*(?:--fluid|__report)[^{}]*\{[^}]*\}/gm, '');
 
   it('lets the tracks go under their content and the action labels wrap', () => {
     expect(block).toContain('grid-template-columns: minmax(0, 1fr)');

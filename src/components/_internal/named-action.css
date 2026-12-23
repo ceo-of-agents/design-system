@@ -1,0 +1,2 @@
+/* The external mark follows the last word, and the two are one box that centres the mark on the line. */
+.ds-named-action__tail { display: inline-flex; align-items: center; gap: var(--space-4); white-space: nowrap; }

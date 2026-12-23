@@ -58,7 +58,7 @@ function ExternalLabel({ label, hint }: { label: string; hint: string }) {
   );
 }
 
-/** A problem with something that runs by itself, waiting on you until it is handled. It has no kind, undo window or reply. */
+/** A problem with something that runs by itself, waiting on you until it is handled. It has no kind, undo window or reply. The app can pass `tabIndex={-1}` and a ref to focus the card. */
 export const WaitingProblemCard = forwardRef<HTMLElement, WaitingProblemCardProps>(function WaitingProblemCard(
   { title, body, avatar, chipLabel, actions, dismiss, compact = false, leaving = false, onLeft, className, ...rest },
   ref,

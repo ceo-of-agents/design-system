@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRef } from 'react';
 import { composeStories } from '@storybook/react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
@@ -10,7 +12,7 @@ import * as stories from './WaitingProblemCard.stories';
 import { WaitingProblemCard } from './WaitingProblemCard';
 import type { WaitingProblemCardProps } from './WaitingProblemCard';
 
-const title = 'Customer questions: the run of 08:30 failed';
+const title = 'Customer questions: the last run failed';
 const calls = () => ({ open: vi.fn(), again: vi.fn(), dismiss: vi.fn() });
 const props = (c = calls()): WaitingProblemCardProps => ({
   title,
@@ -105,6 +107,26 @@ describe('WaitingProblemCard', () => {
     expect(onLeft).toHaveBeenCalledTimes(1);
   });
 
+  it('with tabIndex -1 the card takes focus itself through its ref, and is not a Tab stop', async () => {
+    const ref = createRef<HTMLElement>();
+    const user = userEvent.setup();
+    render(<WaitingProblemCard {...props()} ref={ref} tabIndex={-1} />);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Open the full run (opens in the browser)' })).toHaveFocus();
+    act(() => ref.current!.focus());
+    expect(screen.getByRole('article', { name: title })).toHaveFocus();
+  });
+
+  it('in the InPanel story, Dismiss moves focus to the next card at once', async () => {
+    const { InPanel } = composeStories(stories);
+    const user = userEvent.setup();
+    render(<InPanel />);
+    await user.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]!);
+    // Still leaving: focus did not wait for the exit.
+    expect(screen.getAllByRole('article', { name: title })[0]).toHaveClass('is-leaving');
+    expect(screen.getAllByRole('article', { name: 'Send the weekly note' })[0]).toHaveFocus();
+  });
+
   it('passes the ref, the class and other attributes, and sits in a WaitingList item', () => {
     const ref = createRef<HTMLElement>();
     render(
@@ -116,5 +138,12 @@ describe('WaitingProblemCard', () => {
     expect(ref.current).toBe(card);
     expect(card).toHaveClass('extra', 'ds-waiting-card--compact');
     expect(card).toHaveAttribute('data-task', 'questions');
+  });
+});
+
+describe('WaitingProblemCard focus ring (CSS contract)', () => {
+  const css = readFileSync(join(__dirname, '../WaitingList/WaitingList.css'), 'utf8');
+  it('draws the ring of a focused card in a list inside the card, where the fold cannot clip it', () => {
+    expect(css).toMatch(/\.ds-waiting-list__item > \.ds-waiting-card:focus-visible \{ outline: var\(--focus-width\) solid var\(--color-focus-ring\); outline-offset: var\(--focus-offset-inset\); \}/);
   });
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
@@ -28,7 +28,7 @@ const meta: Meta<typeof WaitingProblemCard> = {
     },
   },
   args: {
-    title: 'Customer questions: the run of 08:30 failed',
+    title: 'Customer questions: the last run failed',
     avatar,
     chipLabel: 'Scheduled',
     actions: [openRun, runAgain],
@@ -73,19 +73,19 @@ function Panels({ children }: { children: (wide: boolean) => ReactNode }) {
 export const Failed: Story = { decorators: [narrow] };
 export const FailedRepeatedly: Story = {
   args: {
-    title: 'Customer questions: it keeps failing',
+    title: 'Customer questions: the last run failed',
     body: 'It failed three times in a row. You can pause it while you look into it.',
     actions: [openRun, { id: 'pause', label: 'Pause', onClick: () => undefined }],
   },
   decorators: [narrow],
 };
 export const OneAction: Story = {
-  args: { title: 'Price watch: it asked a question and is waiting', actions: [{ ...openRun, id: 'answer', label: 'Answer on Claude' }] },
+  args: { title: 'Price watch: stopped, needs your OK', actions: [{ ...openRun, id: 'answer', label: 'Answer on Claude' }] },
   decorators: [narrow],
 };
 export const Paused: Story = {
   args: {
-    title: 'Weekly summary: paused since Monday',
+    title: 'Weekly summary: paused on Claude',
     actions: [
       { id: 'resume', label: 'Resume', onClick: () => undefined },
       { id: 'open', label: 'Open', onClick: () => undefined },
@@ -100,7 +100,7 @@ export const Busy: Story = {
 
 const long: WaitingProblemCardProps[] = [
   {
-    title: 'Collect the questions customers asked about plans, refunds and invoices and add the new ones to the shared page: the run of 08:30 failed',
+    title: 'Collect the questions customers asked about plans, refunds and invoices and add the new ones to the shared page: the last run failed',
     body: 'It could not reach https://example.com/a-very-long-address-that-has-to-wrap-anywhere-rather-than-leave-the-card.',
     avatar,
     chipLabel: 'Scheduled every weekday at half past eight, Rome time',
@@ -111,9 +111,9 @@ const long: WaitingProblemCardProps[] = [
     dismiss,
   },
   {
-    title: 'Riepilogo_settimanale_delle_domande_dei_clienti_e_delle_richieste_di_rimborso: non è partito',
+    title: 'Riepilogo_settimanale_delle_domande_dei_clienti_e_delle_richieste_di_rimborso: l\'ultima volta non è riuscito',
     avatar,
-    chipLabel: 'Programmata',
+    chipLabel: 'Programmati',
     actions: [
       { id: 'only', label: 'Usa soltanto le istruzioni approvate', onClick: () => undefined },
       { id: 'answer', label: 'Rispondi su Claude', externalHint: 'si apre nel browser', onClick: () => undefined },
@@ -144,6 +144,7 @@ export const Leaving: Story = {
 function Panel({ title }: { title: string }) {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
+  const next = useRef<HTMLElement>(null);
   const count = leaving || gone ? 2 : 3;
   const waiting = { avatar, ageLabel: 'today', labels: sampleLabels, compact: true };
   return (
@@ -153,21 +154,28 @@ function Panel({ title }: { title: string }) {
         <WaitingProblemCard
           key="problem"
           compact
-          title="Customer questions: the run of 08:30 failed"
+          title="Customer questions: the last run failed"
           avatar={avatar}
           chipLabel="Scheduled"
           actions={[openRun, runAgain]}
-          dismiss={{ label: 'Dismiss', onClick: () => setLeaving(true) }}
+          dismiss={{
+            label: 'Dismiss',
+            onClick: () => {
+              setLeaving(true);
+              // At once, not after the exit: the leaving card takes no more presses.
+              next.current?.focus();
+            },
+          }}
           leaving={leaving}
           onLeft={() => setGone(true)}
         />
       )}
-      <WaitingCard key="note" {...waiting} kind="task" kindLabel="Your task" title="Send the weekly note" />
+      <WaitingCard key="note" ref={next} tabIndex={-1} {...waiting} kind="task" kindLabel="Your task" title="Send the weekly note" />
     </WaitingList>
   );
 }
 export const InPanel: Story = {
-  parameters: { docs: { description: { story: 'Between two `WaitingCard`s in a real `WaitingList`. Dismiss lets the card leave, and the count moves once.' } } },
+  parameters: { docs: { description: { story: 'Between two `WaitingCard`s in a real `WaitingList`. Dismiss moves focus to the next card at once, lets the card leave, and the count moves once.' } } },
   // Two sections in one page need two names.
   render: () => <Panels>{(wide) => <Panel title={wide ? 'Waiting on you, wider panel' : 'Waiting on you'} />}</Panels>,
 };

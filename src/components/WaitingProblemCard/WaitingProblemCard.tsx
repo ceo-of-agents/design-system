@@ -3,23 +3,13 @@ import type { HTMLAttributes } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
-import { Icon } from '../Icon/Icon';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { NamedButton } from '../_internal/named-action';
+import type { WaitingCardAction } from '../_internal/named-action';
 import { cx } from '../_internal/refs';
 
-export interface WaitingProblemAction {
-  id: string;
-  /** A verb that says what happens ("Run again"). */
-  label: string;
-  onClick?: () => void;
-  /** Shows the spinner and ignores presses. */
-  busy?: boolean;
-  /** The label while busy ("Pausing"). */
-  busyLabel?: string;
-  /** The action leaves the app ("opens in the browser"): an external mark, and the hint in the accessible name. */
-  externalHint?: string;
-}
+export type WaitingProblemAction = WaitingCardAction;
 
 export interface WaitingProblemCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children'> {
   /** "{task}: {what happened}". Always shown in full: what happened comes last. */
@@ -42,22 +32,6 @@ export interface WaitingProblemCardProps extends Omit<HTMLAttributes<HTMLElement
   onLeft?: () => void;
 }
 
-/** The label of an action that leaves the app: the mark stays on the line of the last word (of its last letters, when that word is long). */
-function ExternalLabel({ label, hint }: { label: string; hint: string }) {
-  const word = label.length - label.lastIndexOf(' ') - 1;
-  const cut = label.length - (word > 12 ? 2 : word);
-  return (
-    <span>
-      {label.slice(0, cut)}
-      <span className="ds-waiting-problem__tail">
-        {label.slice(cut)}
-        <Icon name="external-link" size={12} />
-      </span>{' '}
-      <span className="ds-visually-hidden">({hint})</span>
-    </span>
-  );
-}
-
 /** A problem with something that runs by itself, waiting on you until it is handled. It has no kind, undo window or reply. The app can pass `tabIndex={-1}` and a ref to focus the card. */
 export const WaitingProblemCard = forwardRef<HTMLElement, WaitingProblemCardProps>(function WaitingProblemCard(
   { title, body, avatar, chipLabel, actions, dismiss, compact = false, leaving = false, onLeft, className, ...rest },
@@ -78,7 +52,7 @@ export const WaitingProblemCard = forwardRef<HTMLElement, WaitingProblemCardProp
       {...rest}
       ref={ref}
       aria-labelledby={titleId}
-      className={cx('ds-waiting-card', 'ds-waiting-problem', compact && 'ds-waiting-card--compact', leaving && 'is-leaving', className)}
+      className={cx('ds-waiting-card', 'ds-waiting-card--fluid', 'ds-waiting-problem', compact && 'ds-waiting-card--compact', leaving && 'is-leaving', className)}
     >
       <div className="ds-waiting-card__inner">
         {avatar || chipLabel ? (
@@ -94,23 +68,7 @@ export const WaitingProblemCard = forwardRef<HTMLElement, WaitingProblemCardProp
         <div className="ds-waiting-card__foot">
           <div className="ds-waiting-card__actions">
             {actions.map((action) => (
-              <Button
-                key={action.id}
-                size="sm"
-                variant="quiet"
-                loading={action.busy}
-                leadingIcon={action.busy && action.busyLabel ? <></> : undefined}
-                aria-describedby={titleId}
-                onClick={leaving ? undefined : action.onClick}
-              >
-                {action.externalHint ? (
-                  <ExternalLabel label={action.busy && action.busyLabel ? action.busyLabel : action.label} hint={action.externalHint} />
-                ) : action.busy && action.busyLabel ? (
-                  action.busyLabel
-                ) : (
-                  action.label
-                )}
-              </Button>
+              <NamedButton key={action.id} action={action} describedBy={titleId} onClick={leaving ? undefined : action.onClick} />
             ))}
             {dismiss ? (
               <Button size="sm" variant="ghost" aria-describedby={titleId} onClick={leaving ? undefined : dismiss.onClick}>

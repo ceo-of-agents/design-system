@@ -5,10 +5,13 @@ import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
+import { Link, LinkButton } from '../Link/Link';
 import { ProgressBar } from '../ProgressBar/ProgressBar';
 import { Spinner } from '../Spinner/Spinner';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { ExternalLabel, NamedButton } from '../_internal/named-action';
+import type { WaitingCardAction } from '../_internal/named-action';
 import { useCanPanelResize } from '../_internal/panel-resize';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useUndoSequence } from './useUndoSequence';
@@ -19,6 +22,8 @@ export type WaitingUrgency = 'high' | 'normal' | 'low';
 
 /** An action that starts the undo window. Answer and Reply open the chat and never start it. */
 export type WaitingSequenceAction = { type: 'approve' } | { type: 'decline' } | { type: 'done' } | { type: 'option'; key: string };
+
+export type { WaitingCardAction };
 
 export interface WaitingOption {
   key: string;
@@ -73,6 +78,21 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   avatarLabel?: string;
   /** The kind Chip text ("Decide", "Approve", "Your task", "Group"). Not shown for a neutral item. */
   kindLabel?: string;
+  /** A second neutral chip ("Scheduled"), after the kind chip and before the urgency. Shown also when there is no kind chip. */
+  tagLabel?: string;
+  /** Named buttons, after the buttons of the kind and before Reply. They call their own `onClick` and never start the undo window; `disabledReason` disables them too. On a `group` card they are its only buttons. */
+  actions?: WaitingCardAction[];
+  /**
+   * Where the item comes from ("From {name}, run {when}"), a link to the run. With `href` it opens outside the app, with the
+   * external mark and `externalHint` in its name: the app gives the address and must accept only `https:`. Without `href` it
+   * is a link-styled button.
+   */
+  source?: { label: string; href?: string; onClick?: () => void; externalHint?: string };
+  /**
+   * A sentence of a report, written by a run from other people's words. Shown as plain text only, never read as markdown or
+   * HTML, as a quotation of `source`. Clamped to three lines (six in a wide panel) with its own Show more.
+   */
+  quote?: string;
   urgency?: WaitingUrgency;
   /** The words for `high` ("High") and `low` ("Low"). */
   urgencyLabel?: string;
@@ -137,6 +157,16 @@ const pendingLabel = (action: WaitingSequenceAction, labels: WaitingCardLabels) 
   return labels.sendingOption(action.key);
 };
 
+/** Says whether a clamped element cuts its text and, when asked to observe it, follows its size (the text rewraps, or the element is shown). */
+function watchClamp(el: HTMLElement, set: (cut: boolean) => void, observe: boolean) {
+  const measure = () => set(el.scrollHeight > el.clientHeight + 1);
+  measure();
+  if (!observe || typeof ResizeObserver === 'undefined') return undefined;
+  const observer = new ResizeObserver(measure);
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
 /** A thing that waits on you: header, title, body, then the actions. Approve, decline, done and option run the undo sequence. */
 export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function WaitingCard(
   {
@@ -150,6 +180,10 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     onAvatarClick,
     avatarLabel,
     kindLabel,
+    tagLabel,
+    actions = [],
+    source,
+    quote,
     urgency = 'normal',
     urgencyLabel,
     ageLabel,
@@ -187,6 +221,10 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   const bodyId = useId();
   const groupId = useId();
   const reasonId = useId();
+  const quoteId = useId();
+  const [quoteExpanded, setQuoteExpanded] = useState(false);
+  const [quoteCut, setQuoteCut] = useState(false);
+  const quoteRef = useRef<HTMLQuoteElement | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [moreOptions, setMoreOptions] = useState(false);
   const [groupOpen, setGroupOpen] = useState(groupDefaultOpen ?? kind === 'group');
@@ -218,14 +256,15 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   useLayoutEffect(() => {
     const el = bodyRef.current ?? (titleClamps ? titleTextRef.current : null);
     if (!el || expanded) return undefined;
-    const measure = () => setMeasured(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    // Where the card's width can change, "Show more" follows the text as it rewraps.
-    if (!widthChanges || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
+    return watchClamp(el, setMeasured, widthChanges);
   }, [body, bodyContent, title, titleContent, titleClamps, expanded, widthChanges]);
+
+  useLayoutEffect(() => {
+    const el = quoteRef.current;
+    if (!el || quoteExpanded) return undefined;
+    // Always observed: a card in a closed group measures 0 until the group opens.
+    return watchClamp(el, setQuoteCut, true);
+  }, [quote, quoteExpanded]);
 
   // Focus: Approve moves focus to Undo; Undo returns it to the action button.
   useEffect(() => {
@@ -274,6 +313,35 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
   ) : null;
 
   const openable = Boolean(onOpen);
+  const hasActions = actions.length > 0;
+  const isGroup = kind === 'group';
+  // With any of these the card holds more than it was drawn for: everything in it wraps, at any width.
+  const fluid = Boolean(tagLabel || hasActions || source || quote);
+
+  const sourceLink = !source ? null : source.href === undefined ? (
+    <LinkButton onClick={source.onClick}>{source.label}</LinkButton>
+  ) : (
+    <Link href={source.href} external onClick={source.onClick}>
+      <ExternalLabel label={source.label} hint={source.externalHint} />
+    </Link>
+  );
+  const report = quote ? (
+    <figure className="ds-waiting-card__report">
+      {sourceLink ? <figcaption className="ds-waiting-card__source">{sourceLink}</figcaption> : null}
+      <div className="ds-waiting-card__quote-wrap">
+        <blockquote ref={quoteRef} id={quoteId} className={cx('ds-waiting-card__quote', !quoteExpanded && 'is-clamped')}>
+          <bdi>{quote}</bdi>
+        </blockquote>
+        {quoteCut || quoteExpanded ? (
+          <Button variant="ghost" size="sm" className="ds-waiting-card__more" aria-expanded={quoteExpanded} aria-controls={quoteId} onClick={() => setQuoteExpanded(!quoteExpanded)}>
+            {quoteExpanded ? labels.showLess : labels.showMore}
+          </Button>
+        ) : null}
+      </div>
+    </figure>
+  ) : sourceLink ? (
+    <p className="ds-waiting-card__source">{sourceLink}</p>
+  ) : null;
 
   // A group card holds its children; a card with its own actions can nest them under it the same way.
   const groupBlock = (
@@ -293,7 +361,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
       {...rest}
       ref={mergeRefs(ref)}
       aria-labelledby={titleId}
-      className={cx('ds-waiting-card', compact && 'ds-waiting-card--compact', openable && 'is-openable', leaving && 'is-leaving', className)}
+      className={cx('ds-waiting-card', fluid && 'ds-waiting-card--fluid', compact && 'ds-waiting-card--compact', openable && 'is-openable', leaving && 'is-leaving', className)}
       onClick={(event) => {
         rest.onClick?.(event);
         if (!openable || event.defaultPrevented) return;
@@ -308,6 +376,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
         <div className="ds-waiting-card__head">
           {avatar ? <Avatar {...avatar} size={20} kind={avatar.kind ?? 'cos'} name={avatar.name} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} /> : null}
           {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
+          {tagLabel ? <Chip>{tagLabel}</Chip> : null}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}
         </div>
@@ -346,6 +415,8 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
           </div>
         ) : null}
 
+        {report}
+
         {status ? <p className="ds-waiting-card__status">{status}</p> : null}
 
         {longOptions && visibleOptions.length > 0 ? (
@@ -358,7 +429,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
           </ul>
         ) : null}
 
-        {kind !== 'group' ? (
+        {!isGroup || hasActions ? (
           <div className="ds-waiting-card__foot">
             <div ref={actionsRef} className={cx('ds-waiting-card__actions', stageUndo || pending?.stage === 'sent' ? 'is-away' : null)} {...(pending ? { inert: '', 'aria-hidden': true } : {})}>
               {kind === 'approve' ? (
@@ -405,9 +476,14 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
                   {labels.answer}
                 </Button>
               ) : null}
-              <Button size="sm" variant={replyVariant} disabled={disabled} onClick={onReply}>
-                {labels.reply}
-              </Button>
+              {actions.map((action) => (
+                <NamedButton key={action.id} action={action} describedBy={titleId} disabled={disabled} onClick={action.onClick} />
+              ))}
+              {isGroup ? null : (
+                <Button size="sm" variant={replyVariant} disabled={disabled} onClick={onReply}>
+                  {labels.reply}
+                </Button>
+              )}
             </div>
 
             {pending ? (

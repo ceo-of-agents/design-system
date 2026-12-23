@@ -64,14 +64,35 @@
 .ds-waiting-card__title-button:hover { text-decoration: underline; }
 .ds-waiting-card__title-button:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
 
-.ds-waiting-card__body-wrap { display: grid; justify-items: start; gap: var(--space-4); }
+.ds-waiting-card__body-wrap,
+.ds-waiting-card__quote-wrap { display: grid; justify-items: start; gap: var(--space-4); }
 .ds-waiting-card__body { margin: 0; font: var(--font-body); letter-spacing: var(--tracking-body); color: var(--color-text-secondary); overflow-wrap: anywhere; white-space: pre-wrap; }
 .ds-waiting-card__title-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-.ds-waiting-card__body.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ds-waiting-card__body.is-clamped,
+.ds-waiting-card__quote.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* Where an item comes from, and what its report said: the quotation sits close under its source. Its words are a run's, not the
+   app's, so they are smaller than the body and keep a leading bar. */
+.ds-waiting-card__report { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; margin: 0; }
+.ds-waiting-card__source { display: grid; grid-template-columns: minmax(0, max-content); margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); overflow-wrap: anywhere; }
+.ds-waiting-card__source > * { display: flex; align-items: center; min-width: 0; min-height: var(--size-hit-min); text-align: start; }
+/* The last word and its mark are one box, which the link's underline does not reach by itself. */
+.ds-waiting-card__source .ds-named-action__tail { text-decoration: underline; text-decoration-thickness: var(--border-width-hairline); }
+.ds-waiting-card__source > :hover .ds-named-action__tail { text-decoration-thickness: var(--border-width-ring); }
+.ds-waiting-card__quote {
+  margin: 0;
+  padding-inline-start: var(--space-8);
+  border-inline-start: var(--border-width-hairline) solid var(--color-border-control);
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Wide side panel (resizable only). 400px is size.breakpoint.panel-wide: CSS cannot read a custom property in a container query. */
 @container ds-side-panel (min-width: 400px) {
   .ds-waiting-card__title-text.is-clamped,
-  .ds-waiting-card__body.is-clamped { -webkit-line-clamp: 6; line-clamp: 6; }
+  .ds-waiting-card__body.is-clamped,
+  .ds-waiting-card__quote.is-clamped { -webkit-line-clamp: 6; line-clamp: 6; }
 }
 /* A narrow side panel (resizable only): nothing in a card runs past its edge. The tracks may go under their content, a
    button that has no room shrinks and wraps its label, and the age or due text keeps its place at the end. What fits is
@@ -101,6 +122,43 @@
   .ds-waiting-card__pending > span,
   .ds-waiting-card__option-list { min-width: 0; overflow-wrap: anywhere; }
 }
+/* Fluid: a problem card, and a card with a tag, named actions, a source or a quote. Nothing runs past its edge at any width,
+   because titles, chips and labels wrap, and the age or due text keeps its place at the end. Child selectors only: a card
+   nested in it is fluid by its own props. */
+.ds-waiting-card--fluid,
+.ds-waiting-card--fluid > .ds-waiting-card__inner,
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__body-wrap,
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__foot,
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__group,
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__group > .ds-waiting-card__children { grid-template-columns: minmax(0, 1fr); }
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__head { flex-wrap: wrap; }
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__head > .ds-waiting-card__slot { flex: none; white-space: nowrap; }
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__head > .ds-chip {
+  height: auto;
+  min-height: var(--size-chip);
+  min-width: 0;
+  max-width: 100%;
+  /* A chip on two lines is a rounded box with a little air. 1 px each side keeps a one-line chip at its usual height. */
+  padding-block: var(--border-width-hairline);
+  border-radius: var(--radius-lg);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__foot > .ds-waiting-card__actions > .ds-button {
+  height: auto;
+  min-height: var(--size-control-sm);
+  min-width: 0;
+  max-width: 100%;
+  /* With the label's line this is the small control's own height, so a one-line button does not grow. */
+  padding-block: var(--space-2);
+  align-items: flex-start;
+  border-radius: var(--radius-lg);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+/* The 12 px spinner is centred on the first line of the label. */
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__foot .ds-button:not(.ds-button--loading-overlay) > .ds-spinner { margin-block: var(--space-4); }
 .ds-waiting-card__status,
 .ds-waiting-card__note { margin: 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
 .ds-waiting-card__option-list { margin: 0; padding: 0; list-style: none; font: var(--font-small); color: var(--color-text-secondary); }

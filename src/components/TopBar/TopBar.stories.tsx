@@ -17,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -82,6 +82,8 @@ const variants: Record<string, TopBarProps> = {
   'update failed': { ...base, appUpdate: failedUpdate },
   'side panel open': { ...base, sidePanel: { label: 'Hide side panel', icon: <Icon name="chat" size={16} />, expanded: true }, orgChart: { ...base.orgChart!, pressed: true } },
   'formatted org name': { ...base, orgName: <>Harbor <em>Studio</em></>, orgTitle: 'Harbor Studio' },
+  'scheduled off': { ...base, scheduled: { label: 'Scheduled', icon: <Icon name="clock" size={16} />, pressed: false } },
+  'scheduled on': { ...base, scheduled: { label: 'Scheduled', icon: <Icon name="clock" size={16} />, pressed: true } },
   'long org name': { ...base, orgName: 'Harbor Studio and the very long name of an org that does not fit in one line at all' },
 };
 

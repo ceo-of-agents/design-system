@@ -1,10 +1,13 @@
 /* Both anchors must not be boxes of their own: the link wraps with the sentence, the button leaves the line height alone. */
 .ds-tooltip-anchor.ds-topic-link__tip { display: inline; }
-.ds-topic-link__slot { position: relative; padding-inline-end: var(--size-control-sm); }
+/* Isolated, so the room and the button stay side by side also for left-to-right titles in a right-to-left page. */
+.ds-topic-link { unicode-bidi: isolate; }
+.ds-topic-link__text { padding-inline-end: var(--size-control-sm); }
+.ds-topic-link__slot { position: relative; }
 .ds-tooltip-anchor.ds-topic-link__details {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: 0;
+  inset-inline-start: calc(var(--size-control-sm) * -1);
   translate: 0 -50%;
   width: var(--size-control-sm);
   height: var(--size-control-sm);

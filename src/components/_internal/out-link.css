@@ -1,0 +1,9 @@
+/* A link on its own line or in a row of links: at least the minimum hit height. */
+.ds-out-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-hit-min);
+  overflow-wrap: anywhere;
+  text-align: start;
+}

@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button/Button';
 import type { ButtonVariant } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -29,6 +29,8 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   actionVariant?: ButtonVariant;
   /** Called by the button. */
   onAction?: () => void;
+  /** Used by `full` and `error` in place of the button, for a control such as a menu trigger. */
+  actionSlot?: ReactNode;
   /** `thread` only: the three suggestions, each a quiet button. */
   suggestions?: string[];
   /** `thread` only: names the group of suggestions. */
@@ -44,7 +46,7 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * It fades in once (base, appear; one frame under reduced motion): mount it after the last row has left.
  */
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
-  { variant = 'panel', title, headingLevel, body, icon, actionLabel, actionVariant = 'quiet', onAction, suggestions, suggestionsLabel, onSuggest, announce = false, className, ...rest },
+  { variant = 'panel', title, headingLevel, body, icon, actionLabel, actionVariant = 'quiet', onAction, actionSlot, suggestions, suggestionsLabel, onSuggest, announce = false, className, ...rest },
   ref,
 ) {
   const iconName = icon ?? (variant === 'error' ? 'alert' : variant === 'icon' ? 'check' : undefined);
@@ -64,7 +66,9 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       ) : null}
       <Title className="ds-empty__title">{title}</Title>
       {body ? <p className="ds-empty__body">{body}</p> : null}
-      {actionLabel && variant !== 'thread' ? (
+      {actionSlot && variant !== 'thread' ? (
+        <div className="ds-empty__action">{actionSlot}</div>
+      ) : actionLabel && variant !== 'thread' ? (
         <Button variant={actionVariant} onClick={onAction} className="ds-empty__action">
           {actionLabel}
         </Button>

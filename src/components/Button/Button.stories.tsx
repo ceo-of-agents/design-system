@@ -107,3 +107,28 @@ function OptionStates() {
 }
 
 export const OptionStatesStory: Story = { name: 'Option states', render: () => <OptionStates /> };
+
+const inertStates = ['default', 'hover', 'pressed', 'focus-visible'] as const;
+
+/** `aria-disabled` looks like `disabled` in every variant and state, and stays focusable so that its reason can be read. */
+export const AriaDisabled: Story = {
+  name: 'aria-disabled',
+  render: () => (
+    <StateGrid
+      states={inertStates}
+      rows={[...variants, 'option' as const].map((variant) => ({
+        label: variant,
+        render: (state: (typeof inertStates)[number]) => (
+          <Button
+            variant={variant}
+            letter={variant === 'option' ? 'A' : undefined}
+            aria-disabled="true"
+            className={state === 'hover' ? 'is-hover' : state === 'pressed' ? 'is-pressed' : state === 'focus-visible' ? 'is-focus' : undefined}
+          >
+            Create task
+          </Button>
+        ),
+      }))}
+    />
+  ),
+};

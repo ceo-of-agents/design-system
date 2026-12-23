@@ -192,3 +192,19 @@ describe('OptionRow accessibility', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('OptionRow plain', () => {
+  it('is a described button with no mark, outside a group, and a normal tab stop', async () => {
+    const onClick = vi.fn();
+    const { container } = render(<OptionRow plain label="Every Friday, a summary" description="It only reports to you" onClick={onClick} />);
+    const button = screen.getByRole('button', { name: 'Every Friday, a summary' });
+    expect(button).toHaveAccessibleDescription('It only reports to you');
+    expect(button).not.toHaveAttribute('aria-checked');
+    expect(button).not.toHaveAttribute('tabindex');
+    expect(button).not.toHaveAttribute('plain');
+    expect(container.querySelector('.ds-option__mark')).toBeNull();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});

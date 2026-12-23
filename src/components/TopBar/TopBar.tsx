@@ -60,6 +60,8 @@ export interface TopBarProps {
   usage?: ReactNode;
   /** The health control: a `HealthPopover`. */
   health?: ReactNode;
+  /** The toggle of the scheduled tasks view, before the org chart one. */
+  scheduled?: { label: string; icon: ReactNode; pressed: boolean; onClick?: () => void };
   orgChart?: { label: string; icon: ReactNode; pressed: boolean; onClick?: () => void };
   sidePanel?: {
     /** "Hide side panel" or "Show side panel": the label changes with the state. */
@@ -203,7 +205,7 @@ function Update({ update }: { update: AppUpdate }) {
 }
 
 /** The top bar: org name on the left, status and toggles on the right. A `<header>`. */
-export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, orgChart, sidePanel, windowButtonsInset = false, className }: TopBarProps) {
+export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, scheduled, orgChart, sidePanel, windowButtonsInset = false, className }: TopBarProps) {
   const showBadge = sidePanel && !sidePanel.expanded && (sidePanel.waiting ?? 0) > 0;
   const sideButton = sidePanel ? (
     <IconButton
@@ -226,6 +228,11 @@ export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, or
         {appUpdate ? <Update update={appUpdate} /> : null}
         {usage}
         {health}
+        {scheduled ? (
+          <IconButton size="sm" label={scheduled.label} toggled={scheduled.pressed} onClick={scheduled.onClick}>
+            {scheduled.icon}
+          </IconButton>
+        ) : null}
         {orgChart ? (
           <IconButton size="sm" label={orgChart.label} toggled={orgChart.pressed} onClick={orgChart.onClick}>
             {orgChart.icon}

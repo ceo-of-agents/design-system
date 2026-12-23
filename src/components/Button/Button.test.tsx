@@ -120,3 +120,40 @@ describe('Button', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+describe('Button with aria-disabled', () => {
+  it.each(['primary', 'quiet', 'ghost', 'destructive', 'danger', 'option'] as const)('%s stays focusable and ignores clicks', async (variant) => {
+    const onClick = vi.fn();
+    render(
+      <Button variant={variant} aria-disabled="true" onClick={onClick}>
+        Create
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Create' });
+    expect(button).not.toBeDisabled();
+    await userEvent.tab();
+    expect(button).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('does not submit its form, and `false` changes nothing', async () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const onClick = vi.fn();
+    render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" aria-disabled>
+          Send
+        </Button>
+        <Button aria-disabled={false} onClick={onClick}>
+          Go
+        </Button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});

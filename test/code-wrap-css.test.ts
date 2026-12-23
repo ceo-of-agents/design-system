@@ -7,6 +7,7 @@ describe('Code blocks wrap long lines and unbroken strings (stylesheet contract)
     ['SkillDetail, shown as text', 'components/SkillDetail/SkillDetail.css', '.ds-skill__code'],
     ['TopBar error details', 'components/TopBar/TopBar.css', '.ds-topbar__details pre'],
     ['QuestionCard option preview', 'components/QuestionCard/QuestionCard.css', '.ds-question-block__preview'],
+    ['Scheduled instructions and quoted run message', 'components/_internal/plain-text.css', '.ds-plain-text'],
   ] as const;
 
   it.each(surfaces)('%s keeps line breaks and indentation and breaks anywhere', (_name, file, selector) => {

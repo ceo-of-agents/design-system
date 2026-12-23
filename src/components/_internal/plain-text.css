@@ -1,0 +1,8 @@
+.ds-plain-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

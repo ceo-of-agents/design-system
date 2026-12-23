@@ -1,0 +1,98 @@
+.ds-run {
+  container: ds-run / inline-size;
+  width: 100%;
+  min-width: 0;
+  border-bottom: var(--border-width-hairline) solid var(--color-border-separator);
+  list-style: none;
+}
+/* Chevron, day and time, result, summary. */
+.ds-run__head {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--size-icon-16) calc(var(--space-96) + var(--space-48)) calc(var(--space-96) + var(--space-24)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  width: 100%;
+  min-height: var(--space-48);
+  margin: 0;
+  padding: var(--space-8) 0;
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: start;
+}
+.ds-run__toggle { border: 0; border-radius: var(--radius-sm); background: var(--color-bg-transparent); cursor: pointer; }
+.ds-run__toggle:hover,
+.ds-run__toggle.is-hover { background: var(--color-bg-soft); }
+.ds-run__chevron { display: grid; place-items: center; width: var(--size-icon-16); color: var(--color-text-muted); }
+.ds-run__chevron .ds-icon { transform: rotate(-90deg); transition: transform var(--motion-duration-fold) var(--motion-easing-move); }
+.ds-run.is-open .ds-run__chevron .ds-icon { transform: none; }
+.ds-run__when { font-variant-numeric: tabular-nums; }
+.ds-run__summary {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  overflow-wrap: anywhere;
+}
+
+/* The fold: the row track runs between 0 and the content's height; closed content is hidden and out of the tab order. */
+.ds-run__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  visibility: hidden;
+  transition: grid-template-rows var(--motion-duration-fold) var(--motion-easing-move), visibility var(--motion-duration-fold) allow-discrete;
+}
+.ds-run.is-open .ds-run__fold { grid-template-rows: 1fr; visibility: visible; }
+.ds-run__clip { min-height: 0; overflow: hidden; }
+.ds-run__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-4) 0 var(--space-16) var(--space-32);
+}
+.ds-run__heading { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-run__sections { display: grid; gap: var(--space-8); margin: 0; }
+.ds-run__section {
+  display: grid;
+  grid-template-columns: calc(var(--space-96) + var(--space-16)) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: baseline;
+}
+.ds-run__section > dt { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-run__section > dd { min-width: 0; margin: 0; font: var(--font-ui); letter-spacing: var(--tracking-ui); overflow-wrap: anywhere; }
+.ds-run__section ul { display: grid; gap: var(--space-4); justify-items: start; margin: 0; padding: 0; list-style: none; }
+.ds-run__quote {
+  margin: 0;
+  padding-inline-start: var(--space-12);
+  border-inline-start: var(--border-width-ring) solid var(--color-border-edge);
+}
+.ds-run__links { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-20); }
+.ds-run__recorded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-8);
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+
+/* Narrow: the summary goes under the day; narrower still, the report's labels sit over their values. */
+@container ds-run (width < 560px) {
+  .ds-run__head { grid-template-columns: var(--size-icon-16) calc(var(--space-96) + var(--space-48)) minmax(0, 1fr); }
+  .ds-run__summary { grid-column: 2 / -1; }
+}
+@container ds-run (width < 380px) {
+  .ds-run__section { grid-template-columns: minmax(0, 1fr); }
+  .ds-run__body { padding-inline-start: var(--space-16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-run__fold,
+  .ds-run__chevron .ds-icon { transition-duration: var(--motion-duration-frame); }
+}

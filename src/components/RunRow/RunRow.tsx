@@ -35,8 +35,11 @@ interface OpenedRun {
 export type RunDetail =
   /** A report in the expected form. */
   | (OpenedRun & { kind: 'report'; sections: RunSection[] })
-  /** A final message in another form, quoted as plain text and never parsed. */
-  | (OpenedRun & { kind: 'quote'; text: string })
+  /**
+   * A final message in another form, quoted as plain text and never parsed. It has no summary line while closed: the row
+   * shows only day, time and result.
+   */
+  | (OpenedRun & { kind: 'quote'; text: string; summary?: never })
   /** A row that does not open: no report, a report that cannot be read, or a run that is not confirmed. */
   | { kind: 'closed'; note?: string; link?: RunLink };
 

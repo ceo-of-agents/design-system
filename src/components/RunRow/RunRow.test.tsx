@@ -65,6 +65,7 @@ describe('RunRow', () => {
 
   it('keeps a quoted message as literal text', () => {
     const { container } = render(inList(<RunRow {...base} run={quoteRun} defaultOpen />));
+    expect(container.querySelector('.ds-run__summary')).toBeNull();
     const quote = container.querySelector('blockquote')!;
     expect(quote.textContent).toBe('Done for today.\n<b>not bold</b> [not a link](https://example.com)');
     expect(quote.querySelector('b, a')).toBeNull();

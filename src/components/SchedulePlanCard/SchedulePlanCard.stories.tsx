@@ -67,6 +67,18 @@ export const BlockedByConnector: Story = {
     primary: { label: 'Create task', blockedReason: 'Nora does not have Documents.' },
   },
 };
+export const NotConnected: Story = {
+  name: 'Blocked: connector not connected',
+  args: {
+    groups: [
+      onClaude(undefined, {
+        lines: [ready('chat', 'Team chat'), { id: 'docs', text: 'Documents', state: 'Not connected on this account', stateTone: 'action', action: { label: 'Connect', accessibleName: 'Connect Documents' } }],
+      }),
+      asked(),
+    ],
+    primary: { label: 'Create task', blockedReason: 'Documents is not connected on this account.' },
+  },
+};
 export const ChoiceNotMade: Story = {
   name: 'Blocked: choice not made',
   args: {
@@ -88,11 +100,26 @@ export const TimePassed: Story = {
     primary: { label: 'Create task', blockedReason: 'This time has already passed.' },
   },
 };
+// The task exists, or may exist: no button of the card, since a second press would create a duplicate, and nothing to change.
+const noButtons = { primary: undefined, secondary: undefined, change: undefined, dismiss: undefined };
+const existing = onClaude({ ...knowsInstructions, action: undefined });
 export const CreatedUnchecked: Story = {
   name: 'Created but not checked',
   args: {
+    ...noButtons,
+    // "Can use" could not be matched, so it is not said to be set.
+    groups: [{ ...existing, items: existing.items.filter((item) => item.id !== 'uses') }, asked()],
     banner: <Banner actionLabel="Check on Claude">Created, but we could not check its settings</Banner>,
-    secondary: undefined,
+  },
+};
+export const NoAnswer: Story = {
+  name: 'No answer',
+  args: {
+    ...noButtons,
+    groups: [existing, asked()],
+    banner: (
+      <Banner actionLabel="Check on Claude">We could not confirm that the task was created.</Banner>
+    ),
   },
 };
 export const NotCreated: Story = {
@@ -100,7 +127,7 @@ export const NotCreated: Story = {
   args: {
     banner: (
       <Banner tone="danger" role="alert" actionLabel="Try again">
-        The task was not created: Claude did not answer.
+        The task was not created: Claude did not accept the request.
       </Banner>
     ),
   },
@@ -166,7 +193,11 @@ export const LastFallback: Story = {
   args: {
     groups: [
       { id: 'plain', items: [{ id: 'runs', label: 'Runs on', value: 'Claude, even with this computer off' }, { id: 'knows', label: 'Knows', value: 'The instructions you approved, not the org' }] },
-      { ...asked({}, [actsAsYou, othersData, requestsNote, onlyThese]), items: asked().items.filter((item) => item.id !== 'result') },
+      // Nothing is set on Claude yet, so when, what it can use and the account are part of what is asked.
+      {
+        ...asked({}, [actsAsYou, othersData, requestsNote, onlyThese]),
+        items: [...asked().items.filter((item) => item.id !== 'result'), ...onClaude().items.filter((item) => ['when', 'uses', 'account'].includes(item.id))],
+      },
     ],
     primary: { label: 'Copy and open Claude' },
   },

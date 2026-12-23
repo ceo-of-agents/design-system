@@ -109,7 +109,6 @@ export const reportRun: Extract<RunDetail, { kind: 'report' }> = {
 export const quoteRun: RunDetail = {
   kind: 'quote',
   heading: 'What the run reported',
-  summary: 'A message in another form',
   text: 'Done for today.\n<b>not bold</b> [not a link](https://example.com)',
   links: [fullRunLink],
 };

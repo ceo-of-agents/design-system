@@ -14,6 +14,8 @@ const more: NonNullable<ScheduledDetailProps['more']> = {
   items: [
     { id: 'rename', label: 'Rename' },
     { id: 'open', label: 'Open on Claude' },
+    { id: 'separator', separator: true },
+    { id: 'delete', label: 'Delete', danger: true },
   ],
 };
 
@@ -73,7 +75,7 @@ export const NoReport: Story = {
   name: 'No report',
   args: { runs: { ...runs, children: [rows[1], rows[6]], earlier: undefined }, actions: [{ id: 'pause', label: 'Pause' }, { id: 'edit', label: 'Edit' }] },
 };
-export const NoRuns: Story = { name: 'No runs', args: { runs: { title: 'Runs', note: 'This list may be missing some runs.', emptyLabel: 'No run yet.' } } };
+export const NoRuns: Story = { name: 'No runs', args: { runs: { title: 'Runs', note: 'This list may be missing some runs.', emptyLabel: 'No run found yet.' } } };
 export const RunAgain: Story = {
   name: 'Run again confirm',
   args: {

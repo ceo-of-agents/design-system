@@ -4,6 +4,7 @@ import { composeStories } from '@storybook/react';
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { Banner } from '../Banner/Banner';
 import { planArgs } from '../_internal/scheduled-story-data';
 import * as stories from './SchedulePlanCard.stories';
 import { SchedulePlanCard } from './SchedulePlanCard';
@@ -105,6 +106,24 @@ describe('SchedulePlanCard', () => {
     expect(screen.getAllByRole('button').filter((b) => b.classList.contains('ds-button')).at(-1)).toBe(blocked);
     await userEvent.click(blocked);
     expect(trial).not.toHaveBeenCalled();
+  });
+
+  it('with no action it draws no buttons row: only the banner button and the instructions disclosure', async () => {
+    const { container } = render(
+      <SchedulePlanCard
+        {...planArgs}
+        groups={[]}
+        primary={undefined}
+        secondary={undefined}
+        change={undefined}
+        dismiss={undefined}
+        banner={<Banner actionLabel="Check on Claude">We could not confirm that the task was created.</Banner>}
+      />,
+    );
+    // The disclosure is a `summary`, not a button role.
+    expect([...container.querySelectorAll('button, summary')].map((b) => b.textContent)).toEqual(['Read the full instructions', 'Check on Claude']);
+    expect(container.querySelector('.ds-schedule-plan__buttons')).toBeNull();
+    await expectNoA11yViolations(container);
   });
 
   it('while busy no button fires', async () => {

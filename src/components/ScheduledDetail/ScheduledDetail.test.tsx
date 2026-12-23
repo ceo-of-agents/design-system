@@ -35,12 +35,12 @@ describe('ScheduledDetail', () => {
         onBack={calls.back}
         actions={[{ id: 'p', label: 'Pause', busy: true, busyLabel: 'Pausing', onClick: calls.pause }, { id: 'e', label: 'Edit', onClick: calls.edit }]}
         more={{ label: 'More actions', items: [{ id: 'open', label: 'Open on Claude', onSelect: calls.open }] }}
-        runs={{ title: 'Runs', note: 'Some runs may be missing.', emptyLabel: 'No run yet.', earlier: { label: 'Show earlier runs', onClick: calls.earlier } }}
+        runs={{ title: 'Runs', note: 'Some runs may be missing.', emptyLabel: 'No run found yet.', earlier: { label: 'Show earlier runs', onClick: calls.earlier } }}
       />,
     );
     expect(ref.current).toHaveClass('ds-scheduled-detail', 'extra');
     expect(screen.getByText('Some runs may be missing.')).toBeVisible();
-    expect(screen.getByText('No run yet.')).toBeVisible();
+    expect(screen.getByText('No run found yet.')).toBeVisible();
     expect(screen.queryByRole('list')).toBeNull();
     for (const name of ['All scheduled tasks', 'Pausing', 'Edit', 'Show earlier runs']) {
       screen.getByRole('button', { name }).focus();

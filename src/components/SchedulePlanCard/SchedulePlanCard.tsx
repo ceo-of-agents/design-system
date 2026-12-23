@@ -59,7 +59,11 @@ export interface SchedulePlanCardProps extends Omit<HTMLAttributes<HTMLElement>,
   instructions?: { label: string; text: string };
   /** A `Banner` above the buttons (created but unchecked, not created). */
   banner?: ReactNode;
-  primary: PlanAction;
+  /**
+   * The main action. Leave it out once the task may already exist, since a second press would create a duplicate; the
+   * `banner` then carries the one action. With no action at all the buttons row is not drawn.
+   */
+  primary?: PlanAction;
   /** A quiet second action ("Try it first"). */
   secondary?: PlanAction;
   /**
@@ -148,7 +152,8 @@ export const SchedulePlanCard = forwardRef<HTMLElement, SchedulePlanCardProps>(f
   const [said, setSaid] = useState('');
   useEffect(() => setSaid(autoFocus ? '' : (announcement ?? '')), [announcement, autoFocus]);
 
-  const busy = Boolean(primary.busy || secondary?.busy);
+  const busy = Boolean(primary?.busy || secondary?.busy);
+  const hasButtons = Boolean(primary || secondary || blocked || change || dismiss);
   const quiet = (link: PlanLink, variant: ButtonVariant) => (
     <Button size="sm" variant={variant} aria-label={link.accessibleName} aria-disabled={busy || undefined} onClick={() => (busy ? undefined : link.onClick?.())}>
       {link.label}
@@ -204,13 +209,15 @@ export const SchedulePlanCard = forwardRef<HTMLElement, SchedulePlanCardProps>(f
         </Disclosure>
       ) : null}
       {banner}
-      <div className="ds-schedule-plan__buttons">
-        <ActionButton action={primary} variant={last ? 'primary' : 'quiet'} held={busy && !primary.busy} />
-        {secondary ? <ActionButton action={secondary} variant="quiet" held={busy && !secondary.busy} /> : null}
-        {change ? quiet(change, 'quiet') : null}
-        {dismiss ? quiet(dismiss, 'ghost') : null}
-        {blocked ? <ActionButton action={{ label: blocked.label, blockedReason: blocked.reason, reasonAction: blocked.reasonAction }} variant="quiet" held={busy} /> : null}
-      </div>
+      {hasButtons ? (
+        <div className="ds-schedule-plan__buttons">
+          {primary ? <ActionButton action={primary} variant={last ? 'primary' : 'quiet'} held={busy && !primary.busy} /> : null}
+          {secondary ? <ActionButton action={secondary} variant="quiet" held={busy && !secondary.busy} /> : null}
+          {change ? quiet(change, 'quiet') : null}
+          {dismiss ? quiet(dismiss, 'ghost') : null}
+          {blocked ? <ActionButton action={{ label: blocked.label, blockedReason: blocked.reason, reasonAction: blocked.reasonAction }} variant="quiet" held={busy} /> : null}
+        </div>
+      ) : null}
       <span role="status" className="ds-visually-hidden">
         {said}
       </span>

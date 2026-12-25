@@ -7,7 +7,7 @@
   padding: 0;
   list-style: none;
 }
-/* The image grid of a message: up to the message width, space.8 apart. */
+/* The image grid of a message: up to the message width, space.8 apart. A user message lays it out as a row (ChatThread.css). */
 .ds-attachment-list--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--size-avatar-96), 1fr));
@@ -28,7 +28,7 @@
               width var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast),
               margin-inline-end var(--motion-duration-fold) var(--motion-easing-move) var(--motion-duration-fast);
 }
-/* In the message image grid the tiles keep their cells: the tile fades only. */
+/* In the message image grid the tiles keep their place: the tile fades only. */
 .ds-attachment-list--grid > .ds-attachment-item.is-leaving { width: auto; margin-inline-end: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
 @media (prefers-reduced-motion: reduce) {
   .ds-attachment-item.is-leaving { transition: none; }
@@ -111,7 +111,7 @@
   background: var(--color-bg-overlay);
 }
 
-/* Message grid tile: fills its column, square, one button that opens the image. */
+/* Message grid tile: square, one button that opens the image. It fills its column; in a user message its width is fixed. */
 .ds-image-attachment--message { width: auto; height: auto; aspect-ratio: 1; }
 .ds-image-attachment__open {
   display: block;

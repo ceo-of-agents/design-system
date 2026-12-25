@@ -110,6 +110,11 @@
   grid-template-columns: minmax(0, auto);
 }
 .ds-chat-message--you .ds-chat-message__col > .ds-reply-quotes { grid-template-columns: minmax(0, auto); max-width: 100%; }
+/* Attachments end where the bubble ends. The image grid turns into a wrapping row (a grid would take the whole column and
+   fill it from the start) of fixed tiles; loading and unavailable chips keep their own size. The tile selector outranks the
+   grid's leaving rule, so a leaving tile keeps its width. */
+.ds-chat-message--you .ds-chat-message__col > .ds-attachment-list { display: flex; justify-content: flex-end; align-items: flex-start; }
+.ds-chat-message--you .ds-chat-message__col > .ds-attachment-list--grid > .ds-image-attachment--message { width: var(--size-avatar-96); }
 .ds-chat-message__bubble { position: relative; display: grid; min-width: 0; max-width: 100%; }
 .ds-chat-message--you .ds-chat-message__body {
   box-sizing: border-box;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { AttachmentList, FileAttachment, ImageAttachment } from '../Attachment/Attachment';
 import { Button } from '../Button/Button';
 import { ConfirmBar } from '../ConfirmBar/ConfirmBar';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
@@ -392,6 +393,77 @@ export const MessageActions: Story = {
         </ChatMessage>
         <ChatMessage author="assistant" name="Sam" time="09:51" continuation instant>
           And so is this follow-up
+        </ChatMessage>
+      </ChatThread>
+    </div>
+  ),
+};
+
+const swatch = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#2F4B6B"/><circle cx="64" cy="32" r="12" fill="#C8A27D"/></svg>')}`;
+
+const images = (count: number) => (
+  <AttachmentList label="Images" layout="grid">
+    {Array.from({ length: count }, (_, i) => (
+      <ImageAttachment key={i} name={`image-${i + 1}.png`} src={swatch} placement="message" onOpen={() => {}} />
+    ))}
+  </AttachmentList>
+);
+
+const files = (...names: string[]) => (
+  <AttachmentList label="Files">
+    {names.map((name) => (
+      <FileAttachment key={name} name={name} onOpen={() => {}} />
+    ))}
+  </AttachmentList>
+);
+
+export const UserAttachments: Story = {
+  name: 'User message with attachments',
+  parameters: { docs: { description: { story: 'Image tiles and file chips end where the bubble ends; rows that wrap do too. Image tiles have one fixed size. A loading or unavailable image is a chip.' } } },
+  render: (args) => (
+    <div style={frame}>
+      <ChatThread {...args}>
+        <ChatMessage author="you" name="You" time="09:41" instant above={images(1)}>
+          {longText}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:42" instant above={images(4)}>
+          Four versions.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:43" instant above={images(1)} />
+        <ChatMessage author="you" name="You" time="09:44" instant above={files('release-notes.pdf')}>
+          The notes.
+        </ChatMessage>
+        <ChatMessage
+          author="you"
+          name="You"
+          time="09:45"
+          instant
+          above={
+            <>
+              <ReplyQuotes quotes={[{ id: 'q', text: 'The heading is one step too large.', label: 'Go to the quoted message', onJump: () => {} }]} foldLabel="" showLabel="" hideLabel="" />
+              {images(1)}
+            </>
+          }
+        >
+          Yes, this one.
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:46" instant above={files('quarterly-report-final.pdf', 'pricing-table-draft.csv', 'welcome-screen-notes.md', 'launch-checklist.txt', 'budget-2027.xlsx', 'meeting-recording.m4a')}>
+          Several files.
+        </ChatMessage>
+        <ChatMessage
+          author="you"
+          name="You"
+          time="09:47"
+          instant
+          above={
+            <AttachmentList label="Images" layout="grid">
+              <ImageAttachment name="image-1.png" src={swatch} placement="message" onOpen={() => {}} />
+              <FileAttachment name="Image 2" status="uploading" uploadingLabel="Loading image 2" />
+              <FileAttachment name="Image 3" status="error" errorLabel="Image not available" removeLabel="Dismiss" />
+            </AttachmentList>
+          }
+        >
+          One loaded, one loading, one unavailable.
         </ChatMessage>
       </ChatThread>
     </div>

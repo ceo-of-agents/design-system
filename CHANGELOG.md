@@ -30,6 +30,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- A user `ChatMessage` with attachments: images and files end where the bubble ends, wrapped rows too, instead of sitting at the start of the column. Its image tiles are now a fixed `size.avatar.96` wide.
 - `TopBar`: a long error text in the `plugin` or `appUpdate` slot no longer hides the org name or pushes the controls out of the window. The text is cut with an ellipsis, down to the alert icon, before the name gives way; the screen reader still gets it whole. While it is cut, the Details panel shows it in full above the details (without `details`, a native `title`) (#105).
 - `Banner`: two buttons sit under the text in a banner narrower than `size.chat.min`, with or without a title; and in every banner whose buttons sit under the text they are 8 px below it, with a detail 12 px below them (#103).
 - `OrgChart`: a node's accessible name now includes its scheduled line and its skill count, in the drawn order ("Sam, Engineering, Opus, Working, 2 scheduled, 3 skills."), and the node has no `aria-description` anymore; the sample and story names of the skill count buttons start with the visible label ("3 skills for Sam"), which `ariaLabel` must do. Nodes without a scheduled line or a count keep their name.

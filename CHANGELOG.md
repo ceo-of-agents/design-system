@@ -46,6 +46,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ChatMessage`: a `you` message with attachments and no text draws no empty bubble. Actions and the time of a continuation row sit beside the attachments, delivery ticks below them (#112).
+- `FileAttachment` and `ImageAttachment`: an `error` chip has a dismiss button only with `onRemove`, so a message already sent shows none (#112).
 - `TopBar`: a status text without an error (idle, updating, updated, the step, downloading) is cut with an ellipsis before the org name gives way, as an error text already was, so the controls stay inside a narrow bar (#111).
 - `TopBar`: with a plugin or update error and three usage chips in a narrow bar (content under `size.breakpoint.topbar-compact`, such as a 960 px window), the chips drop the remaining time so the org name keeps its room. New optional `UsageWindow.shortText`; keep the full text in `label` and `tooltip`. Without it nothing changes (#105).
 - A user `ChatMessage` with attachments: images and files end where the bubble ends, wrapped rows too, instead of sitting at the start of the column. Its image tiles are now a fixed `size.avatar.96` wide.

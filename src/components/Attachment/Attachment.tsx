@@ -120,7 +120,7 @@ interface AttachmentCommon {
   status?: AttachmentStatus;
   /** Accessible name of the remove button (for example "Remove report.pdf"). Needed with `onRemove`. */
   removeLabel?: string;
-  /** Makes it removable: the remove button, and Backspace or Delete while it is focused, call it. */
+  /** Makes it removable: the remove button, and Backspace or Delete while it is focused, call it. An `error` chip has a button only with it. */
   onRemove?: () => void;
   /** Accessible name of the spinner while `uploading` (for example "Uploading report.pdf"). */
   uploadingLabel?: string;
@@ -139,7 +139,8 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, cl
   liRef: RefObject<HTMLLIElement>;
   errorLabel?: string;
   removeLabel?: string;
-  remove: () => void;
+  /** Not set: nothing to dismiss, so no button. */
+  remove?: () => void;
   leaving?: boolean;
   onLeft?: () => void;
   className?: string;
@@ -153,9 +154,11 @@ function ErrorItem({ liRef, errorLabel, removeLabel, remove, leaving, onLeft, cl
             {errorLabel}
           </Chip>
         </span>
-        <IconButton label={removeLabel ?? ''} size="xs" data-attachment-focus="" onClick={remove}>
-          <Icon name="close" size={12} />
-        </IconButton>
+        {remove ? (
+          <IconButton label={removeLabel ?? ''} size="xs" data-attachment-focus="" onClick={remove}>
+            <Icon name="close" size={12} />
+          </IconButton>
+        ) : null}
       </span>
     </li>
   );
@@ -192,7 +195,7 @@ export const FileAttachment = forwardRef<HTMLLIElement, FileAttachmentProps>(fun
   const { liRef, remove, onKeyDown } = useItem(onRemove);
   const exit = useLeaving(leaving, onLeft);
   if (status === 'error') {
-    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} leaving={leaving} onLeft={onLeft} className={className} />;
+    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={onRemove ? remove : undefined} leaving={leaving} onLeft={onLeft} className={className} />;
   }
   const uploading = status === 'uploading';
   const lead = uploading ? <Spinner size={12} delay={0} label={uploadingLabel} /> : <Icon name={icon ?? fileKindIcon(mimeType)} size={12} />;
@@ -260,7 +263,7 @@ export const ImageAttachment = forwardRef<HTMLLIElement, ImageAttachmentProps>(f
   const { liRef, remove, list } = useItem(onRemove);
   const exit = useLeaving(leaving, onLeft);
   if (status === 'error') {
-    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={remove} leaving={leaving} onLeft={onLeft} className={className} />;
+    return <ErrorItem {...rest} liRef={liRef} errorLabel={errorLabel} removeLabel={removeLabel} remove={onRemove ? remove : undefined} leaving={leaving} onLeft={onLeft} className={className} />;
   }
   const uploading = status === 'uploading';
   const merged = mergeRefs(ref, liRef);

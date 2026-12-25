@@ -208,7 +208,7 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   copiedLabel?: string;
   /** After a failed copy the button shows an alert icon and this name ("Could not copy") for the same time. */
   copyFailedLabel?: string;
-  /** Reply button, for a message of either author. Leave it out while the message streams or has no text. */
+  /** Reply button, for a message of either author. Leave it out while the message streams or is empty. */
   onReply?: () => void;
   /** Accessible name of the reply button ("Reply to Sam, 09:42"). */
   replyLabel?: string;
@@ -220,9 +220,15 @@ export interface ChatMessageProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   instant?: boolean;
   /** Extra rows above the body: reply quotes, attachments. */
   above?: ReactNode;
-  /** The message text. Kept as typed for `you` (line breaks kept). */
+  /**
+   * The message text. Kept as typed for `you` (line breaks kept). A `you` message with `above` and no text
+   * (nothing, or only white space) has no bubble: actions and time sit beside the attachments, ticks below them.
+   */
   children?: ReactNode;
 }
+
+/** True when `children` would draw nothing to read. */
+const isBlank = (node: ReactNode) => node === undefined || node === null || typeof node === 'boolean' || (typeof node === 'string' && node.trim() === '');
 
 /** One message. A user message is a plate with a tail on the right; an assistant message has no plate. */
 export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function ChatMessage(
@@ -238,6 +244,8 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
   const queued = delivery?.state === 'queued';
   /** Sent and read ticks sit inside the user's bubble. Withdrawn shows a word under it. */
   const ticks = author === 'you' && !!delivery && delivery.state !== 'withdrawn';
+  /** Attachments with no text: no plate, and the attachments take the bubble's place. */
+  const bare = author === 'you' && !!above && isBlank(children);
   const feedback = useCopyFeedback(durationMs('undo'));
   // A result with no label to show it stays silent; a failed copy never shows the check.
   const copyResult = feedback.state === 'copied' ? copiedLabel : feedback.state === 'failed' ? copyFailedLabel : undefined;
@@ -278,12 +286,14 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
       {copyResult ?? ''}
     </span>
   );
+  const ticksEl =
+    ticks && delivery ? (
+      <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
+    ) : null;
   const body = (
     <div className={cx('ds-chat-message__body', ticks && 'has-ticks')}>
       {ticks ? <div className="ds-chat-message__text">{children}</div> : children}
-      {ticks && delivery ? (
-        <Icon name="read-ticks" size={16} label={delivery.label} className={cx('ds-chat-message__ticks', delivery.state === 'taken' && 'is-read')} />
-      ) : null}
+      {ticksEl}
     </div>
   );
   return (
@@ -318,11 +328,11 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               {timeEl}
             </div>
           ) : null}
-          {above}
+          {bare ? null : above}
           {author === 'you' ? (
             // The time and the actions are placed against the bubble itself, out of flow.
-            <div className="ds-chat-message__bubble">
-              {body}
+            <div className={cx('ds-chat-message__bubble', bare && 'is-bare')}>
+              {bare ? above : body}
               {hoverTime}
               {hasActions ? (
                 <div className="ds-chat-message__tools">
@@ -343,7 +353,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
               ) : null}
             </>
           )}
-          {delivery && (queued || delivery.state === 'withdrawn') ? (
+          {delivery && (queued || delivery.state === 'withdrawn' || bare) ? (
             <div className="ds-chat-message__delivery-note">
               {queued && onStopAndReplace && stopAndReplaceLabel ? (
                 <Button size="sm" variant="ghost" onClick={onStopAndReplace}>
@@ -351,6 +361,7 @@ export const ChatMessage = forwardRef<HTMLElement, ChatMessageProps>(function Ch
                 </Button>
               ) : null}
               {delivery.state === 'withdrawn' ? <span className="ds-chat-message__withdrawn">{delivery.label}</span> : null}
+              {bare ? ticksEl : null}
             </div>
           ) : null}
         </div>

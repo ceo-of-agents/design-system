@@ -57,6 +57,26 @@ describe('FileAttachment', () => {
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['file', 'image'])('error without onRemove (a sent message): no button (%s)', (kind) => {
+    const props = { name: 'chart.png', status: 'error' as const, errorLabel: 'Image not available', removeLabel: 'Dismiss' };
+    render(<AttachmentList label="Images">{kind === 'file' ? <FileAttachment {...props} /> : <ImageAttachment {...props} src={pixel} />}</AttachmentList>);
+    expect(screen.getByRole('alert')).toHaveTextContent('Image not available');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('focus after a removal skips an error chip that has no button', async () => {
+    const user = userEvent.setup();
+    render(
+      <AttachmentList label="Attachments">
+        <FileAttachment name="a.txt" removeLabel="Remove a.txt" onRemove={() => {}} />
+        <FileAttachment name="gone.png" status="error" errorLabel="Image not available" />
+        <FileAttachment name="b.txt" removeLabel="Remove b.txt" onRemove={() => {}} />
+      </AttachmentList>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Remove a.txt' }));
+    expect(screen.getByRole('group', { name: 'b.txt' })).toHaveFocus();
+  });
+
   it('openable: the whole chip is one button, with no remove button', async () => {
     const onOpen = vi.fn();
     const user = userEvent.setup();

@@ -419,7 +419,7 @@ const files = (...names: string[]) => (
 
 export const UserAttachments: Story = {
   name: 'User message with attachments',
-  parameters: { docs: { description: { story: 'Image tiles and file chips end where the bubble ends; rows that wrap do too. Image tiles have one fixed size. A loading or unavailable image is a chip.' } } },
+  parameters: { docs: { description: { story: 'Image tiles and file chips end where the bubble ends; rows that wrap do too. Image tiles have one fixed size. A loading or unavailable image is a chip, with no dismiss button. With no text there is no bubble: actions and time sit beside the attachments, delivery ticks below them.' } } },
   render: (args) => (
     <div style={frame}>
       <ChatThread {...args}>
@@ -429,7 +429,11 @@ export const UserAttachments: Story = {
         <ChatMessage author="you" name="You" time="09:42" instant above={images(4)}>
           Four versions.
         </ChatMessage>
-        <ChatMessage author="you" name="You" time="09:43" instant above={images(1)} />
+        <ChatMessage author="you" name="You" time="09:43" instant above={images(1)} {...actions('your message, 09:43')} delivery={{ state: 'taken', label: 'Read.' }} />
+        <ChatMessage author="you" name="You" time="09:43" instant continuation above={files('release-notes.pdf')} {...actions('your message, 09:43')}>
+          {''}
+        </ChatMessage>
+        <ChatMessage author="you" name="You" time="09:43" instant continuation above={images(3)} delivery={{ state: 'queued', label: 'Queued.' }} onStopAndReplace={() => {}} stopAndReplaceLabel="Stop and replace" />
         <ChatMessage author="you" name="You" time="09:44" instant above={files('release-notes.pdf')}>
           The notes.
         </ChatMessage>
@@ -459,7 +463,7 @@ export const UserAttachments: Story = {
             <AttachmentList label="Images" layout="grid">
               <ImageAttachment name="image-1.png" src={swatch} placement="message" onOpen={() => {}} />
               <FileAttachment name="Image 2" status="uploading" uploadingLabel="Loading image 2" />
-              <FileAttachment name="Image 3" status="error" errorLabel="Image not available" removeLabel="Dismiss" />
+              <FileAttachment name="Image 3" status="error" errorLabel="Image not available" />
             </AttachmentList>
           }
         >

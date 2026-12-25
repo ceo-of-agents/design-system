@@ -61,6 +61,25 @@ describe('ConfirmBar', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
   });
 
+  it('keeps the order text, cancel, confirm, with the buttons grouped after the text', async () => {
+    const user = userEvent.setup();
+    render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'Auto mode' }));
+    const group = screen.getByRole('group', { name: 'Switch to Auto mode?' });
+    const [text, actions] = [...group.children];
+    expect(group.children).toHaveLength(2);
+    expect(text).toHaveClass('ds-confirm-bar__text');
+    expect(actions).toHaveClass('ds-confirm-bar__actions');
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const confirm = screen.getByRole('button', { name: 'Switch to Auto mode' });
+    expect([...actions!.children]).toEqual([cancel, confirm]);
+    expect(cancel).toHaveFocus();
+    await user.tab();
+    expect(confirm).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(cancel).toHaveFocus();
+  });
+
   it('cancels on Escape and returns focus to the control that opened it', async () => {
     const onCancel = vi.fn();
     const user = userEvent.setup();

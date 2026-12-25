@@ -107,12 +107,27 @@ describe('banner and confirm bar', () => {
     expect(rule(css.banner, '.ds-banner')).toContain('border-radius: var(--radius-md)');
   });
 
-  it('the confirm bar is a capsule on bg.soft with the same padding as the banner', () => {
+  it('the confirm bar sits on bg.soft, radius.xl, with the same padding as the banner', () => {
     const body = rule(css.confirmBar, '.ds-confirm-bar');
-    expect(body).toContain('border-radius: var(--radius-capsule)');
+    expect(body).toContain('border-radius: var(--radius-xl)');
     expect(body).toContain('background: var(--color-bg-soft)');
     expect(body).toContain('padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16)');
     expect(body).toContain('min-height: calc(var(--size-control-sm) + var(--space-16))');
+  });
+
+  it('the confirm bar wraps by its own width: the buttons never shrink and end the row', () => {
+    expect(rule(css.confirmBar, '.ds-confirm-bar')).toContain('container: ds-confirm-bar / inline-size');
+    expect(rule(css.confirmBar, '.ds-confirm-bar')).toContain('flex-wrap: wrap');
+    const text = rule(css.confirmBar, '.ds-confirm-bar__text');
+    expect(text).toContain('flex: 1 1 auto');
+    expect(text).toContain('padding-block: calc((var(--size-control-sm) - 1lh) / 2)');
+    const actions = rule(css.confirmBar, '.ds-confirm-bar__actions');
+    expect(actions).toContain('flex: 0 0 auto');
+    expect(actions).toContain('flex-wrap: wrap');
+    expect(actions).toContain('justify-content: flex-end');
+    expect(actions).toContain('max-width: 100%');
+    expect(actions).toContain('margin-inline-start: auto');
+    expect(css.confirmBar).toMatch(/@container ds-confirm-bar \(width >= 560px\) \{\s*\.ds-confirm-bar__text \{ flex: 1 1 0; \}/);
   });
 
   it('neither casts a shadow: only the overlay carries one (rule 7.5)', () => {

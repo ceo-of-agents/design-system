@@ -73,27 +73,29 @@ export const ConfirmBar = forwardRef<HTMLDivElement, ConfirmBarProps>(function C
       <span id={questionId} className="ds-confirm-bar__text">
         {question}
       </span>
-      <Button
-        ref={cancelRef}
-        size="sm"
-        variant="ghost"
-        onClick={() => {
-          onCancel();
-          giveFocusBack();
-        }}
-      >
-        {cancelLabel}
-      </Button>
-      <Button
-        size="sm"
-        variant={confirmVariant}
-        onClick={() => {
-          onConfirm();
-          giveFocusBack();
-        }}
-      >
-        {confirmLabel}
-      </Button>
+      <div className="ds-confirm-bar__actions">
+        <Button
+          ref={cancelRef}
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            onCancel();
+            giveFocusBack();
+          }}
+        >
+          {cancelLabel}
+        </Button>
+        <Button
+          size="sm"
+          variant={confirmVariant}
+          onClick={() => {
+            onConfirm();
+            giveFocusBack();
+          }}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
     </div>
   );
 });

@@ -33,7 +33,15 @@ interface ScheduledRowBaseProps extends Omit<HTMLAttributes<HTMLLIElement>, 'chi
   /** A neutral chip beside the name ("Made by Claude"). */
   chip?: string;
   /** A quiet small button after the text ("Assign"). */
-  assign?: { label: string; ariaLabel: string; onClick: () => void };
+  assign?: {
+    label: string;
+    ariaLabel: string;
+    onClick: () => void;
+    /** Its action is running: spinner, `aria-busy`, presses ignored. Wins over the look of `disabled`. */
+    busy?: boolean;
+    /** It has to wait: `aria-disabled`, so it keeps focus, and presses are ignored. */
+    disabled?: boolean;
+  };
   /** A text link that leaves the app. `hint` ("opens in the browser") is read by screen readers. */
   link?: { label: string; hint: string; onClick: () => void };
   /** The "more" menu at the end of the row. */
@@ -108,7 +116,7 @@ export const ScheduledRow = forwardRef<HTMLLIElement, ScheduledRowProps>(functio
       {assign || link || more ? (
         <span className="ds-scheduled-row__actions">
           {assign ? (
-            <Button size="sm" aria-label={assign.ariaLabel} onClick={assign.onClick}>
+            <Button size="sm" aria-label={assign.ariaLabel} loading={assign.busy} aria-disabled={assign.disabled || undefined} onClick={assign.onClick}>
               {assign.label}
             </Button>
           ) : null}

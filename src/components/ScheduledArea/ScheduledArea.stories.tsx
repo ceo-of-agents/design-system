@@ -152,6 +152,25 @@ export const FullList: Story = {
   ),
 };
 
+/** While one task is being read, its Assign button is busy and the ones of the other rows wait. */
+export const AssignWaiting: Story = {
+  render: () => (
+    <Frame {...head}>
+      <ScheduledGroup label="On this account, not part of this org">
+        {['Morning press review', 'Weekly review', 'Monthly export'].map((name, index) => (
+          <ScheduledRow
+            key={name}
+            name={name}
+            frequency="Every day at 07:30"
+            assign={{ label: 'Assign', ariaLabel: `Assign ${name}`, onClick: noop, busy: index === 0, disabled: index > 0 }}
+            link={link}
+          />
+        ))}
+      </ScheduledGroup>
+    </Frame>
+  ),
+};
+
 export const OthersClosed: Story = {
   render: () => (
     <Frame {...head} newMenu={newMenu} footer={footer}>

@@ -4,9 +4,23 @@ import type { ComponentProps } from 'react';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { OrgChart, OrgDashedPillSample, OrgLineSample, orgSkillCount } from './OrgChart';
-import type { OrgLegendItem, OrgNodeData } from './OrgChart';
+import type { OrgLegendItem, OrgNodeData, OrgNodeWorkers } from './OrgChart';
 import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments, withActions } from './sample';
 import { allTasks, longTask, sampleTasks, task } from '../OrgNodeTasks/sample';
+import { ProcessLineList } from '../ProcessLine/ProcessLine';
+import { runs, same } from '../DispatchIndicator/story-data';
+
+/** The helpers of a node: workers and readers by the end of the file name, any other by its name. */
+const helpersOf = (names: string[]) => ({
+  model: 'Sonnet',
+  names,
+  kinds: Object.fromEntries<NonNullable<OrgNodeWorkers['kinds']>[string]>(
+    names.flatMap((n): [string, NonNullable<OrgNodeWorkers['kinds']>[string]][] =>
+      n.endsWith('-worker') ? [[n, { kind: 'worker', label: 'Worker' }]] : n.endsWith('-reader') ? [[n, { kind: 'reader', label: 'Reader' }]] : [],
+    ),
+  ),
+  descriptions: Object.fromEntries(names.map((n) => [n, n.endsWith('-reader') ? 'Reads code and answers questions about it.' : 'Does the work and writes the files.'])),
+});
 
 const meta: Meta<typeof OrgChart> = {
   title: 'Organisms/Org chart',
@@ -33,7 +47,6 @@ const meta: Meta<typeof OrgChart> = {
     menuButtonLabel: (n: string) => `More about ${n}`,
     menuLabel: (n: string) => `Actions for ${n}`,
     legend,
-    workersMoreLabel: (n: number, names: string[]) => `+${n} more: ${names.join(', ')}`,
   },
 };
 export default meta;
@@ -63,7 +76,7 @@ export const SevenDepartments: Story = {
         id: `d${i}`,
         name,
         status: undefined,
-        workers: { model: 'Sonnet', names: [`${agent}-reader`, `${agent}-worker`] },
+        workers: helpersOf([`${agent}-reader`, `${agent}-worker`]),
         skills: { countLabel: 'No skills', ariaLabel: `No skills for ${name}. Open skills.` },
       };
     }),
@@ -85,7 +98,7 @@ export const StaleError: Story = {
 const skillDepartments: OrgNodeData[] = [
   {
     ...departments[0]!,
-    workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'], descriptions: { 'sam-reader': 'Reads code and answers questions about it.' } },
+    workers: helpersOf(['sam-reader', 'sam-worker', 'sam-checker']),
     skills: {
       countLabel: '3 skills',
       ariaLabel: '3 skills for Sam, one needs a check. Open skills.',
@@ -344,7 +357,7 @@ export const TasksMotion: Story = {
 // The app window at its smallest: 960 wide, the rail and a 300 side panel leave about 600 for the chart, in two columns.
 const appArgs = {
   cos: withTasks(withActions(cos), 1),
-  departments: [withTasks(sam, 5), withTasks(lee, 3, { skillProblem: '1 skill needs a check', skills: { countLabel: '2 skills' } }), withTasks(kai, 1, { workers: { model: 'Sonnet', names: ['kai-drafts', 'kai-research'] } }), alex],
+  departments: [withTasks(sam, 5), withTasks(lee, 3, { skillProblem: '1 skill needs a check', skills: { countLabel: '2 skills' } }), withTasks(kai, 1, { workers: helpersOf(['kai-drafts', 'kai-research']) }), alex],
   legend: legendWithHelpers,
   tasksLegend,
 };
@@ -398,3 +411,27 @@ export const NodeTooltip: Story = {
   parameters: { docs: { description: { story: 'One tooltip at a time: over an icon only the icon\'s tooltip shows; back on the node, the node\'s tooltip shows again after its delay.' } } },
   args: { departments: [{ ...sam, tooltip: '4 skills' }], columns: 1 },
 };
+
+const helperArgs = {
+  departments: [
+    withActions({ ...departments[0]!, skills: undefined, workers: helpersOf(['sam-reader', 'sam-worker']), tooltip: <ProcessLineList label="Helpers of Sam" showKind="family" items={runs(same)[0]!.helpers!} /> }),
+    withActions({ ...departments[1]!, workers: helpersOf(['lee-worker', 'lee-reader', 'translator-of-the-long-answers']) }),
+    withActions({ ...departments[2]!, inert: false, workers: helpersOf(['translator', 'alex-reader', 'alex-worker', 'kai-reader', 'kai-worker', 'robin-reader', 'robin-worker', 'lee-reader', 'lee-worker', 'sam-reader']) }),
+    withActions({ ...departments[3]!, workers: helpersOf(['kai-worker', 'kai-reader']) }),
+  ],
+  cos: withActions({ ...cosWithSkills, workers: helpersOf(['robin-reader', 'robin-worker']) }),
+  helpersLegend: {
+    text: 'Each department has its own helpers.',
+    kinds: { worker: 'Worker: does the work and writes.', reader: 'Reader: reads and searches.', other: 'Another kind of helper.' },
+  },
+  tasksLegend: 'Scheduled tasks, checked at 10:42.',
+  columns: 2,
+};
+
+export const Helpers: Story = {
+  name: 'Helpers under a node',
+  parameters: { docs: { description: { story: 'A caption with the model and one icon per helper; another kind has its name; what does not fit is "+n". One tooltip for the whole row. The legend names every kind among the helpers, those in "+n" too.' } } },
+  args: helperArgs,
+};
+
+export const HelpersDimmed: Story = { name: 'Helpers under a dimmed node', args: { ...helperArgs, showSkills: true, skillsSwitchLabel: 'Show skills', highlight: { nodeId: 'cos' } } };

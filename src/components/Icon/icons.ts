@@ -49,6 +49,10 @@ export const icons = {
   'file-text': '<path d="M12.5 1.67H5a1.67 1.67 0 0 0-1.67 1.67v13.33a1.67 1.67 0 0 0 1.67 1.67h10a1.67 1.67 0 0 0 1.67-1.67V5.83Z"/><path d="M11.67 1.67v3.33a1.67 1.67 0 0 0 1.67 1.67h3.33"/><path d="M13.33 11H6.67M13.33 14.5H6.67"/>',
   // 16 x 10 grid (see iconViewBox). Sent is the first path; the second path is the read tick, shown when the icon has the class `is-read`.
   'read-ticks': '<path d="M1.5 5.5 4.5 8.5 10 1.5"/><path class="ds-icon__tick-read" d="M6.5 7.5 7.5 8.5 13 1.5"/>',
+  pencil: '<path d="M3.5 16.5l1-4 8.5-8.5a2.12 2.12 0 0 1 3 3L7.5 15.5zM11.25 5.75l3 3"/>',
+  glasses: '<circle cx="5.5" cy="12.25" r="3.25"/><circle cx="14.5" cy="12.25" r="3.25"/><path d="M8.75 11.75c.75-.75 1.75-.75 2.5 0M2.4 11.25L4 6M17.6 11.25L16 6"/>',
+  'hat-glasses': '<path d="M2.25 8h15.5M5.75 8l.9-3.9a1.25 1.25 0 0 1 1.6-.9L10 3.7l1.75-.5a1.25 1.25 0 0 1 1.6.9l.9 3.9M8.75 13.35c.75-.6 1.75-.6 2.5 0"/><circle cx="6" cy="13.75" r="2.75"/><circle cx="14" cy="13.75" r="2.75"/>',
+  briefcase: '<rect x="2.75" y="6.25" width="14.5" height="10" rx="2"/><path d="M7 6.25V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 13 5v1.25M2.75 11h14.5"/>',
 } as const;
 
 /** Icons not drawn on the 20 px grid. */

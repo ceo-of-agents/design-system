@@ -30,7 +30,11 @@ export const departments: OrgNodeData[] = [
     model: 'Opus',
     avatar: { look: 'blue', icon: 'terminal' },
     status: { kind: 'working', text: 'Working' },
-    workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker', 'sam-checker'] },
+    workers: {
+      model: 'Sonnet',
+      names: ['sam-reader', 'sam-worker', 'sam-checker'],
+      kinds: { 'sam-reader': { kind: 'reader', label: 'Reader' }, 'sam-worker': { kind: 'worker', label: 'Worker' } },
+    },
     skills: { countLabel: '4 skills', ariaLabel: '4 skills for Sam. Open skills.', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release', plugin: 'ship', pluginLine: 'release from ship' }] },
     menu: [{ id: 'chat', label: 'Open chat' }, { id: 'skills', label: 'Skills' }, { id: 'look', label: 'Change look' }],
   },
@@ -107,7 +111,11 @@ export const twoRowDepartments: OrgNodeData[] = [
   {
     ...departments[3]!,
     status: { kind: 'idle', text: 'Idle' },
-    workers: { model: 'Sonnet', names: ['kai-reader', 'kai-worker'] },
+    workers: {
+      model: 'Sonnet',
+      names: ['kai-reader', 'kai-worker'],
+      kinds: { 'kai-reader': { kind: 'reader', label: 'Reader' }, 'kai-worker': { kind: 'worker', label: 'Worker' } },
+    },
     skills: {
       countLabel: '2 skills',
       ariaLabel: '2 skills for Kai. Open skills.',

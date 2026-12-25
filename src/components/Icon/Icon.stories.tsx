@@ -42,3 +42,19 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'Size grid', render: () => <Grid /> };
+
+/** The icons of the kinds of work beside their neighbours in the set, at the two sizes they are drawn at. */
+export const ProcessIcons: Story = {
+  name: 'Kinds of work',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-16)', color: 'var(--color-text-secondary)', background: 'var(--color-bg-side)', padding: 'var(--space-16)' }}>
+      {([16, 20] as const).map((size) => (
+        <div key={size} style={{ display: 'flex', gap: 'var(--space-16)' }}>
+          {(['pencil', 'glasses', 'hat-glasses', 'briefcase', 'skills', 'search', 'clock'] as const).map((name) => (
+            <Icon key={name} name={name} size={size} label={name} />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};

@@ -40,7 +40,7 @@ function Demo({ calm }: { calm: boolean }) {
         <Button size="sm" variant="quiet" onClick={burst}>End five in a second</Button>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-32)' }}>
-        <HelpersBlock open={shown.length > 0} label="Helpers of Robin" head="Robin: helpers working" listLabel="Helpers" items={shown.slice(0, 1).map(task)} />
+        <HelpersBlock open={shown.length > 0} label="Helpers of Robin" head="Robin: at work" listLabel="Helpers" items={shown.slice(0, 1).map(task)} />
         <div ref={gate.ref}>
           <DepartmentList label="Departments">
             <DepartmentRow key="sam" name="Sam" role="Engineering" />

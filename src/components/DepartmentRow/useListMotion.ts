@@ -1,4 +1,4 @@
-import { Children, Component, createElement, isValidElement, useLayoutEffect, useRef, useState } from 'react';
+import { Children, Component, createElement, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode, RefObject } from 'react';
 import { tokens } from '../../tokens';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
@@ -42,6 +42,29 @@ function withLeaving(items: ReactElement[], previous: ReactElement[], leaving: S
   return out;
 }
 
+/**
+ * `moveRow` for one hook: the movements still running when its component unmounts are dropped, so none of them ends in a
+ * state change afterwards. A passive effect, so that a Suspense fallback hiding the list drops nothing.
+ */
+function useMoveRow(): (...args: Parameters<typeof moveRow>) => void {
+  const running = useRef(new Map<HTMLElement, () => void>());
+  useEffect(() => {
+    const cancels = running.current;
+    return () => {
+      cancels.forEach((cancel) => cancel());
+      cancels.clear();
+    };
+  }, []);
+  return useCallback((row, kind, options) => {
+    const onEnd = () => {
+      running.current.delete(row);
+      options.onEnd?.();
+    };
+    // A row that turns round replaces its entry: `moveRow` has already dropped the movement before.
+    running.current.set(row, moveRow(row, kind, { ...options, onEnd }));
+  }, []);
+}
+
 export interface ListMotionOptions {
   /** The list shows the result of a filter: rows just appear and go. */
   filtered?: boolean;
@@ -81,6 +104,7 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
   const before = useRef(new Map<Element, Place>());
   const movement = useRef<Movement>({ start: 0, end: 0 });
   const [, redraw] = useState(0);
+  const move = useMoveRow();
 
   // A removed row stays in place for its exit. It is decided during render, so its DOM node is never taken out and put back.
   const leaving = new Set(
@@ -118,7 +142,7 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
           done.current.add(element);
           dropped = true;
         } else if (!row.classList.contains('ds-list-leave')) {
-          moveRow(row, 'leave', { gap: spare ? 0 : gap, movement: movement.current, onEnd: () => {
+          move(row, 'leave', { gap: spare ? 0 : gap, movement: movement.current, onEnd: () => {
             done.current.add(element);
             redraw((n) => n + 1);
           } });
@@ -130,7 +154,7 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
       const back = row.classList.contains('ds-list-leave');
       if (!back && known.has(element.key)) return;
       if (atOnce) return;
-      moveRow(row, 'enter', { gap: spare ? 0 : gap, delay, duration: enter, movement: movement.current });
+      move(row, 'enter', { gap: spare ? 0 : gap, delay, duration: enter, movement: movement.current });
       spare = false;
     });
 
@@ -170,6 +194,7 @@ export function useBlockMotion<T extends HTMLElement>(open: boolean): { mounted:
   const [mounted, setMounted] = useState(open);
   const was = useRef(open);
   const movement = useRef<Movement>({ start: 0, end: 0 });
+  const move = useMoveRow();
   if (open && !mounted) setMounted(true);
   const present = open || (mounted && !instant);
 
@@ -184,9 +209,9 @@ export function useBlockMotion<T extends HTMLElement>(open: boolean): { mounted:
     const atOnce = instant || !parent || isStill(parent);
     const gap = parent && parent.childElementCount > 1 ? rowGapOf(parent) : 0;
     if (open) {
-      if (!atOnce) moveRow(block, 'enter', { gap, delay: movementDelay(movement.current, parent), movement: movement.current });
+      if (!atOnce) move(block, 'enter', { gap, delay: movementDelay(movement.current, parent), movement: movement.current });
     } else if (atOnce) setMounted(false);
-    else moveRow(block, 'leave', { gap, movement: movement.current, onEnd: () => setMounted(false) });
+    else move(block, 'leave', { gap, movement: movement.current, onEnd: () => setMounted(false) });
   });
 
   useLayoutEffect(() => {

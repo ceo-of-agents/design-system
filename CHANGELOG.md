@@ -49,6 +49,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- List and block motion, `OrgChart`, `TabStrip` and `Tooltip`: unmounting during a movement or an exit drops its timers, so no state changes and no callback runs afterwards.
 - `ToastStack`: a toast over an open `Dialog`, `Lightbox`, `FocusView` or running-work sheet can be pressed, and Tab reaches its buttons after the layer's own (before, it was visible but inert). A press on it does not close the layer. When a toast that holds focus goes, focus returns where it was, else into the layer; Escape on a toast button moves focus back into the layer, and a second Escape closes it. What an app must do: unless `inline`, the region is now a child of `document.body` (marked `data-ds-above-layers`) from the first layout effect on, not where the app places it. Update selectors, tests and styles that look for it inside the app's tree (`within(container)`, `#root .ds-toast-stack`); query `document.body` or `screen` (ceo-of-agents-desktop#287).
 - `PictureTile` with a `backing`: the tile no longer grows when the picture arrives. It keeps the room around the picture while `loading` and `making` too; the backing colour still shows only when `ready`. What an app must do: pass `backing` while loading, as soon as it is known (#125).
 - `ProcessLine`: when the agent name and model are cut, the comma and the time follow the ellipsis instead of standing apart from it (#123).

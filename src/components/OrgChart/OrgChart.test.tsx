@@ -41,6 +41,17 @@ describe('OrgChart layout maths', () => {
 });
 
 describe('OrgChart', () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it('unmounted while a department leaves and another arrives, it leaves no timer behind', () => {
+    vi.useFakeTimers();
+    const { rerender, unmount } = render(chart({ departments: departments.slice(1) }));
+    rerender(chart({ departments: departments.slice(0, -1) }));
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('is a labelled tree of tree items with levels', () => {
     render(chart());
     expect(screen.getByRole('tree', { name: 'Org chart' })).toBeInTheDocument();

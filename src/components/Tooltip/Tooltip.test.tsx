@@ -12,6 +12,8 @@ function setup(props: Partial<React.ComponentProps<typeof Tooltip>> = {}) {
 }
 
 describe('Tooltip', () => {
+  afterEach(() => void vi.useRealTimers());
+
   it('starts hidden and is not linked to the trigger when it only repeats the name', () => {
     setup();
     const button = screen.getByRole('button', { name: 'Archive' });
@@ -27,6 +29,19 @@ describe('Tooltip', () => {
     unmount();
     setup({ describes: true, forceOpen: true });
     expect(screen.getByRole('button')).toHaveAccessibleDescription('Archive this thread');
+  });
+
+  it('unmounted after both the pointer and the focus left, it leaves no timer behind', () => {
+    vi.useFakeTimers();
+    const { unmount } = setup();
+    const button = screen.getByRole('button');
+    fireEvent.mouseEnter(button.parentElement!);
+    act(() => void vi.advanceTimersByTime(40));
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    fireEvent.mouseLeave(button.parentElement!);
+    fireEvent.focusOut(button);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('shows on hover only after the delay and hides on leave', async () => {

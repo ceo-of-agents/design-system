@@ -33,13 +33,14 @@ export function movementDelay(movement: Movement, list: Element): number {
 /**
  * Starts (or turns round) the movement of `row`. A row already moving starts from where it is. `gap` is the row gap of the
  * list that closes or opens with the row. `onEnd` of an exit runs once, at the end of the animation, or from a timer when the
- * end is never reported (hidden list, cancelled animation).
+ * end is never reported (hidden list, cancelled animation). The returned function drops this movement: its timer and
+ * listeners go and `onEnd` never runs.
  */
 export function moveRow(
   row: HTMLElement,
   kind: 'enter' | 'leave',
   { gap, movement, delay = 0, duration = 'base', onEnd }: { gap: number; movement: Movement; delay?: number; duration?: 'base' | 'fold'; onEnd?: () => void },
-): void {
+): () => void {
   const was = running.get(row);
   const now = getComputedStyle(row);
   // Where the movement starts, read before the class changes: a row that is already moving turns round from there.
@@ -102,5 +103,10 @@ export function moveRow(
   };
   row.addEventListener('animationend', finish);
   row.addEventListener('animationcancel', finish);
-  running.set(row, { stop, end: at + length, full });
+  const entry = { stop, end: at + length, full };
+  running.set(row, entry);
+  return () => {
+    stop();
+    if (running.get(row) === entry) running.delete(row);
+  };
 }

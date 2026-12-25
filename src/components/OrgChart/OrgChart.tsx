@@ -19,7 +19,7 @@ import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Switch } from '../Switch/Switch';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { durationMs, spacePx, usePrefersReducedMotion } from '../_internal/motion';
+import { durationMs, spacePx, usePrefersReducedMotion, useUnmountTimers } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
 import { layoutSkills } from './orgSkillLayout';
 import type { SkillLinkPath, SkillNodeBox, SkillSlot } from './orgSkillLayout';
@@ -716,6 +716,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const [ghosts, setGhosts] = useState<Array<{ node: OrgNodeData; index: number }>>([]);
   const reducedMotion = usePrefersReducedMotion();
+  const later = useUnmountTimers();
   if (knownIds.current === null) knownIds.current = new Set(departments.map((d) => d.id));
   useLayoutEffect(() => {
     const known = knownIds.current!;
@@ -726,15 +727,15 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     added.forEach((id) => known.add(id));
     if (added.length > 0) {
       setFresh((prev) => new Set([...prev, ...added]));
-      setTimeout(() => setFresh((prev) => new Set([...prev].filter((id) => !added.includes(id)))), durationMs('base') + durationMs('fold'));
+      later(() => setFresh((prev) => new Set([...prev].filter((id) => !added.includes(id)))), durationMs('base') + durationMs('fold'));
     }
     if (removed.length > 0 && !reducedMotion) {
       setGhosts((g) => [...g, ...removed]);
-      setTimeout(() => setGhosts((g) => g.filter((x) => !removed.some((r) => r.node.id === x.node.id))), durationMs('fast'));
+      later(() => setGhosts((g) => g.filter((x) => !removed.some((r) => r.node.id === x.node.id))), durationMs('fast'));
     }
     // A node removed and added again later counts as new.
     removed.forEach((r) => known.delete(r.node.id));
-  }, [departments, reducedMotion]);
+  }, [departments, reducedMotion, later]);
   const shownDepartments = [...departments];
   ghosts
     .filter((g) => !departments.some((d) => d.id === g.node.id))

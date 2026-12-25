@@ -124,6 +124,7 @@ const required: readonly Row[] = [
   ['action.quiet.fg', 'status.warning.bg', 4.5, 'Banner button'],
   ['text.primary', 'status.warning.bg', 4.5, 'Warning banner text'],
   ['text.primary', 'status.danger.bg', 4.5, 'Danger banner text'],
+  ['picture.backing-light', 'picture.backing-dark', 9, 'The two picture backings: one of them always gives 3:1'],
 ];
 
 /** Disabled labels are exempt from WCAG; the system aims for 3:1 and reports it separately. */

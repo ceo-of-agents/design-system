@@ -48,6 +48,10 @@
         }
       }
     },
+    "picture": {
+      "backing-dark": { "$value": "{color.neutral.950}", "$description": "Behind a transparent picture only, when its visible parts read better on dark." },
+      "backing-light": { "$value": "{color.neutral.75}", "$description": "Behind a transparent picture only, when its visible parts read better on light. Not a surface: nothing else sits on it." }
+    },
     "border": {
       "edge": {
         "$value": "{color.neutral.725}",
@@ -660,6 +664,12 @@
         "$value": "{dimension.24}",
         "$description": "Never under 24."
       }
+    },
+    "picture": {
+      "max-width": { "$value": "{dimension.560}", "$description": "Widest a picture in an answer is drawn (a very wide one may use the whole column)." },
+      "max-height": { "$value": "{dimension.360}", "$description": "Tallest a picture in an answer is drawn." },
+      "min-width": { "$value": "{dimension.200}", "$description": "Narrowest stage of a single picture. Also the least height of a single stage whose picture size is not known." },
+      "min-height": { "$value": "{dimension.120}", "$description": "Lowest stage of a single picture." }
     },
     "rail": {
       "$value": "{dimension.72}"

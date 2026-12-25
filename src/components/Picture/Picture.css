@@ -1,0 +1,218 @@
+/* A picture in an answer: the stage is the only box, the caption row sits under it. A single picture is sized from
+   two custom properties set by the component (--_ratio, --_fit), so nothing is measured and nothing jumps.
+   --_cap limits the drawn picture; --_inset is what the hairline and the backing add around it. */
+.ds-picture {
+  --_cap: var(--size-picture-max-width);
+  --_pad: calc(var(--space-12) * 0);
+  --_inset: calc(2 * (var(--border-width-hairline) + var(--_pad)));
+  box-sizing: border-box;
+  width: min(100%, calc(var(--_cap) + var(--_inset)));
+  min-width: 0;
+}
+.ds-picture--backed { --_pad: var(--space-12); }
+/* Very wide: up to the whole message column. */
+.ds-picture--wide { --_cap: var(--size-chat-max); }
+.ds-picture--ready.ds-picture--sized,
+.ds-picture--making.ds-picture--sized,
+.ds-picture--loading.ds-picture--sized {
+  width: min(100%, max(var(--size-picture-min-width), calc(min(var(--_cap), var(--_fit)) + var(--_inset))));
+}
+
+.ds-picture__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--size-picture-min-height);
+  margin: 0;
+  padding: var(--_pad);
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+  color: inherit;
+  font: inherit;
+}
+.ds-picture__stage--dark { background: var(--color-picture-backing-dark); }
+.ds-picture__stage--light { background: var(--color-picture-backing-light); }
+
+button.ds-picture__stage { cursor: pointer; }
+button.ds-picture__stage:hover,
+button.ds-picture__stage.is-hover,
+button.ds-picture__stage.is-focus,
+button.ds-picture__stage:focus-visible { border-color: var(--color-border-control); }
+button.ds-picture__stage:active,
+button.ds-picture__stage.is-pressed { border-color: var(--color-border-control-hover); }
+button.ds-picture__stage.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ds-picture__image {
+  display: block;
+  max-width: 100%;
+  max-height: var(--size-picture-max-height);
+  width: auto;
+  height: auto;
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
+}
+.ds-picture--sized .ds-picture__image,
+.ds-picture__sizer {
+  width: min(100%, var(--_cap), var(--_fit));
+  max-height: none;
+  aspect-ratio: var(--_ratio);
+}
+.ds-picture__sizer { display: block; }
+
+/* The expand mark: 24 px on the overlay surface, top end, only while the pointer or the keyboard is on the stage. */
+.ds-picture__mark {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--size-hit-min);
+  height: var(--size-hit-min);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-overlay);
+  color: var(--color-text-primary);
+  opacity: var(--opacity-hidden);
+}
+button.ds-picture__stage:hover .ds-picture__mark,
+button.ds-picture__stage.is-hover .ds-picture__mark,
+button.ds-picture__stage.is-focus .ds-picture__mark,
+button.ds-picture__stage:focus-visible .ds-picture__mark { opacity: var(--opacity-visible); }
+
+/* Making and loading: the skeleton covers the stage, which already has its final size. */
+.ds-picture__wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+.ds-picture__wait > .ds-skeleton { height: 100%; border-radius: 0; }
+/* A short load shows nothing: the space is held, the shape comes after the spinner delay. */
+.ds-picture--loading .ds-picture__wait {
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) var(--motion-delay-spinner) both;
+}
+
+/* One frame under reduced motion: these rules outrank the base one, so they say it again. */
+@media (prefers-reduced-motion: reduce) {
+  .ds-picture__image,
+  .ds-picture--loading .ds-picture__wait { animation-duration: var(--motion-duration-frame); }
+}
+
+/* A stage with no known picture size: as high as a single stage is narrow at least (size.picture.min-width). */
+.ds-picture:not(.ds-picture--sized, .ds-picture--ready) > .ds-picture__stage { min-height: var(--size-picture-min-width); }
+
+.ds-picture--problem > .ds-picture__stage {
+  padding: 0;
+  background: var(--color-bg-raised);
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  text-align: center;
+}
+.ds-picture__message {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-16);
+}
+.ds-picture__problem { max-width: 100%; overflow-wrap: anywhere; }
+/* A long action label wraps instead of leaving a narrow tile. */
+.ds-picture--problem .ds-button {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--size-control-sm);
+  border-radius: var(--radius-md);
+  white-space: normal;
+}
+
+.ds-picture__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-control-md);
+  margin-top: var(--space-8);
+}
+.ds-picture__name-slot {
+  display: flex;
+  flex: 1;
+  min-width: 40%;
+}
+.ds-picture__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+}
+.ds-picture__note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-picture__more { flex: none; }
+
+/* Group. The columns follow the width of the group, not of the window. */
+.ds-picture-group {
+  container: ds-pictures / inline-size;
+  width: 100%;
+  min-width: 0;
+}
+.ds-picture-group__show-more { margin-top: var(--space-8); }
+
+.ds-picture-group--many > .ds-picture-group__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-12);
+}
+.ds-picture-group--many .ds-picture-group__item { min-width: 0; }
+.ds-picture-group--many .ds-picture { width: 100%; }
+/* All stages equal, 4 to 3; the picture is fitted inside and never cropped. */
+.ds-picture-group--many .ds-picture__stage {
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+.ds-picture-group--many .ds-picture__image {
+  position: absolute;
+  top: var(--_pad);
+  left: var(--_pad);
+  width: calc(100% - 2 * var(--_pad));
+  height: calc(100% - 2 * var(--_pad));
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: scale-down;
+}
+.ds-picture-group--many .ds-picture--scalable .ds-picture__image { object-fit: contain; }
+.ds-picture-group--many .ds-picture__sizer { display: none; }
+/* A problem tile is at least as high as the others and grows with its text: a 4 to 3 spacer shares the cell with
+   the message, and the taller of the two sets the height. */
+.ds-picture-group--many .ds-picture--problem > .ds-picture__stage { aspect-ratio: auto; }
+.ds-picture-group--many .ds-picture--problem > .ds-picture__stage::before {
+  content: "";
+  grid-area: 1 / 1;
+  aspect-ratio: 4 / 3;
+  margin: calc(var(--border-width-hairline) * -1);
+}
+
+/* 560px is size.chat.min: a container query cannot read a custom property. */
+@container ds-pictures (min-width: 560px) {
+  .ds-picture-group--many.ds-picture-group--three > .ds-picture-group__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

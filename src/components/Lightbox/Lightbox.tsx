@@ -3,16 +3,42 @@ import type { HTMLAttributes, KeyboardEvent, MouseEvent, RefObject } from 'react
 import { createPortal } from 'react-dom';
 import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
+import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
 import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
+import { RichLightbox } from './RichLightbox';
 
 export interface LightboxImage {
   /** Image address. */
   src: string;
   /** The file name, as in the message thumbnail (`alt="{file name}"`). */
   alt: string;
+  /** A name shown in a chip at the top start. With it the image itself is silent (`alt=""`). */
+  name?: string;
+  /** Shown under the image, and the dialog's description. */
+  description?: string;
+  /** Only for a transparent picture: what is behind it. */
+  backing?: 'dark' | 'light';
+  /** Natural size in px. Without it the size is read from the image once it loads. */
+  width?: number;
+  height?: number;
+  /** A vector picture: it grows to fill the space. A bitmap stops at its natural size. */
+  scalable?: boolean;
+}
+
+/** A button of the lightbox for the image shown, such as "Save a copy". */
+export interface LightboxAction {
+  id: string;
+  /** Accessible name and tooltip. */
+  label: string;
+  icon: IconName;
+  onClick: () => void;
+  /** It stays focusable and ignores clicks. */
+  disabled?: boolean;
+  /** Why it is disabled: in the tooltip, and the button's description. */
+  disabledReason?: string;
 }
 
 export interface LightboxProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children' | 'aria-label'> {
@@ -40,17 +66,31 @@ export interface LightboxProps extends Omit<HTMLAttributes<HTMLDivElement>, 'rol
   fallbackFocus?: RefObject<HTMLElement | null>;
   /** Draws the open lightbox in place: no portal, no focus trap, no inert background. For documentation grids. */
   inline?: boolean;
+  /** Adds one step of zoom: the labels of the button before and after. */
+  zoom?: { inLabel: string; fitLabel: string };
+  /** Adds the switch of the backing, shown for images that have a `backing`: what the press does. */
+  backing?: { lightLabel: string; darkLabel: string };
+  /** Buttons for the image shown, before Close. */
+  actions?: LightboxAction[];
 }
 
 /**
  * An image viewer for one message's images: the image on the scrim, Previous and Next, a counter, and Close. Controls are
  * on the overlay surface, never bare on the scrim. Left and Right move, Escape closes, focus is trapped and returns to
  * the thumbnail. Use it for images only; files open with the system.
+ *
+ * With `zoom`, `backing`, `actions`, or an image that has a `name` or a `description`, it also draws those parts.
  */
 export const Lightbox = forwardRef<HTMLDivElement, LightboxProps>(function Lightbox(props, ref) {
   const { mounted, leaving } = usePresence(props.open);
   if (!mounted) return null;
-  return <LightboxSurface {...props} ref={ref} leaving={leaving} />;
+  const rich =
+    props.zoom !== undefined ||
+    props.backing !== undefined ||
+    props.actions !== undefined ||
+    props.images.some((image) => image.name !== undefined || image.description !== undefined);
+  const Surface = rich ? RichLightbox : LightboxSurface;
+  return <Surface {...props} ref={ref} leaving={leaving} />;
 });
 
 const LightboxSurface = forwardRef<HTMLDivElement, LightboxProps & { leaving: boolean }>(function LightboxSurface(
@@ -67,6 +107,9 @@ const LightboxSurface = forwardRef<HTMLDivElement, LightboxProps & { leaving: bo
     closeLabel,
     fallbackFocus,
     inline = false,
+    zoom: _zoom,
+    backing: _backing,
+    actions: _actions,
     leaving,
     className,
     onKeyDown,
@@ -76,6 +119,8 @@ const LightboxSurface = forwardRef<HTMLDivElement, LightboxProps & { leaving: bo
   ref,
 ) {
   void _open;
+  // The optional parts: all absent here, or the rich surface would draw.
+  void [_zoom, _backing, _actions];
   const root = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const previousRef = useRef<HTMLButtonElement | null>(null);

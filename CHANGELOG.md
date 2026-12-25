@@ -43,6 +43,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `InboxBanner`: with `held`, `onOpen` makes the line a button that opens a dialog, cut with an ellipsis and a tooltip when long (ceo-of-agents-desktop #271).
 - `Disclosure`: `description` (a second muted line, the chevron on the first) and `locked` (cannot be opened; stays open until closed if it was open) (ceo-of-agents-desktop #271).
 - `Dialog`: `returnFocus`, where focus goes on close instead of the opener. The focus trap now counts a `summary` as a stop and skips what is inside a closed `details` (ceo-of-agents-desktop #271).
+- `PictureTile` and `PictureGroup`: a picture in an answer. One picture hugs its size within the limits; two or more are a list of equal 4 to 3 stages in 2 or 3 columns by the group's width, with "show more" over six. States: ready, being made, loading and problem. New tokens `size.picture.*`, `color.picture.backing-dark` and `backing-light`; new icons `download` and `backing` (ceo-of-agents-desktop #272).
+- `Lightbox`: optional `zoom`, `backing` and `actions`, and `name`, `description`, `backing`, `width`, `height` and `scalable` per image. New type `LightboxAction`. Without `zoom`, `backing`, `actions`, a `name` or a `description` nothing changes (ceo-of-agents-desktop #272).
 
 ### Fixed
 

@@ -109,12 +109,12 @@
   /* A long quote or line is cut inside the column, never past it. */
   grid-template-columns: minmax(0, auto);
 }
-.ds-chat-message--you .ds-chat-message__col > .ds-reply-quotes { grid-template-columns: minmax(0, auto); max-width: 100%; }
+.ds-chat-message--you :is(.ds-chat-message__col, .is-bare) > .ds-reply-quotes { grid-template-columns: minmax(0, auto); max-width: 100%; }
 /* Attachments end where the bubble ends. The image grid turns into a wrapping row (a grid would take the whole column and
    fill it from the start) of fixed tiles; loading and unavailable chips keep their own size. The tile selector outranks the
    grid's leaving rule, so a leaving tile keeps its width. */
-.ds-chat-message--you .ds-chat-message__col > .ds-attachment-list { display: flex; justify-content: flex-end; align-items: flex-start; }
-.ds-chat-message--you .ds-chat-message__col > .ds-attachment-list--grid > .ds-image-attachment--message { width: var(--size-avatar-96); }
+.ds-chat-message--you :is(.ds-chat-message__col, .is-bare) > .ds-attachment-list { display: flex; justify-content: flex-end; align-items: flex-start; }
+.ds-chat-message--you :is(.ds-chat-message__col, .is-bare) > .ds-attachment-list--grid > .ds-image-attachment--message { width: var(--size-avatar-96); }
 .ds-chat-message__bubble { position: relative; display: grid; min-width: 0; max-width: 100%; }
 .ds-chat-message--you .ds-chat-message__body {
   box-sizing: border-box;
@@ -125,6 +125,11 @@
   white-space: pre-wrap;
 }
 .ds-chat-message--follow { gap: 0; }
+/* Attachments with no text stand where the bubble would be, with no plate: the time and the actions are placed against them. */
+.ds-chat-message__bubble.is-bare { gap: var(--space-8); justify-items: end; grid-template-columns: minmax(0, auto); border-radius: var(--radius-md); }
+/* At least as high as what sits beside them: the actions, and on a follow-on row the time above the actions. */
+.ds-chat-message__bubble.is-bare:has(> .ds-chat-message__tools) { min-height: var(--size-control-md); align-content: center; }
+.ds-chat-message--follow .ds-chat-message__bubble.is-bare:has(> .ds-chat-message__tools) { min-height: calc(var(--size-control-md) + var(--space-16)); }
 
 /* Actions (copy, reply) and the time of a continuation row. Visible on hover and keyboard focus; their place is kept
    while hidden, so showing them moves nothing and they never cover the content. */
@@ -144,6 +149,7 @@
 .ds-chat-message--you .ds-chat-message__tools,
 .ds-chat-message--you .ds-chat-message__hover-time { position: absolute; inset-inline-end: calc(100% + var(--space-8)); white-space: nowrap; }
 .ds-chat-message--you .ds-chat-message__tools { inset-block-end: var(--space-4); }
+.ds-chat-message--you .ds-chat-message__bubble.is-bare > .ds-chat-message__tools { inset-block-end: 0; }
 .ds-chat-message--you .ds-chat-message__hover-time { inset-block-start: 0; padding-inline: 0; }
 
 .ds-chat-message__tools .ds-icon-button[aria-disabled="true"],
@@ -153,6 +159,9 @@
 /* The message an action acts on is marked while that action is hovered or has keyboard focus. */
 .ds-chat-message--you .ds-chat-message__body { transition: background-color var(--motion-duration-fast) var(--motion-easing-move); }
 .ds-chat-message--you:has(.ds-chat-message__tools button:is(:hover, :focus-visible)) .ds-chat-message__body { background: var(--color-bg-soft-hover); }
+/* With no plate, the attachments get one while the action is marked: a spread shadow, so nothing moves. */
+.ds-chat-message__bubble.is-bare { transition: background-color var(--motion-duration-fast) var(--motion-easing-move), box-shadow var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-chat-message__bubble.is-bare:has(> .ds-chat-message__tools button:is(:hover, :focus-visible)) { background: var(--color-bg-soft-hover); box-shadow: 0 0 0 var(--space-4) var(--color-bg-soft-hover); }
 /* Assistant text has no plate of its own: one is drawn behind it, outside its box, so nothing moves. */
 .ds-chat-message--assistant .ds-chat-message__body { position: relative; z-index: 0; }
 .ds-chat-message--assistant .ds-chat-message__body::before {
@@ -171,6 +180,7 @@
   .ds-chat-message__tools,
   .ds-chat-message--you .ds-chat-message__hover-time,
   .ds-chat-message--you .ds-chat-message__body,
+  .ds-chat-message__bubble.is-bare,
   .ds-chat-message--assistant .ds-chat-message__body::before { transition-duration: var(--motion-duration-frame); }
 }
 
@@ -204,6 +214,8 @@
   transition: color var(--motion-duration-base) var(--motion-easing-move);
 }
 .ds-chat-message__ticks.is-read { color: var(--color-text-primary); }
+/* With no bubble the ticks end the line below the attachments, after "Stop and replace". */
+.ds-chat-message__delivery-note > .ds-chat-message__ticks { position: static; }
 @media (prefers-reduced-motion: reduce) {
   .ds-chat-message__ticks { transition: none; }
 }

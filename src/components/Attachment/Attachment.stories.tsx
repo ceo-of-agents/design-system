@@ -22,7 +22,7 @@ const meta: Meta<typeof FileAttachment> = {
     docs: {
       description: {
         component:
-          'Attachments in the composer and in a message. `FileAttachment` is a chip (attach icon, name cut in the middle so the extension stays, a 24 px remove button); in a message it is openable: the whole chip is one button. `ImageAttachment` is a 48 px thumbnail with a corner remove button on the overlay surface, or a tile of the message image grid. `ReplyChip` quotes the message being answered. Uploading shows a spinner in place of the icon; an error is a danger chip. `AttachmentList` moves focus after a removal to the next attachment, else to the element from `fallbackFocus` (the message field). With `leaving` and `onLeft` (set `leaving` when `onRemove` is called, drop the item in `onLeft`) a removed attachment fades out (fast, exit) and then its width and gap close (fold, move); under reduced motion the removal takes one frame. Without them the removal is instant. The lightbox is a separate component.',
+          'Attachments in the composer and in a message. `FileAttachment` is a chip (attach icon, name cut in the middle so the extension stays, a 24 px remove button); in a message it is openable: the whole chip is one button. `ImageAttachment` is a 48 px thumbnail with a corner remove button on the overlay surface, or a tile of the message image grid. `ReplyChip` quotes the message being answered. Uploading shows a spinner in place of the icon; an error is a danger chip, with a dismiss button only when it has `onRemove`. `AttachmentList` moves focus after a removal to the next attachment, else to the element from `fallbackFocus` (the message field). With `leaving` and `onLeft` (set `leaving` when `onRemove` is called, drop the item in `onLeft`) a removed attachment fades out (fast, exit) and then its width and gap close (fold, move); under reduced motion the removal takes one frame. Without them the removal is instant. The lightbox is a separate component.',
       },
     },
   },
@@ -155,6 +155,7 @@ export const MessageGrid: Story = {
         <ImageAttachment name="chart.png" src={chart} placement="message" onOpen={() => {}} />
         <ImageAttachment name="photo.png" src={photo} placement="message" onOpen={() => {}} />
         <ImageAttachment name="chart-2.png" src={chart} placement="message" onOpen={() => {}} />
+        <FileAttachment name="Image 4" status="error" errorLabel="Image not available" />
       </AttachmentList>
       <AttachmentList label="Files in the message">
         <FileAttachment name="budget-2027.xlsx" onOpen={() => {}} />

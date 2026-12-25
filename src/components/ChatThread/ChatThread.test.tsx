@@ -421,6 +421,59 @@ describe('ChatMessage inline ticks', () => {
   });
 });
 
+describe('ChatMessage with attachments and no text', () => {
+  const above = <img alt="chart.png" />;
+  const q = (c: HTMLElement, s: string) => c.querySelector(s) as HTMLElement | null;
+
+  it.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['false', false],
+    ['an empty string', ''],
+    ['only white space', ' \n '],
+  ])('draws no bubble, the attachments take its place: %s', (_name, text) => {
+    const { container } = render(
+      <ChatMessage author="you" name="You" above={above}>
+        {text}
+      </ChatMessage>,
+    );
+    expect(q(container, '.ds-chat-message__body')).toBeNull();
+    expect(q(container, '.ds-chat-message__bubble.is-bare')).toContainElement(screen.getByRole('img', { name: 'chart.png' }));
+  });
+
+  it('keeps the actions and the time beside the attachments, and the ticks below them', () => {
+    const { container } = render(
+      <ChatMessage author="you" name="You" time="09:41" continuation above={above} delivery={{ state: 'taken', label: 'Read.' }} onReply={() => {}} replyLabel="Reply">
+        {''}
+      </ChatMessage>,
+    );
+    const bare = q(container, '.ds-chat-message__bubble.is-bare')!;
+    expect(bare).toContainElement(screen.getByRole('button', { name: 'Reply' }));
+    expect(bare).toContainElement(q(container, '.ds-chat-message__hover-time'));
+    const ticks = screen.getByRole('img', { name: 'Read.' });
+    expect(q(container, '.ds-chat-message__delivery-note')).toContainElement(ticks);
+    expect(ticks).toHaveClass('is-read');
+    expect(bare).not.toContainElement(ticks);
+  });
+
+  it('queued keeps Stop and replace beside its tick; withdrawn keeps the word and no tick', () => {
+    const { rerender } = render(<ChatMessage author="you" name="You" above={above} delivery={{ state: 'queued', label: 'Queued.' }} onStopAndReplace={() => {}} stopAndReplaceLabel="Stop and replace" />);
+    expect(screen.getByRole('button', { name: 'Stop and replace' }).parentElement).toContainElement(screen.getByRole('img', { name: 'Queued.' }));
+    rerender(<ChatMessage author="you" name="You" above={above} delivery={{ state: 'withdrawn', label: 'Withdrawn' }} />);
+    expect(screen.getByText('Withdrawn')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Queued.' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the body with text, without attachments, and for an assistant', () => {
+    for (const props of [{ author: 'you' as const, above, children: 'Hi' }, { author: 'you' as const }, { author: 'assistant' as const, above, children: '' }]) {
+      const { container, unmount } = render(<ChatMessage name="Sam" {...props} />);
+      expect(q(container, '.ds-chat-message__body')).not.toBeNull();
+      expect(q(container, '.is-bare')).toBeNull();
+      unmount();
+    }
+  });
+});
+
 describe('ChatMessage actions', () => {
   const copy = { copyLabel: 'Copy message', copiedLabel: 'Copied', copyFailedLabel: 'Could not copy' };
   const icon = (button: HTMLElement) => button.querySelector('svg')?.outerHTML;

@@ -3,7 +3,7 @@ import { readSrc, rule } from './css-helpers';
 /** Stylesheet contracts: jsdom does not paint, so these prove which selectors and tokens are declared. */
 describe('Attachments of a user message (stylesheet contract)', () => {
   const css = readSrc('components/ChatThread/ChatThread.css');
-  const list = '.ds-chat-message--you .ds-chat-message__col > .ds-attachment-list';
+  const list = '.ds-chat-message--you :is(.ds-chat-message__col, .is-bare) > .ds-attachment-list';
 
   it('every list is a row that ends where the bubble ends', () => {
     expect(rule(css, list)).toContain('display: flex');

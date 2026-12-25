@@ -246,6 +246,64 @@ describe('ScheduledRow', () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
+  describe('Assign while busy or disabled', () => {
+    function Assign({ onClick = noop, onOpen = noop, busy, disabled }: { onClick?: () => void; onOpen?: () => void; busy?: boolean; disabled?: boolean }) {
+      return (
+        <ul>
+          <ScheduledRow name="Press review" onOpen={onOpen} openLabel="Press review, daily" assign={{ label: 'Assign', ariaLabel: 'Assign Press review', onClick, busy, disabled }} />
+        </ul>
+      );
+    }
+    const button = () => screen.getByRole('button', { name: 'Assign Press review' });
+
+    it.each([
+      ['busy', { busy: true }, 'true', null],
+      ['disabled', { disabled: true }, null, 'true'],
+      ['both', { busy: true, disabled: true }, 'true', 'true'],
+    ] as const)('%s: stays focusable and ignores click, Enter and Space, without opening the row', async (_, state, ariaBusy, ariaDisabled) => {
+      const onClick = vi.fn();
+      const onOpen = vi.fn();
+      render(<Assign onClick={onClick} onOpen={onOpen} {...state} />);
+      expect(button().getAttribute('aria-busy')).toBe(ariaBusy);
+      expect(button().getAttribute('aria-disabled')).toBe(ariaDisabled);
+      expect(button()).not.toHaveAttribute('disabled');
+      expect(Boolean(button().querySelector('.ds-spinner'))).toBe(ariaBusy === 'true');
+      const user = userEvent.setup();
+      await user.click(button());
+      expect(button()).toHaveFocus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+      expect(onClick).not.toHaveBeenCalled();
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it.each([{ busy: true }, { disabled: true }])('keeps focus going to %o and back', async (state) => {
+      const onClick = vi.fn();
+      const { rerender } = render(<Assign onClick={onClick} />);
+      const node = button();
+      node.focus();
+      rerender(<Assign onClick={onClick} {...state} />);
+      expect(button()).toBe(node);
+      expect(node).toHaveFocus();
+      rerender(<Assign onClick={onClick} />);
+      expect(button()).toBe(node);
+      expect(node).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('is unchanged without the two props', () => {
+      const { container, rerender } = render(<Assign />);
+      const plain = container.innerHTML;
+      expect(button()).not.toHaveAttribute('aria-busy');
+      expect(button()).not.toHaveAttribute('aria-disabled');
+      expect(button()).not.toHaveAttribute('disabled');
+      expect(button().innerHTML).toBe('Assign');
+      rerender(<Assign busy={false} disabled={false} />);
+      expect(container.innerHTML).toBe(plain);
+    });
+  });
+
   it('shows words in place of the result, and the mark wins', () => {
     const { rerender } = render(<ul><ScheduledRow name="Ideas" statusText="Result not read" /></ul>);
     expect(screen.getByText('Result not read')).toBeInTheDocument();

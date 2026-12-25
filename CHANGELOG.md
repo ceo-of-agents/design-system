@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- `ScheduledRow`: `assign.busy` (spinner, `aria-busy`, presses ignored) and `assign.disabled` (`aria-disabled`, never the native `disabled`, presses ignored). The button keeps focus in both. Without them nothing changes (#106).
 - `OrgChart`: `OrgNodeData.scheduled` (`label`, `onClick`) draws a quiet link line under the status of a node, its own button and tab stop. Without it nothing changes. New stories `ScheduledLine` and `ScheduledLineWithSkills` (#97).
 - Resizable side panel, opt-in: `AppShell` takes `sideResize` and draws the new `ResizeHandle` (drag, double click, arrow keys). New exports `sideLayout` (the width rule) and `createReadingAnchor` (keeps the reading position while text rewraps). While the width changes, list motion is off and `useCalmRemoval` holds ended items; a wide panel shows task lines on two lines and more of a waiting card. New tokens `size.panel.side-min`, `size.panel.side-max`, `size.chat.floor` and `size.breakpoint.panel-wide`; `Tooltip` takes an optional `anchorBox`. `createReadingAnchor` takes `top` for a scroller with something over its top, and holds the same line through consecutive resizes. In the resizable panel a narrow waiting card wraps its buttons and a cut section title has a tooltip. Without `sideResize` nothing changes.
 - `TopBar`: `sidePanel.shortcut` gives the side panel toggle a tooltip with its label and the shortcut.
@@ -30,6 +31,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Fixed
 
 - `TopBar`: with a plugin or update error and three usage chips in a narrow bar (content under `size.breakpoint.topbar-compact`, such as a 960 px window), the chips drop the remaining time so the org name keeps its room. New optional `UsageWindow.shortText`; keep the full text in `label` and `tooltip`. Without it nothing changes (#105).
+- A user `ChatMessage` with attachments: images and files end where the bubble ends, wrapped rows too, instead of sitting at the start of the column. Its image tiles are now a fixed `size.avatar.96` wide.
 - `TopBar`: a long error text in the `plugin` or `appUpdate` slot no longer hides the org name or pushes the controls out of the window. The text is cut with an ellipsis, down to the alert icon, before the name gives way; the screen reader still gets it whole. While it is cut, the Details panel shows it in full above the details (without `details`, a native `title`) (#105).
 - `Banner`: two buttons sit under the text in a banner narrower than `size.chat.min`, with or without a title; and in every banner whose buttons sit under the text they are 8 px below it, with a detail 12 px below them (#103).
 - `OrgChart`: a node's accessible name now includes its scheduled line and its skill count, in the drawn order ("Sam, Engineering, Opus, Working, 2 scheduled, 3 skills."), and the node has no `aria-description` anymore; the sample and story names of the skill count buttons start with the visible label ("3 skills for Sam"), which `ariaLabel` must do. Nodes without a scheduled line or a count keep their name.

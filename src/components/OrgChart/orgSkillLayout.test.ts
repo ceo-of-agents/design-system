@@ -79,7 +79,7 @@ describe('layoutSkills', () => {
     expect(toA.d.endsWith(`L${nodes.a.cx} ${nodes.a.nodeBottom}`)).toBe(true);
   });
 
-  it('ends every link at the node bottom centre, climbing beside the helpers and the count label, never through them', () => {
+  it('ends every link at the node bottom centre, climbing beside the helpers, never through them', () => {
     const out = layoutSkills(input([slot('s', 0, ['a', 'b'])], { bands: [{ top: 100, trunk: null }, { top: 300, trunk: null }] }));
     for (const [id, n] of [['a', nodes.a], ['b', nodes.b]] as const) {
       const d = out.links.find((l) => l.user === id)!.d;

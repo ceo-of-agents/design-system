@@ -81,8 +81,8 @@ export const ClippingAncestors: Story = {
       <div style={box}>
         <PanelSection title="Departments">
           <DepartmentList label="Departments">
-            <DepartmentRow name="Quinn the very long department name" role="Customer Operations" />
-            <DepartmentRow name="Sam" role="Engineering" />
+            <DepartmentRow name="Quinn the very long department name" role="Customer Operations" scheduleLabel="Scheduled: Quinn" onSchedule={() => {}} skillsLabel="Skills: Quinn" onSkills={() => {}} chatLabel="Chat: Quinn" onChat={() => {}} />
+            <DepartmentRow name="Sam" role="Engineering" scheduleLabel="Scheduled: Sam" onSchedule={() => {}} skillsLabel="Skills: Sam" onSkills={() => {}} chatLabel="Chat: Sam" onChat={() => {}} />
           </DepartmentList>
         </PanelSection>
       </div>

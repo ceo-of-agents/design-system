@@ -2,15 +2,18 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DepartmentList, DepartmentRow } from './DepartmentRow';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { readSrc, rule } from '../../../test/css-helpers';
 
 const list = (props: Partial<Parameters<typeof DepartmentRow>[0]> = {}) => (
   <DepartmentList label="Departments">
     <DepartmentRow
       name="Sam"
       role="Engineering"
-      skillsLabel="Sam's skills"
+      scheduleLabel="Scheduled: Sam"
+      onSchedule={() => {}}
+      skillsLabel="Skills: Sam"
       onSkills={() => {}}
-      chatLabel="Chat"
+      chatLabel="Chat: Sam"
       onChat={() => {}}
       {...props}
     />
@@ -27,25 +30,38 @@ describe('DepartmentRow', () => {
     expect(screen.getByText('(Engineering)')).toHaveClass('ds-dept-row__role');
   });
 
-  it('is not a tab stop; its buttons are, in order', async () => {
+  it('is not a tab stop; its three icon buttons are, in order, with no visible word', async () => {
     const user = userEvent.setup();
     render(list());
-    expect(screen.getAllByRole('listitem')[0]).not.toHaveAttribute('tabindex');
-    await user.tab();
-    expect(screen.getByRole('button', { name: "Sam's skills" })).toHaveFocus();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Chat' })).toHaveFocus();
+    const row = screen.getAllByRole('listitem')[0]!;
+    expect(row).not.toHaveAttribute('tabindex');
+    const buttons = within(row).getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Scheduled: Sam', 'Skills: Sam', 'Chat: Sam']);
+    for (const button of buttons) {
+      expect(button).toHaveClass('ds-icon-button--xs');
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).not.toBeNull();
+      await user.tab();
+      expect(button).toHaveFocus();
+    }
+    expect(row.querySelector('.ds-role-actions')).toHaveClass('ds-role-actions--soft', 'ds-dept-row__actions');
   });
 
-  it('calls the skills and chat callbacks', async () => {
-    const onSkills = vi.fn();
-    const onChat = vi.fn();
+  it('calls each callback and never the row', async () => {
+    const calls = { onSchedule: vi.fn(), onSkills: vi.fn(), onChat: vi.fn(), onClick: vi.fn() };
     const user = userEvent.setup();
-    render(list({ onSkills, onChat }));
-    await user.click(screen.getByRole('button', { name: "Sam's skills" }));
-    await user.click(screen.getByRole('button', { name: 'Chat' }));
-    expect(onSkills).toHaveBeenCalledTimes(1);
-    expect(onChat).toHaveBeenCalledTimes(1);
+    render(list(calls));
+    for (const name of ['Scheduled: Sam', 'Skills: Sam', 'Chat: Sam']) await user.click(screen.getByRole('button', { name }));
+    expect(calls.onSchedule).toHaveBeenCalledTimes(1);
+    expect(calls.onSkills).toHaveBeenCalledTimes(1);
+    expect(calls.onChat).toHaveBeenCalledTimes(1);
+    expect(calls.onClick).not.toHaveBeenCalled();
+  });
+
+  it('leaves out the clock without onSchedule', () => {
+    render(list({ onSchedule: undefined }));
+    expect(screen.queryByRole('button', { name: 'Scheduled: Sam' })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 
   it('draws a working Dot with the given name, static and an image', () => {
@@ -78,17 +94,13 @@ describe('DepartmentRow', () => {
     vi.restoreAllMocks();
   });
 
-  it('keeps the actions in view at rest when actionsAlwaysVisible is set', () => {
+  it('keeps the actions in the row flow with or without the deprecated actionsAlwaysVisible', () => {
     render(list({ actionsAlwaysVisible: true }));
     const row = screen.getByText('Sam').closest('li')!;
-    expect(row).toHaveClass('ds-dept-row--actions-visible');
-    expect(within(row).getByRole('button', { name: "Sam's skills" })).toBeVisible();
-    expect(within(row).getByRole('button', { name: 'Chat' })).toBeVisible();
-  });
-
-  it('reveals the actions only on hover or focus by default', () => {
-    render(list());
-    expect(screen.getByText('Sam').closest('li')).not.toHaveClass('ds-dept-row--actions-visible');
+    expect(row).not.toHaveClass('ds-dept-row--actions-visible');
+    expect(row).not.toHaveAttribute('actionsalwaysvisible');
+    const css = readSrc('components/DepartmentRow/DepartmentRow.css');
+    expect(rule(css, '.ds-dept-row__actions')).not.toMatch(/opacity|absolute/);
   });
 
   it('makes the avatar a button "Change look: {name}" with onLookClick, and does not click the row', async () => {

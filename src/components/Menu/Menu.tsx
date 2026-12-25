@@ -35,7 +35,7 @@ export interface MenuItemData {
   danger?: boolean;
   /** Greyed and skipped by Up and Down. It stays in the tree with `aria-disabled`. */
   disabled?: boolean;
-  /** Makes it a radio item (`menuitemradio`) with `aria-checked`, and a check at its end when true. */
+  /** Makes it a radio item (`menuitemradio`) with `aria-checked`, and a check at its end when true. With a `description`, its label is strong. */
   checked?: boolean;
   /** Muted words after the label, such as "Org default". Part of the item's name. */
   mark?: string;

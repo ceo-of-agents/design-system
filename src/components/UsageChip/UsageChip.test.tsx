@@ -23,6 +23,23 @@ describe('UsageChip', () => {
     expect(screen.getByText('Opus 100%, 1 h').parentElement).toHaveClass('ds-usage-chip__chip--full');
   });
 
+  it('renders both texts only for a window with a shortText', () => {
+    render(
+      <UsageChip
+        {...base}
+        windows={[
+          { id: 's', text: 'Session 62%, 2 h 5 min', shortText: 'Session 62%', percent: 62 },
+          { id: 'w', text: 'Week 41%, 3 d', percent: 41 },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('button', { name: base.label })).toBeInTheDocument();
+    expect(screen.getByText('Session 62%, 2 h 5 min')).toHaveClass('ds-usage-chip__full');
+    expect(screen.getByText('Session 62%')).toHaveClass('ds-usage-chip__short');
+    expect(screen.getByText('Week 41%, 3 d')).toHaveClass('ds-usage-chip__text');
+    expect(screen.getByText('Week 41%, 3 d').children).toHaveLength(0);
+  });
+
   it('draws the unknown chip when there is no window', () => {
     render(<UsageChip {...base} windows={[]} />);
     expect(screen.getByText('Usage unknown')).toBeInTheDocument();

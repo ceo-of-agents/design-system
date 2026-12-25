@@ -12,7 +12,7 @@ const meta: Meta<typeof UsageChip> = {
     docs: {
       description: {
         component:
-          'One button holds one chip per usage window. A click reads usage now. Normal is muted text on no fill; from 80% the chip takes the warning fill, from 100% the danger fill, and the text stays the same. A stale reading (the last refresh failed, the previous reading stays) is drawn dimmed with `opacity.stale`; the tooltip says how old it is.',
+          'One button holds one chip per usage window. A click reads usage now. Normal is muted text on no fill; from 80% the chip takes the warning fill, from 100% the danger fill, and the text stays the same. A window can also have a `shortText`: `TopBar` shows it in one narrow case (an error and three windows). A stale reading (the last refresh failed, the previous reading stays) is drawn dimmed with `opacity.stale`; the tooltip says how old it is.',
       },
     },
   },

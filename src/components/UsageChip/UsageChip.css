@@ -25,6 +25,8 @@
 }
 .ds-usage-chip__chip--warning { background: var(--color-status-warning-bg); color: var(--color-status-warning-fg); }
 .ds-usage-chip__chip--full { background: var(--color-status-danger-bg); color: var(--color-status-danger-fg); }
+/* `TopBar` swaps these two when it is out of room. */
+.ds-usage-chip__short { display: none; }
 .ds-usage-chip__text { animation: ds-usage-fade var(--motion-duration-fast) var(--motion-easing-appear); }
 @keyframes ds-usage-fade {
   from { opacity: var(--opacity-hidden); }

@@ -63,7 +63,10 @@ export interface TopBarProps {
   plugin?: PluginStatus;
   /** The slot for one update, of the app or of a tool it uses. Absent when there is none. */
   appUpdate?: AppUpdate;
-  /** Usage chips: a `UsageChip`. */
+  /**
+   * Usage chips: a `UsageChip`. With an error, three windows that have a `shortText` and a narrow bar, the chips show
+   * that shorter text.
+   */
   usage?: ReactNode;
   /** The health control: a `HealthPopover`. */
   health?: ReactNode;

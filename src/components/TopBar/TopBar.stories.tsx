@@ -17,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. A plugin or update error text gives way first: it is cut with an ellipsis, down to the alert icon, before the org name loses any width, and the opened Details panel then shows it in full. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides, with one exception: with a plugin or update error and three usage chips, a narrow bar shows each chip\'s `shortText` (the remaining time goes, and stays in the tooltip and in the accessible name). A long org name truncates and keeps its full name in the title. A plugin or update error text gives way first: it is cut with an ellipsis, down to the alert icon, before the org name loses any width, and the opened Details panel then shows it in full. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -167,6 +167,26 @@ export const LongMessageTwoChips: Story = {
 export const LongMessageThreeChips: Story = {
   name: 'Plugin error: long message, three usage chips',
   render: () => <TopBar {...narrow(shortError, 3)} />,
+};
+
+/** Narrower than `size.breakpoint.topbar-compact` the chips drop the remaining time; `label` and `tooltip` keep it. */
+export const NarrowShortChips: Story = {
+  name: 'Plugin error: narrow bar, short chip texts',
+  render: () => (
+    <div style={{ width: 'var(--size-breakpoint-settings-compact)' }}>
+      <TopBar
+        {...narrow(shortError, 3)}
+        usage={
+          <UsageChip
+            unknownText="Usage unknown"
+            label="Plan usage: Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
+            tooltip="Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
+            windows={usageWindows.map((window) => ({ ...window, shortText: window.text.split(',')[0] }))}
+          />
+        }
+      />
+    </div>
+  ),
 };
 
 export const VeryLongMessage: Story = {

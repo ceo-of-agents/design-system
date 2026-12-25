@@ -37,43 +37,8 @@
 .ds-dept-row__role { color: var(--color-text-muted); }
 .ds-dept-row__state { flex: none; }
 
-/* Revealed actions: over the end of the row, on a soft plate. They stay in the tab order. */
-.ds-dept-row__actions {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: var(--space-8);
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  box-sizing: border-box;
-  height: fit-content;
-  margin-block: auto;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-soft);
-  opacity: var(--opacity-hidden);
-  pointer-events: none;
-  transition: opacity var(--motion-duration-fast) var(--motion-easing-move);
-}
-.ds-dept-row:hover .ds-dept-row__actions,
-.ds-dept-row:focus-within .ds-dept-row__actions,
-.ds-dept-row.is-hover .ds-dept-row__actions,
-.ds-dept-row.is-focus .ds-dept-row__actions {
-  opacity: var(--opacity-visible);
-  pointer-events: auto;
-}
-
-/* Always-visible actions: in the row's flow at the row's end, no hover plate. */
-.ds-dept-row--actions-visible .ds-dept-row__actions {
-  position: static;
-  order: 1;
-  margin-block: 0;
-  margin-inline-start: auto;
-  padding: 0;
-  background: var(--color-bg-transparent);
-  opacity: var(--opacity-visible);
-  pointer-events: auto;
-}
+/* The role actions: at the row's end, in its flow. */
+.ds-dept-row__actions { margin-inline-start: auto; }
 
 .ds-dept-row--disabled { color: var(--color-text-disabled); }
 .ds-dept-row--disabled .ds-dept-row__role { color: var(--color-text-disabled); }

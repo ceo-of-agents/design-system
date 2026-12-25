@@ -5,7 +5,7 @@ import { ShortcutHint } from '../ShortcutHint/ShortcutHint';
 import { useTooltipPosition } from '../_internal/position';
 import type { AnchorBox } from '../_internal/position';
 import { cx } from '../_internal/refs';
-import { TooltipHoldContext, TriggerOverlayContext } from '../_internal/tooltip-hold';
+import { NestedTooltipContext, TooltipHoldContext, TriggerOverlayContext } from '../_internal/tooltip-hold';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -42,6 +42,8 @@ export interface TooltipProps {
  * open again only because the window was activated while the trigger had focus.
  * Escape or leaving hides it. It stays next to its trigger in the DOM and is shown in the top layer (popover API), so no
  * container clips it; it flips to the other side when there is no room and stays inside the window.
+ * A tooltip inside another one's anchor wins: while the pointer or the focus is on it, the outer one is closed, and it shows
+ * again after its delay when the pointer is back on the outer trigger.
  * While a `Menu` or `Popover` of the trigger, or one inside the anchor, is open, it is closed and stays closed: it shows
  * again on a new hover or focus after that overlay has closed, not because focus came back to the trigger.
  */
@@ -70,6 +72,25 @@ export function Tooltip({
   const triggerOverlayOpen = useContext(TriggerOverlayContext);
   const holdOuter = useContext(TooltipHoldContext);
   const holds = useRef(0);
+  // Nested tooltips: how many inner triggers have the pointer or the focus, and whether the pointer is over this anchor.
+  const nestOuter = useContext(NestedTooltipContext);
+  const nested = useRef(0);
+  const pointerOver = useRef(false);
+  const releases = useRef<{ pointer?: () => void; focus?: () => void }>({});
+  const cover = (from: 'pointer' | 'focus') => {
+    releases.current[from] ??= nestOuter?.();
+  };
+  const uncover = useCallback((from: 'pointer' | 'focus') => {
+    releases.current[from]?.();
+    releases.current[from] = undefined;
+  }, []);
+  useEffect(
+    () => () => {
+      uncover('pointer');
+      uncover('focus');
+    },
+    [uncover],
+  );
   const dismiss = useCallback(() => {
     clear();
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
@@ -91,12 +112,22 @@ export function Tooltip({
   }, [triggerOverlayOpen, dismiss]);
   const show = useCallback(() => {
     // Focus moving inside an open overlay, or back to the trigger as it closes, lands here before the hold is gone.
-    if (triggerOverlayOpen || holds.current > 0) return;
+    if (triggerOverlayOpen || holds.current > 0 || nested.current > 0) return;
     clear();
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     setLeaving(false);
     timer.current = setTimeout(() => setOpen(true), delay);
   }, [clear, delay, triggerOverlayOpen]);
+  const showRef = useRef(show);
+  showRef.current = show;
+  const yieldToNested = useCallback(() => {
+    nested.current += 1;
+    dismiss();
+    return () => {
+      nested.current -= 1;
+      if (nested.current === 0 && pointerOver.current) showRef.current();
+    };
+  }, [dismiss]);
   const hide = useCallback(() => {
     clear();
     if (!open) return;
@@ -125,9 +156,18 @@ export function Tooltip({
   return (
     <span
       className={cx('ds-tooltip-anchor', className)}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onMouseEnter={() => {
+        pointerOver.current = true;
+        cover('pointer');
+        show();
+      }}
+      onMouseLeave={() => {
+        pointerOver.current = false;
+        uncover('pointer');
+        hide();
+      }}
       onFocus={(event: FocusEvent<HTMLSpanElement>) => {
+        cover('focus');
         const back = keptFocus.current === event.target && !event.relatedTarget;
         keptFocus.current = null;
         // Not `:focus-visible`: code moved focus here after a pointer interaction, such as closing a screen by mouse.
@@ -136,7 +176,9 @@ export function Tooltip({
       onBlur={(event: FocusEvent<HTMLSpanElement>) => {
         // A blur that leaves the element focused is the window being deactivated.
         if (document.activeElement === event.target) keptFocus.current = event.target;
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hide();
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+        if (document.activeElement !== event.target) uncover('focus');
+        hide();
       }}
       onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) => {
         if (event.key === 'Escape' && visible) {
@@ -145,7 +187,9 @@ export function Tooltip({
         }
       }}
     >
-      <TooltipHoldContext.Provider value={hold}>{cloneElement(children, { 'aria-describedby': describedBy })}</TooltipHoldContext.Provider>
+      <TooltipHoldContext.Provider value={hold}>
+        <NestedTooltipContext.Provider value={yieldToNested}>{cloneElement(children, { 'aria-describedby': describedBy })}</NestedTooltipContext.Provider>
+      </TooltipHoldContext.Provider>
       <span
         ref={tipRef}
         id={id}

@@ -17,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides; a long org name truncates and keeps its full name in the title. A plugin or update error text gives way first: it is cut with an ellipsis, down to the alert icon, before the org name loses any width, and the opened Details panel then shows it in full. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -140,5 +140,46 @@ export const UpdatePopoverOpen: Story = {
         },
       }}
     />
+  ),
+};
+
+const shortError = 'The add-on is not set up for Claude Code outside this app yet. The app keeps working.';
+const veryLongError =
+  'The add-on could not be updated because the download stopped before it finished, and the copy that is already installed stays in place. Check that this computer is online, then press Retry. If it fails again, restart the app and try once again; your org, its files, its settings are not touched.';
+
+const usageWindows = [
+  { id: 's', text: 'Session 62%, 2 h 5 min', percent: 62 },
+  { id: 'w', text: 'Week 41%, 3 d 4 h', percent: 41 },
+  { id: 'o', text: 'Opus week 18%, 3 d 4 h', percent: 18 },
+];
+
+const narrow = (text: string, chips: number): TopBarProps => ({
+  ...base,
+  plugin: { text, state: 'error', details: { label: 'Details', text: 'exit code 1' }, action: { label: 'Retry' } },
+  usage: <UsageChip unknownText="Usage unknown" label="Plan usage" windows={usageWindows.slice(0, chips)} />,
+});
+
+export const LongMessageTwoChips: Story = {
+  name: 'Plugin error: long message, two usage chips',
+  render: () => <TopBar {...narrow(shortError, 2)} />,
+};
+
+export const LongMessageThreeChips: Story = {
+  name: 'Plugin error: long message, three usage chips',
+  render: () => <TopBar {...narrow(shortError, 3)} />,
+};
+
+export const VeryLongMessage: Story = {
+  name: 'Plugin error: very long message',
+  render: () => <TopBar {...narrow(veryLongError, 3)} />,
+};
+
+export const CutMessageDetails: Story = {
+  name: 'Plugin error: cut message, details open',
+  parameters: { docs: { story: { inline: false, height: '320px' } } },
+  render: () => (
+    <div ref={(el) => el?.querySelector('details')?.setAttribute('open', '')}>
+      <TopBar {...narrow(veryLongError, 2)} />
+    </div>
   ),
 };

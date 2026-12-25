@@ -14,7 +14,7 @@ const sheets = readdirSync(src, { recursive: true, encoding: 'utf8' })
 /** Classes shown with the popover API (see `_internal/position.ts`). */
 const topLayer = ['ds-tooltip', 'ds-menu', 'ds-popover', 'ds-selection-action'];
 /** Panels that float without `position: fixed`: inside a full-window layer, or placed over the content. */
-const floating = ['.ds-dialog', '.ds-focus-view', '.ds-work-sheet', '.ds-lightbox > *', '.ds-topbar__details pre'];
+const floating = ['.ds-dialog', '.ds-focus-view', '.ds-work-sheet', '.ds-lightbox > *', '.ds-topbar__panel'];
 /** Full-window layers: they reset the inherited value and make no region of their own. */
 const layers = ['ds-scrim', 'ds-focus-view-layer', 'ds-work-sheet-layer'];
 

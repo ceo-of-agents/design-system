@@ -119,6 +119,42 @@ describe('ProcessLine', () => {
   });
 });
 
+/** jsdom has no layout: every character is 10 px wide, the box of the model is `room` px and the ellipsis 10 px. */
+describe('a cut name and model', () => {
+  const layout = (room: number) => {
+    const at = (left: number, width: number) => ({ left, right: left + width, width }) as DOMRect;
+    const range = Range.prototype as { getBoundingClientRect?: () => DOMRect };
+    range.getBoundingClientRect = function (this: Range) {
+      return at(this.startOffset * 10, this.toString().length * 10);
+    };
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(at(0, room));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ measureText: () => ({ width: 10 }) } as unknown as CanvasRenderingContext2D);
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete (Range.prototype as { getBoundingClientRect?: () => DOMRect }).getBoundingClientRect;
+  });
+  const line = (time: string) => <ProcessLine kind="other" agentName="Designer" title="Draw" model="Sonnet" time={time} onOpen={() => {}} />;
+
+  it('ends the box at the ellipsis, so the comma follows it, and keeps the whole text', () => {
+    layout(105);
+    const { container, rerender } = render(line('1 min 7 s'));
+    const who = container.querySelector<HTMLElement>('.ds-process__who')!;
+    // Nine characters and the ellipsis, plus half a pixel.
+    expect(who.style.maxWidth).toBe('100.5px');
+    rerender(line('1 min 8 s'));
+    expect(who.style.maxWidth).toBe('100.5px');
+    expect(container.querySelector('.ds-process__meta')!.textContent).toBe('Designer, Sonnet, 1 min 8 s');
+    expect(screen.getByRole('button')).toHaveAccessibleName('Draw. Designer, Sonnet');
+  });
+
+  it('leaves the box alone when nothing is cut', () => {
+    layout(400);
+    const { container } = render(line('1 min 7 s'));
+    expect(container.querySelector<HTMLElement>('.ds-process__who')!.style.maxWidth).toBe('');
+  });
+});
+
 describe('ProcessLineList', () => {
   it('is a named list of helper lines, not buttons, and nothing when empty', () => {
     const { container, rerender } = render(<ProcessLineList label="Helpers" items={[helper(same, 'a', 'worker', 'Check the contrast', '26 s')]} />);

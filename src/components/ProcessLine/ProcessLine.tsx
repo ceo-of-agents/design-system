@@ -8,6 +8,7 @@ import type { IconName } from '../Icon/icons';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx, mergeRefs } from '../_internal/refs';
+import { useFitCut } from './useFitCut';
 
 /** What kind of work a line is. The app decides it; `other` is any kind that has its own name. */
 export type ProcessKind = 'worker' | 'reader' | 'scheduled' | 'observer' | 'other';
@@ -74,6 +75,7 @@ export function Line({
   kind, kindLabel, agentName, title, state, model, fullModel, time, now, hint, tooltip, level = 'run', showKind, onOpen, ariaLabel,
   helpersCount, className, noNowLine, buttonClassName, titleClassName,
 }: LineProps) {
+  const whoRef = useFitCut<HTMLSpanElement>();
   // For `other` the agent name is the kind in words: it is not said twice.
   const kindIsName = kind === 'other' && Boolean(agentName);
   const who = words(showKind && !kindIsName ? kindLabel : undefined, agentName, showKind === 'full' ? (fullModel ?? model) : model);
@@ -94,7 +96,7 @@ export function Line({
               {state.label}
             </StatusMark>
           ) : null}
-          {who ? <span className="ds-process__who">{state ? `, ${who}` : who}</span> : null}
+          {who ? <span ref={whoRef} className="ds-process__who">{state ? `, ${who}` : who}</span> : null}
           {time ? (
             <span className="ds-process__time" aria-hidden={showKind ? undefined : true}>
               {state || who ? `, ${time}` : time}

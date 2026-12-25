@@ -9,6 +9,11 @@ export interface UsageWindow {
   id: string;
   /** The whole chip text, composed by the caller ("Session 62%, 2 h 5 min"). */
   text: string;
+  /**
+   * Shown in place of `text` in a narrow `TopBar` with an error and three windows ("Session 62%"). Keep the full text in
+   * the button's `label` and in the `tooltip`.
+   */
+  shortText?: string;
   /** Used percent. From 80 the chip turns warning, from 100 full, unless `tone` is given. */
   percent?: number | null;
   /** Overrides the tone derived from `percent` (Claude Code reported a warning or a rejection). */
@@ -37,7 +42,7 @@ function toneOf(window: UsageWindow): UsageTone {
   return 'normal';
 }
 
-/** One button holding one chip per usage window. A click reads usage now. Warning and full show as fill, and the text stays the same. */
+/** One button holding one chip per usage window. A click reads usage now. Warning and full show as fill, and the text stays the same (`shortText` is only for a narrow `TopBar`). */
 export const UsageChip = forwardRef<HTMLButtonElement, UsageChipProps>(function UsageChip(
   { windows, unknownText, label, tooltip, busy = false, stale = false, className, type = 'button', ...rest },
   ref,
@@ -52,7 +57,14 @@ export const UsageChip = forwardRef<HTMLButtonElement, UsageChipProps>(function 
           return (
             <span key={window.id} className={cx('ds-usage-chip__chip', `ds-usage-chip__chip--${tone}`)}>
               <span key={window.text} className="ds-usage-chip__text">
-                {window.text}
+                {window.shortText === undefined ? (
+                  window.text
+                ) : (
+                  <>
+                    <span className="ds-usage-chip__full">{window.text}</span>
+                    <span className="ds-usage-chip__short">{window.shortText}</span>
+                  </>
+                )}
               </span>
             </span>
           );

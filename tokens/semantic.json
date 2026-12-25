@@ -953,6 +953,10 @@
         "$value": "{dimension.560}",
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
       },
+      "topbar-compact": {
+        "$value": "{dimension.885}",
+        "$description": "Content width of the top bar below which, with an error and three usage chips, the chips show their short text; CSS @container cannot read custom properties, so the value is literal there."
+      },
       "settings-compact": {
         "$value": "{dimension.760}",
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."

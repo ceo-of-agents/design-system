@@ -87,6 +87,7 @@
 @import "./components/OrgNodeTasks/OrgNodeTasks.css";
 @import "./components/OrgChart/OrgChart.css";
 @import "./components/Timeline/Timeline.css";
+@import "./components/ProcessLine/ProcessLine.css";
 @import "./components/DispatchIndicator/DispatchIndicator.css";
 @import "./components/CommandBox/CommandBox.css";
 @import "./components/LoadingView/LoadingView.css";

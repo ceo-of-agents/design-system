@@ -42,6 +42,13 @@ describe('Icon', () => {
     expect(svg?.querySelector('.ds-icon__tick-read')).toHaveAttribute('d', 'M6.5 7.5 7.5 8.5 13 1.5');
   });
 
+  it('holds the icons of the kinds of work, the same in the map and the sprite', () => {
+    for (const name of ['pencil', 'glasses', 'hat-glasses', 'briefcase'] as const) {
+      expect(sprite).toContain(`<symbol id="i-${name}" `);
+      expect(sprite).toContain(`>${icons[name]}</symbol>`);
+    }
+  });
+
   it('includes the icons the form controls need', () => {
     for (const n of ['chevron-down', 'search', 'close', 'check', 'minus']) expect(iconNames).toContain(n);
   });

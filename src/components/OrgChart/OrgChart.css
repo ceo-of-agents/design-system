@@ -112,21 +112,23 @@
 .ds-org-node:hover .ds-org-node__menu,
 .ds-org-node:focus-within .ds-org-node__menu,
 .ds-org-node__menu:has([aria-expanded="true"]) { opacity: var(--opacity-visible); }
-.ds-org-node__workers { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-4); max-width: var(--size-node-width); }
-/* A worker chip shrinks down to 48 px (the space.48 step), the name inside ends in an ellipsis. Keep ORG_CHIP_MIN equal. */
-/* The tooltip anchor is the flex item (it shrinks); the chip inside fills it and clips the name. The row does not clip, so the tooltip shows. */
-.ds-org-node__workers .ds-org-node__chip-anchor { min-width: var(--space-48); flex: 0 1 auto; }
-.ds-org-node__workers .ds-org-node__chip { min-width: 0; max-width: 100%; overflow: hidden; }
-.ds-org-node__workers .ds-org-node__more-anchor { flex: 0 0 auto; }
-.ds-org-node__chip-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ds-org-node__workers .ds-org-node__more { flex: 0 0 auto; }
-.ds-org-node__worker-model { flex: 0 0 auto; color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
+/* The helpers under a node: a plain caption (model, icons, a name for another kind, "+{n}"), with no edge and no hover. */
+.ds-org-node__workers { display: flex; align-self: flex-start; min-width: 0; max-width: var(--size-node-width); color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-org-node__workers > .ds-tooltip-anchor { min-width: 0; max-width: 100%; }
+.ds-org-node__workers-row { display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-4); min-width: 0; max-width: 100%; }
+.ds-org-node__helper { display: inline-flex; flex: none; align-items: center; gap: var(--space-4); }
+/* A named helper shrinks down to 48 px (the space.48 step), the name ends in an ellipsis. Keep ORG_CHIP_MIN equal. */
+.ds-org-node__helper--other { flex: 0 1 auto; min-width: var(--space-48); }
+.ds-org-node__helper-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-org-node__worker-model,
+.ds-org-node__more { flex: none; white-space: nowrap; }
+.ds-org-node__tip-line { display: block; }
 
 .ds-org-chart__stage { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-16); min-width: 0; }
-/* Worker stubs and skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
+/* Skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
 .ds-org-chart__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ds-org-chart__link { fill: none; stroke: var(--color-border-control); stroke-width: var(--border-width-hairline); }
-/* Skill links are always drawn, 1 px dashed like the stubs. Hover or focus on a pill or a node: its links go secondary text and thicker. */
+/* Skill links are always drawn, 1 px dashed. Hover or focus on a pill or a node: its links go secondary text and thicker. */
 .ds-org-chart__link--skill.is-lit { stroke: var(--color-text-secondary); stroke-width: var(--border-width-link-lit); }
 
 /* Skills layer, lit: the node on the selected fill with a 2 px selected ring. Dimmed: text and border go muted; never opacity. */

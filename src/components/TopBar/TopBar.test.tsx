@@ -1,5 +1,8 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { UsageChip } from '../UsageChip/UsageChip';
+import type { UsageWindow } from '../UsageChip/UsageChip';
 import { TopBar } from './TopBar';
 import type { AppUpdate, TopBarProps } from './TopBar';
 
@@ -373,5 +376,98 @@ describe('TopBar long status text', () => {
     const before = holder(label);
     rerender(<TopBar {...props({ plugin: { text: label, state: 'error' } })} />);
     expect(screen.getByRole('alert')).not.toBe(before);
+  });
+});
+
+describe('TopBar short usage texts', () => {
+  const window = (id: string) => ({ id, text: `${id} 62%, 2 h`, shortText: `${id} 62%` });
+  const three = [window('Session'), window('Week'), window('Opus')];
+  const chips = (windows: UsageWindow[] = three) => <UsageChip unknownText="Usage unknown" label="Plan usage" windows={windows} />;
+  const short = () => screen.getByRole('banner').hasAttribute('data-short-usage');
+  // jsdom has no layout: the bar is `bar` wide, and the name is cut while the full chips are in (and also with the short ones if asked).
+  let layout = { bar: 800, cut: true, cutWhenShort: false };
+  beforeEach(() => {
+    layout = { bar: 800, cut: true, cutWhenShort: false };
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.tagName === 'HEADER' ? layout.bar : 90;
+    });
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      const header = this.closest('header');
+      const cut = layout.cut && (layout.cutWhenShort || !header?.hasAttribute('data-short-usage'));
+      return this.tagName === 'H2' && cut ? 93 : 90;
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('shortens with no error and with one, only when there is no room', () => {
+    const { rerender } = render(<TopBar {...props({ usage: chips() })} />);
+    expect(short()).toBe(true);
+    rerender(<TopBar {...props({ usage: chips(), plugin: { text: 'Could not update', state: 'error' } })} />);
+    expect(short()).toBe(true);
+    layout.cut = false;
+    rerender(<TopBar {...props({ usage: chips(), plugin: { text: 'Could not update', state: 'error' } })} />);
+    expect(short()).toBe(false);
+  });
+
+  it('always measures the full texts, so the short layout having room does not bring them back', () => {
+    const { rerender } = render(<TopBar {...props({ usage: chips() })} />);
+    rerender(<TopBar {...props({ usage: chips() })} />);
+    expect(short()).toBe(true);
+    layout.cutWhenShort = true;
+    rerender(<TopBar {...props({ usage: chips() })} />);
+    expect(short()).toBe(true);
+  });
+
+  it('keeps the full texts in a wide bar, with two chips and without a shortText', () => {
+    layout = { bar: 1284, cut: true, cutWhenShort: true };
+    const { rerender } = render(<TopBar {...props({ usage: chips() })} />);
+    expect(short()).toBe(false);
+    layout.bar = 800;
+    rerender(<TopBar {...props({ usage: chips(three.slice(0, 2)) })} />);
+    expect(short()).toBe(false);
+    rerender(<TopBar {...props({ usage: chips(three.map(({ id, text }) => ({ id, text }))) })} />);
+    expect(short()).toBe(false);
+  });
+
+  it('measures again when the usage node renders on its own', async () => {
+    let add = () => {};
+    function Own() {
+      const [windows, setWindows] = useState(three.slice(0, 2));
+      add = () => setWindows(three);
+      return chips(windows);
+    }
+    render(<TopBar {...props({ usage: <Own /> })} />);
+    expect(short()).toBe(false);
+    act(() => add());
+    await waitFor(() => expect(short()).toBe(true));
+  });
+
+  it('measures again when the bar is resized and once the fonts are ready', async () => {
+    const resized: Array<[Element, () => void]> = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        observe(node: Element) {
+          resized.push([node, this.callback]);
+        }
+        disconnect() {}
+      },
+    );
+    let ready = () => {};
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: new Promise<void>((resolve) => (ready = resolve)) } });
+    layout.cut = false;
+    render(<TopBar {...props({ usage: chips() })} />);
+    expect(short()).toBe(false);
+    layout.cut = true;
+    act(() => resized.filter(([node]) => node.tagName === 'HEADER').forEach(([, callback]) => callback()));
+    expect(short()).toBe(true);
+    layout.cut = false;
+    await act(async () => ready());
+    expect(short()).toBe(false);
+    Reflect.deleteProperty(document, 'fonts');
   });
 });

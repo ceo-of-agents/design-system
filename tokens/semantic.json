@@ -954,8 +954,8 @@
         "$description": "Container width below which the region goes compact; CSS @container cannot read custom properties, so the build inlines this value."
       },
       "topbar-compact": {
-        "$value": "{dimension.885}",
-        "$description": "Content width of the top bar below which, with an error and three usage chips, the chips show their short text; CSS @container cannot read custom properties, so the value is literal there."
+        "$value": "{dimension.1140}",
+        "$description": "Content width of the top bar below which three usage chips show their short text when there is no room for the org name. Above the widest full layout measured (1121 px, a 93 px name), under the content of a 1440 px window, where a long name keeps full chips."
       },
       "settings-compact": {
         "$value": "{dimension.760}",

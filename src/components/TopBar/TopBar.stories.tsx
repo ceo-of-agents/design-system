@@ -17,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides, with one exception: with a plugin or update error and three usage chips, a narrow bar shows each chip\'s `shortText` (the remaining time goes, and stays in the tooltip and in the accessible name). A long org name truncates and keeps its full name in the title. Every status text of the plugin and update slots, error or not, gives way first: it is cut with an ellipsis, down to nothing (an icon stays), before the org name loses any width. Beside an error in the other slot, the text without an error goes first. A cut text stays whole for screen readers and has a native `title`, or with `details` the opened Details panel shows it in full. A `title` needs a pointer, and a text cut to nothing with no icon has no room to point at. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides, with one exception: in a narrow bar (content under `size.breakpoint.topbar-compact`) with three usage chips and no room for them, each chip shows its `shortText` (the remaining time goes, and stays in the tooltip and in the accessible name). No room means that with the full chips and every status text given up the org name would still be cut: a status text gives way first, then the chips, then the name. With room the full texts stay. A long org name truncates and keeps its full name in the title. Every status text of the plugin and update slots, error or not, gives way first: it is cut with an ellipsis, down to nothing (an icon stays), before the org name loses any width. Beside an error in the other slot, the text without an error goes first. A cut text stays whole for screen readers and has a native `title`, or with `details` the opened Details panel shows it in full. A `title` needs a pointer, and a text cut to nothing with no icon has no room to point at. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -169,22 +169,30 @@ export const LongMessageThreeChips: Story = {
   render: () => <TopBar {...narrow(shortError, 3)} />,
 };
 
-/** Narrower than `size.breakpoint.topbar-compact` the chips drop the remaining time; `label` and `tooltip` keep it. */
+const shortChips = (
+  <UsageChip
+    unknownText="Usage unknown"
+    label="Plan usage: Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
+    tooltip="Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
+    windows={usageWindows.map((window) => ({ ...window, shortText: window.text.split(',')[0] }))}
+  />
+);
+
+export const NarrowShortChipsNoError: Story = {
+  name: 'Narrow bar, no room: short chip texts',
+  render: () => (
+    <div style={{ width: 'var(--size-breakpoint-settings-compact)' }}>
+      <TopBar {...base} plugin={{ text: 'ceo-of-agents, update available', action: { label: 'Update' } }} usage={shortChips} />
+    </div>
+  ),
+};
+
+/** With no room the chips drop the remaining time; `label` and `tooltip` keep it. */
 export const NarrowShortChips: Story = {
   name: 'Plugin error: narrow bar, short chip texts',
   render: () => (
     <div style={{ width: 'var(--size-breakpoint-settings-compact)' }}>
-      <TopBar
-        {...narrow(shortError, 3)}
-        usage={
-          <UsageChip
-            unknownText="Usage unknown"
-            label="Plan usage: Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
-            tooltip="Session 62%, 2 h 5 min; Week 41%, 3 d 4 h; Opus week 18%, 3 d 4 h"
-            windows={usageWindows.map((window) => ({ ...window, shortText: window.text.split(',')[0] }))}
-          />
-        }
-      />
+      <TopBar {...narrow(shortError, 3)} usage={shortChips} />
     </div>
   ),
 };

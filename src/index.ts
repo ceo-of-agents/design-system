@@ -189,13 +189,15 @@ export type { RoleActionsProps, RoleAction } from './components/RoleActions/Role
 export { OrgNodeTasks, ORG_MAX_TASKS } from './components/OrgNodeTasks/OrgNodeTasks';
 export type { OrgNodeTasksProps, OrgNodeTask, OrgNodeAllTasks } from './components/OrgNodeTasks/OrgNodeTasks';
 export { OrgChart, OrgChartNode, OrgLineSample, OrgDashedPillSample, orgColumns, orgRows, orgNodeName, orgSkillCount } from './components/OrgChart/OrgChart';
-export type { OrgChartProps, OrgChartNodeProps, OrgNodeData, OrgNodeStatus, OrgNodeSkills, OrgNodeWorkers, OrgSkillPill, OrgLegendItem, OrgSkillMarker, OrgSkillMarkerKind, OrgLooksNote, OrgHighlight } from './components/OrgChart/OrgChart';
+export type { OrgChartProps, OrgHelpersLegend, OrgChartNodeProps, OrgNodeData, OrgNodeStatus, OrgNodeSkills, OrgNodeWorkers, OrgSkillPill, OrgLegendItem, OrgSkillMarker, OrgSkillMarkerKind, OrgLooksNote, OrgHighlight } from './components/OrgChart/OrgChart';
 export { TopicLink, PickedUpRow } from './components/TopicLink/TopicLink';
 export type { TopicLinkProps, PickedUpRowProps } from './components/TopicLink/TopicLink';
 export { TimelineRail, TimelinePanel, TimelineHit, ChapterCard, BackfillDialog } from './components/Timeline/Timeline';
 export type { TimelineRailProps, TimelineRailPeriod, TimelinePanelProps, TimelineHitProps, ChapterCardProps, BackfillDialogProps } from './components/Timeline/Timeline';
 export { DispatchList, HelpersBlock, RunningWorkSheet } from './components/DispatchIndicator/DispatchIndicator';
 export type { DispatchState, DispatchItem, DispatchListProps, HelpersBlockProps, RunningWorkSheetProps } from './components/DispatchIndicator/DispatchIndicator';
+export { ProcessLine, ProcessLineList, processIcons } from './components/ProcessLine/ProcessLine';
+export type { ProcessKind, ProcessLineProps, ProcessLineItem, ProcessLineListProps } from './components/ProcessLine/ProcessLine';
 export { CommandBox } from './components/CommandBox/CommandBox';
 export type { CommandBoxProps } from './components/CommandBox/CommandBox';
 export { PrereqBanner } from './components/PrereqBanner/PrereqBanner';

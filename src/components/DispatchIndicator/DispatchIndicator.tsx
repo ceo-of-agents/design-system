@@ -1,10 +1,10 @@
-import { forwardRef, useId, useRef } from 'react';
+import { forwardRef, useId, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
-import { StatusMark } from '../StatusMark/StatusMark';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { Line, ProcessLineList } from '../ProcessLine/ProcessLine';
+import type { ProcessKind, ProcessLineItem } from '../ProcessLine/ProcessLine';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useBlockMotion, useListMotion } from '../DepartmentRow/useListMotion';
 import { trapTab, useFocusTrap, useInertBackground } from '../_internal/focus-trap';
@@ -17,14 +17,31 @@ export interface DispatchItem {
   state: DispatchState;
   /** The word for the state ("Working", "Done", "Failed", "Stopped", "Unknown"). */
   stateLabel: string;
-  /** What the task is. */
+  /** What the task is: the title of the line. */
   description: string;
-  /** Elapsed or ended time ("2 min"). Leave it out when unknown: the row then ends without ", ". */
+  /** Elapsed or ended time ("2 min"). Leave it out when unknown. */
   time?: string;
-  /** Tooltip words; for Unknown, say the app lost track and what to do. */
+  /** Extra words in the tooltip; for Unknown, say the app lost track and what to do. */
   tooltip?: ReactNode;
-  /** Lines that belong to this task (its helpers, a note), under the row and inside it: they come and go with it, and the
-      tasks stay one list. */
+  /** The icon before the title. Leave it out for a department's own run. */
+  kind?: ProcessKind;
+  kindLabel?: string;
+  agentName?: string;
+  model?: string;
+  fullModel?: string;
+  /** What it is doing now, as a whole sentence. Not drawn in a line with `helpers`. */
+  now?: string;
+  /** A warning under the line. */
+  hint?: string;
+  /** Name of the button (default: see `ProcessLine`). */
+  ariaLabel?: string;
+  /** The helpers under this run. They are lines, not buttons. */
+  helpers?: ProcessLineItem[];
+  /** Names the list of helpers. */
+  helpersLabel?: string;
+  /** How many helpers ("2 helpers"), for the button's name. */
+  helpersCount?: string;
+  /** More lines that belong to this task, drawn after the hint and the helpers: they come and go with it. */
   detail?: ReactNode;
 }
 
@@ -35,45 +52,94 @@ export interface DispatchListProps extends Omit<HTMLAttributes<HTMLUListElement>
   items: DispatchItem[];
   /** Called with the item when its button is pressed (opens the running work sheet). */
   onOpen?: (item: DispatchItem) => void;
+  /** Takes the focus when the row that had it goes and there is no other row (and no block head) to take it. */
+  fallbackFocus?: RefObject<HTMLElement | null>;
 }
 
-/** The dispatch rows under a department row: mark, then one text button "{state}: {description}, {time}". */
+function Row({ item, onOpen }: { item: DispatchItem; onOpen?: (item: DispatchItem) => void }) {
+  const helpers = item.helpers?.length ? item.helpers : null;
+  // One wrapper that is always there, so helpers and detail come and go with the line motion and the row keeps its place.
+  const more = useListMotion<HTMLDivElement>([
+    helpers ? <ProcessLineList key="helpers" label={item.helpersLabel ?? ''} items={helpers} /> : null,
+    item.detail ? <div key="detail" className="ds-dispatch-row__detail">{item.detail}</div> : null,
+  ]);
+  return (
+    <li
+      data-row={item.id}
+      className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`, !item.kind && 'ds-dispatch-row--no-icon', item.detail ? 'ds-dispatch-row--detail' : null)}
+    >
+      <Line
+        kind={item.kind}
+        kindLabel={item.kindLabel}
+        agentName={item.agentName}
+        title={item.description}
+        state={{ tone: item.state, label: item.stateLabel }}
+        model={item.model}
+        fullModel={item.fullModel}
+        time={item.time}
+        now={item.now}
+        noNowLine={Boolean(helpers)}
+        hint={item.hint}
+        tooltip={item.tooltip}
+        ariaLabel={item.ariaLabel}
+        helpersCount={item.helpersCount}
+        onOpen={() => onOpen?.(item)}
+        buttonClassName="ds-dispatch-row__button"
+        titleClassName="ds-dispatch-row__text"
+      />
+      <div ref={more.ref} className="ds-dispatch-row__more">
+        {more.children}
+      </div>
+    </li>
+  );
+}
+
+const rowsOf = (list: HTMLElement | null) => Array.from(list?.children ?? []) as HTMLElement[];
+
+/**
+ * The dispatch rows under a department row: one `ProcessLine` each, with state and time under the task, and its helpers.
+ * When the row whose button has the focus goes, the focus moves to the next row, else the previous one, else `fallbackFocus`.
+ */
 export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(function DispatchList(
-  { label, items, onOpen, className, ...rest },
+  { label, items, onOpen, fallbackFocus, className, ...rest },
   ref,
 ) {
-  const rows = items.map((item) => {
-    const lead = [item.stateLabel, item.description].filter(Boolean).join(': ');
-    const full = [lead, item.time].filter(Boolean).join(', ');
-    const button = (
-      <button type="button" className="ds-dispatch-row__button" onClick={() => onOpen?.(item)}>
-        <span className="ds-dispatch-row__text">{lead}</span>
-        {item.time ? <span className="ds-dispatch-row__time">{`, ${item.time}`}</span> : null}
-      </button>
-    );
-    // The full line is always in the Tooltip (hover and focus), because the text cell is one line cut with an ellipsis.
-    const tip = item.tooltip ? (
-      <>
-        <span className="ds-dispatch-row__tip-line">{full}</span>
-        <span className="ds-dispatch-row__tip-line">{item.tooltip}</span>
-      </>
-    ) : (
-      full
-    );
-    return (
-      <li key={item.id} className={cx('ds-dispatch-row', `ds-dispatch-row--${item.state}`, item.detail ? 'ds-dispatch-row--detail' : null)}>
-        <StatusMark tone={item.state} />
-        <Tooltip content={tip} className="ds-dispatch-row__anchor">
-          {button}
-        </Tooltip>
-        {item.detail ? <div className="ds-dispatch-row__detail">{item.detail}</div> : null}
-      </li>
-    );
+  const list = useRef<HTMLUListElement | null>(null);
+  const ids = items.map((item) => item.id);
+  const shown = useRef(ids);
+  const lost = useRef<string | null>(null);
+  // Read while the DOM still shows the previous rows: a row removed at once takes the focus with it.
+  const focused = rowsOf(list.current).find((row) => row.contains(document.activeElement))?.dataset.row;
+  if (focused !== undefined && !ids.includes(focused)) lost.current = focused;
+
+  // Before the line motion below: a leaving row turns inert and must not keep the focus.
+  useLayoutEffect(() => {
+    const before = shown.current;
+    shown.current = ids;
+    const id = lost.current;
+    lost.current = null;
+    if (id === null) return;
+    const at = before.indexOf(id);
+    const next = [...before.slice(at + 1), ...before.slice(0, at).reverse()].find((other) => ids.includes(other));
+    const button = rowsOf(list.current).find((row) => row.dataset.row === next)?.querySelector('button');
+    const target = button ?? fallbackFocus?.current;
+    if (target) target.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
   });
-  const motion = useListMotion<HTMLUListElement>(rows);
+  // The whole list goes (its owner stopped drawing it) with the focus inside.
+  const fallback = useRef(fallbackFocus);
+  fallback.current = fallbackFocus;
+  useLayoutEffect(
+    () => () => {
+      if (list.current?.contains(document.activeElement)) fallback.current?.current?.focus();
+    },
+    [],
+  );
+
+  const motion = useListMotion<HTMLUListElement>(items.map((item) => <Row key={item.id} item={item} onOpen={onOpen} />));
   if (items.length === 0) return null;
   return (
-    <ul {...rest} ref={mergeRefs(ref, motion.ref)} aria-label={label} className={cx('ds-dispatch-list', className)}>
+    <ul {...rest} ref={mergeRefs(ref, motion.ref, list)} aria-label={label} className={cx('ds-dispatch-list', className)}>
       {motion.children}
     </ul>
   );
@@ -82,9 +148,9 @@ export const DispatchList = forwardRef<HTMLUListElement, DispatchListProps>(func
 export interface HelpersBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** Names the section ("Helpers of Robin"). */
   label: string;
-  /** The head line ("Robin: 2 helpers working"). It is a polite status. */
+  /** The head line ("Robin: 2 at work"). It is a polite status. */
   head: string;
-  /** Whether any helper still works (the mark is Working, else Done). */
+  /** @deprecated The head has no mark any more. Ignored. */
   working?: boolean;
   items: DispatchItem[];
   onOpen?: (item: DispatchItem) => void;
@@ -93,26 +159,35 @@ export interface HelpersBlockProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   /** `false`: the block closes its height and the gap around it while it fades, keeping what it last showed, then renders
       nothing. Turning it `true` opens it the same way. Keep the component mounted and drive this prop. Default `true`. */
   open?: boolean;
+  /** Takes the focus when the block closes while the focus is inside it. */
+  fallbackFocus?: RefObject<HTMLElement | null>;
 }
 
 /** The Helpers block of the side panel: a status head and the same dispatch rows. Hide it a short time after the helpers end. */
 export const HelpersBlock = forwardRef<HTMLElement, HelpersBlockProps>(function HelpersBlock(
-  { label, head, working = true, items, onOpen, listLabel, open = true, className, ...rest },
+  { label, head, items, onOpen, listLabel, open = true, fallbackFocus, className, ...rest },
   ref,
 ) {
+  // `working` is deprecated and ignored: it is only kept off the DOM.
+  delete (rest as { working?: boolean }).working;
+  const section = useRef<HTMLElement | null>(null);
+  const headRef = useRef<HTMLParagraphElement>(null);
+  // Before the block motion below: the closing block turns inert.
+  useLayoutEffect(() => {
+    if (!open && section.current?.contains(document.activeElement)) fallbackFocus?.current?.focus();
+  }, [open, fallbackFocus]);
   const block = useBlockMotion<HTMLElement>(open);
   // While it closes, the block shows what it showed last: the caller has nothing left to say.
-  const last = useRef({ head, working, items });
-  if (open) last.current = { head, working, items };
+  const last = useRef({ head, items });
+  if (open) last.current = { head, items };
   if (!block.mounted) return null;
   const shown = last.current;
   return (
-    <section {...rest} ref={mergeRefs(ref, block.ref)} aria-label={label} className={cx('ds-helpers', className)}>
-      <p role="status" className="ds-helpers__head">
-        <StatusMark tone={shown.working ? 'working' : 'done'} />
+    <section {...rest} ref={mergeRefs(ref, block.ref, section)} aria-label={label} className={cx('ds-helpers', className)}>
+      <p ref={headRef} role="status" tabIndex={-1} className="ds-helpers__head">
         <span>{shown.head}</span>
       </p>
-      <DispatchList label={listLabel} items={shown.items} onOpen={onOpen} />
+      <DispatchList label={listLabel} items={shown.items} onOpen={onOpen} fallbackFocus={headRef} />
     </section>
   );
 });

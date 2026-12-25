@@ -4,11 +4,12 @@ import { Avatar } from '../Avatar/Avatar';
 import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Banner } from '../Banner/Banner';
 import { Button } from '../Button/Button';
-import { Chip } from '../Chip/Chip';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Menu } from '../Menu/Menu';
 import type { MenuEntry } from '../Menu/Menu';
+import { processIcons } from '../ProcessLine/ProcessLine';
+import type { ProcessKind } from '../ProcessLine/ProcessLine';
 import { OrgNodeTasks } from '../OrgNodeTasks/OrgNodeTasks';
 import type { OrgNodeAllTasks, OrgNodeTask } from '../OrgNodeTasks/OrgNodeTasks';
 import { RoleActions, RoleActionsInDisabledContext } from '../RoleActions/RoleActions';
@@ -81,14 +82,26 @@ export interface OrgNodeSkills {
 }
 
 export interface OrgNodeWorkers {
-  /** The model, plain muted text before the chips. */
+  /** The model, plain muted text before the helper icons. */
   model?: string;
-  /** Agent file names, one chip each. */
+  /** Agent file names, one helper each, in the order drawn. */
   names: string[];
-  /** First sentence of each agent's description, by agent file name: the chip's tooltip (default: the name). */
+  /** Kind of each agent, by agent file name, with the kind in words. A name with no entry counts as `other`. */
+  kinds?: Record<string, { kind: ProcessKind; label: string }>;
+  /** First sentence of each agent's description, by agent file name: its line in the row's tooltip. */
   descriptions?: Record<string, string>;
-  /** Chips shown before the rest fold into a "+{n}" chip. Default and highest value 2. */
+  /** @deprecated Every helper that fits is drawn. Ignored. */
   maxChips?: number;
+}
+
+/** Order of the helper kinds in the legend. */
+const LEGEND_KINDS: readonly ProcessKind[] = ['worker', 'reader', 'scheduled', 'observer', 'other'];
+
+export interface OrgHelpersLegend {
+  /** The line about helpers, without a sample. */
+  text: ReactNode;
+  /** A line for each kind among the helpers of the chief of staff and the departments, those folded into "+{n}" too, with its icon as the sample. */
+  kinds?: Partial<Record<ProcessKind, ReactNode>>;
 }
 
 export interface OrgNodeData {
@@ -148,8 +161,8 @@ export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   menuButtonLabel: string;
   /** Accessible name of the node menu. */
   menuLabel: string;
-  /** Tooltip of the "+{n}" chip, listing the folded worker names ("+2 more: gamma-checker, delta-writer"). */
-  workersMoreLabel: (count: number, names: string[]) => string;
+  /** @deprecated The helpers have one tooltip for the whole row. Ignored. */
+  workersMoreLabel?: (count: number, names: string[]) => string;
   /** Skills layer: this node is part of the lit set. */
   lit?: boolean;
   /** Skills layer: another set is lit; the node's text and border go muted (never opacity). */
@@ -200,82 +213,120 @@ export function orgNodeName(node: OrgNodeData, helpersLabel: string): string {
   return `${head}.${helpers}`;
 }
 
-/** Most worker chips a node shows; the rest fold into "+{n}". */
-export const ORG_MAX_CHIPS = 2;
-/** Narrowest a worker chip may shrink to, in px. Keep equal to `min-width` of `.ds-org-node__chip`. */
+/** Narrowest the helper with a name may shrink to, in px. Keep equal to `min-width` of `.ds-org-node__helper--other`. */
 export const ORG_CHIP_MIN = 48;
-/** Width assumed for the "+{n}" chip when it is not drawn yet. */
-const ORG_MORE_ESTIMATE = 28;
+/** Width assumed for the "+{n}" text when it is not drawn yet. */
+const ORG_MORE_ESTIMATE = 20;
 
 export interface OrgChipFitInput {
-  /** Width of the worker row. */
+  /** Width of the helper row. */
   available: number;
-  /** Natural (unshrunk) width of each of the first chips, in order. */
+  /** Natural (unshrunk) width of each helper, in order: an icon, or an icon and a name. */
   naturals: number[];
   /** Width of the model label (it never shrinks); 0 when there is none. */
   modelWidth: number;
-  /** Width of the "+{n}" chip (it never shrinks). */
+  /** Width of the "+{n}" text (it never shrinks). */
   moreWidth: number;
   gap: number;
-  /** All workers of the node, shown or not. */
+  /** All helpers of the node, shown or not. */
   total: number;
 }
 
 /**
- * How many worker chips (1 or 2) fit the row. Two chips are kept only when both can shrink to share the space left by
- * the model label and the "+{n}" chip and still stay at least 48 px wide (a chip already narrower stays as it is).
- * Otherwise the second folds into "+{n}". One chip is always shown.
+ * How many helpers fit the row, in order. A helper with a name may shrink to 48 px (one already narrower stays as it is);
+ * the model label and "+{n}" never shrink. One helper is always shown.
  */
 export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, total }: OrgChipFitInput): number {
-  for (let k = Math.min(ORG_MAX_CHIPS, naturals.length, total); k > 1; k -= 1) {
-    const chips = naturals.slice(0, k);
+  for (let k = Math.min(naturals.length, total); k > 1; k -= 1) {
     const fixed = (modelWidth > 0 ? modelWidth + gap : 0) + (total > k ? moreWidth + gap : 0) + gap * (k - 1);
-    const space = available - fixed;
-    const sum = chips.reduce((a, b) => a + b, 0);
-    if (sum <= space) return k;
-    // Flex shrink takes from each chip in proportion to its natural width.
-    if (chips.every((n) => (n * space) / sum >= Math.min(ORG_CHIP_MIN, n))) return k;
+    const least = naturals.slice(0, k).reduce((sum, n) => sum + Math.min(ORG_CHIP_MIN, n), 0);
+    if (fixed + least <= available) return k;
   }
   return Math.min(1, total);
 }
 
+/** The kind of a helper, with the kind in words. A name with no entry is `other`, under its own name. */
+const helperKind = (workers: OrgNodeWorkers, name: string) => workers.kinds?.[name] ?? { kind: 'other' as const, label: name };
+
+/**
+ * The caption under a node: the model, one icon per helper (a name too for `other`) and "+{n}" for what does not fit, with
+ * one tooltip for the whole row. It is visual only: the node's accessible name already lists the helpers and their model.
+ */
+function OrgWorkers({ workers }: { workers: OrgNodeWorkers }) {
+  const { model, names, descriptions } = workers;
+  const helpers = names.map((name) => ({ name, ...helperKind(workers, name) }));
+  const total = helpers.length;
+  const key = `${model ?? ''}|${helpers.map((h) => `${h.name} ${h.kind}`).join('\u0000')}`;
+  const [fitState, setFitState] = useState({ key, count: total });
+  // A new list of helpers starts again from all of them, then the measurement below folds what does not fit.
+  const count = fitState.key === key ? fitState.count : total;
+  const row = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el || count !== total || total < 2) return;
+    const width = el.clientWidth;
+    if (width <= 0) return; // not laid out (no layout engine): keep every helper
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const naturals = Array.from(el.querySelectorAll<HTMLElement>('.ds-org-node__helper'), (item) => {
+      const text = item.querySelector<HTMLElement>('.ds-org-node__helper-text');
+      // Cut text reports its full width in `scrollWidth`.
+      return text ? Math.max(ORG_CHIP_MIN, item.offsetWidth - text.offsetWidth + text.scrollWidth) : item.offsetWidth;
+    });
+    const fit = orgChipFit({
+      available: width,
+      naturals,
+      modelWidth: el.querySelector<HTMLElement>('.ds-org-node__worker-model')?.offsetWidth ?? 0,
+      moreWidth: el.querySelector<HTMLElement>('.ds-org-node__more')?.offsetWidth ?? ORG_MORE_ESTIMATE,
+      gap,
+      total,
+    });
+    if (fit < count) setFitState({ key, count: fit });
+  }, [key, count, total]);
+  const tip = helpers.map((h) => {
+    const who = h.kind === 'other' ? h.name : h.label;
+    const description = descriptions?.[h.name];
+    return (
+      <span key={h.name} className="ds-org-node__tip-line">
+        {description ? `${who}: ${description}` : who}
+      </span>
+    );
+  });
+  const content = (
+    <span ref={row} className="ds-org-node__workers-row">
+      {model ? <span className="ds-org-node__worker-model">{model}</span> : null}
+      {helpers.slice(0, count).map((h) => (
+        <span key={h.name} className={cx('ds-org-node__helper', h.kind === 'other' && 'ds-org-node__helper--other')}>
+          <Icon name={processIcons[h.kind]} size={16} />
+          {h.kind === 'other' ? <span className="ds-org-node__helper-text">{h.name}</span> : null}
+        </span>
+      ))}
+      {count < total ? <span className="ds-org-node__more">{`+${total - count}`}</span> : null}
+    </span>
+  );
+  return (
+    <div aria-hidden="true" className="ds-org-node__workers">
+      {total > 0 ? (
+        <Tooltip placement="bottom" content={<>{tip}</>}>
+          {content}
+        </Tooltip>
+      ) : (
+        content
+      )}
+    </div>
+  );
+}
+
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
-  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, hideTasks = false, onTaskFocus, onActivate, className, onKeyDown, onClick, onContextMenu, ...rest },
+  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, lit = false, dimmed = false, entering = false, leaving = false, hideTasks = false, onTaskFocus, onActivate, className, onKeyDown, onClick, onContextMenu, ...rest },
   ref,
 ) {
+  // `workersMoreLabel` is deprecated and ignored: it is only kept off the DOM.
+  delete (rest as { workersMoreLabel?: unknown }).workersMoreLabel;
   const [menuOpen, setMenuOpen] = useState(false);
   const hasMenu = Boolean(node.menu && node.menu.length > 0);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const actions = node.kind === 'ceo' ? undefined : node.actions;
-  const names = node.workers?.names ?? [];
-  const max = Math.min(node.workers?.maxChips ?? ORG_MAX_CHIPS, ORG_MAX_CHIPS, names.length);
-  const workersKey = `${node.workers?.model ?? ''}|${max}|${names.join('\u0000')}`;
-  const [fitState, setFitState] = useState({ key: workersKey, count: max });
-  // A new list of workers starts again from the most chips allowed, then the measurement below folds what does not fit.
-  const count = fitState.key === workersKey ? Math.min(fitState.count, max) : max;
-  const shown = names.slice(0, count);
-  const folded = names.slice(count);
-  const workersRow = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const row = workersRow.current;
-    if (!row || count !== max || max < 2) return;
-    const rowWidth = row.clientWidth;
-    if (rowWidth <= 0) return; // not laid out (no layout engine): keep every chip
-    const texts = Array.from(row.querySelectorAll<HTMLElement>('.ds-org-node__chip-text'));
-    const naturals = texts.map((t) => t.scrollWidth + (t.parentElement?.offsetWidth ?? 0) - t.offsetWidth);
-    const plus = row.querySelector<HTMLElement>('.ds-org-node__more');
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    const fit = orgChipFit({
-      available: rowWidth,
-      naturals,
-      modelWidth: row.querySelector<HTMLElement>('.ds-org-node__worker-model')?.offsetWidth ?? 0,
-      moreWidth: plus?.offsetWidth ?? ORG_MORE_ESTIMATE,
-      gap,
-      total: names.length,
-    });
-    if (fit < count) setFitState({ key: workersKey, count: fit });
-  }, [workersKey, count, max, names.length]);
   const body = (
     <div
       {...rest}
@@ -386,24 +437,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
   return (
     <div className="ds-org-node-wrap">
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
-      {node.workers ? (
-        // The row is visual only: the node's accessible name already lists the helpers and their model.
-        <div ref={workersRow} aria-hidden="true" data-workers-for={node.id} className="ds-org-node__workers">
-          {node.workers.model ? <span className="ds-org-node__worker-model">{node.workers.model}</span> : null}
-          {shown.map((name) => (
-            <Tooltip key={name} placement="bottom" content={node.workers?.descriptions?.[name] ?? name} className="ds-org-node__chip-anchor">
-              <Chip tone="outline" compact className="ds-org-node__chip">
-                <span className="ds-org-node__chip-text">{name}</span>
-              </Chip>
-            </Tooltip>
-          ))}
-          {folded.length > 0 ? (
-            <Tooltip placement="bottom" content={workersMoreLabel(folded.length, folded)} className="ds-org-node__more-anchor">
-              <Chip tone="outline" compact className="ds-org-node__more">{`+${folded.length}`}</Chip>
-            </Tooltip>
-          ) : null}
-        </div>
-      ) : null}
+      {node.workers ? <OrgWorkers workers={node.workers} /> : null}
       {node.kind !== 'ceo' && !hideTasks ? (
         <OrgNodeTasks
           tasks={node.tasks ?? []}
@@ -559,15 +593,7 @@ interface PillEntry {
   users: string[];
 }
 
-interface OrgLink {
-  d: string;
-  kind: 'stub' | 'skill';
-  /** Skill links only: the pill and the role they join. Lit while either is hovered or focused. */
-  pill?: string;
-  user?: string;
-}
-
-/** Dash pattern of the worker stubs and the skill links: 4 on, 3 off. */
+/** Dash pattern of the skill links: 4 on, 3 off. */
 const LINK_DASH = '4 3';
 
 export interface OrgLooksNote {
@@ -639,8 +665,10 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   tasksLegend?: ReactNode;
   /** Polite live region text ("Org chart updated: Sam added."). */
   liveMessage?: string;
-  /** Tooltip of a "+{n}" worker chip, listing the folded names ("+2 more: a, b"). */
-  workersMoreLabel: (count: number, names: string[]) => string;
+  /** @deprecated The helpers under a node have one tooltip for the whole row. Ignored. */
+  workersMoreLabel?: (count: number, names: string[]) => string;
+  /** The legend lines about helpers. They go after the last item with a sample, before the tasks line. */
+  helpersLegend?: OrgHelpersLegend;
   /** Skills layer, static: light a role or a pill and its related set; the rest turns muted (text and borders, never opacity). */
   highlight?: OrgHighlight;
   /** Skills layer: the "+{n} more skills" pill (more skills in the org), drawn after the last pill. */
@@ -665,12 +693,13 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   {
     label, ceo, cos, departments, state = 'ready', loadingLabel, error, staleError, columns, backLabel, onBack, skillsSwitchLabel,
     showSkills = false, onShowSkillsChange, skillsStatus, emptyTitle, emptyText, helpersLabel, menuButtonLabel, menuLabel,
-    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, onSkillHighlight, looksNote, tasksLegend, className, ...rest
+    onActivate, onEscape, legend, liveMessage, helpersLegend, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, onSkillHighlight, looksNote, tasksLegend, className, ...rest
   },
   ref,
 ) {
   // `cosBadgeOnSharedOnly` is deprecated and ignored: it stays in `rest` only to keep it off the DOM below.
   delete (rest as { cosBadgeOnSharedOnly?: boolean }).cosBadgeOnSharedOnly;
+  delete (rest as { workersMoreLabel?: unknown }).workersMoreLabel;
   const canvas = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -840,18 +869,17 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
 
   const stage = useRef<HTMLDivElement | null>(null);
   const pillGroup = useRef<HTMLDivElement | null>(null);
-  // Measured and computed from the boxes: the worker stubs, the skill links, where each pill sits and how tall each band is.
-  const [geo, setGeo] = useState<{ stubs: OrgLink[]; skillLinks: SkillLinkPath[]; heights: number[]; pos: Record<string, { x: number; y: number }> }>({ stubs: [], skillLinks: [], heights: [], pos: {} });
+  // Measured and computed from the boxes: the skill links, where each pill sits and how tall each band is.
+  const [geo, setGeo] = useState<{ skillLinks: SkillLinkPath[]; heights: number[]; pos: Record<string, { x: number; y: number }> }>({ skillLinks: [], heights: [], pos: {} });
   const [pillStop, setPillStop] = useState<string | null>(null);
   const moreKeys = onMoreSkillsOpen ? [...roles.filter((n) => n.skills?.moreLabel).map((n) => `${n.id}-more`), ...(moreSkillsLabel ? ['more-skills'] : [])] : [];
   const stopKey = pillRows.some((r) => r.key === pillStop) || (pillStop !== null && moreKeys.includes(pillStop)) ? pillStop : (pillRows[0]?.key ?? moreKeys[0] ?? null);
-  // Stubs and skill links are SVG drawn over the stage from the measured boxes; they follow the layout.
+  // Skill links are SVG drawn over the stage from the measured boxes; they follow the layout.
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return undefined;
     const measure = () => {
       const box = el.getBoundingClientRect();
-      const stubs: OrgLink[] = [];
       let skillLinks: SkillLinkPath[] = [];
       let heights: number[] = [];
       let pos: Record<string, { x: number; y: number }> = {};
@@ -860,17 +888,6 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
           const r = e.getBoundingClientRect();
           return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top };
         };
-        const inset = spacePx('8');
-        for (const n of roles) {
-          const nodeEl = el.querySelector(`[data-node-id="${n.id}"]`);
-          const rowEl = el.querySelector(`[data-workers-for="${n.id}"]`);
-          if (!nodeEl || !rowEl) continue;
-          const a = rel(nodeEl);
-          const b = rel(rowEl);
-          const y1 = (a.top + a.bottom) / 2;
-          const y2 = (b.top + b.bottom) / 2;
-          stubs.push({ d: `M${a.left} ${y1}h${-inset}V${y2}H${b.left}`, kind: 'stub' });
-        }
         if (skillsOn) {
           const nodes: Record<string, SkillNodeBox> = {};
           rowOf.forEach((row, id) => {
@@ -917,7 +934,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
           skillLinks = out.links;
         }
       }
-      const next = { stubs, skillLinks, heights, pos };
+      const next = { skillLinks, heights, pos };
       setGeo((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     };
     measure();
@@ -1029,7 +1046,6 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     helpersLabel,
     menuButtonLabel: menuButtonLabel(node.name),
     menuLabel: menuLabel(node.name),
-    workersMoreLabel,
     lit: litNodes.has(node.id),
     dimmed: dimming && !litNodes.has(node.id),
     onFocus: () => {
@@ -1061,12 +1077,22 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     );
   };
 
-  // The legend line about tasks goes after the last item with a sample, so a sample-less "read from" row stays last.
-  let legendItems = legend ?? [];
-  if (tasksLegend && !skillsOn && roles.some((n) => (n.tasks?.length ?? 0) > 0)) {
-    const at = legendItems.reduce((found, item, i) => (item.sample ? i + 1 : found), 0);
-    legendItems = [...legendItems.slice(0, at), { id: 'ds-org-tasks', sample: <Icon name="clock" size={12} />, text: tasksLegend }, ...legendItems.slice(at)];
+  // The legend lines about helpers and tasks go after the last item with a sample, so a sample-less "read from" row stays last.
+  const added: OrgLegendItem[] = [];
+  if (helpersLegend) {
+    // Every kind among the helpers, those folded into "+{n}" too: the row's tooltip names them.
+    const kinds = new Set([cos, ...shownDepartments].flatMap(({ workers }) => workers?.names.map((name) => helperKind(workers, name).kind) ?? []));
+    added.push({ id: 'ds-org-helpers', text: helpersLegend.text });
+    for (const kind of LEGEND_KINDS) {
+      const text = helpersLegend.kinds?.[kind];
+      if (text && kinds.has(kind)) added.push({ id: `ds-org-helpers-${kind}`, sample: <Icon name={processIcons[kind]} size={16} />, text });
+    }
   }
+  if (tasksLegend && !skillsOn && roles.some((n) => (n.tasks?.length ?? 0) > 0)) {
+    added.push({ id: 'ds-org-tasks', sample: <Icon name="clock" size={12} />, text: tasksLegend });
+  }
+  const at = (legend ?? []).reduce((found, item, i) => (item.sample ? i + 1 : found), 0);
+  const legendItems = [...(legend ?? []).slice(0, at), ...added, ...(legend ?? []).slice(at)];
 
   return (
     <div {...rest} ref={ref} className={cx('ds-org-chart', className)}>
@@ -1120,9 +1146,6 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       {state === 'ready' ? (
         <div ref={stage} className="ds-org-chart__stage">
           <svg className="ds-org-chart__links" aria-hidden="true" focusable="false">
-            {geo.stubs.map((l) => (
-              <path key={`stub-${l.d}`} d={l.d} strokeDasharray={LINK_DASH} className="ds-org-chart__link ds-org-chart__link--stub" />
-            ))}
             {/* Skill links are always drawn; the lit ones (hover or focus on a pill or a node) go last, on top. */}
             {[...geo.skillLinks]
               .map((l) => ({ l, on: litPills.has(l.pill) && litNodes.has(l.user) }))

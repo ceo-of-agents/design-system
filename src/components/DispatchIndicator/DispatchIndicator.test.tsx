@@ -15,7 +15,7 @@ describe('DispatchList', () => {
     render(<DispatchList label="Tasks dispatched to Sam" items={items} onOpen={onOpen} />);
     const list = screen.getByRole('list', { name: 'Tasks dispatched to Sam' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Failed: Update the docs, 10 min' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Update the docs. Failed' }));
     expect(onOpen).toHaveBeenCalledWith(items[1]);
   });
 
@@ -28,9 +28,9 @@ describe('DispatchList', () => {
 describe('HelpersBlock', () => {
   it('has a polite status head and the rows', async () => {
     const { container } = render(
-      <HelpersBlock label="Helpers of Robin" head="Robin: 1 helper working" items={items.slice(0, 1)} listLabel="Helpers" />,
+      <HelpersBlock label="Helpers of Robin" head="Robin: 1 at work" items={items.slice(0, 1)} listLabel="Helpers" />,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Robin: 1 helper working');
+    expect(screen.getByRole('status')).toHaveTextContent('Robin: 1 at work');
     await expectNoA11yViolations(container);
   });
 });
@@ -75,46 +75,36 @@ describe('RunningWorkSheet', () => {
 });
 
 describe('DispatchList and RunningWorkSheet optional props (#43)', () => {
-  it('ends the row text without ", " when the time is unknown', () => {
-    render(<DispatchList label="Tasks" items={[{ id: '1', state: 'unknown', stateLabel: 'Unknown', description: 'Lost task' }]} />);
-    const button = screen.getByRole('button', { name: 'Unknown: Lost task' });
-    expect(button.textContent).toBe('Unknown: Lost task');
-  });
-
-  it('joins only the non-empty parts: no stray comma for an undefined or empty time', () => {
-    render(
+  it('draws no separator without a time, and none before a comma', () => {
+    const { container } = render(
       <DispatchList
         label="Tasks"
         items={[
           { id: 'a', state: 'unknown', stateLabel: 'Unknown', description: 'No time' },
           { id: 'b', state: 'unknown', stateLabel: 'Unknown', description: 'Empty time', time: '' },
-          { id: 'c', state: 'working', stateLabel: 'Working', description: 'With time', time: '2 min' },
+          { id: 'c', state: 'working', stateLabel: 'Working', description: 'With time', model: 'Sonnet', time: '2 min' },
         ]}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Unknown: No time' }).textContent).toBe('Unknown: No time');
-    expect(screen.getByRole('button', { name: 'Unknown: Empty time' }).textContent).toBe('Unknown: Empty time');
-    expect(screen.getByRole('button', { name: 'Working: With time, 2 min' })).toBeInTheDocument();
+    expect(Array.from(container.querySelectorAll('.ds-process__meta'), (m) => m.textContent)).toEqual(['?Unknown', '?Unknown', 'Working, Sonnet, 2 min']);
+    expect(container.textContent).not.toContain(' ,');
   });
 
-  it('keeps the text on one truncating cell and carries the full line in the row Tooltip', async () => {
+  it('carries the full title in the line tooltip', async () => {
     const long = 'Read the app code for the setting that decides where the side panel scrolls and report what you found';
     const user = userEvent.setup();
-    const { container } = render(<DispatchList label="Tasks" items={[{ id: 'l', state: 'working', stateLabel: 'Working', description: long, time: '2 min' }]} />);
+    render(<DispatchList label="Tasks" items={[{ id: 'l', state: 'working', stateLabel: 'Working', description: long, time: '2 min' }]} />);
     const button = screen.getByRole('button');
-    expect(button.querySelector('.ds-dispatch-row__text')).toHaveTextContent(`Working: ${long}`);
-    expect(container.querySelector('.ds-dispatch-row__anchor')).not.toBeNull();
+    expect(button.querySelector('.ds-dispatch-row__text')).toHaveTextContent(long);
     await user.hover(button);
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(`Working: ${long}, 2 min`);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(long);
   });
 
-  it('the Helpers block rows truncate and carry the full line the same way', async () => {
+  it('the Helpers block rows carry the tooltip on keyboard focus too', async () => {
     const user = userEvent.setup();
-    render(<HelpersBlock label="Helpers of Robin" head="Robin: 1 helper working" listLabel="Helpers" items={[{ id: 'h', state: 'working', stateLabel: 'Working', description: 'A very long helper task' }]} />);
-    const button = screen.getByRole('button');
-    expect(button.querySelector('.ds-dispatch-row__text')).not.toBeNull();
+    render(<HelpersBlock label="Helpers of Robin" head="Robin: 1 at work" listLabel="Helpers" items={[{ id: 'h', state: 'working', stateLabel: 'Working', description: 'A very long helper task' }]} />);
     await user.tab();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Working: A very long helper task');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('A very long helper task');
   });
 
   const sheet = (testId?: string) => (

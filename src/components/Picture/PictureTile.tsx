@@ -39,7 +39,8 @@ export interface PictureTileProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   height?: number;
   /** A vector picture: it scales up to the limits. A bitmap (default) is never drawn over its own size. */
   scalable?: boolean;
-  /** Only for a transparent picture. */
+  /** Only for a transparent picture. Pass it as soon as it is known, while `loading` and `making` too: the tile then
+   * keeps its size when the picture arrives. The colour shows only on a ready picture. */
   backing?: PictureBacking;
   /** Accessible name of the button that opens the picture ("Open {name}"). */
   openLabel?: string;
@@ -179,7 +180,7 @@ export const PictureTile = forwardRef<HTMLDivElement, PictureTileProps>(function
         `ds-picture--${status}`,
         ratio !== undefined && 'ds-picture--sized',
         ratio !== undefined && ratio > wideRatio && 'ds-picture--wide',
-        ready && backing && 'ds-picture--backed',
+        status !== 'problem' && backing && 'ds-picture--backed',
         ready && scalable && 'ds-picture--scalable',
         className,
       )}

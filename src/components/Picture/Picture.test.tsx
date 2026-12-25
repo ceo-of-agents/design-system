@@ -95,6 +95,16 @@ describe('PictureTile', () => {
     expect(openButton()).toHaveClass('ds-picture__stage--light');
   });
 
+  it('keeps the room of a backing while it waits, with its colour only when ready', () => {
+    for (const status of ['loading', 'making', 'ready', 'problem'] as const) {
+      const { container, unmount } = render(<PictureTile {...sample({ status, backing: 'light' })} />);
+      const root = container.firstElementChild!;
+      expect(root.classList.contains('ds-picture--backed')).toBe(status !== 'problem');
+      expect(container.querySelector('.ds-picture__stage')!.classList.contains('ds-picture__stage--light')).toBe(status === 'ready');
+      unmount();
+    }
+  });
+
   it('passes the size to the style only when both sides are known', () => {
     const { container, rerender } = render(<PictureTile {...sample({ width: 2000, height: 200, scalable: false })} />);
     const root = () => container.firstElementChild as HTMLElement;

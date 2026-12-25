@@ -146,6 +146,25 @@ export const Backings: Story = {
   ),
 };
 
+export const BackingWhileWaiting: Story = {
+  name: 'Backing while waiting',
+  render: () => {
+    const mark = { src: pictureSrc.darkMark, width: 400, height: 400, backing: 'light' } as const;
+    const tiles: PictureTileProps[] = [
+      sample({ ...mark, name: 'Loading', status: 'loading', loadingLabel: 'Loading the mark' }),
+      sample({ ...mark, name: 'Being made', status: 'making', makingLabel: 'Being made…' }),
+      sample({ ...mark, name: 'Ready' }),
+    ];
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, var(--size-popover))', gap: 'var(--space-24)', alignItems: 'start' }}>
+        {tiles.map((props) => (
+          <PictureTile key={props.name} {...props} />
+        ))}
+      </div>
+    );
+  },
+};
+
 export const LongText: Story = {
   render: () => (
     <Column width="var(--size-popover)">

@@ -33,3 +33,127 @@
   box-shadow: var(--shadow-sm);
   color: var(--color-text-primary);
 }
+
+/* The optional parts (name, actions, description, backing, zoom): the top bar over the space above, the picture in the
+   free space, the description and the counter under it. */
+.ds-lightbox.ds-lightbox--rich {
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: var(--space-12);
+  padding: var(--space-56) var(--space-72) var(--space-16);
+}
+.ds-lightbox__top {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  left: var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.ds-lightbox .ds-lightbox__name {
+  min-width: 0;
+  max-width: 40%;
+  height: var(--size-control-md);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+}
+.ds-lightbox__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-lightbox__actions {
+  display: flex;
+  gap: var(--space-8);
+  margin-left: auto;
+}
+.ds-lightbox .ds-lightbox__actions .ds-lightbox__close { position: static; }
+.ds-lightbox .ds-icon-button[aria-disabled="true"] {
+  --_bg: var(--color-action-ghost-bg);
+  --_bg-hover: var(--color-action-ghost-bg);
+  --_bg-pressed: var(--color-action-ghost-bg);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.ds-lightbox__view {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.ds-lightbox__view.is-zoomed { overflow: auto; }
+.ds-lightbox__view:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+/* margin auto centres, and still lets the start be reached when the picture is larger than the space. */
+.ds-lightbox__picture {
+  flex: none;
+  box-sizing: border-box;
+  margin: auto;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.ds-lightbox--rich .ds-lightbox__image { display: block; }
+.ds-lightbox__picture:not(.ds-lightbox__picture--unmeasured) > .ds-lightbox__image {
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+}
+.ds-lightbox__picture--unmeasured {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+.ds-lightbox__picture--unmeasured > .ds-lightbox__image { min-width: 0; min-height: 0; }
+.ds-lightbox__picture--dark { padding: var(--space-12); background: var(--color-picture-backing-dark); }
+.ds-lightbox__picture--light { padding: var(--space-12); background: var(--color-picture-backing-light); }
+.ds-lightbox__picture--zoomable { cursor: zoom-in; }
+.ds-lightbox__picture--zoomable.is-zoomed { cursor: zoom-out; }
+
+/* Zoom: the final size is already set; the picture scales to it from the old one. */
+.ds-lightbox__picture--tall { transform-origin: top center; }
+.ds-lightbox__picture--wide { transform-origin: left center; }
+.ds-lightbox__picture[data-scaling] { animation: ds-lightbox-zoom var(--motion-duration-base) var(--motion-easing-move); }
+@keyframes ds-lightbox-zoom {
+  from { scale: var(--_from); }
+  to { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-lightbox__picture[data-scaling] { animation: none; }
+}
+
+.ds-lightbox__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.ds-lightbox__plate {
+  box-sizing: border-box;
+  max-width: min(100%, var(--size-measure));
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width-hairline) solid var(--color-border-edge);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-overlay);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-secondary);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+/* Three lines, then it scrolls. */
+.ds-lightbox__description {
+  max-height: 3lh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.ds-lightbox.ds-lightbox--rich .ds-lightbox__counter {
+  position: static;
+  translate: none;
+}

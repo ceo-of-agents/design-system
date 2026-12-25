@@ -47,6 +47,8 @@ export const icons = {
   video: '<rect x="2" y="5" width="9.5" height="10" rx="1.75"/><path d="M15.5 8.25 18 6.75v6.5l-2.5-1.5"/>',
   audio: '<path d="M4 7v6M8 3v14M12 5v10M16 8v4"/>',
   'file-text': '<path d="M12.5 1.67H5a1.67 1.67 0 0 0-1.67 1.67v13.33a1.67 1.67 0 0 0 1.67 1.67h10a1.67 1.67 0 0 0 1.67-1.67V5.83Z"/><path d="M11.67 1.67v3.33a1.67 1.67 0 0 0 1.67 1.67h3.33"/><path d="M13.33 11H6.67M13.33 14.5H6.67"/>',
+  download: '<path d="M10 3.5v9M6 9l4 4 4-4M4 16.5h12"/>',
+  backing: '<circle cx="10" cy="10" r="7"/><path d="M10 3v14M10 7h6.3M10 10h7M10 13h6.3"/>',
   // 16 x 10 grid (see iconViewBox). Sent is the first path; the second path is the read tick, shown when the icon has the class `is-read`.
   'read-ticks': '<path d="M1.5 5.5 4.5 8.5 10 1.5"/><path class="ds-icon__tick-read" d="M6.5 7.5 7.5 8.5 13 1.5"/>',
 } as const;

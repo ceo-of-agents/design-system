@@ -95,7 +95,8 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Banner` (warning, danger, neutral; alert or status) | default, action hover, pressed, focus-visible, loading |
 | `ConfirmBar` (confirm primary in Settings, quiet in the composer) | default, cancel focus on open, confirm hover and pressed |
 | `Dialog` (sm, lg; head close, body, actions), `ConfirmDialog` (choice, destructive, command) | open, busy, error; focus trap, inert page, focus return |
-| `Lightbox` (image, previous, next, counter, close) | first, middle, last image; control hover, focus-visible, pressed |
+| `Lightbox` (image, previous, next, counter, close; optional name, description, zoom, backing switch and actions) | first, middle, last image; control hover, focus-visible, pressed; zoomed, both backings, disabled action |
+| `PictureTile`, `PictureGroup` (a picture in an answer: stage, name, `more` menu; grid of equal stages with "show more") | ready, hover, focus-visible, pressed, being made, loading, problem; one to many, narrow |
 | `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
 | `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |
 | `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button, `copies`), `SkillsCopyLine` (note, two chips, department avatars or a "Not connected" text), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton, copies folded and open, narrow |

@@ -48,6 +48,7 @@
 @import "./components/ConfirmBar/ConfirmBar.css";
 @import "./components/Dialog/Dialog.css";
 @import "./components/Lightbox/Lightbox.css";
+@import "./components/Picture/Picture.css";
 @import "./components/Card/Card.css";
 @import "./components/_internal/out-link.css";
 @import "./components/_internal/named-action.css";

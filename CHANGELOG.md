@@ -27,6 +27,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `TopBar`: the `appUpdate` slot takes a `popover` (title, body, actions, controlled or not) that its button opens, so it can carry any update, of the app or of a tool it uses (#76).
 - `WaitingCard`: an item born from the report of a scheduled run takes `tagLabel` (a second chip), `actions` (named buttons with no undo window, also on a group card), `source` (the run it comes from) and `quote` (the report's sentence, plain text only). New type `WaitingCardAction`. All optional.
 - `WaitingProblemCard`: a problem with something that runs by itself, in "Waiting on you" beside the `WaitingCard`s, with one or two named actions and Dismiss. Its title is never cut and its buttons wrap in a narrow panel.
+- `PictureTile` and `PictureGroup`: a picture in an answer. One picture hugs its size within the limits; two or more are a list of equal 4 to 3 stages in 2 or 3 columns by the group's width, with "show more" over six. States: ready, being made, loading and problem. New tokens `size.picture.*`, `color.picture.backing-dark` and `backing-light`; new icons `download` and `backing` (ceo-of-agents-desktop #272).
+- `Lightbox`: optional `zoom`, `backing` and `actions`, and `name`, `description`, `backing`, `width`, `height` and `scalable` per image. New type `LightboxAction`. Without `zoom`, `backing`, `actions`, a `name` or a `description` nothing changes (ceo-of-agents-desktop #272).
 
 ### Fixed
 

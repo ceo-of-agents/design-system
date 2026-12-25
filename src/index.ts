@@ -83,7 +83,11 @@ export type { ConfirmBarProps } from './components/ConfirmBar/ConfirmBar';
 export { Dialog, ConfirmDialog } from './components/Dialog/Dialog';
 export type { DialogProps, DialogSize, DialogActionsLayout, ConfirmDialogProps, ConfirmVariant } from './components/Dialog/Dialog';
 export { Lightbox } from './components/Lightbox/Lightbox';
-export type { LightboxProps, LightboxImage } from './components/Lightbox/Lightbox';
+export type { LightboxProps, LightboxImage, LightboxAction } from './components/Lightbox/Lightbox';
+export { PictureTile } from './components/Picture/PictureTile';
+export type { PictureTileProps, PictureStatus, PictureBacking, PictureProblem } from './components/Picture/PictureTile';
+export { PictureGroup } from './components/Picture/PictureGroup';
+export type { PictureGroupProps } from './components/Picture/PictureGroup';
 export { Card, InteractiveCard } from './components/Card/Card';
 export type {
   CardProps,

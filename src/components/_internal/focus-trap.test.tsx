@@ -46,6 +46,25 @@ describe('focus trap helper', () => {
     expect(getFocusable(screen.getByTestId('root')).map((el) => el.textContent)).toEqual(['A', 'E']);
   });
 
+  it('lists a summary, and nothing inside a closed details', () => {
+    render(
+      <div data-testid="root">
+        <details>
+          <summary>Closed</summary>
+          <button type="button">Hidden</button>
+          <details open>
+            <summary>Deeper</summary>
+          </details>
+        </details>
+        <details open>
+          <summary>Open</summary>
+          <button type="button">Shown</button>
+        </details>
+      </div>,
+    );
+    expect(getFocusable(screen.getByTestId('root')).map((el) => el.textContent)).toEqual(['Closed', 'Open', 'Shown']);
+  });
+
   it('moves focus in, cycles Tab, and gives focus back', async () => {
     const user = userEvent.setup();
     render(<Trap />);

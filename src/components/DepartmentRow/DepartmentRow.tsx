@@ -3,9 +3,7 @@ import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import type { AvatarFaceProps } from '../Avatar/Avatar';
 import { Dot } from '../Badge/Badge';
-import { Button } from '../Button/Button';
-import { Icon } from '../Icon/Icon';
-import { IconButton } from '../IconButton/IconButton';
+import { RoleActions } from '../RoleActions/RoleActions';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useListMotion } from './useListMotion';
 import { TruncationTooltip } from '../_internal/truncation';
@@ -43,15 +41,19 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
   working?: boolean;
   /** Accessible name of the working Dot (for example "Working"). The Dot is hidden from assistive technology without it. */
   workingLabel?: string;
-  /** Accessible name of the skills button (for example "Sam's skills"). With `onSkills`, shows the skills button. */
+  /** Accessible name and tooltip of the clock button (for example "Scheduled: Sam"). With `onSchedule`, shows it. */
+  scheduleLabel?: string;
+  /** Called when the clock button is activated. */
+  onSchedule?: () => void;
+  /** Accessible name and tooltip of the skills button (for example "Skills: Sam"). With `onSkills`, shows it. */
   skillsLabel?: string;
   /** Called when the skills button is activated. */
   onSkills?: () => void;
-  /** Visible label of the chat button (a verb, for example "Chat"). With `onChat`, shows the chat button. */
+  /** Accessible name and tooltip of the chat icon button (for example "Chat: Sam"). No visible word. With `onChat`, shows it. */
   chatLabel?: string;
   /** Called when the chat button is activated. */
   onChat?: () => void;
-  /** Always show the actions (not only on hover or focus), in the row's flow. Use it where every control must stay visible, such as the side panel list. Default false. */
+  /** @deprecated The actions are always visible. Ignored. */
   actionsAlwaysVisible?: boolean;
   /** Set: the avatar is a button named "Change look: {name}" that calls this (and does not trigger the row's own click). */
   onLookClick?: () => void;
@@ -62,8 +64,8 @@ export interface DepartmentRowProps extends Omit<HTMLAttributes<HTMLLIElement>, 
 }
 
 /**
- * One department in a list: avatar, "Name (Role)" and a working Dot before the name. The actions appear on hover and while focus is
- * inside the row, over a soft plate, so the name never truncates at rest. The row is not a tab stop; its buttons are.
+ * One department in a list: avatar, "Name (Role)" and a working Dot before the name. The actions (`RoleActions`: scheduled,
+ * skills, chat) are icon buttons at the end of the row, always visible. The row is not a tab stop; its buttons are.
  * The full "Name (Role)" shows in a tooltip while the text is truncated.
  */
 export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(function DepartmentRow(
@@ -73,11 +75,12 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
     avatar,
     working = false,
     workingLabel,
+    scheduleLabel,
+    onSchedule,
     skillsLabel,
     onSkills,
     chatLabel,
     onChat,
-    actionsAlwaysVisible = false,
     onLookClick,
     lookLabel,
     disabled = false,
@@ -86,14 +89,15 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
   },
   ref,
 ) {
-  const showSkills = !disabled && Boolean(onSkills && skillsLabel);
-  const showChat = !disabled && Boolean(onChat && chatLabel);
+  // `actionsAlwaysVisible` is deprecated and ignored: it is taken out of `rest` to keep it off the DOM.
+  delete (rest as { actionsAlwaysVisible?: boolean }).actionsAlwaysVisible;
+  const action = (label: string | undefined, onClick: (() => void) | undefined) => (!disabled && label && onClick ? { label, onClick } : undefined);
   return (
     <li
       {...rest}
       ref={ref}
       aria-disabled={disabled || undefined}
-      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', actionsAlwaysVisible && 'ds-dept-row--actions-visible', className)}
+      className={cx('ds-dept-row', working && 'ds-dept-row--working', disabled && 'ds-dept-row--disabled', className)}
     >
       <Avatar
         kind="department"
@@ -117,20 +121,13 @@ export const DepartmentRow = forwardRef<HTMLLIElement, DepartmentRowProps>(funct
           <span className="ds-dept-row__name">{name}</span> <span className="ds-dept-row__role">({role})</span>
         </span>
       </TruncationTooltip>
-      {showSkills || showChat ? (
-        <span className="ds-dept-row__actions">
-          {showSkills ? (
-            <IconButton size="sm" label={skillsLabel!} onClick={onSkills}>
-              <Icon name="skills" />
-            </IconButton>
-          ) : null}
-          {showChat ? (
-            <Button variant="quiet" size="sm" onClick={onChat}>
-              {chatLabel}
-            </Button>
-          ) : null}
-        </span>
-      ) : null}
+      <RoleActions
+        className="ds-dept-row__actions"
+        surface="soft"
+        schedule={action(scheduleLabel, onSchedule)}
+        skills={action(skillsLabel, onSkills)}
+        chat={action(chatLabel, onChat)}
+      />
     </li>
   );
 });

@@ -156,6 +156,35 @@ button.ds-topic-line__title.is-focus { outline: var(--focus-width) solid var(--c
 /* Held inbox notes: a quiet line. */
 .ds-inbox-held { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
 
+/* The line that opens the notes: a button as wide as its words, at most the column. */
+.ds-inbox-held--action { display: flex; min-width: 0; }
+.ds-composer__notice > * + .ds-inbox-held--action { margin-block-start: var(--space-8); }
+.ds-inbox-held__anchor { min-width: 0; max-width: 100%; }
+.ds-inbox-held__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--size-control-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-inbox-held__button:hover,
+.ds-inbox-held__button.is-hover { color: var(--color-text-primary); }
+.ds-inbox-held__button:focus-visible,
+.ds-inbox-held__button.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+.ds-inbox-held__text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ds-inbox-held__chevron { flex: none; }
+
 /* Error plate */
 .ds-error-plate { min-width: 0; }
 /* The icon and the button line up with the first line of the reason, also when it wraps. One line looks the same as in any banner. */

@@ -33,11 +33,12 @@ const row = (name: string, role: string, look: 'blue' | 'pink' | 'moss', working
     avatar={{ look }}
     working={working}
     workingLabel="Working"
+    scheduleLabel={`Scheduled: ${name}`}
+    onSchedule={() => {}}
     skillsLabel={`Skills: ${name}`}
     onSkills={() => {}}
-    chatLabel="Chat"
+    chatLabel={`Chat: ${name}`}
     onChat={() => {}}
-    actionsAlwaysVisible
   />
 );
 

@@ -1,0 +1,18 @@
+.ds-role-actions { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.ds-role-actions .ds-icon-button {
+  --_fg: var(--color-text-secondary);
+  --_fg-hover: var(--color-text-primary);
+  --_bg-hover: var(--color-bg-soft);
+  --_bg-pressed: var(--color-bg-soft-hover);
+}
+/* On a row that is already soft on hover. */
+.ds-role-actions--soft .ds-icon-button {
+  --_bg-hover: var(--color-bg-soft-hover);
+  --_bg-pressed: var(--color-bg-soft-pressed);
+}
+.ds-role-actions--muted .ds-icon-button { --_fg: var(--color-text-muted); }
+/* The icon stays 16 in the 24 px button. */
+.ds-role-actions .ds-icon-button > svg { width: var(--size-icon-16); height: var(--size-icon-16); }
+/* Keyboard focus has the same fill as hover, under the ring. */
+.ds-role-actions .ds-icon-button:focus-visible,
+.ds-role-actions .ds-icon-button.is-focus { background: var(--_bg-hover); color: var(--_fg-hover); }

@@ -95,29 +95,12 @@
 .ds-org-node__look-problem { display: flex; align-items: center; gap: var(--space-4); min-height: var(--size-icon-16); color: var(--color-status-warning-icon); }
 .ds-org-node__look-problem-text { min-width: 0; overflow: hidden; color: var(--color-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
 .ds-org-node__status-line { display: inline-flex; align-items: center; gap: var(--space-4); }
-/* The scheduled line: a quiet button as wide as its words, never wider than the text column. */
-.ds-org-node__scheduled {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: var(--space-4);
-  max-width: calc(100% + var(--space-4) + var(--space-4));
-  min-height: var(--size-hit-min);
-  margin-inline: calc(var(--space-4) * -1);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: none;
-  color: var(--color-text-muted);
-  font: var(--font-small);
-  letter-spacing: var(--tracking-small);
-  cursor: pointer;
-}
-.ds-org-node__scheduled > .ds-icon { flex: none; }
-.ds-org-node__scheduled-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-org-node__scheduled:hover .ds-org-node__scheduled-text { text-decoration: underline; }
-/* No offset: an offset ring would cross the status line above. The side padding keeps the words clear of it. */
-.ds-org-node__scheduled:focus-visible { outline: var(--border-width-ring) solid var(--color-focus-ring); outline-offset: 0; }
+/* The skill warning: like the look problem, but it wraps and is never cut; the icon is centred on the first line. */
+.ds-org-node__skill-problem { display: flex; align-items: flex-start; gap: var(--space-4); color: var(--color-status-warning-icon); }
+.ds-org-node__skill-problem-icon { display: flex; flex: none; align-items: center; height: 1lh; }
+.ds-org-node__skill-problem-text { min-width: 0; overflow-wrap: anywhere; color: var(--color-text-secondary); }
+/* The role actions: space.4 to the left of the text column, so the first icon lines up with the name. */
+.ds-org-node__actions { align-self: flex-start; margin-block-start: var(--space-4); margin-inline-start: calc(var(--space-4) * -1); }
 .ds-org-node__status-line--waiting { color: var(--color-you-fg); font-weight: var(--font-weight-strong); }
 .ds-org-node__status-line--idle { color: var(--color-text-muted); }
 .ds-org-node__menu {
@@ -138,17 +121,6 @@
 .ds-org-node__chip-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ds-org-node__workers .ds-org-node__more { flex: 0 0 auto; }
 .ds-org-node__worker-model { flex: 0 0 auto; color: var(--color-text-muted); font: var(--font-caption); white-space: nowrap; }
-/* The count label sits 4 px below the worker chip row (4 px below the node when there are none). The wrap reserves its room. */
-.ds-org-node-wrap.has-skills { padding-block-end: calc(var(--size-control-sm) + var(--space-4)); }
-.ds-org-node__skills {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-4));
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
-  cursor: default;
-}
-.ds-org-node.has-workers .ds-org-node__skills { inset-block-start: calc(100% + var(--space-4) + var(--size-chip) + var(--space-4)); }
 
 .ds-org-chart__stage { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-16); min-width: 0; }
 /* Worker stubs and skill links: dashed 1 px lines drawn over the stage, behind the nodes. They are decorative. */
@@ -163,8 +135,7 @@
 .ds-org-node.is-dimmed .ds-org-node__name,
 .ds-org-node.is-dimmed .ds-org-node__role,
 .ds-org-node.is-dimmed .ds-org-node__status-line,
-.ds-org-node.is-dimmed .ds-status-mark,
-.ds-org-node.is-dimmed .ds-org-node__skills .ds-button { color: var(--color-text-muted); }
+.ds-org-node.is-dimmed .ds-status-mark { color: var(--color-text-muted); }
 
 /*
  * Each skill is drawn once, near its users. The pills are placed over the stage from measured boxes (left and top set by the

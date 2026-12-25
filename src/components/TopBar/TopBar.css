@@ -49,14 +49,9 @@
 /* With an icon the first column is the icon's own. */
 .ds-topbar__plugin-text:has(> .ds-topbar__message:not(:first-child)) { grid-template-columns: auto minmax(0, max-content); }
 .ds-topbar__message { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Error and three usage chips in a narrow bar: the chips show their short text, so the org name keeps its room. The bar
-   is a container only in this case. Its width is then its parent's, never its content's, hence the `width`.
-   885px is size.breakpoint.topbar-compact: CSS cannot read a custom property in a container query. */
-.ds-topbar:has(.has-error .ds-usage-chip__chip:nth-child(3) .ds-usage-chip__short) { width: 100%; container: ds-topbar / inline-size; }
-@container ds-topbar (width < 885px) {
-  .has-error .ds-usage-chip:has(> :nth-child(3)) .ds-usage-chip__full { display: none; }
-  .has-error .ds-usage-chip:has(> :nth-child(3)) .ds-usage-chip__short { display: inline; }
-}
+/* Three usage chips with no room for them in a narrow bar (`TopBar` measures it): the short texts show. */
+.ds-topbar[data-short-usage] .ds-usage-chip:has(> :nth-child(3)) .ds-usage-chip__full { display: none; }
+.ds-topbar[data-short-usage] .ds-usage-chip:has(> :nth-child(3)) .ds-usage-chip__short { display: inline; }
 /* The opened error text is a panel under the bar, held inside its width: it wraps, and the row above does not move. */
 .ds-topbar__details .ds-disclosure__body { padding: 0; }
 .ds-topbar__panel {

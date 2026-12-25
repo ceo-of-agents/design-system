@@ -1,4 +1,4 @@
-import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Counter } from '../Badge/Badge';
 import { Button } from '../Button/Button';
@@ -10,6 +10,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { getFocusable } from '../_internal/focus-trap';
 import { cx } from '../_internal/refs';
 import { useIsTruncated } from '../_internal/truncation';
+import { tokens } from '../../tokens';
 
 export interface PluginStatus {
   /**
@@ -65,8 +66,9 @@ export interface TopBarProps {
   /** The slot for one update, of the app or of a tool it uses. Absent when there is none. */
   appUpdate?: AppUpdate;
   /**
-   * Usage chips: a `UsageChip`. With an error, three windows that have a `shortText` and a narrow bar, the chips show
-   * that shorter text.
+   * Usage chips: a `UsageChip`. With three windows, in a bar whose content is under `size.breakpoint.topbar-compact`,
+   * the windows that have a `shortText` show it whenever there is no room: with the full chips and every status text
+   * given up, the org name would still be cut. So a status text gives way first, then the chips, then the name.
    */
   usage?: ReactNode;
   /** The health control: a `HealthPopover`. */
@@ -245,6 +247,59 @@ function Update({ update }: { update: AppUpdate }) {
   );
 }
 
+const SHORT_USAGE_BELOW = parseInt(tokens.size.breakpoint['topbar-compact'].value, 10);
+
+/** Whether the name has its ellipsis. The range catches a cut under one pixel, which the integer sizes round away. */
+function isNameCut(name: Element) {
+  if (name.scrollWidth > name.clientWidth) return true;
+  const text = document.createRange();
+  text.selectNodeContents(name);
+  // jsdom has no layout, and no rectangle on a range.
+  const width = text.getBoundingClientRect?.().width ?? 0;
+  return width - name.getBoundingClientRect().width > 0.02;
+}
+
+/** Shows the short usage texts when the full ones leave no room for the org name. CSS cannot tell: it depends on the content. */
+function useShortUsage() {
+  const ref = useRef<HTMLElement>(null);
+  const measure = useCallback(() => {
+    const bar = ref.current;
+    const name = bar?.querySelector('.ds-topbar__title');
+    if (!bar || !name) return;
+    // Always measured with the full texts, so the result never depends on the current one. Done before paint.
+    bar.removeAttribute('data-short-usage');
+    if (!bar.querySelector('.ds-usage-chip__chip:nth-child(3)') || !bar.querySelector('.ds-usage-chip__short')) return;
+    const style = getComputedStyle(bar);
+    const width = bar.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+    // The status texts shrink to nothing before the name does, and controls leave the bar only once the name is gone.
+    if (width < SHORT_USAGE_BELOW && isNameCut(name)) bar.setAttribute('data-short-usage', '');
+  }, []);
+  // After every render of the bar.
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!bar) return undefined;
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    resize?.observe(bar);
+    // A slot such as `usage` can re-render on its own. Attributes are not watched: `measure` sets one.
+    const content = new MutationObserver(measure);
+    content.observe(bar, { subtree: true, childList: true, characterData: true });
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    let live = true;
+    void fonts?.ready.then(() => {
+      if (live) measure();
+    });
+    fonts?.addEventListener?.('loadingdone', measure);
+    return () => {
+      live = false;
+      resize?.disconnect();
+      content.disconnect();
+      fonts?.removeEventListener?.('loadingdone', measure);
+    };
+  }, [measure]);
+  return ref;
+}
+
 /** The top bar: org name on the left, status and toggles on the right. A `<header>`. */
 export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, scheduled, orgChart, sidePanel, windowButtonsInset = false, className }: TopBarProps) {
   const showBadge = sidePanel && !sidePanel.expanded && (sidePanel.waiting ?? 0) > 0;
@@ -259,9 +314,10 @@ export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, sc
       {sidePanel.icon}
     </IconButton>
   ) : null;
+  const bar = useShortUsage();
   const hasError = plugin?.state === 'error' || appUpdate?.state === 'error';
   return (
-    <header className={cx('ds-topbar', windowButtonsInset && 'has-window-inset', className)}>
+    <header ref={bar} className={cx('ds-topbar', windowButtonsInset && 'has-window-inset', className)}>
       <h2 className="ds-topbar__title" title={typeof orgName === 'string' ? orgName : orgTitle}>
         {orgName}
       </h2>

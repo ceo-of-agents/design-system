@@ -10,8 +10,8 @@ export interface UsageWindow {
   /** The whole chip text, composed by the caller ("Session 62%, 2 h 5 min"). */
   text: string;
   /**
-   * Shown in place of `text` in a narrow `TopBar` with an error and three windows ("Session 62%"). Keep the full text in
-   * the button's `label` and in the `tooltip`.
+   * Shown in place of `text` in a narrow `TopBar` with three windows and no room for the full texts ("Session 62%").
+   * Keep the full text in the button's `label` and in the `tooltip`.
    */
   shortText?: string;
   /** Used percent. From 80 the chip turns warning, from 100 full, unless `tone` is given. */

@@ -35,6 +35,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `TopBar`: the `appUpdate` slot takes a `popover` (title, body, actions, controlled or not) that its button opens, so it can carry any update, of the app or of a tool it uses (#76).
 - `WaitingCard`: an item born from the report of a scheduled run takes `tagLabel` (a second chip), `actions` (named buttons with no undo window, also on a group card), `source` (the run it comes from) and `quote` (the report's sentence, plain text only). New type `WaitingCardAction`. All optional.
 - `WaitingProblemCard`: a problem with something that runs by itself, in "Waiting on you" beside the `WaitingCard`s, with one or two named actions and Dismiss. Its title is never cut and its buttons wrap in a narrow panel.
+- `HeldNotesDialog`: the notes set aside for later, read only, one disclosure per note with its text (loading, ready, unreadable, empty, cut, no longer set aside) and one optional question that closes the dialog (ceo-of-agents-desktop #271).
+- `InboxBanner`: with `held`, `onOpen` makes the line a button that opens a dialog, cut with an ellipsis and a tooltip when long (ceo-of-agents-desktop #271).
+- `Disclosure`: `description` (a second muted line, the chevron on the first) and `locked` (cannot be opened; stays open until closed if it was open) (ceo-of-agents-desktop #271).
+- `Dialog`: `returnFocus`, where focus goes on close instead of the opener. The focus trap now counts a `summary` as a stop and skips what is inside a closed `details` (ceo-of-agents-desktop #271).
 
 ### Fixed
 

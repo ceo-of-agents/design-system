@@ -21,6 +21,17 @@
 .ds-disclosure[open] > .ds-disclosure__summary .ds-disclosure__chevron { transform: none; }
 .ds-disclosure__body { padding-top: var(--space-8); padding-inline-start: calc(var(--size-icon-16) + var(--space-4)); }
 
+/* With a second line: the summary is a row as wide as its box, and the chevron is centred on the label's first line. */
+.ds-disclosure--described > .ds-disclosure__summary { display: flex; align-items: flex-start; }
+.ds-disclosure--described > .ds-disclosure__summary > .ds-disclosure__chevron { margin-block-start: calc((1lh - var(--size-icon-16)) / 2); }
+.ds-disclosure__text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.ds-disclosure__description { color: var(--color-text-muted); font: var(--font-small); letter-spacing: var(--tracking-small); }
+
+/* Locked and closed: nothing to open, so no chevron (its space stays) and no hover. */
+.ds-disclosure--locked:not([open]) > .ds-disclosure__summary { cursor: default; }
+.ds-disclosure--locked:not([open]) > .ds-disclosure__summary:hover { color: inherit; }
+.ds-disclosure--locked:not([open]) > .ds-disclosure__summary > .ds-disclosure__chevron { visibility: hidden; }
+
 /* The fold: the content's height opens and closes over fold with move, and the chevron turns with it. This uses the
    `::details-content` slot and `interpolate-size`; a browser without them opens and closes at once (the state is the
    same, only the glide is missing). */

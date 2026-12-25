@@ -138,6 +138,8 @@ export type {
   IgnoredRuleGroup,
   LeftoverProcess,
 } from './components/HealthPopover/HealthPopover';
+export { HeldNotesDialog } from './components/HeldNotesDialog/HeldNotesDialog';
+export type { HeldNotesDialogProps, HeldNote, HeldNotesAsk, HeldNotesDialogLabels } from './components/HeldNotesDialog/HeldNotesDialog';
 export { TabStrip } from './components/TabStrip/TabStrip';
 export type { TabStripProps, TabStripItem } from './components/TabStrip/TabStrip';
 export { ChatThread, ChatMessage, CommandMessage, TurnActivity, HandoffCard, SystemLine, DayDivider, ThreadEmpty } from './components/ChatThread/ChatThread';

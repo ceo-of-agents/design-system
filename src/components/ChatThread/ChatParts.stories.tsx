@@ -3,6 +3,8 @@ import { CommandBox } from '../CommandBox/CommandBox';
 import { Disclosure } from '../Disclosure/Disclosure';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
+import { Composer } from '../Composer/Composer';
+import { ForceState } from '../_internal/overlay-story-kit';
 import { ChapterMarker, ErrorPlate, InboxBanner, BackfillBanner, ReplyQuotes, StreamingText, ThreadHead } from './ChatParts';
 import type { BackfillState } from './ChatParts';
 
@@ -261,6 +263,56 @@ export const ErrorWithDetailsNarrow: Story = {
         {contextFull}
         {errorDetail(true)}
       </ErrorPlate>
+    </div>
+  ),
+};
+
+const heldTitle = 'Set aside for later: Check the pricing page';
+const heldLong = 'Set aside for later: Collect every question customers keep asking about delivery times, refunds and plan changes in one list';
+const waiting = <InboxBanner text="1 handoff note waiting: Lee" actionLabel="Ask Sam to read it" />;
+const held = (text: string) => <InboxBanner held text={text} onOpen={() => undefined} />;
+
+/** The held line where the app puts it: in the message box's notice slot. */
+function Column({ width, notice }: { width?: string; notice: ReactNode }) {
+  return (
+    <div style={{ width, maxWidth: '100%' }}>
+      <Composer
+        textareaLabel="Message Sam"
+        placeholder="Message Sam"
+        attachLabel="Attach files"
+        sendLabel="Send"
+        hint="Enter to send, Shift+Enter for a new line"
+        value=""
+        onChange={() => undefined}
+        onSend={() => undefined}
+        notice={notice}
+      />
+    </div>
+  );
+}
+
+export const HeldLineTitle: Story = { name: 'Held line, one note', render: () => <Column notice={held(heldTitle)} /> };
+export const HeldLineMany: Story = { name: 'Held line, many notes', render: () => <Column notice={held('Set aside for later: 3 notes')} /> };
+export const HeldLineCut: Story = { name: 'Held line, long title cut', render: () => <Column width="var(--size-chat-floor)" notice={held(heldLong)} /> };
+
+export const HeldLineStates: Story = {
+  name: 'Held line, hover and focus',
+  render: () => (
+    <div style={wrap}>
+      {held(heldTitle)}
+      <ForceState state="hover">{held(heldTitle)}</ForceState>
+      <ForceState state="focus">{held(heldTitle)}</ForceState>
+    </div>
+  ),
+};
+
+export const HeldLineWithBanner: Story = {
+  name: 'Held line under a waiting note, wider and narrowest column',
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--space-32)' }}>
+      {/* The chat column of a 960 window with the side panel open, then the narrowest the thread gets. */}
+      <Column width="var(--size-chat-min)" notice={<>{waiting}{held(heldTitle)}</>} />
+      <Column width="var(--size-chat-floor)" notice={<>{waiting}{held(heldLong)}</>} />
     </div>
   ),
 };

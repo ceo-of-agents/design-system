@@ -17,7 +17,7 @@ const meta: Meta<typeof TopBar> = {
     docs: {
       description: {
         component:
-          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides, with one exception: with a plugin or update error and three usage chips, a narrow bar shows each chip\'s `shortText` (the remaining time goes, and stays in the tooltip and in the accessible name). A long org name truncates and keeps its full name in the title. A plugin or update error text gives way first: it is cut with an ellipsis, down to the alert icon, before the org name loses any width, and the opened Details panel then shows it in full. The usage and health slots take their own organisms.',
+          'The org name on the left, then the plugin label, an update of the app or of a tool it uses (only when there is one), usage, health, the scheduled tasks toggle, the org chart toggle and the side panel toggle. At the window minimum nothing hides, with one exception: with a plugin or update error and three usage chips, a narrow bar shows each chip\'s `shortText` (the remaining time goes, and stays in the tooltip and in the accessible name). A long org name truncates and keeps its full name in the title. Every status text of the plugin and update slots, error or not, gives way first: it is cut with an ellipsis, down to nothing (an icon stays), before the org name loses any width. Beside an error in the other slot, the text without an error goes first. A cut text stays whole for screen readers and has a native `title`, or with `details` the opened Details panel shows it in full. A `title` needs a pointer, and a text cut to nothing with no icon has no room to point at. The usage and health slots take their own organisms.',
       },
     },
   },
@@ -200,6 +200,20 @@ export const CutMessageDetails: Story = {
   render: () => (
     <div ref={(el) => el?.querySelector('details')?.setAttribute('open', '')}>
       <TopBar {...narrow(veryLongError, 2)} />
+    </div>
+  ),
+};
+
+export const NarrowStatusText: Story = {
+  name: 'Status text: narrow bar, cut before the org name',
+  render: () => (
+    <div style={{ width: 'var(--size-breakpoint-settings-compact)' }}>
+      <TopBar
+        {...base}
+        plugin={{ text: 'ceo-of-agents v0.45.2, up to date', state: 'updated' }}
+        appUpdate={{ state: 'downloading', label: 'Update', text: 'Downloading the example update…' }}
+        usage={<UsageChip unknownText="Usage unknown" label="Plan usage" windows={usageWindows.slice(0, 2)} />}
+      />
     </div>
   ),
 };

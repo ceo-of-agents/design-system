@@ -281,6 +281,7 @@ describe('TopBar long error text', () => {
     expect(panel().firstElementChild).toHaveTextContent(text);
     expect(panel().querySelector('pre')!.textContent).toBe('exit 1');
     expect(screen.getByRole('alert')).not.toHaveAttribute('title');
+    widths(90, 90);
     rerender(<TopBar {...props({ plugin: { ...plugin, state: 'idle' } })} />);
     expect(panel().textContent).toBe('exit 1');
   });
@@ -303,13 +304,13 @@ describe('TopBar long error text', () => {
     expect(second).toHaveAttribute('title', 'Update failed');
   });
 
-  it('leaves the other states as they were', () => {
+  it('draws a text without an error with no alert and no error layout', () => {
     widths(400, 90);
     const { rerender } = render(<TopBar {...props({ plugin: { text, state: 'updated' } })} />);
     const bare = () => {
-      expect(document.querySelector('.ds-topbar__message')).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
       expect(document.querySelector('.ds-topbar__right')).not.toHaveClass('has-error');
-      expect(screen.getByText(text)).toHaveClass('ds-topbar__plugin-text');
+      expect(screen.getByText(text)).toHaveClass('ds-topbar__message');
     };
     bare();
     rerender(<TopBar {...props({ plugin: { text } })} />);
@@ -319,3 +320,58 @@ describe('TopBar long error text', () => {
   });
 });
 
+
+describe('TopBar long status text', () => {
+  const widths = (scroll: number, client: number) => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(scroll);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(client);
+  };
+  const label = 'Tool v1.2.0, up to date';
+  const step = 'Updating the add-on…';
+  const download = 'Downloading the example update…';
+  const busy: Partial<TopBarProps> = {
+    plugin: { text: label, state: 'updating', step },
+    appUpdate: { state: 'downloading', label: 'Update', text: download },
+  };
+  const holder = (value: string) => screen.getByText(value).closest('.ds-topbar__plugin-text')!;
+  afterEach(() => vi.restoreAllMocks());
+
+  it('gives every cut text a native title and keeps it whole, live regions included', () => {
+    widths(400, 0);
+    render(<TopBar {...props(busy)} />);
+    for (const value of [label, step, download]) {
+      expect(holder(value)).toHaveAttribute('title', value);
+      expect(screen.getByText(value).textContent).toBe(value);
+      expect(screen.getByText(value)).not.toHaveAttribute('aria-hidden');
+    }
+    const regions = screen.getAllByRole('status');
+    expect(regions.map((region) => region.textContent)).toEqual([step, download]);
+    regions.forEach((region) => expect(region).toHaveAttribute('aria-live', 'polite'));
+  });
+
+  it('adds no title when the texts fit', () => {
+    widths(90, 90);
+    render(<TopBar {...props(busy)} />);
+    for (const value of [label, step, download]) expect(holder(value)).not.toHaveAttribute('title');
+  });
+
+  it('keeps the check outside the part that is cut', () => {
+    render(<TopBar {...props({ plugin: { text: label, state: 'updated' } })} />);
+    expect(holder(label).firstElementChild).toHaveClass('ds-icon');
+    expect(holder(label).lastElementChild).toBe(screen.getByText(label));
+  });
+
+  it('shows a cut text in the Details panel instead of a title', () => {
+    widths(400, 90);
+    render(<TopBar {...props({ plugin: { text: label, details: { label: 'Details', text: 'exit 1' } } })} />);
+    expect(document.querySelector('.ds-topbar__panel-message')).toHaveTextContent(label);
+    expect(document.querySelector('.ds-topbar__plugin-text')).not.toHaveAttribute('title');
+  });
+
+  it('gives an error its own element, so the alert is inserted and announced', () => {
+    const { rerender } = render(<TopBar {...props({ plugin: { text: label } })} />);
+    const before = holder(label);
+    rerender(<TopBar {...props({ plugin: { text: label, state: 'error' } })} />);
+    expect(screen.getByRole('alert')).not.toBe(before);
+  });
+});

@@ -24,11 +24,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ds-topbar__right { display: flex; flex: none; align-items: center; gap: var(--space-8); }
+/* The right group takes what the org name leaves, up to its content and never less than its min-content: the status
+   texts shrink to nothing first (their grid column has no minimum), and only then the name truncates. Controls keep their size. */
+.ds-topbar__right { display: flex; flex: 1 1 0; align-items: center; justify-content: flex-end; gap: var(--space-8); max-width: max-content; }
+.ds-topbar__right.has-error { max-width: none; }
+.ds-topbar__right > :not(.ds-topbar__plugin),
+.ds-topbar__plugin > :not(.ds-topbar__plugin-text) { flex: none; }
+/* Beside an error in the other slot, a text without one gives way first. */
+.ds-topbar__right.has-error > .ds-topbar__plugin:not(.is-error) { flex-shrink: 1000000; }
 /* One top line: error text, Details and Retry each centre on it; opened details fall below, under the Details label. */
 .ds-topbar__plugin { display: flex; align-items: start; gap: var(--space-8); }
 .ds-topbar__plugin-text {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
   align-items: center;
   gap: var(--space-4);
   min-height: var(--size-control-sm);
@@ -38,12 +46,8 @@
   white-space: nowrap;
 }
 .ds-topbar__plugin.is-error .ds-topbar__plugin-text { color: var(--color-status-danger-fg); }
-/* With an error the right group takes what the org name leaves, never less than its min-content: the error text
-   shrinks to nothing first (its grid column has no minimum), and only then the name truncates. Controls keep their size. */
-.ds-topbar__right.has-error { flex: 1 1 0; justify-content: flex-end; }
-.ds-topbar__right.has-error > :not(.is-error),
-.ds-topbar__plugin.is-error > :not(.ds-topbar__plugin-text) { flex: none; }
-.ds-topbar__plugin.is-error [role="alert"] { display: grid; grid-template-columns: auto minmax(0, max-content); }
+/* With an icon the first column is the icon's own. */
+.ds-topbar__plugin-text:has(> .ds-topbar__message:not(:first-child)) { grid-template-columns: auto minmax(0, max-content); }
 .ds-topbar__message { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Error and three usage chips in a narrow bar: the chips show their short text, so the org name keeps its room. The bar
    is a container only in this case. Its width is then its parent's, never its content's, hence the `width`.

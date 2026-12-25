@@ -81,6 +81,8 @@
 @import "./components/WaitingList/WaitingList.css";
 @import "./components/FocusView/FocusView.css";
 @import "./components/DepartmentsList/DepartmentsList.css";
+@import "./components/RoleActions/RoleActions.css";
+@import "./components/OrgNodeTasks/OrgNodeTasks.css";
 @import "./components/OrgChart/OrgChart.css";
 @import "./components/Timeline/Timeline.css";
 @import "./components/DispatchIndicator/DispatchIndicator.css";

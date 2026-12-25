@@ -1,0 +1,61 @@
+/* Tasks under a node: no fill, no edge and no line to the node. As wide as the node, so the chart never gets wider. */
+.ds-org-tasks { display: flex; flex-direction: column; width: var(--size-node-width); }
+.ds-org-tasks.is-leaving { opacity: var(--opacity-hidden); pointer-events: none; transition: opacity var(--motion-duration-fast) var(--motion-easing-exit); }
+.ds-org-tasks .ds-org-task__anchor { display: flex; flex-direction: column; }
+
+/* Grid: the clock, centred on the first line, then the text. */
+.ds-org-task {
+  display: grid;
+  grid-template-columns: var(--size-icon-12) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-8);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-transparent);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  text-align: start;
+  cursor: pointer;
+}
+.ds-org-task__clock { display: flex; grid-column: 1; grid-row: 1; }
+.ds-org-task__name { grid-column: 2; grid-row: 1; overflow: hidden; color: var(--color-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.ds-org-task__line { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.ds-org-task:hover,
+.ds-org-task.is-hover { background: var(--color-bg-soft); }
+.ds-org-task:hover .ds-org-task__name,
+.ds-org-task.is-hover .ds-org-task__name { color: var(--color-text-primary); }
+.ds-org-task:focus-visible,
+.ds-org-task.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
+
+/* "Show all": a 24 px line, lined up with the names. */
+.ds-org-task--all {
+  display: flex;
+  min-height: var(--size-hit-min);
+  padding-block: 0;
+  padding-inline-start: calc(var(--space-12) + var(--size-icon-12) + var(--space-8));
+  color: var(--color-text-secondary);
+}
+.ds-org-task--all:hover,
+.ds-org-task--all.is-hover { background: var(--color-bg-transparent); text-decoration: underline; }
+
+/* Arriving and leaving: opacity only. */
+.ds-org-task.is-new { animation: ds-org-task-in var(--motion-duration-fast) var(--motion-easing-appear) both; }
+.ds-org-task.is-leaving { pointer-events: none; animation: ds-org-task-out var(--motion-duration-fast) var(--motion-easing-exit) both; }
+@keyframes ds-org-task-in {
+  from { opacity: var(--opacity-hidden); }
+  to { opacity: var(--opacity-visible); }
+}
+@keyframes ds-org-task-out {
+  from { opacity: var(--opacity-visible); }
+  to { opacity: var(--opacity-hidden); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-org-task.is-new,
+  .ds-org-task.is-leaving { animation-duration: var(--motion-duration-frame); }
+  .ds-org-tasks.is-leaving { transition: none; }
+}

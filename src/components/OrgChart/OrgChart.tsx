@@ -9,13 +9,17 @@ import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Menu } from '../Menu/Menu';
 import type { MenuEntry } from '../Menu/Menu';
+import { OrgNodeTasks } from '../OrgNodeTasks/OrgNodeTasks';
+import type { OrgNodeAllTasks, OrgNodeTask } from '../OrgNodeTasks/OrgNodeTasks';
+import { RoleActions, RoleActionsInDisabledContext } from '../RoleActions/RoleActions';
+import type { RoleAction } from '../RoleActions/RoleActions';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { Spinner } from '../Spinner/Spinner';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Switch } from '../Switch/Switch';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { durationMs, spacePx, usePrefersReducedMotion } from '../_internal/motion';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
 import { layoutSkills } from './orgSkillLayout';
 import type { SkillLinkPath, SkillNodeBox, SkillSlot } from './orgSkillLayout';
 
@@ -62,15 +66,13 @@ export interface OrgSkillPill {
 }
 
 export interface OrgNodeSkills {
-  /** Label of the count button ("3 skills" or "No skills"). Leave it out to draw no count line (for example when skills are off): the pills and the "+n" pill still draw. */
+  /** How many skills ("3 skills" or "No skills"). Only part of the node's accessible name; the app also puts it in the node's tooltip. */
   countLabel?: string;
-  /**
-   * Accessible name of the count button ("3 skills for Sam, one needs a check. Open skills."). It must start with
-   * `countLabel`, so the name holds the visible words. The note lives here, not in the visible label.
-   */
+  /** @deprecated There is no count button any more. Ignored. */
   ariaLabel?: string;
-  /** The most urgent marker among the role's skills: its 12 px icon follows the count label. Words belong in `ariaLabel`. */
+  /** @deprecated There is no count button any more; say what needs a look with `OrgNodeData.skillProblem`. Ignored. */
   marker?: OrgSkillMarkerKind;
+  /** @deprecated There is no count button any more; use `OrgNodeData.actions.skills`. Ignored. */
   onOpen?: () => void;
   /** Pills, drawn only while the chart's "Show skills" is on. */
   pills?: OrgSkillPill[];
@@ -113,12 +115,23 @@ export interface OrgNodeData {
   avatarLabel?: string;
   /** The look file of this role has a problem ("The look could not be read"): a warning line under the name, and the words join the node's accessible name. */
   lookProblem?: string;
+  /** `label` ("2 scheduled") is only part of the node's accessible name. Nothing is drawn; the clock is `actions.schedule`. */
+  scheduled?: {
+    label: string;
+    /** @deprecated There is no scheduled line any more. Ignored. */
+    onClick?: () => void;
+  };
   /**
-   * A quiet link line under the status ("2 scheduled"). It is a button of its own, with its own tab stop, apart from the
-   * node's action (it works on an inert node too); its accessible description is the node's name. The label is also part
-   * of the node's accessible name.
+   * The icon buttons under the node's last text line. Never drawn on the CEO node; `chat` is not drawn on an `inert` node.
+   * They are tab stops only on the node that holds the chart's tab stop.
    */
-  scheduled?: { label: string; onClick: () => void };
+  actions?: { schedule?: RoleAction; skills?: RoleAction; chat?: RoleAction };
+  /** A skill needs a check or tools ("1 skill needs a check"): a warning line after the status, wrapped and never cut. */
+  skillProblem?: string;
+  /** Every task of this role that is on, in order. The first three are drawn under the node. Never on the CEO node. */
+  tasks?: OrgNodeTask[];
+  /** The "Show all" item, drawn with more than three tasks. */
+  allTasks?: OrgNodeAllTasks;
 }
 
 export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'id'> {
@@ -145,6 +158,10 @@ export interface OrgChartNodeProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   entering?: boolean;
   /** The node was removed just now: it fades out (fast, exit) and ignores input. `OrgChart` sets it. */
   leaving?: boolean;
+  /** Draw no tasks. `OrgChart` sets it while the skills are shown. */
+  hideTasks?: boolean;
+  /** One of the node's tasks took focus. */
+  onTaskFocus?: () => void;
   /** Called on Enter, Space or click, unless the node is inert. */
   onActivate?: () => void;
 }
@@ -175,9 +192,9 @@ function statusMark(status: OrgNodeStatus): ReactNode {
   }
 }
 
-/** The node's accessible name: every text the node draws, in the order it is drawn, then the helpers. */
+/** The node's accessible name: every text the node draws, in the order it is drawn, then the scheduled label, the skill count and the helpers. */
 export function orgNodeName(node: OrgNodeData, helpersLabel: string): string {
-  const head = [node.name, node.role, node.model, node.status?.text, node.scheduled?.label, node.lookProblem, node.skills?.countLabel].filter(Boolean).join(', ');
+  const head = [node.name, node.role, node.model, node.status?.text, node.lookProblem, node.skillProblem, node.scheduled?.label, node.skills?.countLabel].filter(Boolean).join(', ');
   const w = node.workers;
   const helpers = w && w.names.length > 0 ? ` ${helpersLabel}: ${w.names.join(', ')}${w.model ? `, ${w.model}` : ''}.` : '';
   return `${head}.${helpers}`;
@@ -224,12 +241,13 @@ export function orgChipFit({ available, naturals, modelWidth, moreWidth, gap, to
 
 /** One node of the org chart: a raised card that is a tree item. Not a button, so it holds a menu button. */
 export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(function OrgChartNode(
-  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, onActivate, className, onKeyDown, onClick, onContextMenu, ...rest },
+  { node, level, posInSet, setSize, tabStop = false, helpersLabel, menuButtonLabel, menuLabel, workersMoreLabel, lit = false, dimmed = false, entering = false, leaving = false, hideTasks = false, onTaskFocus, onActivate, className, onKeyDown, onClick, onContextMenu, ...rest },
   ref,
 ) {
   const [menuOpen, setMenuOpen] = useState(false);
   const hasMenu = Boolean(node.menu && node.menu.length > 0);
-  const hasCount = Boolean(node.skills?.countLabel);
+  const nodeRef = useRef<HTMLDivElement | null>(null);
+  const actions = node.kind === 'ceo' ? undefined : node.actions;
   const names = node.workers?.names ?? [];
   const max = Math.min(node.workers?.maxChips ?? ORG_MAX_CHIPS, ORG_MAX_CHIPS, names.length);
   const workersKey = `${node.workers?.model ?? ''}|${max}|${names.join('\u0000')}`;
@@ -261,7 +279,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
   const body = (
     <div
       {...rest}
-      ref={ref}
+      ref={mergeRefs(ref, nodeRef)}
       role="treeitem"
       tabIndex={tabStop ? 0 : -1}
       aria-level={level}
@@ -270,7 +288,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
       aria-disabled={node.inert || undefined}
       aria-label={orgNodeName(node, helpersLabel)}
       data-node-id={node.id}
-      className={cx('ds-org-node', node.inert && 'is-inert', hasCount && 'has-skills', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
+      className={cx('ds-org-node', node.inert && 'is-inert', node.workers && 'has-workers', lit && 'is-lit', dimmed && 'is-dimmed', entering && 'ds-pop', leaving && 'is-leaving', className)}
       {...(leaving ? { inert: '' } : {})}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event);
@@ -318,44 +336,35 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
         {' '}
         {node.status ? <span className="ds-org-node__status">{statusMark(node.status)}</span> : null}
         {' '}
-        {node.scheduled ? (
-          <button
-            type="button"
-            className="ds-org-node__scheduled"
-            tabIndex={0}
-            // An inert node is disabled; this button is not.
-            aria-disabled={node.inert ? false : undefined}
-            aria-description={node.name}
-            onClick={(event) => {
-              event.stopPropagation();
-              node.scheduled?.onClick();
-            }}
-          >
-            <Icon name="clock" size={12} />
-            <span className="ds-org-node__scheduled-text">{node.scheduled.label}</span>
-          </button>
-        ) : null}
-        {' '}
         {node.lookProblem ? (
           <span className="ds-org-node__look-problem">
             <Icon name="alert" size={12} />
             <span className="ds-org-node__look-problem-text">{node.lookProblem}</span>
           </span>
         ) : null}
+        {' '}
+        {node.skillProblem ? (
+          <span className="ds-org-node__skill-problem">
+            <span className="ds-org-node__skill-problem-icon">
+              <Icon name="alert" size={12} />
+            </span>
+            <span className="ds-org-node__skill-problem-text">{node.skillProblem}</span>
+          </span>
+        ) : null}
+        {actions ? (
+          <RoleActionsInDisabledContext.Provider value={Boolean(node.inert)}>
+            <RoleActions
+              className="ds-org-node__actions"
+              schedule={actions.schedule}
+              skills={actions.skills}
+              chat={node.inert ? undefined : actions.chat}
+              tabStop={tabStop && !leaving}
+              muted={dimmed}
+            />
+          </RoleActionsInDisabledContext.Provider>
+        ) : null}
       </div>
       {' '}
-      {node.skills && hasCount ? (
-        <span className="ds-org-node__skills" data-skills-for={node.id} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-          <Button variant="ghost" size="sm" aria-label={node.skills.ariaLabel} onClick={node.skills.onOpen}>
-            {node.skills.countLabel}
-            {node.skills.marker ? (
-              <span className={cx('ds-org-pill__marker', `ds-org-pill__marker--${node.skills.marker}`)} aria-hidden="true">
-                {node.skills.marker === 'changed' ? <span className="ds-org-pill__dot" /> : <Icon name={markerIcons[node.skills.marker]} size={12} />}
-              </span>
-            ) : null}
-          </Button>
-        </span>
-      ) : null}
       {node.menu && node.menu.length > 0 ? (
         <span className="ds-org-node__menu" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
           <Menu
@@ -375,7 +384,7 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
     </div>
   );
   return (
-    <div className={cx('ds-org-node-wrap', hasCount && 'has-skills')}>
+    <div className="ds-org-node-wrap">
       {node.tooltip ? <Tooltip content={node.tooltip} placement="bottom">{body}</Tooltip> : body}
       {node.workers ? (
         // The row is visual only: the node's accessible name already lists the helpers and their model.
@@ -394,6 +403,17 @@ export const OrgChartNode = forwardRef<HTMLDivElement, OrgChartNodeProps>(functi
             </Tooltip>
           ) : null}
         </div>
+      ) : null}
+      {node.kind !== 'ceo' && !hideTasks ? (
+        <OrgNodeTasks
+          tasks={node.tasks ?? []}
+          allTasks={node.allTasks}
+          ownerId={node.id}
+          level={level + 1}
+          leaving={leaving}
+          onItemFocus={onTaskFocus}
+          onFocusLost={() => nodeRef.current?.focus()}
+        />
       ) : null}
     </div>
   );
@@ -615,6 +635,8 @@ export interface OrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   /** Called on Esc. */
   onEscape?: () => void;
   legend?: OrgLegendItem[];
+  /** Legend text about the tasks, shown with a clock sample while at least one task is drawn. It goes after the last item that has a sample. */
+  tasksLegend?: ReactNode;
   /** Polite live region text ("Org chart updated: Sam added."). */
   liveMessage?: string;
   /** Tooltip of a "+{n}" worker chip, listing the folded names ("+2 more: a, b"). */
@@ -643,7 +665,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
   {
     label, ceo, cos, departments, state = 'ready', loadingLabel, error, staleError, columns, backLabel, onBack, skillsSwitchLabel,
     showSkills = false, onShowSkillsChange, skillsStatus, emptyTitle, emptyText, helpersLabel, menuButtonLabel, menuLabel,
-    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, onSkillHighlight, looksNote, className, ...rest
+    onActivate, onEscape, legend, liveMessage, workersMoreLabel, highlight, moreSkillsLabel, onSkillOpen, onSkillMenu, skillMenuLabels, onMoreSkillsOpen, onSkillHighlight, looksNote, tasksLegend, className, ...rest
   },
   ref,
 ) {
@@ -700,15 +722,49 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       onEscape?.();
       return;
     }
-    const current = (event.target as HTMLElement).closest<HTMLElement>('[data-node-id]');
-    if (!current || event.target !== current) return;
+    const target = event.target as HTMLElement;
+    const items = (owner: string) =>
+      Array.from(canvas.current?.querySelectorAll<HTMLElement>('[data-task-owner]:not(.is-leaving)') ?? []).filter((e) => e.dataset.taskOwner === owner);
+    const first = departments[0]?.id;
+    const last = departments.length > 0 ? departments[departments.length - 1]!.id : cos.id;
+    const owner = target.dataset.taskOwner;
+    if (owner !== undefined) {
+      const list = items(owner);
+      const i = list.indexOf(target);
+      let item: HTMLElement | undefined;
+      let node: string | undefined;
+      if (event.key === 'ArrowUp') {
+        item = list[i - 1];
+        if (!item) node = owner;
+      } else if (event.key === 'ArrowDown') {
+        item = list[i + 1];
+        if (!item && owner === cos.id) node = first;
+      } else if (event.key === 'ArrowLeft') node = owner;
+      else if (event.key === 'Home') node = ceo.id;
+      else if (event.key === 'End') node = last;
+      else if (event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      if (item) item.focus();
+      else if (node) focusNode(node);
+      return;
+    }
+    const current = target.closest<HTMLElement>('[data-node-id]');
+    if (!current || target !== current) return;
     const id = current.dataset.nodeId as string;
     const di = departments.findIndex((d) => d.id === id);
     let next: string | undefined;
+    if (event.key === 'ArrowDown') {
+      const task = items(id)[0];
+      if (task) {
+        event.preventDefault();
+        task.focus();
+        return;
+      }
+    }
     if (event.key === 'Home') next = ceo.id;
-    else if (event.key === 'End') next = departments.length > 0 ? departments[departments.length - 1]!.id : cos.id;
+    else if (event.key === 'End') next = last;
     else if (event.key === 'ArrowUp') next = id === ceo.id ? undefined : id === cos.id ? ceo.id : cos.id;
-    else if (event.key === 'ArrowDown') next = id === ceo.id ? cos.id : id === cos.id ? departments[0]?.id : undefined;
+    else if (event.key === 'ArrowDown') next = id === ceo.id ? cos.id : id === cos.id ? first : undefined;
     else if ((event.key === 'ArrowRight' || event.key === 'ArrowLeft') && di >= 0) {
       const step = event.key === 'ArrowRight' ? 1 : -1;
       next = departments[(di + step + departments.length) % departments.length]!.id;
@@ -754,7 +810,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       .map((n) => ({ key: `${n.id}-more`, zone: (n.id === cos.id ? 'cos' : 'band') as SkillSlot['zone'], band: rowOf.get(n.id) ?? 0, users: n.id === cos.id ? [] : [n.id] })),
     ...(moreSkillsLabel ? [{ key: 'more-skills', zone: 'band' as const, band: bandCount - 1, users: [] }] : []),
   ];
-  // Hover or focus on a pill, a node or a count label lights its set and draws its links stronger.
+  // Hover or focus on a pill or a node lights its set and draws its links stronger.
   const [hover, setHover] = useState<{ base?: string; nodeId?: string } | null>(null);
   // The related set of a lit role (its pills) or a lit pill (the roles that use it). With `highlight`, everything else is dimmed.
   const dimming = Boolean(highlight && (highlight.nodeId || highlight.pillId));
@@ -770,7 +826,7 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       r.all.forEach((u) => litNodes.add(u));
     });
   }
-  // Hover or focus on a pill lights it and every role that uses it; on a role (node or count label), the role and its pills. No dimming.
+  // Hover or focus on a pill lights it and every role that uses it; on a role, the role and its pills. No dimming.
   if (skillsOn && hover?.base) {
     pillRows.filter((r) => r.key === hover.base).forEach((r) => {
       litPills.add(r.key);
@@ -868,6 +924,8 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    // Tasks that leave shrink the tree without always changing the size of the stage.
+    if (canvas.current) ro.observe(canvas.current);
     el.querySelectorAll('[data-slot]').forEach((slot) => ro.observe(slot));
     return () => ro.disconnect();
   });
@@ -984,10 +1042,12 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
     },
     onMouseLeave: () => setHover(null),
     onActivate: () => onActivate?.(node),
+    hideTasks: skillsOn,
+    onTaskFocus: () => setStop(node.id),
   });
   const isRole = (id: string) => roles.some((n) => n.id === id);
 
-  // Room in the canvas for a band: space.32 below the row's lowest count label, then the band's rows. The trunk runs through it.
+  // Room in the canvas for a band: space.32 below the lowest node of the row, then the band's rows. The trunk runs through it.
   const bandSpace = (b: number, last: boolean) => {
     const h = geo.heights[b] ?? 0;
     return (
@@ -1000,6 +1060,13 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
       />
     );
   };
+
+  // The legend line about tasks goes after the last item with a sample, so a sample-less "read from" row stays last.
+  let legendItems = legend ?? [];
+  if (tasksLegend && !skillsOn && roles.some((n) => (n.tasks?.length ?? 0) > 0)) {
+    const at = legendItems.reduce((found, item, i) => (item.sample ? i + 1 : found), 0);
+    legendItems = [...legendItems.slice(0, at), { id: 'ds-org-tasks', sample: <Icon name="clock" size={12} />, text: tasksLegend }, ...legendItems.slice(at)];
+  }
 
   return (
     <div {...rest} ref={ref} className={cx('ds-org-chart', className)}>
@@ -1132,9 +1199,9 @@ export const OrgChart = forwardRef<HTMLDivElement, OrgChartProps>(function OrgCh
         </Banner>
       ) : null}
 
-      {state === 'ready' && legend && legend.length > 0 ? (
+      {state === 'ready' && legendItems.length > 0 ? (
         <ul className="ds-org-chart__legend">
-          {legend.map((item) => (
+          {legendItems.map((item) => (
             <li key={item.id}>
               {item.sample ? <span className="ds-org-chart__sample" aria-hidden="true">{item.sample}</span> : null}
               <span>{item.text}</span>

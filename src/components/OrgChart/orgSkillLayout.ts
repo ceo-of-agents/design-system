@@ -23,10 +23,10 @@ export interface SkillNodeBox {
   row: number;
   /** Centre x of the node. */
   cx: number;
-  /** Left and right edge of the node wrap (the node and its helpers and count label). */
+  /** Left and right edge of the node wrap (the node and its helpers). */
   left: number;
   right: number;
-  /** Bottom of the node wrap: the bottom edge of the count label (the helper chips and the count label sit under the node). */
+  /** Bottom of the node wrap (the helper chips sit under the node). */
   bottom: number;
   /** Bottom edge of the node itself: where a link ends, at its centre x. */
   nodeBottom: number;
@@ -42,9 +42,9 @@ export interface SkillLayoutInput {
   cos?: { right: number; cy: number };
   /** The chief of staff node as a link target (row -1, above the first row of departments). */
   cosNode?: SkillNodeBox;
-  /** Per band: y of the bottom of the row's lowest count label, and x of the trunk to the next row (null in the last band). */
+  /** Per band: y of the bottom of the row's lowest node wrap, and x of the trunk to the next row (null in the last band). */
   bands: Array<{ top: number; trunk: number | null }>;
-  /** Pill gap, gap between wrapped rows, band gap below the count labels, bus above the band, lane kept clear around the trunk. */
+  /** Pill gap, gap between wrapped rows, band gap below the node wraps, bus above the band, lane kept clear around the trunk. */
   pillGap: number;
   rowGap: number;
   bandGap: number;
@@ -69,7 +69,7 @@ export interface SkillLinkPath {
 
 export interface SkillLayoutOut {
   pos: Record<string, PlacedSkill>;
-  /** Height each band needs under its row's count labels, without the band gap (0 for an empty band). */
+  /** Height each band needs under its row's node wraps, without the band gap (0 for an empty band). */
   heights: number[];
   links: SkillLinkPath[];
 }
@@ -252,7 +252,7 @@ export function layoutSkills(input: SkillLayoutInput): SkillLayoutOut {
       const pts: Array<[number, number]> = [[centre, at.y]];
       if (climb !== centre) pts.push([centre, at.y - input.rowGap / 2], [climb, at.y - input.rowGap / 2]);
       pts.push([climb, busY]);
-      // A link ends at the node's bottom centre. The helper chips and the count label hang under that point, so the link climbs
+      // A link ends at the node's bottom centre. The helper chips hang under that point, so the link climbs
       // beside them, through a gap of the rows between, and goes in along the gap just under the node.
       const blocked: Array<[number, number]> = [];
       const others = [...Object.values(nodes), ...(input.cosNode ? [input.cosNode] : [])];

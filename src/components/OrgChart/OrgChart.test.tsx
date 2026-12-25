@@ -1,10 +1,12 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { OrgChart, OrgChartNode, orgChipFit, orgColumns, orgNodeName, orgRows, orgSkillCount } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
-import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments } from './sample';
+import { ceo, cos, cosWithSkills, departments, legend, twoRowDepartments, withActions } from './sample';
+import { allTasks, sampleTasks } from '../OrgNodeTasks/sample';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 
 const moreLabel = (n: number, names: string[]) => `+${n} more: ${names.join(', ')}`;
@@ -218,15 +220,13 @@ describe('OrgChart skills layer (static)', () => {
     expect(more).toEqual(['+2', '+4 more skills']);
   });
 
-  it('shows only the count and the most urgent marker icon; the note is in the aria-label', () => {
-    const deps: OrgNodeData[] = [
-      { ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam, one needs a check. Open skills.', marker: 'needs-check' } },
-    ];
+  it('draws no count button: the count is only part of the node name', () => {
+    const deps: OrgNodeData[] = [{ ...departments[0]!, skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam. Open skills.', marker: 'needs-check', onOpen: () => {} } }];
     const { container } = render(chart({ departments: deps }));
-    const button = screen.getByRole('button', { name: '3 skills for Sam, one needs a check. Open skills.' });
-    expect(button.textContent).toBe('3 skills');
-    expect(button.querySelector('.ds-org-pill__marker--needs-check svg')).not.toBeNull();
-    expect(container.querySelectorAll('.ds-org-node__skills')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /3 skills/ })).toBeNull();
+    expect(screen.queryByText('3 skills')).toBeNull();
+    expect(container.querySelector('.ds-org-node .ds-org-pill__marker')).toBeNull();
+    expect(screen.getByRole('treeitem', { name: /3 skills/ })).toBeInTheDocument();
   });
 
   it('gives every sample department a count label ("No skills" when none)', () => {
@@ -472,9 +472,9 @@ describe('OrgChart motion', () => {
 });
 
 describe('OrgChart optional hooks (#42)', () => {
-  const skilled = (extra = {}, countLabel: string | null = '2 skills') => {
+  const skilled = (extra = {}) => {
     const deps: OrgNodeData[] = [
-      { ...departments[0]!, skills: { countLabel: countLabel ?? undefined, ariaLabel: countLabel ? '2 skills for Sam. Open skills.' : undefined, moreLabel: '+2', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release' }] } },
+      { ...departments[0]!, skills: { countLabel: '2 skills', moreLabel: '+2', pills: [{ id: 'a', name: 'code-review' }, { id: 'b', name: 'release' }] } },
       departments[1]!,
     ];
     return chart({ departments: deps, skillsSwitchLabel: 'Show skills', showSkills: true, moreSkillsLabel: '+4 more skills', ...extra });
@@ -557,20 +557,6 @@ describe('OrgChart optional hooks (#42)', () => {
     expect(container.querySelectorAll('button.ds-org-pill--more')).toHaveLength(0);
   });
 
-  it('draws no count line when countLabel is absent, and still draws the pills', () => {
-    const { container } = render(skilled({}, null));
-    expect(container.querySelector(`[data-skills-for="${departments[0]!.id}"]`)).toBeNull();
-    expect(container.querySelector(`[data-skills-for="${departments[1]!.id}"]`)).not.toBeNull();
-    expect(screen.getByRole('button', { name: /code-review/ })).toBeInTheDocument();
-  });
-
-  it('draws no count line when the node has no skills prop at all (skills not read)', () => {
-    const deps: OrgNodeData[] = departments.map((d) => ({ ...d, skills: undefined }));
-    const { container } = render(chart({ departments: deps }));
-    expect(container.querySelector('[data-skills-for]')).toBeNull();
-    expect(container.querySelector('.ds-org-node.has-skills')).toBeNull();
-  });
-
   it('opens the node menu on right click and on the Menu key', async () => {
     const deps: OrgNodeData[] = [{ ...departments[0]!, menu: [{ id: 'rename', label: 'Rename', onSelect: () => undefined }] }, departments[1]!];
     render(chart({ departments: deps }));
@@ -631,88 +617,7 @@ describe('OrgChart optional hooks (#42)', () => {
   });
 });
 
-describe('OrgChart scheduled line', () => {
-  const setup = (more: Partial<OrgNodeData> = {}) => {
-    const calls = { scheduled: vi.fn(), activate: vi.fn(), escape: vi.fn() };
-    const list = departments.map((d, i) => (i === 0 || d.inert ? { ...d, ...(i === 0 ? more : {}), scheduled: { label: '2 scheduled', onClick: calls.scheduled } } : d));
-    const view = render(chart({ departments: list, onActivate: calls.activate, onEscape: calls.escape }));
-    const node = view.container.querySelector<HTMLElement>('[data-node-id="eng"]')!;
-    return { ...view, calls, node, link: within(node).getByRole('button', { name: '2 scheduled' }) };
-  };
-
-  it('draws nothing without the prop', () => {
-    const { container } = render(chart());
-    expect(container.querySelector('.ds-org-node__scheduled')).toBeNull();
-  });
-
-  it('is a button after the status and before the look problem, described by the node name and part of its name', () => {
-    const { node, link } = setup({ lookProblem: 'The look could not be read' });
-    expect(link.tagName).toBe('BUTTON');
-    expect(link).toHaveAttribute('tabindex', '0');
-    expect(link).toHaveAttribute('aria-description', 'Sam');
-    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(link.previousElementSibling).toHaveClass('ds-org-node__status');
-    expect(link.nextElementSibling).toHaveClass('ds-org-node__look-problem');
-    expect(node.getAttribute('aria-label')).toContain('Working, 2 scheduled, The look could not be read, 4 skills. Helpers:');
-  });
-
-  it('calls only its own handler on click, Enter and Space', async () => {
-    const user = userEvent.setup();
-    const { link, calls } = setup();
-    await user.click(link);
-    link.focus();
-    await user.keyboard('{Enter}');
-    await user.keyboard(' ');
-    expect(calls.scheduled).toHaveBeenCalledTimes(3);
-    expect(calls.activate).not.toHaveBeenCalled();
-  });
-
-  it('lets Escape reach the chart and ignores the arrow keys', async () => {
-    const user = userEvent.setup();
-    const { link, calls } = setup();
-    link.focus();
-    await user.keyboard('{ArrowDown}{ArrowUp}{ArrowLeft}{ArrowRight}{Home}{End}');
-    expect(link).toHaveFocus();
-    await user.keyboard('{Escape}');
-    expect(calls.escape).toHaveBeenCalledOnce();
-  });
-
-  it('works on an inert node, which stays inert', async () => {
-    const { container, calls } = setup();
-    const node = container.querySelector<HTMLElement>('[data-node-id="leg"]')!;
-    const link = within(node).getByRole('button', { name: '2 scheduled' });
-    expect(node).toHaveAttribute('aria-disabled', 'true');
-    expect(link).toHaveAttribute('aria-disabled', 'false');
-    await userEvent.click(link);
-    expect(calls.scheduled).toHaveBeenCalledOnce();
-    expect(calls.activate).not.toHaveBeenCalled();
-  });
-
-  it.each([['lit', { lit: true }], ['dimmed', { dimmed: true }]])('works on a %s node', async (_name, state) => {
-    const onClick = vi.fn();
-    render(<OrgChartNode node={{ ...departments[0]!, scheduled: { label: '2 scheduled', onClick } }} level={3} {...state} helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" workersMoreLabel={moreLabel} />);
-    await userEvent.click(screen.getByRole('button', { name: '2 scheduled' }));
-    expect(onClick).toHaveBeenCalledOnce();
-  });
-
-  it('is out of reach on a leaving node', () => {
-    render(<OrgChartNode node={{ ...departments[0]!, scheduled: { label: '2 scheduled', onClick: () => {} } }} level={3} leaving helpersLabel="Helpers" menuButtonLabel="More" menuLabel="Actions" workersMoreLabel={moreLabel} />);
-    expect(screen.getByRole('button', { name: '2 scheduled', hidden: true }).closest('[inert]')).not.toBeNull();
-  });
-
-  it('keeps a hit target and cuts a long label with an ellipsis', () => {
-    const css = readFileSync(resolve(__dirname, 'OrgChart.css'), 'utf8');
-    expect(css).toMatch(/\.ds-org-node__scheduled \{[^}]*min-height: var\(--size-hit-min\)/);
-    expect(css).toMatch(/\.ds-org-node__scheduled-text \{[^}]*text-overflow: ellipsis/);
-  });
-
-  it('has no axe violations', async () => {
-    const { container } = setup({ lookProblem: 'The look could not be read' });
-    await expectNoA11yViolations(container);
-  });
-});
-
-describe('OrgChart label in name', () => {
+describe('OrgChart node name', () => {
   const everything: OrgNodeData = {
     id: 'eng',
     kind: 'department',
@@ -720,46 +625,304 @@ describe('OrgChart label in name', () => {
     role: 'Engineering',
     model: 'Opus',
     status: { kind: 'working', text: 'Working' },
-    scheduled: { label: '2 scheduled', onClick: () => {} },
+    scheduled: { label: '2 scheduled' },
     lookProblem: 'The look could not be read',
-    skills: { countLabel: '3 skills', ariaLabel: '3 skills for Sam, one needs a check. Open skills.', marker: 'needs-check' },
+    skills: { countLabel: '3 skills' },
+    skillProblem: '1 skill needs a check',
     workers: { model: 'Sonnet', names: ['sam-reader', 'sam-worker'] },
   };
 
-  it('names a node with every text it draws, in the drawn order', () => {
-    expect(orgNodeName(everything, 'Helpers')).toBe('Sam, Engineering, Opus, Working, 2 scheduled, The look could not be read, 3 skills. Helpers: sam-reader, sam-worker, Sonnet.');
-  });
-
-  it('names a node with only some of the parts', () => {
-    const { id, kind, name, role, scheduled, skills } = everything;
-    expect(orgNodeName({ id, kind, name, scheduled }, 'Helpers')).toBe('Sam, 2 scheduled.');
-    expect(orgNodeName({ id, kind, name, role, skills }, 'Helpers')).toBe('Sam, Engineering, 3 skills.');
-    expect(orgNodeName({ id, kind, name, skills: { pills: [] } }, 'Helpers')).toBe('Sam.');
-  });
-
-  it('keeps the name of a node without a scheduled line or a skill count', () => {
-    const plain = { ...everything, scheduled: undefined, skills: undefined };
-    expect(orgNodeName(plain, 'Helpers')).toBe('Sam, Engineering, Opus, Working, The look could not be read. Helpers: sam-reader, sam-worker, Sonnet.');
-  });
-
-  it('puts no description on a node', () => {
-    render(chart({ departments: [everything] }));
-    for (const node of screen.getAllByRole('treeitem')) expect(node).not.toHaveAttribute('aria-description');
+  it('is name, role, model, status, look problem, skill problem, scheduled, skill count, then the helpers', () => {
+    expect(orgNodeName(everything, 'Helpers')).toBe('Sam, Engineering, Opus, Working, The look could not be read, 1 skill needs a check, 2 scheduled, 3 skills. Helpers: sam-reader, sam-worker, Sonnet.');
+    expect(orgNodeName({ id: 'x', kind: 'department', name: 'Sam', skills: { pills: [] } }, 'Helpers')).toBe('Sam.');
   });
 
   // axe's label-content-name-mismatch rule needs a canvas, which jsdom lacks, so this compares the words itself.
-  // The avatar is left out: its initial is a picture, not part of the label.
+  // Left out: the avatar (its initial is a picture) and the role icon buttons, with their tooltips (controls of their own).
   const words = (text: string) => ` ${(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ')} `;
   const drawn = (el: Element) => {
     const copy = el.cloneNode(true) as Element;
-    copy.querySelectorAll('.ds-avatar').forEach((a) => a.remove());
+    copy.querySelectorAll('.ds-avatar, .ds-role-actions, [role="tooltip"]').forEach((a) => a.remove());
     return words(copy.textContent ?? '');
   };
 
-  it('has the drawn words, in order, in the name of every node and count button', () => {
-    const { container } = render(chart({ cos: { ...cosWithSkills, scheduled: everything.scheduled }, departments: [everything, ...twoRowDepartments.slice(1)] }));
-    const found = [...screen.getAllByRole('treeitem'), ...container.querySelectorAll('.ds-org-node__skills button')];
-    expect(found.length).toBeGreaterThan(10);
-    for (const el of found) expect(words(el.getAttribute('aria-label') ?? '')).toContain(drawn(el));
+  it('has the drawn words, in one run, in the name of every node, and no description', () => {
+    render(chart({ cos: { ...cosWithSkills, scheduled: everything.scheduled }, departments: [withActions(everything), ...twoRowDepartments.slice(1)] }));
+    const nodes = screen.getAllByRole('treeitem');
+    expect(drawn(screen.getByRole('treeitem', { name: /^Sam/ }))).toBe(words('Sam Engineering, Opus Working The look could not be read 1 skill needs a check'));
+    for (const node of nodes) {
+      expect(words(node.getAttribute('aria-label') ?? '')).toContain(drawn(node));
+      expect(node).not.toHaveAttribute('aria-description');
+    }
+  });
+
+  it('draws the skill problem after the look problem, and no scheduled line', () => {
+    const { container } = render(chart({ departments: [everything] }));
+    expect(screen.getByText('1 skill needs a check').closest('.ds-org-node__skill-problem')!.previousElementSibling).toHaveClass('ds-org-node__look-problem');
+    expect(screen.queryByText('2 scheduled')).toBeNull();
+    expect(container.querySelector('.ds-org-node__scheduled')).toBeNull();
+  });
+
+  it('wraps the skill problem, never cuts it, and centres the icon on the first line', () => {
+    const css = readSrc('components/OrgChart/OrgChart.css');
+    const text = rule(css, '.ds-org-node__skill-problem-text');
+    expect(text).not.toMatch(/ellipsis|nowrap/);
+    expect(rule(css, '.ds-org-node__skill-problem')).toContain('align-items: flex-start');
+    expect(rule(css, '.ds-org-node__skill-problem-icon')).toContain('height: 1lh');
+  });
+});
+
+describe('OrgChart role actions', () => {
+  const roles = departments.map(withActions);
+  const icons = (el: Element) => Array.from(el.querySelectorAll<HTMLElement>('.ds-role-actions button'));
+  const node = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`[data-node-id="${id}"]`)!;
+
+  it('draws clock, skills, chat on the chief of staff and departments, never on the CEO, no chat on an inert node', () => {
+    const { container } = render(chart({ ceo: withActions(ceo), cos: withActions(cos), departments: roles }));
+    expect(icons(node(container, 'ceo'))).toHaveLength(0);
+    expect(icons(node(container, 'cos')).map((b) => b.getAttribute('aria-label'))).toEqual(['Scheduled: Robin', 'Skills: Robin', 'Chat: Robin']);
+    expect(icons(node(container, 'eng')).map((b) => b.getAttribute('aria-label'))).toEqual(['Scheduled: Sam', 'Skills: Sam', 'Chat: Sam']);
+    expect(icons(node(container, 'leg')).map((b) => b.getAttribute('aria-label'))).toEqual(['Scheduled: Alex', 'Skills: Alex']);
+    for (const b of icons(node(container, 'leg'))) expect(b).toHaveAttribute('aria-disabled', 'false');
+    for (const b of icons(node(container, 'eng'))) expect(b).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('pressing an icon never presses the node, inert or not, by click or keyboard', async () => {
+    const user = userEvent.setup();
+    const onActivate = vi.fn();
+    const onClick = vi.fn();
+    const inert = { ...roles[2]!, actions: { schedule: { label: 'Scheduled: Alex', onClick } } };
+    render(chart({ departments: [{ ...roles[0]!, actions: { chat: { label: 'Chat: Sam', onClick } } }, inert], onActivate }));
+    const chat = screen.getByRole('button', { name: 'Chat: Sam' });
+    await user.click(chat);
+    chat.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    await user.click(screen.getByRole('button', { name: 'Scheduled: Alex' }));
+    expect(onClick).toHaveBeenCalledTimes(4);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it('has one tab stop for the tree: the node, its three icons, then out, both ways', async () => {
+    const user = userEvent.setup();
+    render(chart({ cos: withActions(cos), departments: roles.map((d) => ({ ...d, tasks: sampleTasks(2, d.id) })) }));
+    const stops = [
+      screen.getByRole('button', { name: 'Back to chat' }),
+      screen.getByRole('treeitem', { name: /^Robin/ }),
+      screen.getByRole('button', { name: 'Scheduled: Robin' }),
+      screen.getByRole('button', { name: 'Skills: Robin' }),
+      screen.getByRole('button', { name: 'Chat: Robin' }),
+    ];
+    for (const stop of stops) {
+      await user.tab();
+      expect(stop).toHaveFocus();
+    }
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    for (const stop of [...stops].reverse()) {
+      await user.tab({ shift: true });
+      expect(stop).toHaveFocus();
+    }
+  });
+
+  it('moves the icons tab stop with the roving tab stop, and lets Escape reach the chart', async () => {
+    const user = userEvent.setup();
+    const onEscape = vi.fn();
+    const { container } = render(chart({ cos: withActions(cos), departments: roles, onEscape }));
+    node(container, 'cos').focus();
+    await user.keyboard('{ArrowDown}');
+    for (const b of icons(node(container, 'eng'))) expect(b.tabIndex).toBe(0);
+    for (const b of icons(node(container, 'cos'))) expect(b.tabIndex).toBe(-1);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Scheduled: Sam' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}{Home}');
+    expect(screen.getByRole('button', { name: 'Scheduled: Sam' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(onEscape).toHaveBeenCalled();
+  });
+
+  it('mutes the icons of a dimmed node', () => {
+    const { container } = render(chart({ departments: roles, highlight: { nodeId: 'eng' } }));
+    expect(node(container, 'des').querySelector('.ds-role-actions')).toHaveClass('ds-role-actions--muted');
+    expect(node(container, 'eng').querySelector('.ds-role-actions')).not.toHaveClass('ds-role-actions--muted');
+  });
+
+  it('shows one tooltip at a time: the icon, not the node, and the node again back on its body', () => {
+    vi.useFakeTimers();
+    const { container } = render(chart({ departments: [{ ...roles[0]!, tooltip: 'About Sam' }] }));
+    const open = () => Array.from(container.querySelectorAll('[role="tooltip"]:not([hidden])')).map((t) => t.textContent);
+    const wait = () => act(() => void vi.advanceTimersByTime(1000));
+    const body = node(container, 'eng');
+    const icon = screen.getByRole('button', { name: 'Chat: Sam' });
+    fireEvent.mouseOver(body, { relatedTarget: document.body });
+    wait();
+    expect(open()).toEqual(['About Sam']);
+    fireEvent.mouseOut(body, { relatedTarget: icon });
+    expect(open()).toEqual([]);
+    wait();
+    expect(open()).toEqual(['Chat: Sam']);
+    fireEvent.mouseOut(icon, { relatedTarget: body });
+    wait();
+    expect(open()).toEqual(['About Sam']);
+    fireEvent.mouseOut(body, { relatedTarget: document.body });
+    wait();
+    vi.useRealTimers();
+  });
+});
+
+describe('OrgChart tasks', () => {
+  const withTasks = (node: OrgNodeData, count: number): OrgNodeData => ({ ...node, tasks: sampleTasks(count, node.id), allTasks: allTasks(count, node.name) });
+  const [sam, lee, alex, kai] = departments as [OrgNodeData, OrgNodeData, OrgNodeData, OrgNodeData];
+  const items = (owner: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-task-owner="${owner}"]`));
+  const node = (id: string) => document.querySelector<HTMLElement>(`[data-node-id="${id}"]`)!;
+
+  it('draws none on the CEO node, and tasks under the chief of staff at level 3, departments at level 4', () => {
+    render(chart({ ceo: withTasks(ceo, 2), cos: withTasks(cos, 1), departments: [withTasks(sam, 4), lee] }));
+    expect(items('ceo')).toHaveLength(0);
+    expect(items('cos')[0]).toHaveAttribute('aria-level', '3');
+    expect(items('eng')).toHaveLength(4);
+    items('eng').forEach((i, n) => {
+      expect(i).toHaveAttribute('aria-level', '4');
+      expect(i).toHaveAttribute('aria-posinset', String(n + 1));
+      expect(i).toHaveAttribute('aria-setsize', '4');
+      expect(i.tabIndex).toBe(-1);
+      expect(i.closest('[role="group"]')).toHaveClass('ds-org-tasks');
+    });
+  });
+
+  it('walks the whole tree with the arrow keys as tasks and nodes', async () => {
+    const user = userEvent.setup();
+    render(chart({ cos: withTasks(cos, 4), departments: [withTasks(sam, 2), lee, withTasks(alex, 1), kai] }));
+    const press = async (key: string, to: HTMLElement) => {
+      await user.keyboard(`{${key}}`);
+      expect(to).toHaveFocus();
+    };
+    node('cos').focus();
+    const [a, b, c, all] = items('cos') as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    await press('ArrowDown', a);
+    await press('ArrowDown', b);
+    await press('ArrowDown', c);
+    await press('ArrowDown', all);
+    await press('ArrowRight', all);
+    await press('ArrowUp', c);
+    await press('ArrowLeft', node('cos'));
+    await press('ArrowDown', a);
+    await press('ArrowUp', node('cos'));
+    await press('ArrowDown', a);
+    await press('ArrowDown', b);
+    await press('ArrowDown', c);
+    await press('ArrowDown', all);
+    await press('ArrowDown', node('eng'));
+    await press('ArrowDown', items('eng')[0]!);
+    await press('ArrowDown', items('eng')[1]!);
+    await press('ArrowDown', items('eng')[1]!);
+    await press('ArrowLeft', node('eng'));
+    await press('ArrowRight', node('des'));
+    await press('ArrowDown', node('des'));
+    await press('ArrowUp', node('cos'));
+    await press('ArrowDown', a);
+    await press('End', node('fin'));
+    await press('ArrowLeft', node('leg'));
+    await press('ArrowDown', items('leg')[0]!);
+    await press('Home', node('ceo'));
+  });
+
+  it('makes the owner of a focused task the tab stop: Shift+Tab to its icons, Tab out of the tree', async () => {
+    const user = userEvent.setup();
+    render(chart({ cos: withActions(cos), departments: [withTasks(withActions(sam), 2), withActions(lee)] }));
+    items('eng')[0]!.focus();
+    expect(await screen.findByRole('treeitem', { name: /^Sam/ })).toHaveAttribute('tabindex', '0');
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Chat: Sam' })).toHaveFocus();
+    items('eng')[1]!.focus();
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('opens a task and "Show all" on click, Enter and Space, and Escape reaches the chart', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const onAll = vi.fn();
+    const onActivate = vi.fn();
+    const onEscape = vi.fn();
+    const tasks = sampleTasks(4).map((t) => ({ ...t, onOpen }));
+    render(chart({ departments: [{ ...sam, tasks, allTasks: { ...allTasks(4, 'Sam'), onOpen: onAll } }], onActivate, onEscape }));
+    for (const item of [items('eng')[0]!, items('eng')[3]!]) {
+      await user.click(item);
+      item.focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+    }
+    expect(onOpen).toHaveBeenCalledTimes(3);
+    expect(onAll).toHaveBeenCalledTimes(3);
+    expect(onActivate).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(onEscape).toHaveBeenCalled();
+  });
+
+  it.each([['the focused task goes', 'eng-2', 1], ['"Show all" goes', '\u0000all', 3]])('moves focus to the owner when %s', (_name, key, keep) => {
+    const view = render(chart({ departments: [withTasks(sam, 4), lee] }));
+    act(() => items('eng').find((i) => i.dataset.taskKey === key)!.focus());
+    const tasks = sampleTasks(4).filter((t) => t.id !== key).slice(0, keep === 3 ? 3 : 4);
+    view.rerender(chart({ departments: [{ ...sam, tasks, allTasks: allTasks(tasks.length, 'Sam') }, lee] }));
+    expect(node('eng')).toHaveFocus();
+  });
+
+  it('keeps focus on a task that only changes place', () => {
+    const view = render(chart({ departments: [withTasks(sam, 3)] }));
+    act(() => items('eng')[0]!.focus());
+    const [a, b, c] = sampleTasks(3);
+    view.rerender(chart({ departments: [{ ...sam, tasks: [c!, b!, a!] }] }));
+    expect(items('eng').map((i) => i.dataset.taskKey)).toEqual(['eng-3', 'eng-2', 'eng-1']);
+    expect(document.activeElement).toBe(items('eng')[2]);
+  });
+
+  it('hides tasks while skills are shown and draws them again after', () => {
+    const list = [withTasks(sam, 2)];
+    const props = { departments: list, skillsSwitchLabel: 'Show skills', tasksLegend: 'Tasks that are on.' };
+    const view = render(chart({ ...props, showSkills: true }));
+    expect(items('eng')).toHaveLength(0);
+    expect(screen.queryByText('Tasks that are on.')).toBeNull();
+    view.rerender(chart({ ...props, showSkills: false }));
+    expect(items('eng')).toHaveLength(2);
+    expect(document.querySelector('.ds-org-task.is-new')).toBeNull();
+    expect(screen.getByText('Tasks that are on.')).toBeInTheDocument();
+  });
+
+  it('puts the tasks legend after the last item with a sample, and only while a task is drawn', () => {
+    const texts = () => Array.from(document.querySelectorAll('.ds-org-chart__legend li')).map((l) => l.textContent);
+    const view = render(chart({ departments: [withTasks(sam, 1)], tasksLegend: 'Tasks that are on.' }));
+    expect(texts()).toEqual([legend[0]!.text, 'Tasks that are on.', legend[1]!.text]);
+    expect(document.querySelectorAll('.ds-org-chart__sample svg')).toHaveLength(1);
+    view.rerender(chart({ departments: [sam], tasksLegend: 'Tasks that are on.' }));
+    expect(texts()).toEqual([legend[0]!.text, legend[1]!.text]);
+    view.rerender(chart({ departments: [withTasks(sam, 1)] }));
+    expect(texts()).toEqual([legend[0]!.text, legend[1]!.text]);
+    view.rerender(chart({ departments: [withTasks(sam, 1)], legend: undefined, tasksLegend: 'Tasks that are on.' }));
+    expect(texts()).toEqual(['Tasks that are on.']);
+  });
+
+  it('keeps the same columns and rows with and without tasks, as wide as the node', () => {
+    const rows = () => Array.from(document.querySelectorAll('.ds-org-chart__row')).map((r) => r.querySelectorAll('[data-node-id]').length);
+    const view = render(chart());
+    const before = rows();
+    view.rerender(chart({ departments: departments.map((d) => withTasks(d, 5)) }));
+    expect(rows()).toEqual(before);
+    expect(rule(readSrc('components/OrgNodeTasks/OrgNodeTasks.css'), '.ds-org-tasks')).toContain('width: var(--size-node-width)');
+  });
+
+  it('a leaving department takes its tasks with it, inert', () => {
+    vi.useFakeTimers();
+    const view = render(chart({ departments: [withTasks(sam, 2), lee] }));
+    view.rerender(chart({ departments: [lee] }));
+    expect(items('eng')[0]!.closest('[inert]')).toHaveClass('ds-org-tasks', 'is-leaving');
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(items('eng')).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it('has no detectable accessibility violations with tasks and actions', async () => {
+    const { container } = render(chart({ cos: withTasks(withActions(cos), 1), departments: departments.map((d, i) => withTasks(withActions(d), i * 2)), tasksLegend: 'Tasks that are on.' }));
+    await expectNoA11yViolations(container);
   });
 });

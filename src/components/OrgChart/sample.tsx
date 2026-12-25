@@ -1,6 +1,16 @@
 import { OrgLineSample } from './OrgChart';
 import type { OrgNodeData } from './OrgChart';
 
+/** A node with the three role actions, named after its role. */
+export const withActions = (node: OrgNodeData): OrgNodeData => ({
+  ...node,
+  actions: {
+    schedule: { label: `Scheduled: ${node.name}`, onClick: () => undefined },
+    skills: { label: `Skills: ${node.name}`, onClick: () => undefined },
+    chat: { label: `Chat: ${node.name}`, onClick: () => undefined },
+  },
+});
+
 export const ceo: OrgNodeData = { id: 'ceo', kind: 'ceo', name: 'You', role: 'CEO', status: { kind: 'waiting', text: '3 waiting on you' } };
 export const cos: OrgNodeData = {
   id: 'cos',

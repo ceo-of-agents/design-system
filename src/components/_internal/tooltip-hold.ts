@@ -9,6 +9,12 @@ import { createContext, useContext, useLayoutEffect } from 'react';
 /** Given by a tooltip to everything inside its anchor: call it to hold the tooltip (and the ones around it) closed. */
 export const TooltipHoldContext = createContext<(() => () => void) | null>(null);
 
+/**
+ * Given by a tooltip to the tooltips inside its anchor (a node with icon buttons): call it while the pointer or the focus is
+ * on the inner trigger, so only the inner tooltip shows; the returned function gives the outer one back.
+ */
+export const NestedTooltipContext = createContext<(() => () => void) | null>(null);
+
 /** Given by a menu or popover to its trigger: true while it is open. A tooltip on the trigger reads it. */
 export const TriggerOverlayContext = createContext(false);
 

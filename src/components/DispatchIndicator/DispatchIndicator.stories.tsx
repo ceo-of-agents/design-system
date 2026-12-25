@@ -45,7 +45,7 @@ export const UnderDepartmentRow: Story = {
   render: () => (
     <div style={{ width: 'var(--size-panel-side)' }}>
       <DepartmentList label="Departments">
-        <DepartmentRow name="Sam" role="Engineering" avatar={{ look: 'blue', icon: 'terminal' }} working workingLabel="Working" />
+        <DepartmentRow name="Sam" role="Engineering" avatar={{ look: 'blue', icon: 'terminal' }} working workingLabel="Working" scheduleLabel="Scheduled: Sam" onSchedule={() => {}} skillsLabel="Skills: Sam" onSkills={() => {}} chatLabel="Chat: Sam" onChat={() => {}} />
       </DepartmentList>
       <DispatchList label="Tasks dispatched to Sam" items={all.slice(0, 2)} />
     </div>

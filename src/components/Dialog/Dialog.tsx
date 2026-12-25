@@ -40,6 +40,8 @@ export interface DialogProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   initialFocus?: RefObject<HTMLElement | null>;
   /** Where focus goes on close if the control that opened the dialog is gone (a closed tab): the next logical control. */
   fallbackFocus?: RefObject<HTMLElement | null>;
+  /** Read on close: when it holds an element that is in the page, focus goes there and not back to the opener. */
+  returnFocus?: RefObject<HTMLElement | null>;
   /** Error text for the danger banner above the actions. The dialog stays open. */
   error?: ReactNode;
   /** Label of the banner's one fix ("Try again"). */
@@ -74,6 +76,7 @@ const DialogSurface = forwardRef<HTMLDivElement, DialogProps & { leaving: boolea
     dismissOnScrim = true,
     initialFocus,
     fallbackFocus,
+    returnFocus,
     error,
     errorActionLabel,
     onErrorAction,
@@ -97,6 +100,7 @@ const DialogSurface = forwardRef<HTMLDivElement, DialogProps & { leaving: boolea
   useFocusTrap(surfaceRef, {
     active: !inline && !leaving,
     fallbackFocus,
+    returnFocus,
     initialFocus: () => {
       const surface = surfaceRef.current;
       if (!surface) return null;

@@ -31,8 +31,8 @@ const content = (
   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-16)', padding: 'var(--space-16) var(--space-12)' }}>
     <WaitingCard compact kind="approve" kindLabel="Approve" title="Publish the price page" body={long} ageLabel="today" labels={sampleLabels} />
     <DepartmentList label="Departments">
-      <DepartmentRow name="Robin" role="Product and customer support" chatLabel="Chat" onChat={() => {}} />
-      <DepartmentRow name="Sam" role="Engineering" working workingLabel="Working" />
+      <DepartmentRow name="Robin" role="Product and customer support" scheduleLabel="Scheduled: Robin" onSchedule={() => {}} skillsLabel="Skills: Robin" onSkills={() => {}} chatLabel="Chat: Robin" onChat={() => {}} />
+      <DepartmentRow name="Sam" role="Engineering" working workingLabel="Working" scheduleLabel="Scheduled: Sam" onSchedule={() => {}} skillsLabel="Skills: Sam" onSkills={() => {}} chatLabel="Chat: Sam" onChat={() => {}} />
     </DepartmentList>
     <DispatchList
       label="Tasks"

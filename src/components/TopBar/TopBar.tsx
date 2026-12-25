@@ -13,21 +13,22 @@ import { useIsTruncated } from '../_internal/truncation';
 
 export interface PluginStatus {
   /**
-   * The label text, composed by the caller ("ceo-of-agents v0.45.2, up to date"). In the `error` state a narrow bar
-   * cuts it with an ellipsis, down to nothing, before the org name gives way. The alert still holds the whole text.
+   * The label text, composed by the caller ("ceo-of-agents v0.45.2, up to date"). A narrow bar cuts it with an ellipsis,
+   * down to nothing, before the org name gives way. The whole text stays in the page. While cut, it has a native `title`
+   * (pointer only), or with `details` the opened panel shows it.
    */
   text: string;
   /** `error` draws the alert icon and the danger text with a `role="alert"`. `updated` draws the check. */
   state?: 'idle' | 'updating' | 'updated' | 'error';
-  /** The running step, a polite status next to the button while updating. */
+  /** The running step, a polite status next to the button while updating. Cut like `text`, with a native `title`. */
   step?: string;
   /** With a `step`, the step takes the place of `text` instead of showing next to it. */
   stepReplacesText?: boolean;
   /** The Update or Retry button. Absent when there is nothing to do. */
   action?: { label: string; loadingLabel?: string; onClick?: () => void };
   /**
-   * A "Details" disclosure for a failed command. While an error `text` is cut, the opened panel shows it in full
-   * above these details. Without `details` a cut error text has only a native `title` (no keyboard way to read it).
+   * A "Details" disclosure for a failed command. While `text` is cut, the opened panel shows it in full above these
+   * details. Without `details` a cut text has only a native `title` (no keyboard way to read it).
    */
   details?: { label: string; text: string };
 }
@@ -37,7 +38,7 @@ export interface AppUpdate {
   state: 'available' | 'downloading' | 'ready' | 'error';
   /** Button label ("Update app", "Restart to update", "Try again"). */
   label?: string;
-  /** Status text while downloading, or the error text. */
+  /** Status text while downloading, or the error text. A narrow bar cuts it, with a native `title` while cut. */
   text?: string;
   /** Shown under the button on hover and keyboard focus, in any state (why it failed, what is waiting). */
   tooltip?: string;
@@ -92,26 +93,30 @@ export interface TopBarProps {
   className?: string;
 }
 
-/** The error text of a slot and whether the bar cuts it. */
-function useErrorText(text: string | undefined) {
+/** A status text of a slot and whether the bar cuts it. */
+function useCutText(text: string | undefined) {
   const [node, setNode] = useState<HTMLSpanElement | null>(null);
   const truncated = useIsTruncated(node, text);
   // The last measure outlives the element: without an element nothing is cut.
   return { ref: setNode, cut: node !== null && truncated };
 }
 
-interface ErrorTextProps {
+interface StatusTextProps {
   text: string | undefined;
   textRef: (node: HTMLSpanElement | null) => void;
-  /** On the alert, so the icon still answers the pointer when the text is down to nothing. */
+  /** `alert` for an error, `status` for a polite running text. */
+  role?: 'alert' | 'status';
+  /** Stays at its size while the text gives way. */
+  icon?: 'alert' | 'check';
+  /** On the outer element, so the icon still answers the pointer when the text is down to nothing. */
   title?: string;
 }
 
-/** An error in the bar: the icon stays, the text gives way. */
-function ErrorText({ text, textRef, title }: ErrorTextProps) {
+/** A text in the bar: the icon stays, the text gives way. */
+function StatusText({ text, textRef, role, icon, title }: StatusTextProps) {
   return (
-    <span role="alert" className="ds-topbar__plugin-text" title={title}>
-      <Icon name="alert" size={12} />
+    <span role={role} aria-live={role === 'status' ? 'polite' : undefined} className="ds-topbar__plugin-text" title={title}>
+      {icon ? <Icon name={icon} size={12} /> : null}
       <span ref={textRef} className="ds-topbar__message">
         {text}
       </span>
@@ -123,25 +128,23 @@ function Plugin({ plugin }: { plugin: PluginStatus }) {
   const state = plugin.state ?? 'idle';
   const updating = state === 'updating';
   const stepOnly = Boolean(plugin.step && plugin.stepReplacesText);
-  const error = useErrorText(plugin.text);
+  const label = useCutText(plugin.text);
+  const step = useCutText(plugin.step);
+  // With `details` the opened panel holds the cut text, so it needs no native `title`.
+  const title = label.cut && !plugin.details ? plugin.text : undefined;
   return (
     <div className={cx('ds-topbar__plugin', state === 'error' && 'is-error')}>
+      {/* The key gives an error its own element: an added `role="alert"` may not be announced. */}
       {stepOnly ? null : state === 'error' ? (
-        <ErrorText text={plugin.text} textRef={error.ref} title={error.cut && !plugin.details ? plugin.text : undefined} />
+        <StatusText key="error" role="alert" icon="alert" text={plugin.text} textRef={label.ref} title={title} />
       ) : (
-        <span className="ds-topbar__plugin-text">
-          {state === 'updated' ? <Icon name="check" size={12} /> : null} {plugin.text}
-        </span>
+        <StatusText key="label" icon={state === 'updated' ? 'check' : undefined} text={plugin.text} textRef={label.ref} title={title} />
       )}
-      {plugin.step ? (
-        <span role="status" aria-live="polite" className="ds-topbar__plugin-text">
-          {plugin.step}
-        </span>
-      ) : null}
+      {plugin.step ? <StatusText key="step" role="status" text={plugin.step} textRef={step.ref} title={step.cut ? plugin.step : undefined} /> : null}
       {plugin.details ? (
         <Disclosure className="ds-topbar__details" label={plugin.details.label}>
           <div className="ds-topbar__panel">
-            {error.cut ? <p className="ds-topbar__panel-message">{plugin.text}</p> : null}
+            {label.cut ? <p className="ds-topbar__panel-message">{plugin.text}</p> : null}
             <pre>{plugin.details.text}</pre>
           </div>
         </Disclosure>
@@ -217,16 +220,15 @@ function Update({ update }: { update: AppUpdate }) {
     if (!hasPopover && slot.current?.querySelector('[role="dialog"]')?.contains(document.activeElement)) button.current?.focus();
   }, [hasPopover]);
 
-  const error = useErrorText(update.text);
+  const status = useCutText(update.text);
+  const title = status.cut ? update.text : undefined;
 
   return (
     <div ref={slot} className={cx('ds-topbar__plugin', update.state === 'error' && 'is-error')}>
       {update.state === 'error' ? (
-        <ErrorText key="error" text={update.text} textRef={error.ref} title={error.cut ? update.text : undefined} />
+        <StatusText key="error" role="alert" icon="alert" text={update.text} textRef={status.ref} title={title} />
       ) : update.state === 'downloading' ? (
-        <span key="progress" role="status" aria-live="polite" className="ds-topbar__plugin-text">
-          {update.text}
-        </span>
+        <StatusText key="progress" role="status" text={update.text} textRef={status.ref} title={title} />
       ) : null}
       <Popover
         title={shown?.title ?? ''}

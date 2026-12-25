@@ -138,6 +138,8 @@ export type {
   IgnoredRuleGroup,
   LeftoverProcess,
 } from './components/HealthPopover/HealthPopover';
+export { HeldNotesDialog } from './components/HeldNotesDialog/HeldNotesDialog';
+export type { HeldNotesDialogProps, HeldNote, HeldNotesAsk, HeldNotesDialogLabels } from './components/HeldNotesDialog/HeldNotesDialog';
 export { TabStrip } from './components/TabStrip/TabStrip';
 export type { TabStripProps, TabStripItem } from './components/TabStrip/TabStrip';
 export { ChatThread, ChatMessage, CommandMessage, TurnActivity, HandoffCard, SystemLine, DayDivider, ThreadEmpty } from './components/ChatThread/ChatThread';
@@ -182,6 +184,10 @@ export { FocusView } from './components/FocusView/FocusView';
 export type { FocusViewProps, FocusViewLabels, FocusItem, FocusLink, FocusLinkKind, FocusDecision } from './components/FocusView/FocusView';
 export { DepartmentsSection, TipBox } from './components/DepartmentsList/DepartmentsList';
 export type { DepartmentsSectionProps, TipBoxProps } from './components/DepartmentsList/DepartmentsList';
+export { RoleActions } from './components/RoleActions/RoleActions';
+export type { RoleActionsProps, RoleAction } from './components/RoleActions/RoleActions';
+export { OrgNodeTasks, ORG_MAX_TASKS } from './components/OrgNodeTasks/OrgNodeTasks';
+export type { OrgNodeTasksProps, OrgNodeTask, OrgNodeAllTasks } from './components/OrgNodeTasks/OrgNodeTasks';
 export { OrgChart, OrgChartNode, OrgLineSample, OrgDashedPillSample, orgColumns, orgRows, orgNodeName, orgSkillCount } from './components/OrgChart/OrgChart';
 export type { OrgChartProps, OrgChartNodeProps, OrgNodeData, OrgNodeStatus, OrgNodeSkills, OrgNodeWorkers, OrgSkillPill, OrgLegendItem, OrgSkillMarker, OrgSkillMarkerKind, OrgLooksNote, OrgHighlight } from './components/OrgChart/OrgChart';
 export { TopicLink, PickedUpRow } from './components/TopicLink/TopicLink';

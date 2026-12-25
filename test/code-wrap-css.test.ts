@@ -5,7 +5,7 @@ describe('Code blocks wrap long lines and unbroken strings (stylesheet contract)
   const surfaces = [
     ['MarkdownBody', 'components/MarkdownBody/MarkdownBody.css', '.ds-markdown pre'],
     ['SkillDetail, shown as text', 'components/SkillDetail/SkillDetail.css', '.ds-skill__code'],
-    ['TopBar error details', 'components/TopBar/TopBar.css', '.ds-topbar__details pre'],
+    ['TopBar error details', 'components/TopBar/TopBar.css', '.ds-topbar__panel pre'],
     ['QuestionCard option preview', 'components/QuestionCard/QuestionCard.css', '.ds-question-block__preview'],
     ['Scheduled instructions and quoted run message', 'components/_internal/plain-text.css', '.ds-plain-text'],
   ] as const;
@@ -23,7 +23,7 @@ describe('Code blocks wrap long lines and unbroken strings (stylesheet contract)
   });
 
   it('the top bar error panel is held inside the bar width, under the row', () => {
-    const body = rule(readSrc('components/TopBar/TopBar.css'), '.ds-topbar__details pre');
+    const body = rule(readSrc('components/TopBar/TopBar.css'), '.ds-topbar__panel');
     expect(body).toContain('position: absolute');
     expect(body).toContain('max-width: calc(100% - 2 * var(--space-12))');
   });

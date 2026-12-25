@@ -9,9 +9,13 @@ import { Popover } from '../Popover/Popover';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { getFocusable } from '../_internal/focus-trap';
 import { cx } from '../_internal/refs';
+import { useIsTruncated } from '../_internal/truncation';
 
 export interface PluginStatus {
-  /** The label text, composed by the caller ("ceo-of-agents v0.45.2, up to date"). */
+  /**
+   * The label text, composed by the caller ("ceo-of-agents v0.45.2, up to date"). In the `error` state a narrow bar
+   * cuts it with an ellipsis, down to nothing, before the org name gives way. The alert still holds the whole text.
+   */
   text: string;
   /** `error` draws the alert icon and the danger text with a `role="alert"`. `updated` draws the check. */
   state?: 'idle' | 'updating' | 'updated' | 'error';
@@ -21,7 +25,10 @@ export interface PluginStatus {
   stepReplacesText?: boolean;
   /** The Update or Retry button. Absent when there is nothing to do. */
   action?: { label: string; loadingLabel?: string; onClick?: () => void };
-  /** A "Details" disclosure for a failed command. */
+  /**
+   * A "Details" disclosure for a failed command. While an error `text` is cut, the opened panel shows it in full
+   * above these details. Without `details` a cut error text has only a native `title` (no keyboard way to read it).
+   */
   details?: { label: string; text: string };
 }
 
@@ -82,16 +89,42 @@ export interface TopBarProps {
   className?: string;
 }
 
+/** The error text of a slot and whether the bar cuts it. */
+function useErrorText(text: string | undefined) {
+  const [node, setNode] = useState<HTMLSpanElement | null>(null);
+  const truncated = useIsTruncated(node, text);
+  // The last measure outlives the element: without an element nothing is cut.
+  return { ref: setNode, cut: node !== null && truncated };
+}
+
+interface ErrorTextProps {
+  text: string | undefined;
+  textRef: (node: HTMLSpanElement | null) => void;
+  /** On the alert, so the icon still answers the pointer when the text is down to nothing. */
+  title?: string;
+}
+
+/** An error in the bar: the icon stays, the text gives way. */
+function ErrorText({ text, textRef, title }: ErrorTextProps) {
+  return (
+    <span role="alert" className="ds-topbar__plugin-text" title={title}>
+      <Icon name="alert" size={12} />
+      <span ref={textRef} className="ds-topbar__message">
+        {text}
+      </span>
+    </span>
+  );
+}
+
 function Plugin({ plugin }: { plugin: PluginStatus }) {
   const state = plugin.state ?? 'idle';
   const updating = state === 'updating';
   const stepOnly = Boolean(plugin.step && plugin.stepReplacesText);
+  const error = useErrorText(plugin.text);
   return (
     <div className={cx('ds-topbar__plugin', state === 'error' && 'is-error')}>
       {stepOnly ? null : state === 'error' ? (
-        <span role="alert" className="ds-topbar__plugin-text">
-          <Icon name="alert" size={12} /> {plugin.text}
-        </span>
+        <ErrorText text={plugin.text} textRef={error.ref} title={error.cut && !plugin.details ? plugin.text : undefined} />
       ) : (
         <span className="ds-topbar__plugin-text">
           {state === 'updated' ? <Icon name="check" size={12} /> : null} {plugin.text}
@@ -104,7 +137,10 @@ function Plugin({ plugin }: { plugin: PluginStatus }) {
       ) : null}
       {plugin.details ? (
         <Disclosure className="ds-topbar__details" label={plugin.details.label}>
-          <pre>{plugin.details.text}</pre>
+          <div className="ds-topbar__panel">
+            {error.cut ? <p className="ds-topbar__panel-message">{plugin.text}</p> : null}
+            <pre>{plugin.details.text}</pre>
+          </div>
         </Disclosure>
       ) : null}
       {plugin.action ? (
@@ -178,12 +214,12 @@ function Update({ update }: { update: AppUpdate }) {
     if (!hasPopover && slot.current?.querySelector('[role="dialog"]')?.contains(document.activeElement)) button.current?.focus();
   }, [hasPopover]);
 
+  const error = useErrorText(update.text);
+
   return (
     <div ref={slot} className={cx('ds-topbar__plugin', update.state === 'error' && 'is-error')}>
       {update.state === 'error' ? (
-        <span key="error" role="alert" className="ds-topbar__plugin-text">
-          <Icon name="alert" size={12} /> {update.text}
-        </span>
+        <ErrorText key="error" text={update.text} textRef={error.ref} title={error.cut ? update.text : undefined} />
       ) : update.state === 'downloading' ? (
         <span key="progress" role="status" aria-live="polite" className="ds-topbar__plugin-text">
           {update.text}
@@ -218,12 +254,13 @@ export function TopBar({ orgName, orgTitle, plugin, appUpdate, usage, health, sc
       {sidePanel.icon}
     </IconButton>
   ) : null;
+  const hasError = plugin?.state === 'error' || appUpdate?.state === 'error';
   return (
     <header className={cx('ds-topbar', windowButtonsInset && 'has-window-inset', className)}>
       <h2 className="ds-topbar__title" title={typeof orgName === 'string' ? orgName : orgTitle}>
         {orgName}
       </h2>
-      <div className="ds-topbar__right">
+      <div className={cx('ds-topbar__right', hasError && 'has-error')}>
         {plugin ? <Plugin plugin={plugin} /> : null}
         {appUpdate ? <Update update={appUpdate} /> : null}
         {usage}

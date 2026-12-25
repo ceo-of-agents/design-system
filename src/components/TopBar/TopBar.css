@@ -38,9 +38,16 @@
   white-space: nowrap;
 }
 .ds-topbar__plugin.is-error .ds-topbar__plugin-text { color: var(--color-status-danger-fg); }
+/* With an error the right group takes what the org name leaves, never less than its min-content: the error text
+   shrinks to nothing first (its grid column has no minimum), and only then the name truncates. Controls keep their size. */
+.ds-topbar__right.has-error { flex: 1 1 0; justify-content: flex-end; }
+.ds-topbar__right.has-error > :not(.is-error),
+.ds-topbar__plugin.is-error > :not(.ds-topbar__plugin-text) { flex: none; }
+.ds-topbar__plugin.is-error [role="alert"] { display: grid; grid-template-columns: auto minmax(0, max-content); }
+.ds-topbar__message { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The opened error text is a panel under the bar, held inside its width: it wraps, and the row above does not move. */
 .ds-topbar__details .ds-disclosure__body { padding: 0; }
-.ds-topbar__details pre {
+.ds-topbar__panel {
   position: absolute;
   inset-block-start: 100%;
   inset-inline-end: var(--space-12);
@@ -48,7 +55,6 @@
   box-sizing: border-box;
   max-width: calc(100% - 2 * var(--space-12));
   max-height: var(--size-output-max);
-  margin: 0;
   padding: var(--space-8) var(--space-12);
   overflow-y: auto;
   border: var(--border-width-hairline) solid var(--color-border-edge);
@@ -56,6 +62,12 @@
   background: var(--color-bg-raised);
   box-shadow: var(--shadow-sm);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+/* The whole error text, only while the bar cuts it. */
+.ds-topbar__panel-message { margin: 0 0 var(--space-8); }
+.ds-topbar__panel pre {
+  margin: 0;
   font: var(--font-code);
   letter-spacing: var(--tracking-code);
   white-space: pre-wrap;

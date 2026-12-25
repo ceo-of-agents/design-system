@@ -33,7 +33,7 @@
 .ds-focus-view,
 .ds-work-sheet,
 .ds-lightbox > *,
-.ds-topbar__details pre { -webkit-app-region: no-drag; }
+.ds-topbar__panel { -webkit-app-region: no-drag; }
 /* Full-window layers stop the inheritance with `initial`, which makes no region: the window's drag strip stays
    (`none` computes to `no-drag` in Chromium). */
 .ds-scrim,

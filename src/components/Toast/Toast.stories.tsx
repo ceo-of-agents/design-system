@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
+import { Dialog } from '../Dialog/Dialog';
+import { Lightbox } from '../Lightbox/Lightbox';
 import { StateGrid } from '../_internal/controls-story-kit';
 import { ForceState } from '../_internal/overlay-story-kit';
 import type { ForcedState } from '../_internal/overlay-story-kit';
@@ -16,7 +18,7 @@ const meta: Meta<typeof Toast> = {
     docs: {
       description: {
         component:
-          'A short answer to an action, always on the overlay surface (`bg.overlay`, `shadow.lg`): the body is never coloured, only the success check and the error alert mark carry a status hue. Plain and success toasts are `role="status"`; errors are `role="alert"` and stay until dismissed. A toast with an action stays at least the undo duration (4 s), and every toast pauses while hovered or focused. `ToastStack` is the region: bottom right, newest nearest the edge, at most three at a time. Place it last in the page so Tab reaches Undo after the rest.',
+          'A short answer to an action, always on the overlay surface (`bg.overlay`, `shadow.lg`): the body is never coloured, only the success check and the error alert mark carry a status hue. Plain and success toasts are `role="status"`; errors are `role="alert"` and stay until dismissed. A toast with an action stays at least the undo duration (4 s), and every toast pauses while hovered or focused. `ToastStack` is the region: bottom right, newest nearest the edge, at most three at a time. It renders at the end of `document.body`, so its buttons work over an open `Dialog` or `Lightbox` too; Tab reaches them after the layer\'s own.',
       },
     },
   },
@@ -68,6 +70,42 @@ export const StackPlayground: Story = {
             Add {tone}
           </Button>
         ))}
+        <ToastStack toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((toast) => toast.id !== id))} label="Notifications" dismissLabel="Dismiss" />
+      </div>
+    );
+  },
+};
+
+export const OverALayer: Story = {
+  name: 'Toast over a dialog or a lightbox',
+  parameters: { docs: { story: { inline: false, iframeHeight: 420 } } },
+  render: function Render() {
+    const [layer, setLayer] = useState<'dialog' | 'lightbox' | null>(null);
+    const [toasts, setToasts] = useState<ToastData[]>([]);
+    const save = () => {
+      counter += 1;
+      setToasts((list) => [...list, { id: `t${counter}`, tone: 'success', text: 'Saved a copy', actionLabel: 'Undo' }]);
+    };
+    const close = () => setLayer(null);
+    return (
+      <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
+        <Button onClick={() => setLayer('dialog')}>Open the dialog</Button>
+        <Button onClick={() => setLayer('lightbox')}>Open the picture</Button>
+        <Dialog open={layer === 'dialog'} onClose={close} title="Export" closeLabel="Close" actions={<Button onClick={save}>Save a copy</Button>}>
+          The toast stays usable over this dialog.
+        </Dialog>
+        <Lightbox
+          open={layer === 'lightbox'}
+          onClose={close}
+          images={[{ src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='gray'/%3E%3C/svg%3E", alt: 'chart.png' }]}
+          index={0}
+          onIndexChange={() => undefined}
+          getLabel={(n, count) => `Picture ${n} of ${count}`}
+          previousLabel="Previous"
+          nextLabel="Next"
+          closeLabel="Close"
+          actions={[{ id: 'save', label: 'Save a copy', icon: 'external-link', onClick: save }]}
+        />
         <ToastStack toasts={toasts} onDismiss={(id) => setToasts((list) => list.filter((toast) => toast.id !== id))} label="Notifications" dismissLabel="Dismiss" />
       </div>
     );

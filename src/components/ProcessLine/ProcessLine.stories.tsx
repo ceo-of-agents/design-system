@@ -75,3 +75,15 @@ export const Variants: Story = {
       </>,
     ),
 };
+
+/** The name and the model are cut: the comma and the time follow the ellipsis. */
+export const CutName: Story = {
+  name: 'Cut name and model',
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-12)', width: 'var(--size-panel-side-min)', padding: 'var(--space-8)', background: 'var(--color-bg-side)' }}>
+        <ProcessLine level="helper" kind="other" kindLabel="Designer of the pages" agentName="Designer of the pages and of the pictures" title="Draw the price page" model="Sonnet" time="1 min 7 s" />
+        <ProcessLine kind="other" kindLabel="translator" agentName="translator-of-the-long-answers" title="Translate the answers" state={{ tone: 'working', label: 'Working' }} model="Sonnet" time="15 min" onOpen={() => {}} />
+        <ProcessLine level="helper" kind="other" kindLabel="revisore" agentName="revisore dei testi lunghissimi e delle traduzioni" title="Rileggi le risposte" model="Sonnet" time="12 min 40 s" />
+    </div>
+  ),
+};

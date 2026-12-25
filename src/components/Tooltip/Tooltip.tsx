@@ -133,6 +133,8 @@ export function Tooltip({
     if (!open) return;
     // Stay in the tree for the exit duration so the fade can play.
     setLeaving(true);
+    // The pointer and the focus can both leave: one exit timer, so that none is left behind.
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
     leaveTimer.current = setTimeout(() => {
       setOpen(false);
       setLeaving(false);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Spinner } from '../Spinner/Spinner';
 import { Tab, TabList, Tabs } from '../Tabs/Tabs';
-import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
+import { durationMs, usePrefersReducedMotion, useUnmountTimers } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
 export interface TabStripItem {
@@ -45,13 +45,14 @@ export function TabStrip({ label, tabs, value, onValueChange, className }: TabSt
   // A tab that leaves `tabs` stays for the fold, collapsing its width (fold), then goes. Reduced motion: it goes at once.
   const [closing, setClosing] = useState<Array<{ tab: TabStripItem; index: number }>>([]);
   const previous = useRef(tabs);
+  const later = useUnmountTimers();
   useEffect(() => {
     const gone = previous.current.map((tab, index) => ({ tab, index })).filter(({ tab }) => !tabs.some((t) => t.value === tab.value));
     previous.current = tabs;
     if (gone.length === 0 || reduced) return;
     setClosing((current) => [...current.filter((c) => !gone.some((g) => g.tab.value === c.tab.value)), ...gone]);
-    setTimeout(() => setClosing((current) => current.filter((c) => !gone.some((g) => g.tab.value === c.tab.value))), durationMs('fold'));
-  }, [tabs, reduced]);
+    later(() => setClosing((current) => current.filter((c) => !gone.some((g) => g.tab.value === c.tab.value))), durationMs('fold'));
+  }, [tabs, reduced, later]);
 
   const rows = tabs.map((tab) => ({ tab, leaving: false }));
   [...closing]

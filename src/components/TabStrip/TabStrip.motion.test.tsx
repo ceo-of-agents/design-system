@@ -38,6 +38,14 @@ describe('TabStrip motion', () => {
     expect(screen.queryByRole('tab', { name: /Sam/ })).not.toBeInTheDocument();
   });
 
+  it('unmounted while a tab collapses, it leaves no timer behind', () => {
+    vi.useFakeTimers();
+    const { rerender, unmount } = render(strip(all));
+    rerender(strip([cos, des]));
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('reduced motion: a closed tab goes at once', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, media: '', addEventListener: () => undefined, removeEventListener: () => undefined })));
     const { rerender } = render(strip(all));

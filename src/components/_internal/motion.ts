@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, RefObject } from 'react';
 import { tokens } from '../../tokens';
 
@@ -25,6 +25,28 @@ export function usePresence(open: boolean, exitMs: number = durationMs('fast')):
   }, [open, mounted, exitMs]);
   const hold = !open && mounted && !skip.current;
   return { mounted: open || hold, leaving: hold, skipExit: () => { skip.current = true; } };
+}
+
+/**
+ * `setTimeout` for a component, for a timer that a rerender must not cancel: what is still pending when the component
+ * unmounts is dropped. The returned function keeps its identity.
+ */
+export function useUnmountTimers(): (run: () => void, ms: number) => void {
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      pending.forEach(clearTimeout);
+      pending.clear();
+    };
+  }, []);
+  return useCallback((run, ms) => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      run();
+    }, ms);
+    timers.current.add(timer);
+  }, []);
 }
 
 /** `true` while the system asks for reduced motion. Safe without a window (SSR, jsdom without matchMedia); follows changes. */

@@ -1,12 +1,16 @@
 .ds-confirm-bar {
+  /* The text and the buttons follow the bar's own width, never the window's. */
+  container: ds-confirm-bar / inline-size;
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
   width: 100%;
   min-height: calc(var(--size-control-sm) + var(--space-16));
   padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
-  border-radius: var(--radius-capsule);
+  /* At least half of the one-line height, so a one-line bar is drawn as a capsule and a taller one as a card. */
+  border-radius: var(--radius-xl);
   background: var(--color-bg-soft);
   color: var(--color-text-primary);
   font: var(--font-ui);
@@ -38,4 +42,23 @@
   .ds-confirm-bar { animation: ds-fade-in var(--motion-duration-frame) linear both; }
   .ds-confirm-bar.is-leaving { animation: ds-confirm-bar-out var(--motion-duration-frame) linear both; }
 }
-.ds-confirm-bar__text { flex: 1; min-width: 0; }
+.ds-confirm-bar__text {
+  /* Narrow: a question that fits beside the buttons stays on their row, a longer one takes its own. */
+  flex: 1 1 auto;
+  min-width: 0;
+  /* One line is as tall as a button, so more lines keep the same inset from the edges. */
+  padding-block: calc((var(--size-control-sm) - 1lh) / 2);
+}
+.ds-confirm-bar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+/* Wide: always side by side, and the question wraps next to the buttons. */
+@container ds-confirm-bar (width >= 560px) {
+  .ds-confirm-bar__text { flex: 1 1 0; }
+}

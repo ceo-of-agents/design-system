@@ -49,6 +49,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ConfirmBar`: a long question is no longer squeezed into a tall capsule. A bar of more than one line has a card-like corner and the text keeps an even inset; in a container narrower than about 560 px a question that does not fit beside the buttons takes its own row, with the buttons under it at the end. A one-line bar looks as before. The two buttons now sit in one internal element (`ds-confirm-bar__actions`): a selector such as `.ds-confirm-bar > button` no longer matches. The bar is a size container, so give it a host with a width of its own, not one sized by its content (#121).
 - `ChatMessage`: a `you` message with attachments and no text draws no empty bubble. Actions and the time of a continuation row sit beside the attachments, delivery ticks below them (#112).
 - `FileAttachment` and `ImageAttachment`: an `error` chip has a dismiss button only with `onRemove`, so a message already sent shows none (#112).
 - `TopBar`: a status text without an error (idle, updating, updated, the step, downloading) is cut with an ellipsis before the org name gives way, as an error text already was, so the controls stay inside a narrow bar (#111).

@@ -15,7 +15,7 @@ const meta: Meta<typeof ConfirmBar> = {
     docs: {
       description: {
         component:
-          'A small reversible act, asked in place: the question, a ghost cancel and a confirm. It is a capsule on `bg.soft`. Focus moves to Cancel when it opens, Escape cancels, and focus goes back to the control that opened it (confirming too). The confirm button is primary only in a view with no other filled button (Settings); inside the composer, where Send is the primary, it stays quiet. Use a Dialog for a destructive act.',
+          'A small reversible act, asked in place: the question, a ghost cancel and a confirm. It sits on `bg.soft`: a capsule while the question takes one line, with a card-like corner when it takes more. In a narrow container a long question takes its own row, with the buttons under it. Focus moves to Cancel when it opens, Escape cancels, and focus goes back to the control that opened it (confirming too). The confirm button is primary only in a view with no other filled button (Settings); inside the composer, where Send is the primary, it stays quiet. Use a Dialog for a destructive act.',
       },
     },
   },
@@ -78,3 +78,21 @@ function Grid() {
 }
 
 export const StateGridStory: Story = { name: 'State grid', render: () => <Grid /> };
+
+const sized = (width: string, question: string): Story => ({
+  args: { question, confirmLabel: 'Archive notes', autoFocus: false },
+  render: (args) => (
+    <div style={{ width, maxWidth: '100%' }}>
+      <ConfirmBar {...args} onConfirm={() => undefined} onCancel={() => undefined} />
+    </div>
+  ),
+});
+const wide = 'var(--size-chat-max)';
+const narrow = 'calc(var(--size-toast) + var(--space-40))';
+const short = 'Archive these notes?';
+const long = 'Archiving moves every finished note out of this list. Notes you pinned stay where they are. You can bring an archived note back from the archive at any time.';
+
+export const ShortQuestion: Story = { name: 'Short question', ...sized(wide, short) };
+export const ShortQuestionNarrow: Story = { name: 'Short question, narrow', ...sized(narrow, short) };
+export const LongQuestionWide: Story = { name: 'Long question, wide', ...sized(wide, long) };
+export const LongQuestionNarrow: Story = { name: 'Long question, narrow', ...sized(narrow, long) };

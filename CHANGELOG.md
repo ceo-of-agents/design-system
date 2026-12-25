@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- `ScheduledRow`: `assign.busy` (spinner, `aria-busy`, presses ignored) and `assign.disabled` (`aria-disabled`, never the native `disabled`, presses ignored). The button keeps focus in both. Without them nothing changes (#106).
 - `OrgChart`: `OrgNodeData.scheduled` (`label`, `onClick`) draws a quiet link line under the status of a node, its own button and tab stop. Without it nothing changes. New stories `ScheduledLine` and `ScheduledLineWithSkills` (#97).
 - Resizable side panel, opt-in: `AppShell` takes `sideResize` and draws the new `ResizeHandle` (drag, double click, arrow keys). New exports `sideLayout` (the width rule) and `createReadingAnchor` (keeps the reading position while text rewraps). While the width changes, list motion is off and `useCalmRemoval` holds ended items; a wide panel shows task lines on two lines and more of a waiting card. New tokens `size.panel.side-min`, `size.panel.side-max`, `size.chat.floor` and `size.breakpoint.panel-wide`; `Tooltip` takes an optional `anchorBox`. `createReadingAnchor` takes `top` for a scroller with something over its top, and holds the same line through consecutive resizes. In the resizable panel a narrow waiting card wraps its buttons and a cut section title has a tooltip. Without `sideResize` nothing changes.
 - `TopBar`: `sidePanel.shortcut` gives the side panel toggle a tooltip with its label and the shortcut.

@@ -489,19 +489,35 @@ export interface InboxBannerProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   onAction?: () => void;
   /** Disabled while the chat works or after one press. */
   actionDisabled?: boolean;
-  /** Held notes: a quiet line only ("1 handoff note on hold"), no icon, no button. */
+  /** Held notes: a quiet line only ("1 handoff note on hold"), no icon in front, no filled button. */
   held?: boolean;
+  /** Held only: the line becomes a button that opens a dialog with the notes. `text` is its name. */
+  onOpen?: () => void;
+}
+
+/** The held line that opens. The tooltip stays in the tree and only gets its text while the line is cut, so the button is never remounted and keeps focus. */
+function HeldLineButton({ text, onOpen }: { text: string; onOpen: () => void }) {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const cut = useIsTruncated(node, text);
+  return (
+    <Tooltip content={cut ? text : null} forceOpen={cut ? undefined : false} className="ds-inbox-held__anchor">
+      <button type="button" className="ds-inbox-held__button" aria-haspopup="dialog" onClick={onOpen}>
+        <span ref={setNode} className="ds-inbox-held__text">{text}</span>
+        <Icon name="chevron-right" size={12} className="ds-inbox-held__chevron" />
+      </button>
+    </Tooltip>
+  );
 }
 
 /** Above the composer, chief of staff chat only: handoff notes are waiting, or on hold. */
 export const InboxBanner = forwardRef<HTMLDivElement, InboxBannerProps>(function InboxBanner(
-  { text, actionLabel, onAction, actionDisabled = false, held = false, className, ...rest },
+  { text, actionLabel, onAction, actionDisabled = false, held = false, onOpen, className, ...rest },
   ref,
 ) {
   if (held) {
     return (
-      <div {...rest} ref={ref} role="status" className={cx('ds-inbox-held', className)}>
-        {text}
+      <div {...rest} ref={ref} role="status" className={cx('ds-inbox-held', onOpen && 'ds-inbox-held--action', className)}>
+        {onOpen ? <HeldLineButton text={text} onOpen={onOpen} /> : text}
       </div>
     );
   }

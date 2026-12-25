@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 const focusableSelector = [
   'a[href]',
   'button:not([disabled])',
+  'summary',
   'input:not([disabled]):not([type="hidden"])',
   'select:not([disabled])',
   'textarea:not([disabled])',
@@ -11,10 +12,23 @@ const focusableSelector = [
   '[contenteditable="true"]',
 ].join(',');
 
-/** The tabbable elements inside `root`, in DOM order. Skips hidden, inert and `tabindex="-1"` elements. */
+/** True inside the content of a closed `details`: the browser does not tab there. Its own summary stays reachable. */
+function inClosedDetails(element: HTMLElement): boolean {
+  for (let details = element.closest('details:not([open])'); details; details = details.parentElement?.closest('details:not([open])') ?? null) {
+    if (element.closest('summary')?.parentElement !== details) return true;
+  }
+  return false;
+}
+
+/** A `summary` is a control only as the first one of its `details`. */
+function isStraySummary(element: HTMLElement): boolean {
+  return element.tagName === 'SUMMARY' && element.parentElement?.querySelector(':scope > summary') !== element;
+}
+
+/** The tabbable elements inside `root`, in DOM order. Skips hidden, inert, closed-`details` content and `tabindex="-1"` elements. */
 export function getFocusable(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(focusableSelector)).filter(
-    (element) => element.tabIndex >= 0 && !element.closest('[hidden], [inert]') && element.getAttribute('aria-hidden') !== 'true',
+    (element) => element.tabIndex >= 0 && !element.closest('[hidden], [inert]') && element.getAttribute('aria-hidden') !== 'true' && !inClosedDetails(element) && !isStraySummary(element),
   );
 }
 
@@ -47,17 +61,21 @@ export interface FocusTrapOptions {
   initialFocus?: () => HTMLElement | null | undefined;
   /** Where focus goes on close if the element that had it before opening is gone. */
   fallbackFocus?: RefObject<HTMLElement | null>;
+  /** Read on close: when it holds an element that is in the page, focus goes there instead of back to the opener. */
+  returnFocus?: RefObject<HTMLElement | null>;
 }
 
 /**
  * Shared by Dialog and Lightbox. Remembers the element that had focus (read in the first render), moves focus into `rootRef`, traps Tab inside
  * it and gives focus back when `active` turns false. The root needs `tabIndex={-1}` as the last resort.
  */
-export function useFocusTrap(rootRef: RefObject<HTMLElement | null>, { active, initialFocus, fallbackFocus }: FocusTrapOptions): void {
+export function useFocusTrap(rootRef: RefObject<HTMLElement | null>, { active, initialFocus, fallbackFocus, returnFocus }: FocusTrapOptions): void {
   const initialRef = useRef(initialFocus);
   initialRef.current = initialFocus;
   const fallbackRef = useRef(fallbackFocus);
   fallbackRef.current = fallbackFocus;
+  const returnRef = useRef(returnFocus);
+  returnRef.current = returnFocus;
 
   // Read in the render where `active` turns true, before any effect: marking the page inert blurs the focused opener.
   const memory = useRef<{ active: boolean; opener: HTMLElement | null }>({ active: false, opener: null });
@@ -82,7 +100,9 @@ export function useFocusTrap(rootRef: RefObject<HTMLElement | null>, { active, i
     const state = memory.current;
     return () => {
       const { opener } = state;
-      const target = opener?.isConnected && opener !== document.body ? opener : fallbackRef.current?.current;
+      const asked = returnRef.current?.current;
+      const back = opener?.isConnected && opener !== document.body ? opener : fallbackRef.current?.current;
+      const target = asked?.isConnected ? asked : back;
       target?.focus({ preventScroll: true });
     };
   }, [active]);

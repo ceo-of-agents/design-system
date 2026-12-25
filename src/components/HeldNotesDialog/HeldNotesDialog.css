@@ -1,0 +1,22 @@
+/* The intro, then one disclosure per note: separator lines between them, no cards. */
+.ds-held-notes__intro { margin: 0 0 var(--space-12); }
+.ds-held-notes__row + .ds-held-notes__row { border-block-start: var(--border-width-hairline) solid var(--color-border-separator); }
+.ds-held-notes__row > summary {
+  padding-block: var(--space-8);
+  color: var(--color-text-primary);
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+}
+/* The dialog body scrolls and would clip a ring drawn outside the full-width summary, so it is drawn inside. */
+.ds-held-notes__row > summary:focus-visible { outline-offset: var(--focus-offset-inset); }
+.ds-held-notes__row > .ds-disclosure__body { padding-top: 0; padding-bottom: var(--space-12); }
+/* Without the question (a closed org, a note that is gone) the text keeps its distance from the line under the title. */
+.ds-held-notes__row > .ds-disclosure__body > :first-child:not(.ds-held-notes__ask) { margin-block-start: var(--space-8); }
+.ds-held-notes__ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); margin-block-end: var(--space-12); }
+/* A long question wraps inside its button instead of widening the dialog. */
+.ds-held-notes__ask > .ds-button { max-width: 100%; height: auto; min-height: var(--size-control-sm); white-space: normal; }
+.ds-held-notes__reason { min-width: 0; overflow-wrap: anywhere; }
+.ds-held-notes__note { margin: 0; color: var(--color-text-muted); }
+.ds-markdown + .ds-held-notes__note { margin-block-start: var(--space-12); }
+.ds-held-notes__unreadable { display: grid; justify-items: start; gap: var(--space-8); }
+.ds-held-notes__loading { display: grid; gap: var(--space-8); }

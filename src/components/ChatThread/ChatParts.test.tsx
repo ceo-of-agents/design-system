@@ -428,3 +428,52 @@ describe('StreamingText caret and Markdown', () => {
     expect(seen.find((t) => t.includes('npm te'))!.endsWith('```')).toBe(true);
   });
 });
+
+describe('InboxBanner, the held line that opens', () => {
+  const title = 'Set aside for later: Check the pricing page';
+
+  it('without onOpen stays the plain text of before', () => {
+    render(<InboxBanner held text={title} />);
+    const status = screen.getByRole('status');
+    expect(status.className).toBe('ds-inbox-held');
+    expect(status.innerHTML).toBe(title);
+  });
+
+  it('is a button inside the status, named by its words, that opens a dialog', async () => {
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<InboxBanner held text={title} onOpen={onOpen} />);
+    const button = screen.getByRole('button', { name: title });
+    expect(screen.getByRole('status')).toContainElement(button);
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(button.querySelector('svg')).toHaveClass('ds-icon--12', 'ds-inbox-held__chevron');
+    expect(button.querySelectorAll('svg')).toHaveLength(1);
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onOpen).toHaveBeenCalledTimes(2);
+    await expectNoA11yViolations(container);
+  });
+
+  it('ignores onOpen on the banner that is not held', () => {
+    render(<InboxBanner text="1 handoff note waiting: Lee" onOpen={() => {}} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('has a tooltip with the full text only while cut, and keeps the same button', async () => {
+    let cut = false;
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(() => (cut ? 200 : 100));
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    const { rerender } = render(<InboxBanner held text={title} onOpen={() => {}} />);
+    const button = screen.getByRole('button');
+    const tip = () => screen.getByRole('tooltip', { hidden: true });
+    expect(tip()).toHaveTextContent('');
+    cut = true;
+    rerender(<InboxBanner held text={`${title}, and a much longer end`} onOpen={() => {}} />);
+    await waitFor(() => expect(tip()).toHaveTextContent('and a much longer end'));
+    expect(screen.getByRole('button')).toBe(button);
+    scroll.mockRestore();
+    client.mockRestore();
+  });
+});

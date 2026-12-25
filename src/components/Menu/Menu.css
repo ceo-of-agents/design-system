@@ -79,6 +79,11 @@
   font: var(--font-small);
   letter-spacing: var(--tracking-small);
 }
+/* A choice with a description under it: the label takes the strong weight, so the two lines read apart. */
+.ds-menu__item--rich[role="menuitemradio"] .ds-menu__label {
+  font: var(--font-ui-strong);
+  letter-spacing: var(--tracking-ui-strong);
+}
 .ds-menu__mark,
 .ds-menu__value {
   color: var(--color-text-muted);

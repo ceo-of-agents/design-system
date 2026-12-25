@@ -1,4 +1,5 @@
-/* ModelPicker: the trigger, and the weight of a model's name. The menu is the Menu component. */
+/* ModelPicker: the trigger, and the weight of a model's name. The menu is the Menu component, which makes the name of a
+   described choice strong; this rule keeps a row without a description the same. */
 .ds-model-picker__option .ds-menu__label { font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
 .ds-model-picker { display: inline-flex; min-width: 0; max-width: 100%; }
 .ds-model-picker__anchor { min-width: 0; max-width: 100%; }

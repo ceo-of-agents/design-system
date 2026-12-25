@@ -143,6 +143,24 @@ function Variants() {
 
 export const VariantsStory: Story = { name: 'Variants: plain, rich, danger last after a separator', render: () => <Variants /> };
 
+const choiceItems: MenuEntry[] = [
+  {
+    id: 'sort',
+    group: 'Sort by',
+    items: [
+      { id: 'recent', label: 'Most recent', description: 'The newest changes come first.', checked: true },
+      { id: 'name', label: 'Name', description: 'Alphabetical order, A to Z.', checked: false },
+      { id: 'size', label: 'Size', checked: false },
+    ],
+  },
+];
+
+/** The label of a radio item with a description is `font.ui-strong`; without one it stays `font.ui`. */
+export const RadioWithDescription: Story = {
+  name: 'Radio items with a description',
+  render: () => <Menu inline label="Sort by" items={choiceItems} />,
+};
+
 /** Opens to the right of the trigger, top aligned, `space.8` away: the org rail add tile. */
 export const PlacementRight: Story = {
   name: 'Placement right',

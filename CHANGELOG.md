@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- `Menu`: the label of a radio item that has a description is `font.ui-strong`. Other items are unchanged, and `ModelPicker` looks as before (ceo-of-agents-desktop#283).
 - `DepartmentRow`: the hover-only skills button and "Chat" button are replaced by icon buttons that are always visible (scheduled, skills, chat). What an app must do: pass `chatLabel` as a full name ("Chat: Sam"), now the accessible name and tooltip of an icon with no visible word; pass `skillsLabel` in the same form; pass the new `scheduleLabel` and `onSchedule` to show the clock. `actionsAlwaysVisible` is deprecated and ignored (ceo-of-agents-desktop#265, ceo-of-agents-desktop#273).
 - `OrgChart`: the "2 scheduled" link line and the skill count button under a node are gone. What an app must do: give the node buttons with `OrgNodeData.actions` (`schedule`, `skills`, `chat`); put the skill count in the node's `tooltip`; say what needs a look with `skillProblem`. `skills.countLabel` and `scheduled.label` are now only part of the node's accessible name. In the accessible name they come after the drawn texts. `skills.ariaLabel`, `skills.marker`, `skills.onOpen` and `scheduled.onClick` are deprecated and ignored (ceo-of-agents-desktop#265, ceo-of-agents-desktop#273).
 - `Tooltip`: a tooltip inside another one's anchor wins: while the pointer or the focus is on it, the outer one is closed. Tooltips that are not nested behave as before.

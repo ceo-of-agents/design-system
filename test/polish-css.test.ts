@@ -33,6 +33,17 @@ describe('Button small and icon-start (stylesheet contract)', () => {
   });
 });
 
+describe('Menu radio item with a description (stylesheet contract)', () => {
+  const css = readSrc('components/Menu/Menu.css');
+
+  it('its label uses ui-strong, and no other menu label does', () => {
+    const body = rule(css, '.ds-menu__item--rich[role="menuitemradio"] .ds-menu__label');
+    expect(body).toContain('font: var(--font-ui-strong)');
+    expect(body).toContain('letter-spacing: var(--tracking-ui-strong)');
+    expect(css.match(/var\(--font-ui-strong\)/g)).toHaveLength(1);
+  });
+});
+
 describe('Filter chip selected (stylesheet contract)', () => {
   const css = readSrc('components/Chip/Chip.css');
 

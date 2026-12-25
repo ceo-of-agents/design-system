@@ -1,10 +1,12 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { FocusEvent, HTMLAttributes, ReactNode } from 'react';
+import type { FocusEvent, HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { aboveLayersAttribute, enterAboveLayers, isAboveLayers, keepLayerFocus, leaveAboveLayers } from '../_internal/focus-trap';
 import { durationMs } from '../_internal/motion';
 import { cx } from '../_internal/refs';
 
@@ -186,14 +188,33 @@ interface Slot {
   leaving: boolean;
 }
 
+/** After the commit, so that a focus the app moved in the same action is seen and left alone. */
+function returnLostFocus() {
+  queueMicrotask(() => {
+    if (!document.activeElement || document.activeElement === document.body) leaveAboveLayers();
+  });
+}
+
 const exitMs = durationMs('fast');
 const foldMs = durationMs('fold');
 
 /**
  * The toast region: `role="region"` with a label, fixed bottom right, newest nearest the edge, at most three at a time.
- * Place it last in the page so Tab reaches an Undo after the rest of the page.
+ * Unless `inline`, it renders at the end of `document.body` (in place on the server and in the first render), so it works over an
+ * open modal layer too: its buttons take presses and are in the layer's Tab order, after the layer's own.
  */
-export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll = false, max = 3, inline = false, className, ...rest }: ToastStackProps) {
+export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll = false, max = 3, inline = false, className, onMouseDown, ...rest }: ToastStackProps) {
+  // The server and the first render draw in place; then the region moves to body, out of what a modal layer makes inert.
+  const [portal, setPortal] = useState(false);
+  useLayoutEffect(() => setPortal(!inline), [inline]);
+  // The id of the toast that holds focus. A removal fires no React blur, so it is still set when that toast goes.
+  const held = useRef<string | null>(null);
+  useLayoutEffect(
+    () => () => {
+      if (held.current !== null) returnLostFocus();
+    },
+    [],
+  );
   const seqs = useRef(new Map<string, number>());
   const counter = useRef(0);
   for (const toast of toasts) {
@@ -214,6 +235,10 @@ export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll 
     const gone = previous.current.filter((toast) => !ids.has(toast.id));
     previous.current = now;
     if (gone.length === 0) return;
+    if (gone.some((toast) => toast.id === held.current)) {
+      held.current = null;
+      returnLostFocus();
+    }
     setGhosts((current) => [
       ...current.filter((slot) => !ids.has(slot.toast.id)),
       ...gone.map((toast) => ({ seq: seqs.current.get(toast.id) ?? 0, toast, leaving: true })),
@@ -230,10 +255,39 @@ export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll 
     ...ghosts.filter((slot) => !visibleIds.has(slot.toast.id)),
   ].sort((a, b) => a.seq - b.seq);
 
-  return (
-    <div {...rest} role="region" aria-label={label} className={cx('ds-toast-stack', inline && 'ds-toast-stack--inline', className)}>
+  const region = (
+    <div
+      {...rest}
+      role="region"
+      aria-label={label}
+      className={cx('ds-toast-stack', inline && 'ds-toast-stack--inline', className)}
+      {...(inline ? {} : { [aboveLayersAttribute]: '' })}
+      onMouseDown={(event: MouseEvent<HTMLDivElement>) => {
+        onMouseDown?.(event);
+        if (!inline) keepLayerFocus(event);
+      }}
+    >
       {slots.map(({ toast, leaving }) => (
-        <div key={toast.id} className={cx('ds-toast-stack__slot', leaving && 'is-leaving')} {...(leaving ? { inert: '' } : {})}>
+        <div
+          key={toast.id}
+          className={cx('ds-toast-stack__slot', leaving && 'is-leaving')}
+          {...(leaving ? { inert: '' } : {})}
+          onFocus={(event: FocusEvent<HTMLDivElement>) => {
+            if (inline) return;
+            const from = event.relatedTarget;
+            // Coming back to the window gives no `from`: the origin stays while a toast holds focus.
+            if (!isAboveLayers(from) && (from || held.current === null)) enterAboveLayers(from);
+            held.current = toast.id;
+          }}
+          onBlur={(event: FocusEvent<HTMLDivElement>) => {
+            const left = event.target;
+            // Read after the commit: a browser also blurs an element that is being removed, and that one is not let go of.
+            // A blur that leaves the element focused is the window being deactivated.
+            queueMicrotask(() => {
+              if (left.isConnected && document.activeElement !== left && !isAboveLayers(document.activeElement)) held.current = null;
+            });
+          }}
+        >
           <div className="ds-toast-stack__fold">
             <Toast
               tone={toast.tone}
@@ -254,4 +308,5 @@ export function ToastStack({ toasts, onDismiss, label, dismissLabel, dismissAll 
       ))}
     </div>
   );
+  return portal && !inline ? createPortal(region, document.body) : region;
 }

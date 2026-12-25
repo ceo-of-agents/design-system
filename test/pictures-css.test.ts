@@ -11,6 +11,13 @@ describe('picture tile and group (stylesheet contract)', () => {
     expect(css).not.toContain('object-fit: cover');
   });
 
+  it('the room of a backing is inside the size, and the waiting skeleton covers it', () => {
+    expect(rule(css, '.ds-picture--backed')).toContain('--_pad: var(--space-12)');
+    expect(rule(css, '.ds-picture__stage')).toContain('padding: var(--_pad)');
+    expect(rule(css, '.ds-picture__wait')).toContain('position: absolute');
+    expect(rule(css, '.ds-picture__wait')).toContain('inset: 0');
+  });
+
   it('draws the backings from their tokens', () => {
     expect(rule(css, '.ds-picture__stage--light')).toContain('var(--color-picture-backing-light)');
     expect(rule(css, '.ds-picture__stage--dark')).toContain('var(--color-picture-backing-dark)');

@@ -7,7 +7,7 @@ import { Line, ProcessLineList } from '../ProcessLine/ProcessLine';
 import type { ProcessKind, ProcessLineItem } from '../ProcessLine/ProcessLine';
 import { cx, mergeRefs } from '../_internal/refs';
 import { useBlockMotion, useListMotion } from '../DepartmentRow/useListMotion';
-import { trapTab, useFocusTrap, useInertBackground } from '../_internal/focus-trap';
+import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { usePresence } from '../_internal/motion';
 
 export type DispatchState = 'working' | 'done' | 'failed' | 'stopped' | 'unknown';
@@ -235,7 +235,7 @@ function Sheet({
       event.preventDefault();
       event.stopPropagation();
       onClose();
-    } else if (event.key === 'Tab' && !inline && sheet.current) trapTab(event, sheet.current);
+    }
   };
   const tree = (
     <div

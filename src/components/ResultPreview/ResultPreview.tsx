@@ -60,7 +60,7 @@ export interface ResultPreviewProps extends Omit<HTMLAttributes<HTMLDivElement>,
   title?: string;
   /** The title heading, focusable by script: focus it when the result was opened from the keyboard. */
   titleRef?: Ref<HTMLHeadingElement>;
-  /** "Document, by Alpha, last changed at 10:42". */
+  /** "Document, by Sam, last changed at 10:42". */
   meta?: ReactNode;
   /** An agent is working on it: the teal mark before `meta`. */
   working?: boolean;

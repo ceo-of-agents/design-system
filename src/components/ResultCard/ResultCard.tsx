@@ -17,7 +17,7 @@ export type ResultCardStatus = 'default' | 'open' | 'changing' | 'changed' | 'no
 export interface ResultCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
   /** The name of the result. Two lines, then an ellipsis. */
   title: string;
-  /** Kind and maker ("Document, by Alpha"). */
+  /** Kind and maker ("Document, by Sam"). */
   meta?: string;
   /** The first sentence of a document, one line. It gives its line to `note` when there is one. */
   excerpt?: string;
@@ -27,7 +27,7 @@ export interface ResultCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   icon?: IconName;
   /** Default `default`. */
   status?: ResultCardStatus;
-  /** The words of the state ("Now beside the chat", "Alpha is working on it"). Every status but `default` needs them. */
+  /** The words of the state ("Now beside the chat", "Sam is working on it"). Every status but `default` needs them. */
   note?: string;
   /** Accessible name of the title button ("Open Launch plan beside the chat"). It should contain the title. */
   openLabel?: string;

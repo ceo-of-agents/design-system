@@ -98,6 +98,8 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Lightbox` (image, previous, next, counter, close; optional name, description, zoom, backing switch and actions) | first, middle, last image; control hover, focus-visible, pressed; zoomed, both backings, disabled action |
 | `PictureTile`, `PictureGroup` (a picture in an answer: stage, name, `more` menu; grid of equal stages with "show more") | ready, hover, focus-visible, pressed, being made, loading, problem, open beside the chat; one to many, narrow |
 | `ResultCard` (a result of an agent in the chat: thumbnail or type icon, title button over the whole card, `more` menu) | default, hover, focus-visible, open, changing, changed, not found, too large, opens outside, outside the folders |
+| `ResultFullView` (a result over the whole window: header with `actions` and Close, `banner`, a scrolling document column or a page under its page line) | document, page, new version, message, banner, long text |
+| `PageLine` (the line about an isolated page: the sentence, and the new version with its button) | sentence alone, with new version, narrow |
 | `ResultPreview` (the side area with a result: Panel and Result tabs, actions, title, meta, notice line, pager, scrolling body), with `AppShell` `sideKind` and `previewResize` | ready, loading, error, empty, panel view, closed, 360 wide |
 | `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
 | `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |

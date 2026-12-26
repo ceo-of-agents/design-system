@@ -1,0 +1,15 @@
+/* The line about a page. The sentence takes the start, the new version the end; when both do not fit, the second drops. */
+.ds-page-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+  min-width: 0;
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+.ds-page-line__isolated { min-width: 0; overflow-wrap: anywhere; }
+.ds-page-line__version { display: flex; flex: none; align-items: center; gap: var(--space-8); margin-inline-start: auto; }
+.ds-page-line__version:empty { display: none; }
+.ds-page-line__text { color: var(--color-text-primary); }

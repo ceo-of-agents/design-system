@@ -27,3 +27,32 @@ describe('result card, preview and picture ring (stylesheet contract)', () => {
     expect(css).toContain('outline-offset: var(--space-2)');
   });
 });
+
+describe('result full view and wide tables (stylesheet contract)', () => {
+  const view = readSrc('components/ResultFullView/ResultFullView.css');
+  const markdown = readSrc('components/MarkdownBody/MarkdownBody.css');
+
+  it('covers the window at the view level, and only the header moves the window', () => {
+    expect(rule(view, '.ds-result-full-view')).toContain('z-index: var(--z-view)');
+    expect(rule(view, '.ds-result-full-view')).toContain('background: var(--color-bg-page)');
+    expect(rule(view, '.ds-result-full-view__head')).toContain('-webkit-app-region: drag');
+    expect(view).toMatch(/__head \[role="button"\] \{ -webkit-app-region: no-drag;/);
+  });
+
+  it('the page line is one line of a fixed height, and the page has no padding', () => {
+    expect(rule(view, '.ds-result-full-view__page-line')).toContain('height: var(--size-tabstrip)');
+    expect(rule(view, '.ds-result-full-view__page-line')).toContain('white-space: nowrap');
+    expect(rule(view, '.ds-result-full-view__page')).not.toContain('padding');
+  });
+
+  it('a wide table is measured against the scrolling body, only when asked', () => {
+    expect(rule(view, '.ds-result-full-view__scroll')).toContain('container-type: inline-size');
+    expect(rule(markdown, '.ds-markdown--wide-tables > table')).toContain('max-width: calc(100cqi - var(--space-40) - var(--space-40))');
+    expect(markdown).toContain('.ds-markdown table { display: block; max-width: 100%;');
+  });
+
+  it('fades only, one frame with reduced motion', () => {
+    expect(rule(view, '.ds-result-full-view')).toContain('ds-fade-in var(--motion-duration-base) var(--motion-easing-appear)');
+    expect(view).toMatch(/prefers-reduced-motion[\s\S]*animation-duration: var\(--motion-duration-frame\)/);
+  });
+});

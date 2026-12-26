@@ -23,6 +23,13 @@ const documentActions = (
     {button('Close the result', 'close')}
   </>
 );
+/** A page is never opened outside the app. */
+const pageActions = (
+  <>
+    {button('Show in folder', 'folder-open')}
+    {button('Close the result', 'close')}
+  </>
+);
 
 const panel = <p style={{ padding: 'var(--space-16)', color: 'var(--color-text-muted)' }}>The usual side panel.</p>;
 
@@ -108,7 +115,7 @@ const isolatedSentence = 'Isolated page: no internet and no access to your files
 /** Stands for the native page the app places over the body. */
 const nativePage = <div style={{ height: '100%', background: 'var(--color-bg-raised)' }} />;
 const pageArea = (props: Partial<ResultPreviewProps>) => (
-  <Area title="Price page" meta="Page, by Sam" bodyLayout="fill" {...props}>
+  <Area title="Price page" meta="Page, by Sam" actions={pageActions} bodyLayout="fill" {...props}>
     {nativePage}
   </Area>
 );

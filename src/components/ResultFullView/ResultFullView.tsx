@@ -27,8 +27,9 @@ interface ResultFullViewBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** An agent is working on it: the teal mark before `meta`. */
   working?: boolean;
   /**
-   * The buttons before Close (open in the default app, show in folder), usually `IconButton size="sm"`. Give each a
-   * `Tooltip placement="bottom"`: nothing the app draws can sit on a native page.
+   * The buttons before Close, usually `IconButton size="sm"`: for a document open in the default app and show in
+   * folder; a page has no open button. Give each a `Tooltip placement="bottom"`: nothing the app draws can sit on a
+   * native page.
    */
   actions?: ReactNode;
   /** Accessible name and tooltip of the close button. */

@@ -54,7 +54,10 @@ export interface ResultPreviewProps extends Omit<HTMLAttributes<HTMLDivElement>,
   panelCount?: number;
   /** Accessible name of the Panel tab with its count ("Panel, 2 waiting on you"). */
   panelTabName?: string;
-  /** The buttons at the end of the header (open, show in folder, close...), usually `IconButton size="sm"`. */
+  /**
+   * The buttons at the end of the header, usually `IconButton size="sm"`: for a document open in the default app, show
+   * in folder and close; a page has no open button.
+   */
   actions?: ReactNode;
   /** The result's title, one line. */
   title?: string;

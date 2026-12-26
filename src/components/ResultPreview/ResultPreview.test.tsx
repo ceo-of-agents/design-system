@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
+import { PageLine } from '../PageLine/PageLine';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { ResultPreview } from './ResultPreview';
 import type { ResultPreviewProps } from './ResultPreview';
@@ -105,6 +106,37 @@ describe('ResultPreview', () => {
     ['closed', { open: false }],
   ])('passes axe: %s', async (_name, over) => {
     const { container } = render(view(over));
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('ResultPreview with a page', () => {
+  const stopped = { status: 'message', message: { title: 'This page stopped responding.', actionLabel: 'Open it again' } } as const;
+
+  it('a stopped page gives the focus it had to the button', () => {
+    const bodyRef = createRef<HTMLDivElement>();
+    const { rerender } = render(view({ bodyLayout: 'fill', bodyRef }));
+    bodyRef.current!.focus();
+    rerender(view({ bodyLayout: 'fill', bodyRef, ...stopped }));
+    expect(screen.getByRole('button', { name: 'Open it again' })).toHaveFocus();
+  });
+
+  it('a stopped page does not take focus from elsewhere', () => {
+    const { rerender } = render(view({ bodyLayout: 'fill' }));
+    screen.getByRole('button', { name: 'Close the result' }).focus();
+    rerender(view({ bodyLayout: 'fill', ...stopped }));
+    expect(screen.getByRole('button', { name: 'Close the result' })).toHaveFocus();
+  });
+
+  it('the page line keeps the sentence with the new version and its button', async () => {
+    const onUpdate = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      view({ notice: <PageLine isolated="Isolated page" newVersion="There is a new version" updateLabel="Update" onUpdate={onUpdate} /> }),
+    );
+    expect(screen.getByText('Isolated page')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    expect(onUpdate).toHaveBeenCalledTimes(1);
     await expectNoA11yViolations(container);
   });
 });

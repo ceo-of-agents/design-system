@@ -16,7 +16,7 @@ const topLayer = ['ds-tooltip', 'ds-menu', 'ds-popover', 'ds-selection-action'];
 /** Panels that float without `position: fixed`: inside a full-window layer, or placed over the content. */
 const floating = ['.ds-dialog', '.ds-focus-view', '.ds-work-sheet', '.ds-lightbox > *', '.ds-topbar__panel'];
 /** Full-window layers: they reset the inherited value and make no region of their own. */
-const layers = ['ds-scrim', 'ds-focus-view-layer', 'ds-work-sheet-layer'];
+const layers = ['ds-scrim', 'ds-focus-view-layer', 'ds-work-sheet-layer', 'ds-result-full-view'];
 
 interface Rule {
   file: string;

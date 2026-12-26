@@ -111,3 +111,5 @@
 @import "./components/ScheduledDetail/ScheduledDetail.css";
 @import "./components/ResultCard/ResultCard.css";
 @import "./components/ResultPreview/ResultPreview.css";
+@import "./components/PageLine/PageLine.css";
+@import "./components/ResultFullView/ResultFullView.css";

@@ -6,6 +6,7 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import type { IconName } from '../Icon/icons';
 import { IconButton } from '../IconButton/IconButton';
+import { PageLine } from '../PageLine/PageLine';
 import { pictureSrc } from '../Picture/picture-story-kit';
 import { ResultPreview } from './ResultPreview';
 import type { ResultPreviewProps, ResultPreviewView } from './ResultPreview';
@@ -103,25 +104,43 @@ export const EmptyFile: Story = {
 
 export const BeingChanged: Story = { name: 'Being changed', render: () => <Area working meta="Sam is working on it" /> };
 
-export const NewVersion: Story = {
-  name: 'New version',
-  render: () => (
-    <Area
-      notice={
-        <Banner tone="neutral" actionLabel="Update" onAction={() => undefined}>
-          There is a new version
-        </Banner>
-      }
-    />
-  ),
-};
+const isolatedSentence = 'Isolated page: no internet and no access to your files';
+/** Stands for the native page the app places over the body. */
+const nativePage = <div style={{ height: '100%', background: 'var(--color-bg-raised)' }} />;
+const pageArea = (props: Partial<ResultPreviewProps>) => (
+  <Area title="Price page" meta="Page, by Sam" bodyLayout="fill" {...props}>
+    {nativePage}
+  </Area>
+);
 
-export const Isolated: Story = {
-  render: () => (
-    <Area title="Price page" meta="Page, by Sam" bodyLayout="fill" notice="Isolated page: no internet and no access to your files">
-      <div style={{ height: '100%', background: 'var(--color-bg-raised)' }} />
-    </Area>
-  ),
+export const Isolated: Story = { render: () => pageArea({ notice: <PageLine isolated={isolatedSentence} /> }) };
+export const IsolatedNewVersion: Story = {
+  name: 'Page with new version',
+  render: () =>
+    pageArea({
+      notice: <PageLine isolated={isolatedSentence} newVersion="There is a new version" updateLabel="Update" onUpdate={() => undefined} />,
+    }),
+};
+export const AsksForInternet: Story = {
+  name: 'Page that asks for the internet',
+  render: () =>
+    pageArea({
+      notice: (
+        <>
+          <PageLine isolated={isolatedSentence} newVersion="There is a new version" updateLabel="Update" onUpdate={() => undefined} />
+          <Banner tone="neutral">This page asks for the internet, so part of it may be missing.</Banner>
+        </>
+      ),
+    }),
+};
+export const PageStopped: Story = {
+  name: 'Page stopped',
+  render: () =>
+    pageArea({
+      notice: <PageLine isolated={isolatedSentence} />,
+      status: 'message',
+      message: { title: 'This page stopped responding, so the app closed it.', actionLabel: 'Open it again', onAction: () => undefined },
+    }),
 };
 
 const pager = { position: '2 of 3', previousLabel: 'Previous', nextLabel: 'Next', onPrevious: () => undefined, onNext: () => undefined };

@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useLayoutEffect, useMemo, useRef } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from 'react';
 import { Counter } from '../Badge/Badge';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -7,7 +7,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { Skeleton, SkeletonGroup } from '../Skeleton/Skeleton';
 import { StatusMark } from '../StatusMark/StatusMark';
 import { Tab, TabList, TabPanel, Tabs, useTabPanelProps } from '../Tabs/Tabs';
-import { cx } from '../_internal/refs';
+import { cx, mergeRefs } from '../_internal/refs';
 import { TruncationTooltip } from '../_internal/truncation';
 
 export type ResultPreviewView = 'panel' | 'result';
@@ -64,7 +64,7 @@ export interface ResultPreviewProps extends Omit<HTMLAttributes<HTMLDivElement>,
   meta?: ReactNode;
   /** An agent is working on it: the teal mark before `meta`. */
   working?: boolean;
-  /** One thin line under the header: a sentence, or a `Banner`. */
+  /** Under the header: a sentence, a `PageLine`, a `Banner`, or several of them one under the other. */
   notice?: ReactNode;
   /** Previous, next and the count, when the answer has several results. */
   pager?: ResultPreviewPager;
@@ -128,6 +128,12 @@ export const ResultPreview = forwardRef<HTMLDivElement, ResultPreviewProps>(func
   },
   ref,
 ) {
+  const body = useRef<HTMLDivElement | null>(null);
+  const setBody = useMemo(() => mergeRefs(body, bodyRef), [bodyRef]);
+  // The page had the focus and a message took its place (the app ended the page): its button takes it.
+  useLayoutEffect(() => {
+    if (status === 'message' && body.current && document.activeElement === body.current) body.current.querySelector('button')?.focus();
+  }, [status]);
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (!open || !onEscape || event.key !== 'Escape' || event.defaultPrevented) return;
@@ -184,7 +190,7 @@ export const ResultPreview = forwardRef<HTMLDivElement, ResultPreviewProps>(func
               ) : null}
             </div>
             {notice ? <div className="ds-result-preview__notice">{notice}</div> : null}
-            <div ref={bodyRef} tabIndex={0} className={cx('ds-result-preview__body', `ds-result-preview__body--${bodyLayout}`)}>
+            <div ref={setBody} tabIndex={0} className={cx('ds-result-preview__body', `ds-result-preview__body--${bodyLayout}`)}>
               {status === 'loading' ? (
                 <SkeletonGroup label={loadingLabel ?? ''} className="ds-result-preview__loading">
                   <Skeleton variant="title" width="60%" />

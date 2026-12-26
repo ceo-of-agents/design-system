@@ -1,5 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { readSrc, rule } from '../../../test/css-helpers';
 import { expectNoA11yViolations } from '../_internal/axe';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
@@ -86,5 +89,55 @@ describe('WaitingList', () => {
       </WaitingList>,
     );
     await expectNoA11yViolations(container);
+  });
+});
+
+/** jsdom does not lay out: the x positions are added up from the declarations, the token values and the drawn icon sizes. */
+describe('WaitingList empty line alignment', () => {
+  const json = (name: string) => JSON.parse(readFileSync(join(__dirname, `../../../tokens/${name}.json`), 'utf8'));
+  const tokens = { ...json('primitive'), ...json('semantic') };
+  const token = (path: string[]): number => {
+    const value: string = path.reduce((node, key) => node[key], tokens).$value;
+    return value.startsWith('{') ? token(value.slice(1, -1).split('.')) : parseFloat(value);
+  };
+  const head = readSrc('components/PanelSection/PanelSection.css');
+  const list = readSrc('components/WaitingList/WaitingList.css');
+  const icons = readSrc('components/Icon/Icon.css');
+
+  /** The parts of a declaration in px; nothing when the rule does not set it. */
+  const px = (body: string, property: string): number[] => {
+    const value = new RegExp(`(?:^|;|\\s)${property}:\\s*([^;]+);`).exec(body)?.[1] ?? '';
+    return (value.match(/calc\(var\([^)]*\) \* -1\)|\S+/g) ?? []).map((part) => {
+      const name = /var\(--([\w-]+)\)/.exec(part)?.[1];
+      const size = name ? token(name.split('-')) : parseFloat(part);
+      return part.endsWith('* -1)') ? -size : size;
+    });
+  };
+  /** The left value of a margin or padding shorthand. */
+  const left = (body: string, property: string) => {
+    const parts = px(body, property);
+    return parts[3] ?? parts[1] ?? parts[0] ?? 0;
+  };
+  const iconWidth = (svg: Element) => {
+    const size = svg.classList.contains('ds-icon--12') ? '.ds-icon--12' : '.ds-icon';
+    return px(rule(icons, size), 'width')[0]!;
+  };
+
+  it('centres the check under the chevron and starts the text where the title starts', () => {
+    const { container } = render(<WaitingList {...common} count={0} />);
+    const chevron = iconWidth(container.querySelector('.ds-section-head__chevron')!);
+    const check = iconWidth(container.querySelector('.ds-waiting-list__empty .ds-icon')!);
+
+    const toggle = rule(head, '.ds-section-head__toggle');
+    const chevronX = left(rule(head, '.ds-section-head'), 'padding') + left(toggle, 'margin') + left(toggle, 'padding');
+    const titleX = chevronX + chevron + px(toggle, 'gap')[0]!;
+
+    const empty = rule(list, '.ds-waiting-list__empty');
+    const inline = list.includes('.ds-waiting-list__empty .ds-icon') ? px(rule(list, '.ds-waiting-list__empty .ds-icon'), 'margin-inline') : [];
+    const [before = 0, after = before] = inline;
+    const checkX = left(empty, 'padding') + before;
+    const textX = checkX + check + after + px(empty, 'gap')[0]!;
+
+    expect({ centre: checkX + check / 2, text: textX }).toEqual({ centre: chevronX + chevron / 2, text: titleX });
   });
 });

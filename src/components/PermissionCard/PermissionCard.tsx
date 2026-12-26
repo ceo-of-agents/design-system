@@ -3,25 +3,88 @@ import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { LinkButton } from '../Link/Link';
-import { TextInput } from '../TextInput/TextInput';
 import { durationMs, usePrefersReducedMotion } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
+import { PermissionCode } from './PermissionCode';
+import { PermissionSave } from './PermissionSave';
+
+export interface PermissionCardCode {
+  /** The full text. An array: the parts of a one-line command; each is drawn on its own line, joined they are the text. */
+  text: string | readonly string[];
+  /** Small label above the block ("What it sends"). */
+  label?: string;
+}
+
+export interface PermissionCardChoice {
+  kind: 'start' | 'exact';
+  text: string;
+}
+
+export interface PermissionCardNote {
+  text: string;
+  /** Default `plain`. `warning` draws the alert icon in the warning colour. */
+  tone?: 'plain' | 'warning';
+}
+
+export interface PermissionCardSave {
+  /** "Always allow commands that start with". */
+  sentence: ReactNode;
+  /** What is saved, in code type. */
+  code?: string;
+  /** Notes that apply now (already chosen by the app), in order. */
+  notes: readonly PermissionCardNote[];
+  /** "Applies to every chat of this org on this computer. ..." */
+  scope: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  /** Only for commands. */
+  edit?: {
+    /** "Edit". */
+    label: string;
+    /** "Edit the command to allow". */
+    ariaLabel: string;
+    /** "What to allow". */
+    kindLabel: string;
+    /** "Commands that start with". */
+    startLabel: string;
+    /** "One exact command". */
+    exactLabel: string;
+    /** "Command". */
+    fieldLabel: string;
+    initial: { kind: 'start' | 'exact'; start: string; exact: string };
+    /** The text is not valid: shown under the field, notes hide, confirm is `aria-disabled`. */
+    error?: string;
+    /** The current choice: when the form opens, on each change, and null when the form closes (Cancel, Esc). */
+    onChange?: (choice: PermissionCardChoice | null) => void;
+  };
+}
 
 export interface PermissionCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'children' | 'onChange'> {
   /** "Permission needed". */
   title: string;
-  /** What the agent wants to do. */
+  /** What the agent wants to do, in a sentence. Names in `<code>` are drawn in code type. Never pass HTML from the request. */
   summary: ReactNode;
-  /** The rule offered for saving, prefilled and editable. Leave it out when no rule is offered. */
-  rule?: { label: string; value: string };
+  /** The thing asked for, whole, as code. */
+  code?: PermissionCardCode;
+  /** Small lines under the block, such as "It keeps running in the background.". */
+  codeNotes?: readonly string[];
+  /** "Long text: scroll to read all of it.", shown only while a block scrolls. */
+  scrollLabel?: string;
+  /** Step 2, what "Always allow" would save. With `alwaysAllowLabel` it gives the "Always allow" button. */
+  save?: PermissionCardSave;
+  /** Why it can only be allowed once. Shown under the buttons when there is no `save`. */
+  onceOnly?: string;
   allowLabel: string;
   alwaysAllowLabel?: string;
   denyLabel: string;
   /** "Change how this org asks for permission". Left out where no org exists yet. */
   changeLabel?: string;
   onAllow?: () => void;
-  /** Saves the edited rule. */
-  onAlwaysAllow?: (rule: string) => void;
+  /**
+   * Called by the confirm button of step 2 only. `choice` is given while the edit form is open. A result of `false`
+   * (refused) moves focus to the field. No second call is made while a returned promise is pending.
+   */
+  onAlwaysAllow?: (choice?: PermissionCardChoice) => void | boolean | Promise<void | boolean>;
   onDeny?: () => void;
   onChange?: () => void;
   /** Only "Allow" is filled while the card is the view's last item. Default true. */
@@ -39,17 +102,27 @@ export interface PermissionCardProps extends Omit<HTMLAttributes<HTMLElement>, '
   onLeft?: () => void;
   /** Where focus goes when it was inside the card as it leaves and no other pending card follows. Without it focus goes to the log. */
   returnFocusRef?: RefObject<HTMLElement>;
-  /** The question could not be shown as a card: this line replaces the summary and the rule. */
+  /** The question could not be shown as a card: this line replaces the request. */
   unreadable?: { message: string; askLabel: string; onAsk?: () => void };
 }
 
-/** The agent asks to run something. Neutral card, one filled button, and a system line once resolved. */
+/**
+ * The agent asks to run something. Step 1 is the request, whole. "Always allow" saves nothing: it opens step 2, which
+ * says what would be saved. Neutral card, one filled button, and a system line once resolved.
+ */
 export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(function PermissionCard(
-  { title, summary, rule, allowLabel, alwaysAllowLabel, denyLabel, changeLabel, onAllow, onAlwaysAllow, onDeny, onChange, last = true, autoFocus = false, resolvedLabel, leaving = false, onLeft, returnFocusRef, unreadable, className, ...rest },
+  { title, summary, code, codeNotes, scrollLabel, save, onceOnly, allowLabel, alwaysAllowLabel, denyLabel, changeLabel, onAllow, onAlwaysAllow, onDeny, onChange, last = true, autoFocus = false, resolvedLabel, leaving = false, onLeft, returnFocusRef, unreadable, className, ...rest },
   ref,
 ) {
-  const [ruleValue, setRuleValue] = useState(rule?.value ?? '');
-  const ruleId = useId();
+  const summaryId = useId();
+  const [step, setStep] = useState<1 | 2>(1);
+  const canSave = Boolean(save && alwaysAllowLabel);
+  const stepTwo = step === 2 && canSave;
+  const alwaysRef = useRef<HTMLButtonElement | null>(null);
+  const takeFocus = useRef(false);
+  const lostFocus = useRef(false);
+  const backToAlways = useRef(false);
+  const pending = useRef(false);
   const allowRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (autoFocus) allowRef.current?.focus();
@@ -63,6 +136,18 @@ export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(funct
   onLeftRef.current = onLeft;
   const slotted = Boolean(onLeft);
 
+  // Back in step 1: after Cancel focus goes to "Always allow"; if what could be saved went away, to "Allow" when the step held focus.
+  useLayoutEffect(() => {
+    if (step === 2 && !canSave) {
+      setStep(1);
+      if (lostFocus.current) allowRef.current?.focus();
+      lostFocus.current = false;
+    } else if (step === 1 && backToAlways.current) {
+      backToAlways.current = false;
+      alwaysRef.current?.focus();
+    }
+  }, [step, canSave]);
+
   // Focus inside the card as it leaves moves on before the card goes inert: next pending card, else the given element, else the log.
   useLayoutEffect(() => {
     if (!leaving) return;
@@ -71,8 +156,10 @@ export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(funct
     const all = Array.from(document.querySelectorAll<HTMLElement>('.ds-permission-card:not(.is-leaving)'));
     const next = all.find((c) => el.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
     const allow = next?.querySelector<HTMLElement>('[data-permission-allow]');
-    if (allow) {
-      allow.focus();
+    // A next card that already shows step 2 has no "Allow": its step takes focus.
+    const target = allow ?? next?.querySelector<HTMLElement>('[data-permission-step]');
+    if (target) {
+      target.focus();
       return;
     }
     if (returnFocusRef?.current) {
@@ -130,33 +217,65 @@ export const PermissionCard = forwardRef<HTMLElement, PermissionCardProps>(funct
         </>
       ) : (
         <>
-          <p className="ds-permission-card__text">{summary}</p>
-          {rule ? (
-            <div className="ds-permission-card__rule">
-              <label htmlFor={ruleId} className="ds-permission-card__rule-label">
-                {rule.label}
-              </label>
-              <TextInput id={ruleId} variant="code" size="sm" value={ruleValue} onChange={(event) => setRuleValue(event.target.value)} />
+          <p id={summaryId} className="ds-permission-card__text">
+            {summary}
+          </p>
+          {code ? <PermissionCode code={code} scrollLabel={scrollLabel} labelledBy={summaryId} /> : null}
+          {codeNotes?.length ? (
+            <div className="ds-permission-card__code-notes">
+              {codeNotes.map((note, index) => (
+                <p key={index} className="ds-permission-code__small">
+                  {note}
+                </p>
+              ))}
             </div>
           ) : null}
-          <div className="ds-permission-card__buttons">
-            <Button ref={allowRef} data-permission-allow="" size="sm" variant={last ? 'primary' : 'quiet'} onClick={onAllow}>
-              {allowLabel}
-            </Button>
-            {rule && alwaysAllowLabel ? (
-              <Button size="sm" variant="quiet" disabled={ruleValue.trim() === ''} onClick={() => onAlwaysAllow?.(ruleValue)}>
-                {alwaysAllowLabel}
-              </Button>
-            ) : null}
-            <Button size="sm" variant="quiet" onClick={onDeny}>
-              {denyLabel}
-            </Button>
-          </div>
-          {changeLabel ? (
-            <LinkButton className="ds-permission-card__change" onClick={onChange}>
-              {changeLabel}
-            </LinkButton>
-          ) : null}
+          {stepTwo && save ? (
+            <PermissionSave
+              save={save}
+              scrollLabel={scrollLabel}
+              last={last}
+              onConfirm={(choice) => onAlwaysAllow?.(choice)}
+              onCancel={() => {
+                backToAlways.current = true;
+                setStep(1);
+              }}
+              takeFocus={takeFocus}
+              lostFocus={lostFocus}
+              pending={pending}
+            />
+          ) : (
+            <>
+              <div className="ds-permission-card__buttons">
+                <Button ref={allowRef} data-permission-allow="" size="sm" variant={last ? 'primary' : 'quiet'} onClick={onAllow}>
+                  {allowLabel}
+                </Button>
+                {canSave ? (
+                  <Button
+                    ref={alwaysRef}
+                    size="sm"
+                    variant="quiet"
+                    aria-expanded={false}
+                    onClick={() => {
+                      takeFocus.current = true;
+                      setStep(2);
+                    }}
+                  >
+                    {alwaysAllowLabel}
+                  </Button>
+                ) : null}
+                <Button size="sm" variant="quiet" onClick={onDeny}>
+                  {denyLabel}
+                </Button>
+              </div>
+              {!save && onceOnly ? <p className="ds-permission-card__muted">{onceOnly}</p> : null}
+              {changeLabel ? (
+                <LinkButton className="ds-permission-card__change" onClick={onChange}>
+                  {changeLabel}
+                </LinkButton>
+              ) : null}
+            </>
+          )}
         </>
       )}
     </Card>

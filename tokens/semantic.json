@@ -680,6 +680,12 @@
     "tabstrip": {
       "$value": "{dimension.40}"
     },
+    "code": {
+      "max-height": {
+        "$value": "{dimension.240}",
+        "$description": "Tallest a code block on a card grows before it scrolls inside."
+      }
+    },
     "chat": {
       "max": {
         "$value": "{dimension.760}"

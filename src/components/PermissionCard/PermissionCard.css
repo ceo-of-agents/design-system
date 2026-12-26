@@ -1,9 +1,123 @@
-.ds-permission-card .ds-card__body { display: grid; gap: var(--space-12); justify-items: start; }
-.ds-permission-card__text { margin: 0; color: var(--color-text-secondary); overflow-wrap: anywhere; }
-.ds-permission-card__rule { display: grid; gap: var(--space-4); align-self: stretch; }
-.ds-permission-card__rule-label { font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-secondary); }
+/* One column that never grows past the card, so long text wraps instead of widening it. */
+.ds-permission-card .ds-card__body,
+.ds-permission-card__save {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  justify-items: start;
+}
+.ds-permission-card__text { justify-self: stretch; margin: 0; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+/* A name inside a sentence: code type, spaces kept as written. */
+.ds-permission-card__text code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--color-text-primary);
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .ds-permission-card__buttons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .ds-permission-card__change { font: var(--font-small); letter-spacing: var(--tracking-small); }
+.ds-permission-card__muted {
+  margin: 0;
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The code block: the look of CommandBox, with a height limit, then it scrolls inside. */
+.ds-permission-code { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); justify-self: stretch; min-width: 0; }
+.ds-permission-code__label,
+.ds-permission-code__small {
+  margin: 0;
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.ds-permission-code > .ds-permission-code__small { margin-top: var(--space-8); }
+.ds-permission-card__code-notes { display: grid; gap: var(--space-4); }
+.ds-permission-code__block {
+  box-sizing: border-box;
+  max-height: var(--size-code-max-height);
+  margin: 0;
+  padding: var(--space-12);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-soft);
+  color: var(--color-text-primary);
+  direction: ltr;
+  text-align: left;
+}
+.ds-permission-code__block:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.ds-permission-code__text {
+  display: block;
+  unicode-bidi: isolate;
+  font: var(--font-code);
+  letter-spacing: var(--tracking-code);
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A part of a command opens its own line; what wraps hangs by about two characters, so it does not look like a part. */
+.ds-permission-code__line {
+  display: block;
+  unicode-bidi: isolate;
+  padding-inline-start: var(--space-16);
+  text-indent: calc(-1 * var(--space-16));
+}
+
+/* Step 2. */
+.ds-permission-card__save {
+  justify-self: stretch;
+  border-radius: var(--radius-md);
+  animation: ds-fade-in var(--motion-duration-fast) var(--motion-easing-appear) both;
+}
+/* The ring stands clear of the text, inside the card's padding, and moves nothing. */
+.ds-permission-card__save:focus-visible { outline-offset: var(--space-8); }
+@media (prefers-reduced-motion: reduce) {
+  .ds-permission-card__save { animation: none; }
+}
+.ds-permission-card__save > .ds-field { justify-self: stretch; margin-top: 0; }
+.ds-permission-card__save > .ds-field + .ds-field { margin-top: var(--space-12); }
+.ds-permission-card__saved { justify-self: stretch; container: ds-permission-saved / inline-size; }
+.ds-permission-card__saved-row { display: flex; align-items: flex-start; gap: var(--space-8); }
+.ds-permission-card__saved-row > .ds-permission-code { flex: 1 1 0; }
+/* Centred on the first line of the code. */
+.ds-permission-card__edit { flex: none; margin-block-start: calc(var(--space-12) - var(--space-2)); }
+/* A card in the narrowest chat: the button moves under the code. */
+@container ds-permission-saved (width < 420px) {
+  .ds-permission-card__saved-row { flex-direction: column; }
+  .ds-permission-card__saved-row > .ds-permission-code { flex: none; align-self: stretch; }
+  .ds-permission-card__edit { margin-block-start: 0; }
+}
+.ds-permission-card__notes { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.ds-permission-card__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+.ds-permission-card__note > span { min-width: 0; }
+.ds-permission-card__note.is-warning { color: var(--color-status-warning-fg); }
+.ds-permission-card__note-icon { flex: none; }
+
+/* Increased contrast and forced colours drop surfaces and shadows: the card and the block keep an edge. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ds-permission-card,
+  .ds-permission-code__block { border: var(--border-width-hairline) solid var(--color-border-control); }
+}
 
 /* Resolved: the card gives way to a system line. */
 .ds-permission-resolved {

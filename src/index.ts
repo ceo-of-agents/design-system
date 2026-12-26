@@ -241,7 +241,7 @@ export type { MarkdownBodyProps } from './components/MarkdownBody/MarkdownBody';
 export { DecisionRecordDialog } from './components/DecisionRecordDialog/DecisionRecordDialog';
 export type { DecisionRecordDialogProps } from './components/DecisionRecordDialog/DecisionRecordDialog';
 export { PermissionCard } from './components/PermissionCard/PermissionCard';
-export type { PermissionCardProps } from './components/PermissionCard/PermissionCard';
+export type { PermissionCardProps, PermissionCardCode, PermissionCardChoice, PermissionCardNote, PermissionCardSave } from './components/PermissionCard/PermissionCard';
 export { QuestionCard } from './components/QuestionCard/QuestionCard';
 export type { QuestionCardProps, QuestionBlock, QuestionOption, QuestionAnswer } from './components/QuestionCard/QuestionCard';
 export { Slider } from './components/Slider/Slider';

@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { durationMs, usePrefersReducedMotion, useUnmountTimers } from '../_internal/motion';
 import { InResizablePanelContext, PanelResizeContext } from '../_internal/panel-resize';
 import { cx } from '../_internal/refs';
 import { ResizeHandle } from '../ResizeHandle/ResizeHandle';
 import { createReadingAnchor } from './reading-anchor';
-import { defaultSideWidth, sideLayout, sideRange } from './side-layout';
+import { defaultPreviewWidth, defaultSideWidth, sideLayout, sideRange } from './side-layout';
+import type { SideKind } from './side-layout';
 
 export type TimelineMode = 'auto' | 'docked' | 'overlay';
 
@@ -15,6 +17,8 @@ export interface ShellAnnouncements {
   phase?: string;
   /** Dispatch sentence ("2 tasks working"). Announced politely. */
   dispatch?: string;
+  /** What opened in the side area ("Result open: Launch plan"). Announced politely. Needs `sideKind` or `previewResize`. */
+  preview?: string;
 }
 
 export interface SideResize {
@@ -60,6 +64,15 @@ export interface AppShellProps {
    * `timelineMode="docked"` means the timeline panel is docked open now, and its width is kept free.
    */
   sideResize?: SideResize;
+  /**
+   * What the side area holds. `preview` gives it the preview's width rule (at least `size.preview.min`, at most what
+   * leaves the chat its floor, half of chat plus side area by default) and lets its content manage its own scroll.
+   * A change from `panel` to `preview` animates the width. Without it, or with `panel`, nothing changes. Keep the
+   * same element in `side` across the change (see `ResultPreview`'s `open`), or the panel content remounts.
+   */
+  sideKind?: SideKind;
+  /** The preview's own saved width and handle, used while `sideKind` is `preview`. Without it: the default, no handle. */
+  previewResize?: SideResize;
   /** Visually hidden polite status messages. Text comes from the caller. */
   announcements?: ShellAnnouncements;
   /** Debounce of the waiting announcement, in milliseconds. */
@@ -112,6 +125,8 @@ export function AppShell({
   sideId = 'side-panel',
   sideLabel,
   sideResize,
+  sideKind,
+  previewResize,
   announcements,
   waitingDelay = 1000,
   className,
@@ -126,7 +141,14 @@ export function AppShell({
   const aside = useRef<HTMLElement | null>(null);
   /** The width of a drag or of keys not committed yet. */
   const live = useRef<number | null>(null);
-  const resizable = sideResize !== undefined;
+  const preview = sideKind === 'preview';
+  const resize = preview ? previewResize : sideResize;
+  const resizable = preview || sideResize !== undefined;
+  const reduced = usePrefersReducedMotion();
+  const later = useUnmountTimers();
+  const wasPreview = useRef(preview);
+  /** The body width while the preview opens, else null. */
+  const opening = useRef<number | null>(null);
   const hasSide = Boolean(side);
   /** This render's `paint`, for the ResizeObserver callback. */
   const latestPaint = useRef<(width: number | null) => void>(() => {});
@@ -137,8 +159,9 @@ export function AppShell({
       for (const entry of entries) {
         if (entry.target === body.current) {
           if (resizable) {
-            // React paints the new state a frame later, so the panel takes its width now, without a glide.
-            aside.current?.removeAttribute('data-glide');
+            // React paints the new state a frame later, so the panel takes its width now, without a glide. The first
+            // notification of an observer that started as the preview opened has the same width: it keeps the glide.
+            if (opening.current !== entry.contentRect.width) aside.current?.removeAttribute('data-glide');
             latestPaint.current(entry.contentRect.width);
           }
           setBodyWidth(entry.contentRect.width);
@@ -172,12 +195,17 @@ export function AppShell({
   }
   /** The width rule for a body of this width; null when the panel is not resizable. */
   const fit = (width: number | null) => {
-    if (!sideResize) return null;
+    if (!resizable) return null;
+    const saved = resize?.width ?? null;
     let docks = timelineMode === 'docked';
     if (timelineMode === 'auto' && width !== null) {
-      docks = sideLayout({ bodyWidth: width, savedWidth: sideResize.width, timelineOpen, sideOpen }).timelineDocks;
+      docks = sideLayout({ bodyWidth: width, savedWidth: saved, timelineOpen, sideOpen, sideKind }).timelineDocks;
     }
-    return { docks, ...sideRange(width ?? Infinity, sideResize.width, timelineOpen && docks) };
+    const range = sideRange(width ?? Infinity, saved, timelineOpen && docks, sideKind);
+    const reset = preview
+      ? defaultPreviewWidth(width ?? Infinity, timelineOpen && docks, range.min, range.max)
+      : defaultSideWidth(range.min, range.max);
+    return { docks, reset, ...range };
   };
   const layout = fit(bodyWidth);
   if (layout) docked = layout.docks;
@@ -197,6 +225,28 @@ export function AppShell({
       node.removeAttribute('data-glide');
     }
   };
+  // Declared before the paint below: the glide is on the panel before it takes the preview's width.
+  useLayoutEffect(() => {
+    if (wasPreview.current === preview) return;
+    wasPreview.current = preview;
+    live.current = null;
+    const node = aside.current;
+    if (!node) return;
+    opening.current = null;
+    node.removeAttribute('data-glide');
+    setResizing(false);
+    // Only the opening moves; leaving the preview, a hidden area and reduced motion change the width at once.
+    if (!preview || !sideOpen || reduced) return;
+    opening.current = bodyWidth;
+    node.setAttribute('data-glide', '');
+    setResizing(true);
+    later(() => {
+      if (opening.current === null) return;
+      opening.current = null;
+      node.removeAttribute('data-glide');
+      setResizing(false);
+    }, durationMs('base'));
+  }, [preview, sideOpen, reduced, bodyWidth, later]);
   useLayoutEffect(() => {
     latestPaint.current = paint;
     paint(bodyWidth);
@@ -211,20 +261,22 @@ export function AppShell({
   const waiting = useDebounced(announcements?.waiting, waitingDelay);
 
   const handle =
-    sideResize && layout && side && sideOpen && !sideResize.disabled && bodyWidth !== null && layout.min < layout.max ? (
+    resize && layout && side && sideOpen && !resize.disabled && bodyWidth !== null && layout.min < layout.max ? (
       <ResizeHandle
-        label={sideResize.label}
-        valueText={sideResize.valueText}
-        hint={sideResize.hint}
+        // A handle each: what is pending on one is committed to its own width, never to the other's.
+        key={preview ? 'preview' : 'panel'}
+        label={resize.label}
+        valueText={resize.valueText}
+        hint={resize.hint}
         controls={sideId}
         value={layout.width}
         min={layout.min}
         max={layout.max}
-        defaultValue={defaultSideWidth(layout.min, layout.max)}
-        onChange={sideResize.onChange}
+        defaultValue={layout.reset}
+        onChange={resize.onChange}
         onCommit={(px) => {
           live.current = null;
-          sideResize.onCommit(px);
+          resize.onCommit(px);
           // Painted again with whatever the app now passes as `width`.
           redraw((n) => n + 1);
         }}
@@ -262,7 +314,7 @@ export function AppShell({
               ref={aside}
               id={sideId}
               aria-label={sideLabel}
-              className={cx('ds-app-shell__side', resizable && 'ds-app-shell__side--resizable')}
+              className={cx('ds-app-shell__side', resizable && 'ds-app-shell__side--resizable', preview && 'ds-app-shell__side--preview')}
               hidden={!sideOpen}
             >
               <InResizablePanelContext.Provider value={resizable}>{side}</InResizablePanelContext.Provider>
@@ -279,6 +331,11 @@ export function AppShell({
       <div className="ds-visually-hidden" role="status" aria-live="polite">
         {announcements?.dispatch}
       </div>
+      {sideKind !== undefined || previewResize !== undefined ? (
+        <div className="ds-visually-hidden" role="status" aria-live="polite">
+          {announcements?.preview}
+        </div>
+      ) : null}
     </div>
   );
 

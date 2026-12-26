@@ -218,6 +218,18 @@ export interface TabPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, 'rol
   value: string;
 }
 
+/** What ties an element to the tab of `value`. Internal: for a panel that must stay the same element with no tabs. */
+export function useTabPanelProps(value: string) {
+  const { value: selectedValue, base } = useTabs('TabPanel');
+  return {
+    role: 'tabpanel' as const,
+    id: `${base}-panel-${value}`,
+    'aria-labelledby': `${base}-tab-${value}`,
+    hidden: selectedValue !== value,
+    tabIndex: 0,
+  };
+}
+
 /** The `role="tabpanel"` of one tab. Panels that are not selected stay in the document and are `hidden`. */
 export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(function TabPanel({ value, className, ...rest }, ref) {
   const { value: selectedValue, base } = useTabs('TabPanel');

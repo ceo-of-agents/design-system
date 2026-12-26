@@ -122,7 +122,7 @@ export type {
 export { AppShell } from './components/AppShell/AppShell';
 export type { AppShellProps, ShellAnnouncements, SideResize, TimelineMode } from './components/AppShell/AppShell';
 export { sideLayout } from './components/AppShell/side-layout';
-export type { SideLayout, SideLayoutInput } from './components/AppShell/side-layout';
+export type { SideKind, SideLayout, SideLayoutInput } from './components/AppShell/side-layout';
 export { createReadingAnchor } from './components/AppShell/reading-anchor';
 export type { ReadingAnchor } from './components/AppShell/reading-anchor';
 export { ResizeHandle } from './components/ResizeHandle/ResizeHandle';
@@ -269,3 +269,12 @@ export { RunRow } from './components/RunRow/RunRow';
 export type { RunRowProps, RunDetail, RunLink, RunSection } from './components/RunRow/RunRow';
 export { ScheduledDetail } from './components/ScheduledDetail/ScheduledDetail';
 export type { ScheduledDetailProps, DetailAction } from './components/ScheduledDetail/ScheduledDetail';
+export { ResultCard } from './components/ResultCard/ResultCard';
+export type { ResultCardProps, ResultCardStatus } from './components/ResultCard/ResultCard';
+export { ResultPreview } from './components/ResultPreview/ResultPreview';
+export type {
+  ResultPreviewProps,
+  ResultPreviewMessage,
+  ResultPreviewPager,
+  ResultPreviewView,
+} from './components/ResultPreview/ResultPreview';

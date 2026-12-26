@@ -96,7 +96,9 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `ConfirmBar` (confirm primary in Settings, quiet in the composer) | default, cancel focus on open, confirm hover and pressed |
 | `Dialog` (sm, lg; head close, body, actions), `ConfirmDialog` (choice, destructive, command) | open, busy, error; focus trap, inert page, focus return |
 | `Lightbox` (image, previous, next, counter, close; optional name, description, zoom, backing switch and actions) | first, middle, last image; control hover, focus-visible, pressed; zoomed, both backings, disabled action |
-| `PictureTile`, `PictureGroup` (a picture in an answer: stage, name, `more` menu; grid of equal stages with "show more") | ready, hover, focus-visible, pressed, being made, loading, problem; one to many, narrow |
+| `PictureTile`, `PictureGroup` (a picture in an answer: stage, name, `more` menu; grid of equal stages with "show more") | ready, hover, focus-visible, pressed, being made, loading, problem, open beside the chat; one to many, narrow |
+| `ResultCard` (a result of an agent in the chat: thumbnail or type icon, title button over the whole card, `more` menu) | default, hover, focus-visible, open, changing, changed, not found, too large, opens outside, outside the folders |
+| `ResultPreview` (the side area with a result: Panel and Result tabs, actions, title, meta, notice line, pager, scrolling body), with `AppShell` `sideKind` and `previewResize` | ready, loading, error, empty, panel view, closed, 360 wide |
 | `Card` (static, soft, compact), `InteractiveCard` (button or link) | default, hover, focus-visible, selected, disabled |
 | `DepartmentList`, `DepartmentRow` (avatar, "Name (Role)", revealed actions, working Dot, truncation tooltip) | default, hover, focus-within, working, truncated, disabled |
 | `SkillsList` (select or open mode), `SkillsRow` (chips, stacked org tiles, Connect button, `copies`), `SkillsCopyLine` (note, two chips, department avatars or a "Not connected" text), `SkillsRowSkeleton` | default, hover, focus-visible, selected, skeleton, copies folded and open, narrow |

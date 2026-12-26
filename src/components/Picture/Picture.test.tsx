@@ -77,6 +77,17 @@ describe('PictureTile', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('beside the chat: the side panel mark, and the one open there is current and ringed', () => {
+    const { rerender, container } = render(<PictureTile {...sample()} />);
+    const mark = () => container.querySelector('.ds-picture__mark')!.innerHTML;
+    const full = mark();
+    expect(openButton()).not.toHaveAttribute('aria-current');
+    rerender(<PictureTile {...sample({ opensBeside: true, shownBeside: true })} />);
+    expect(mark()).not.toBe(full);
+    expect(openButton()).toHaveAttribute('aria-current', 'true');
+    expect(container.querySelector('.ds-picture')).toHaveClass('ds-picture--shown');
+  });
+
   it('problem: plain text, the one action and the menu', async () => {
     const onClick = vi.fn();
     const user = userEvent.setup();

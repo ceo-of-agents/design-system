@@ -109,3 +109,5 @@
 @import "./components/SchedulePlanCard/SchedulePlanCard.css";
 @import "./components/RunRow/RunRow.css";
 @import "./components/ScheduledDetail/ScheduledDetail.css";
+@import "./components/ResultCard/ResultCard.css";
+@import "./components/ResultPreview/ResultPreview.css";

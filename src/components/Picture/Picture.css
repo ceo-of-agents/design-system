@@ -51,6 +51,17 @@ button.ds-picture__stage.is-focus {
   outline-offset: var(--focus-offset);
 }
 
+/* Open in the side area: a ring outside the stage, so it also shows around a light backing. With keyboard focus the
+   focus colour fills the gap, so both stay visible. */
+.ds-picture--shown > .ds-picture__stage,
+.ds-picture--shown > button.ds-picture__stage:focus-visible,
+.ds-picture--shown > button.ds-picture__stage.is-focus {
+  outline: var(--border-width-ring) solid var(--color-border-selected);
+  outline-offset: var(--space-2);
+}
+.ds-picture--shown > button.ds-picture__stage:focus-visible,
+.ds-picture--shown > button.ds-picture__stage.is-focus { box-shadow: 0 0 0 var(--space-2) var(--color-focus-ring); }
+
 .ds-picture__image {
   display: block;
   max-width: 100%;

@@ -34,6 +34,11 @@
   background: var(--color-bg-side);
 }
 .ds-app-shell__side[hidden] { display: none; }
+/* A preview scrolls inside itself. */
+.ds-app-shell__side--preview {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
 
 /* Resizable (opt-in). The width is set on the panel by script and is not inherited, so a drag restyles nothing else. */
 @property --ds-side-width {

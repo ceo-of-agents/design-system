@@ -183,3 +183,33 @@ export const LongText: Story = {
     </Column>
   ),
 };
+
+export const BesideTheChat: Story = {
+  name: 'Beside the chat',
+  render: () => {
+    const tiles: [string, string | null, PictureTileProps][] = [
+      ['press opens the side area (hover)', 'hover', sample({ opensBeside: true })],
+      ['open there now', null, sample({ opensBeside: true, shownBeside: true })],
+      ['open there, keyboard focus', 'focus', sample({ opensBeside: true, shownBeside: true })],
+    ];
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-24)', padding: 'var(--space-8)' }}>
+        {tiles.map(([label, state, props]) => {
+          const tile = (
+            <div style={{ width: 'var(--size-popover)' }}>
+              <p style={{ color: 'var(--color-text-muted)', font: 'var(--font-small)' }}>{label}</p>
+              <PictureTile {...props} />
+            </div>
+          );
+          return state ? (
+            <ForceState key={label} state={state as 'hover' | 'focus'} target=".ds-picture__stage">
+              {tile}
+            </ForceState>
+          ) : (
+            <div key={label}>{tile}</div>
+          );
+        })}
+      </div>
+    );
+  },
+};

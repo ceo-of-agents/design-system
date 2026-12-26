@@ -46,6 +46,10 @@ export interface PictureTileProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   openLabel?: string;
   /** Without it the picture is not a button. */
   onOpen?: () => void;
+  /** A press opens the picture in the side area, not full screen: the mark on the stage is the side panel's. */
+  opensBeside?: boolean;
+  /** This picture is the one open in the side area: a ring around the stage. */
+  shownBeside?: boolean;
   /** Accessible name of the `more` button and of its menu. */
   moreLabel?: string;
   /** The `more` button shows only when there are items, and only on a ready or problem tile. */
@@ -86,6 +90,8 @@ export const PictureTile = forwardRef<HTMLDivElement, PictureTileProps>(function
     backing,
     openLabel,
     onOpen,
+    opensBeside = false,
+    shownBeside = false,
     moreLabel,
     menuItems,
     makingLabel,
@@ -128,11 +134,12 @@ export const PictureTile = forwardRef<HTMLDivElement, PictureTileProps>(function
         className={stageClass}
         aria-label={openLabel ?? name}
         aria-describedby={description ? descriptionId : undefined}
+        aria-current={shownBeside ? 'true' : undefined}
         onClick={onOpen}
       >
         {image}
         <span className="ds-picture__mark" aria-hidden="true">
-          <Icon name="expand" size={16} />
+          <Icon name={opensBeside ? 'side-panel' : 'expand'} size={16} />
         </span>
       </button>
     );
@@ -182,6 +189,7 @@ export const PictureTile = forwardRef<HTMLDivElement, PictureTileProps>(function
         ratio !== undefined && ratio > wideRatio && 'ds-picture--wide',
         status !== 'problem' && backing && 'ds-picture--backed',
         ready && scalable && 'ds-picture--scalable',
+        shownBeside && 'ds-picture--shown',
         className,
       )}
       style={{ ...sized, ...style }}

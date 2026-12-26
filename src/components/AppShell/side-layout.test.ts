@@ -1,4 +1,4 @@
-import { sideLayout } from './side-layout';
+import { sideLayout, defaultPreviewWidth } from './side-layout';
 
 const at = (windowWidth: number, savedWidth: number | null = null, timelineOpen = false, sideOpen = true) =>
   sideLayout({ bodyWidth: windowWidth - 72, savedWidth, timelineOpen, sideOpen });
@@ -51,5 +51,41 @@ describe('sideLayout', () => {
   it('never goes under the minimum, where there is no choice left', () => {
     expect(at(700, 400)).toMatchObject({ min: 256, max: 256, width: 256 });
     expect(sideLayout({ bodyWidth: NaN, savedWidth: 400, timelineOpen: false, sideOpen: true }).width).toBe(256);
+  });
+});
+
+describe('sideLayout for a result preview', () => {
+  const at = (window: number, over: Partial<Parameters<typeof sideLayout>[0]> = {}) =>
+    sideLayout({ bodyWidth: window - 72, savedWidth: null, timelineOpen: false, sideOpen: true, sideKind: 'preview', ...over });
+
+  it.each([
+    [960, 360],
+    [1280, 564],
+    [1440, 644],
+    [1920, 720],
+  ])('at a %i window the default is %i', (window, width) => {
+    expect(at(window).width).toBe(width);
+  });
+
+  it('goes from 360 to what leaves the chat its floor, and keeps the chosen width inside it', () => {
+    expect(at(1280)).toMatchObject({ min: 360, max: 680, chatMin: 448 });
+    expect(at(1280, { savedWidth: 2000 }).width).toBe(680);
+    expect(at(1280, { savedWidth: 100 }).width).toBe(360);
+    expect(at(1280, { savedWidth: Number.NaN }).width).toBe(564);
+  });
+
+  it('the timeline docks only with 480 left for the result, from a 1552 window', () => {
+    expect(at(1551, { timelineOpen: true }).timelineDocks).toBe(false);
+    expect(at(1552, { timelineOpen: true })).toMatchObject({ timelineDocks: true, max: 480, width: 480, chatMin: 560 });
+    expect(at(1551, { timelineOpen: true }).max).toBe(951);
+  });
+
+  it('the default reset is half of the chat plus side area, at most 720', () => {
+    expect(defaultPreviewWidth(1208, false, 360, 680)).toBe(564);
+    expect(defaultPreviewWidth(1848, false, 360, 1320)).toBe(720);
+  });
+
+  it('a hidden side area does not hold the timeline back', () => {
+    expect(at(1080, { sideOpen: false }).timelineDocks).toBe(true);
   });
 });

@@ -671,6 +671,13 @@
       "min-width": { "$value": "{dimension.200}", "$description": "Narrowest stage of a single picture. Also the least height of a single stage whose picture size is not known." },
       "min-height": { "$value": "{dimension.120}", "$description": "Lowest stage of a single picture." }
     },
+    "result-card": { "$value": "{dimension.440}", "$description": "Widest a result card in an answer." },
+    "result-thumb": { "$value": "{dimension.56}", "$description": "Thumbnail or type icon box of a result card." },
+    "preview": {
+      "min": { "$value": "{dimension.360}", "$description": "Narrowest result preview in the side area." },
+      "default-max": { "$value": "{dimension.720}", "$description": "Widest default result preview (half of chat plus side area up to this)." },
+      "docked-min": { "$value": "{dimension.480}", "$description": "Room a result preview keeps for the timeline panel to stay docked." }
+    },
     "rail": {
       "$value": "{dimension.72}"
     },

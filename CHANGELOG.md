@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Removed
 
+- Breaking, `PermissionCard`: the `rule` prop is replaced. The card now has two steps: the request as a code block (`code`, `codeNotes`, `scrollLabel`), and behind "Always allow" what would be saved (`save`, with an edit form for commands), or `onceOnly` when nothing can be saved. `onAlwaysAllow` is now called by the confirm button of step 2, with the choice of the edit form or nothing, and may answer `false`. What an app must do: pass finished strings in these props instead of `rule`. New token `size.code.max-height`; `FormField` takes `announceError`.
 - Breaking, `ScheduledDetail`: the props `backLabel` and `onBack` are removed and it draws no back button. The one back button of the view is the one of `ScheduledArea` (#97).
 
 ### Changed

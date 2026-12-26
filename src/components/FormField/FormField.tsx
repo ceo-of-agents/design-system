@@ -30,6 +30,8 @@ export interface FormFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   hint?: ReactNode;
   /** What happened and what to do. Shown with the alert icon under the control; the control turns invalid. */
   error?: ReactNode;
+  /** `false` when the caller announces the error itself: the error region is then not live. Default true. */
+  announceError?: boolean;
   /** The control is a group of checkboxes or radios: the label names the group (`aria-labelledby`) instead of pointing at one control. */
   group?: boolean;
   /** A control, or a function that receives the wiring props. For `readonly`, the value. */
@@ -41,7 +43,7 @@ export interface FormFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
  * group), the hint and error ids are in `aria-describedby`, and the error sits in a polite live region so it is read when it appears.
  */
 export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function FormField(
-  { variant = 'stacked', label, hint, error, group = false, className, children, ...rest },
+  { variant = 'stacked', label, hint, error, group = false, announceError = true, className, children, ...rest },
   ref,
 ) {
   const base = useId();
@@ -74,7 +76,7 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
           </p>
         ) : null}
         {hasError ? (
-          <div aria-live="polite" className="ds-field__feedback">
+          <div aria-live={announceError ? 'polite' : undefined} className="ds-field__feedback">
             <p id={errorId} className="ds-field__error">
               <Icon name="alert" size={16} className="ds-field__error-icon" />
               <span>{error}</span>
@@ -104,7 +106,7 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(function For
           {hint}
         </p>
       ) : null}
-      <div aria-live="polite" className="ds-field__feedback">
+      <div aria-live={announceError ? 'polite' : undefined} className="ds-field__feedback">
         {hasError ? (
           <p id={errorId} className="ds-field__error">
             <Icon name="alert" size={16} className="ds-field__error-icon" />

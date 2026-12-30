@@ -234,6 +234,44 @@ describe('TimelinePanel', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('draws filters between the search and the status line, outside the body, and nothing without them', () => {
+    const { container, rerender } = render(panel());
+    expect(container.querySelector('.ds-tl-panel__filters')).toBeNull();
+    rerender(panel({ filters: <button type="button">Hiring</button> }));
+    const slot = container.querySelector('.ds-tl-panel__filters')!;
+    expect(slot).toContainElement(screen.getByRole('button', { name: 'Hiring' }));
+    expect(slot.previousElementSibling).toHaveClass('ds-tl-panel__search');
+    expect(slot.nextElementSibling).toHaveClass('ds-tl-panel__status');
+    expect(slot.closest('.ds-tl-panel__body')).toBeNull();
+    const filters = rule(readSrc('components/Timeline/Timeline.css'), '.ds-tl-panel__filters');
+    expect(filters).toContain('padding: var(--space-8) var(--space-12);');
+  });
+
+  it('offers the status action after the text, outside the same live region', async () => {
+    const onAction = vi.fn();
+    const action = { label: 'Show all', onAction };
+    const user = userEvent.setup();
+    const { rerender } = render(panel({ searchStatusAction: action }));
+    const status = screen.getByRole('status');
+    expect(status).toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: 'Show all' })).not.toBeInTheDocument();
+    rerender(panel({ searchStatus: '3 of 12 topics.', searchStatusAction: action }));
+    const link = screen.getByRole('button', { name: 'Show all' });
+    expect(screen.getByRole('status')).toBe(status);
+    expect(status).toHaveTextContent(/^3 of 12 topics\.$/);
+    expect(status).not.toContainElement(link);
+    expect(link).toHaveClass('ds-filter-status__action');
+    expect(status.parentElement).toHaveTextContent('3 of 12 topics. Show all');
+    await user.click(link);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    rerender(panel({ searchStatus: '3 of 12 topics.' }));
+    expect(screen.queryByRole('button', { name: 'Show all' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBe(status);
+    rerender(panel({ searchStatus: '', searchStatusAction: action }));
+    expect(screen.queryByRole('button', { name: 'Show all' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBe(status);
+  });
+
   it('has no detectable accessibility violations', async () => {
     const { container } = render(<div>{rail()}{panel({ query: 'x' })}</div>);
     await expectNoA11yViolations(container);

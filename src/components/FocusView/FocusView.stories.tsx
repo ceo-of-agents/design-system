@@ -37,14 +37,18 @@ export const Playground: Story = {
   },
 };
 
-function Inline({ start = 0, items = sampleItems }: { start?: number; items?: typeof sampleItems }) {
+function Inline({ start = 0, items = sampleItems, onTagClick }: { start?: number; items?: typeof sampleItems; onTagClick?: () => void }) {
   const [index, setIndex] = useState(start);
-  return <FocusView inline open items={items} labels={sampleLabels} index={index} onIndexChange={setIndex} onClose={() => undefined} />;
+  return <FocusView inline open items={items} labels={sampleLabels} index={index} onIndexChange={setIndex} onClose={() => undefined} onTagClick={onTagClick} />;
 }
 
 export const Approve: Story = { render: () => <Inline /> };
 export const DecideWithOptions: Story = { render: () => <Inline start={1} /> };
 export const Task: Story = { render: () => <Inline start={2} /> };
+export const TagButton: Story = {
+  parameters: { docs: { description: { story: '`tagLabel` is a second chip. With `tagActionLabel` and `onTagClick` it is a button that opens what it names.' } } },
+  render: () => <Inline items={sampleItems.map((item) => ({ ...item, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch' }))} onTagClick={() => undefined} />,
+};
 export const Empty: Story = { render: () => <Inline items={[]} /> };
 
 export const ApproveAllSequence: Story = {

@@ -6,6 +6,7 @@ import { Link } from '../Link/Link';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { WaitingList } from '../WaitingList/WaitingList';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
+import { TagChip } from '../_internal/tag-chip';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
 import { askOwner, hostileQuote, italianLabels, reportCard, reportQuote, reportSource, sampleLabels } from './sample';
@@ -135,6 +136,22 @@ export const LongTitleNoBody: Story = {
     title: 'Check the draft of the launch note, the three links at the end and the tone of the second paragraph, then tell me whether it can go out today or should wait for the screenshots that are still being prepared',
   },
   decorators: [narrow],
+};
+export const TagButton: Story = {
+  parameters: { docs: { description: { story: '`onTagClick` with `tagActionLabel` makes the tag chip a button that opens what it names. It does not open the card. At rest, hover, pressed and focus; then a long name, which wraps.' } } },
+  render: (args) => (
+    <div style={{ maxWidth: 'var(--size-panel-side)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-12)' }}>
+      <WaitingCard {...args} compact onOpen={() => undefined} tagLabel="Beta launch" tagActionLabel="Open Beta launch" onTagClick={() => undefined} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
+        {['is-hover', 'is-pressed', 'is-focus'].map((state) => (
+          <TagChip key={state} className={state} label="Open Beta launch" onClick={() => undefined}>
+            Beta launch
+          </TagChip>
+        ))}
+      </div>
+      <WaitingCard {...args} compact urgency="high" urgencyLabel="High" tagLabel="Website and online orders for the holidays" tagActionLabel="Open Website and online orders for the holidays" onTagClick={() => undefined} />
+    </div>
+  ),
 };
 export const AvatarButton: Story = {
   parameters: { docs: { description: { story: '`onAvatarClick` with `avatarLabel` makes the avatar a button. It does not open the card.' } } },

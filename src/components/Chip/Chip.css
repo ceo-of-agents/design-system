@@ -30,6 +30,30 @@
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
 }
 
+/* A chip that opens what it names (the tag of a waiting item): the still chip at rest, a hover and a pressed fill. */
+.ds-chip--action {
+  position: relative;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move);
+}
+/* The chip is lower than the smallest hit target: the press area reaches over and under it. */
+.ds-chip--action::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--size-chip) - var(--size-hit-min)) / 2);
+}
+.ds-chip--action:hover,
+.ds-chip--action.is-hover { background: var(--color-bg-soft-hover); }
+.ds-chip--action:active,
+.ds-chip--action.is-pressed { background: var(--color-bg-soft-pressed); transition-duration: var(--motion-duration-press); }
+.ds-chip--action:focus-visible,
+.ds-chip--action.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
 /* File chip */
 .ds-chip--file { background: var(--color-bg-soft); color: var(--color-text-primary); }
 .ds-chip--removable { padding-right: 0; cursor: default; }

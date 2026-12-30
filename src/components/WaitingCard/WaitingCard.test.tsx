@@ -288,6 +288,34 @@ describe('WaitingCard', () => {
   });
 });
 
+describe('WaitingCard tag button', () => {
+  const tagged: WaitingCardProps = { ...base, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch' };
+
+  it('makes the tag a button that opens what it names and not the card, by pointer and by keyboard', async () => {
+    const onTagClick = vi.fn();
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<WaitingCard {...tagged} onTagClick={onTagClick} onOpen={onOpen} urgency="high" urgencyLabel="High" />);
+    const tag = screen.getByRole('button', { name: 'Open Beta launch' });
+    expect(tag).toHaveTextContent('Beta launch');
+    expect([...container.querySelectorAll('.ds-waiting-card__head .ds-chip')].map((c) => c.textContent)).toEqual(['Approve', 'Beta launch', 'High']);
+    await user.click(tag);
+    tag.focus();
+    await user.keyboard('{Enter}');
+    expect(onTagClick).toHaveBeenCalledTimes(2);
+    expect(onOpen).not.toHaveBeenCalled();
+    await expectNoA11yViolations(container);
+  });
+
+  it('stays a plain chip without a handler or without a name', () => {
+    const { rerender } = render(<WaitingCard {...tagged} />);
+    expect(screen.queryByRole('button', { name: /Beta launch/ })).not.toBeInTheDocument();
+    rerender(<WaitingCard {...tagged} onTagClick={() => undefined} tagActionLabel={undefined} />);
+    expect(screen.queryByRole('button', { name: /Beta launch/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Beta launch')).toHaveClass('ds-chip');
+  });
+});
+
 describe('WaitingCard from a report', () => {
   afterEach(() => {
     vi.useRealTimers();

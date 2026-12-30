@@ -46,6 +46,15 @@ describe('WaitingList', () => {
     expect(onOpenFocusView).toHaveBeenCalled();
   });
 
+  it('draws `actions` in the header before the focus view button, also without one', () => {
+    const actions = <button type="button">Group</button>;
+    const { container, rerender } = render(<WaitingList {...common} count={1} actions={actions} onOpenFocusView={() => undefined}><WaitingCard {...card('First')} /></WaitingList>);
+    const names = () => [...container.querySelectorAll('.ds-section-head__actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    expect(names()).toEqual(['Group', 'Open focus view']);
+    rerender(<WaitingList {...common} count={1} actions={actions}><WaitingCard {...card('First')} /></WaitingList>);
+    expect(names()).toEqual(['Group']);
+  });
+
   it('empty: the line "Nothing waiting on you" and no focus view button', () => {
     render(<WaitingList {...common} count={0} onOpenFocusView={() => undefined} />);
     expect(screen.getByText('Nothing waiting on you')).toBeInTheDocument();

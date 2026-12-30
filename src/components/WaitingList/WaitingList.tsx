@@ -20,6 +20,8 @@ export interface WaitingListProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   focusViewShortcut?: string;
   /** Opens the focus view. The button shows only when this is given and at least one item asks you. */
   onOpenFocusView?: () => void;
+  /** One more Icon button (size sm) in the header, before the focus view button: a toggle of how the cards are grouped, for example. */
+  actions?: ReactNode;
   /** "Nothing waiting on you". */
   emptyLabel: string;
   /** Under the last card of an old format. */
@@ -35,7 +37,7 @@ export interface WaitingListProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
 
 /** The "Waiting on you" section of the side panel: a toggle with a count, the focus view button (only with `onOpenFocusView`), then the cards. */
 export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function WaitingList(
-  { title, count, countLabel, focusViewLabel, focusViewShortcut, onOpenFocusView, emptyLabel, oldFormatHint, unparsed, open, defaultOpen, onOpenChange, className, children, ...rest },
+  { title, count, countLabel, focusViewLabel, focusViewShortcut, onOpenFocusView, actions, emptyLabel, oldFormatHint, unparsed, open, defaultOpen, onOpenChange, className, children, ...rest },
   ref,
 ) {
   const items = Children.toArray(children);
@@ -54,6 +56,7 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       <Icon name="expand" size={16} />
     </IconButton>
   );
+  const focusView = count > 0 && onOpenFocusView ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : null;
   return (
     <PanelSection
       {...rest}
@@ -66,7 +69,7 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       className={cx('ds-waiting-list', className)}
-      actions={count > 0 && onOpenFocusView ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
+      actions={actions || focusView ? <>{actions}{focusView}</> : undefined}
     >
       {items.length > 0 ? (
         <ul ref={motion.ref} className="ds-waiting-list__items">

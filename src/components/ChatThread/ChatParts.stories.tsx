@@ -202,6 +202,26 @@ export const StaticQuotes: Story = {
   ),
 };
 
+const longLink = 'https://example.com/releases/2026/notes/a-very-long-address-with-no-place-to-break-0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz';
+
+export const LongLinkQuotes: Story = {
+  name: 'Quotes with a long link',
+  parameters: { docs: { description: { story: 'A quote stays on one line and is cut with an ellipsis, also when it holds a long link with no place to break. Open the folded list to see it with three quotes.' } } },
+  render: () => (
+    <div style={wrap}>
+      <ReplyQuotes quotes={[{ ...quote('1', longLink), onJump: () => {} }]} foldLabel="" showLabel="" hideLabel="" />
+      <ReplyQuotes quotes={[{ ...quote('1', 'Can you check this page?'), onJump: () => {} }, { ...quote('2', longLink), onJump: () => {} }]} foldLabel="" showLabel="" hideLabel="" />
+      <ReplyQuotes quotes={[quote('1', longLink)]} foldLabel="" showLabel="" hideLabel="" />
+      <ReplyQuotes
+        quotes={[quote('1', 'Can you check this page?'), quote('2', longLink), quote('3', 'And the changelog too')]}
+        foldLabel="3 messages"
+        showLabel="Show the 3 messages this reply answers"
+        hideLabel="Hide the 3 messages this reply answers"
+      />
+    </div>
+  ),
+};
+
 export const ChapterMarkers: Story = {
   render: () => (
     <div style={wrap}>

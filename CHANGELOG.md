@@ -63,6 +63,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- `ReplyQuotes`: a quote with a long unbroken text, such as a link, is cut with an ellipsis instead of running past the column and making the chat scroll sideways. This also holds for a quote without a jump (ceo-of-agents-desktop#377).
 - `ResultPreview`: several things in `notice` sit 8 px apart. With `bodyLayout="fill"`, the body steps in while it has keyboard focus, so the ring is not covered by a native page: an app that places a page over it follows the element's size. When `status` turns to `message` while the body has focus, the message's button takes it.
 - `WaitingList`: in the empty line, the check is centred under the chevron of the section title and the text starts where the title does; both were further left (#131).
 - List and block motion, `OrgChart`, `TabStrip` and `Tooltip`: unmounting during a movement or an exit drops its timers, so no state changes and no callback runs afterwards.

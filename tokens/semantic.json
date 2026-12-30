@@ -1107,6 +1107,10 @@
       "$value": "{dimension.640}",
       "$description": "Longest prose line, for example focus view paragraphs."
     },
+    "reading-max": {
+      "$value": "68ch",
+      "$description": "Reading width of a column of running text in the ui font. In ch, so it follows the font of the element that sets it."
+    },
     "measure-wide": {
       "$value": "{dimension.1280}",
       "$description": "Widest a document column grows to for its tables."

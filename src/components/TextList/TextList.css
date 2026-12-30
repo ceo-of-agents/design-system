@@ -1,0 +1,16 @@
+/* The font is set here, so that the `ch` of the reading width is that of the text. */
+.ds-text-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  min-width: 0;
+  max-width: var(--size-reading-max);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-primary);
+  font: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  text-align: start;
+  overflow-wrap: anywhere;
+}

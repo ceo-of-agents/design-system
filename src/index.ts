@@ -271,6 +271,10 @@ export type { CatalogRowProps, LocalConnectorRowProps, ChatConnectorRowProps, Ch
 export { usePrefersReducedMotion, useLivePhase, livePhaseStyle, staggerIndex, staggerStyle } from './components/_internal/motion';
 export { FactList } from './components/FactList/FactList';
 export type { FactListProps, Fact, FactLine, FactAction } from './components/FactList/FactList';
+export { TextList } from './components/TextList/TextList';
+export type { TextListProps } from './components/TextList/TextList';
+export { GroupHeading } from './components/GroupHeading/GroupHeading';
+export type { GroupHeadingProps } from './components/GroupHeading/GroupHeading';
 export { SchedulePlanCard } from './components/SchedulePlanCard/SchedulePlanCard';
 export type { SchedulePlanCardProps, PlanAction, PlanGroup, PlanLink, PlanOwner } from './components/SchedulePlanCard/SchedulePlanCard';
 export { RunRow } from './components/RunRow/RunRow';

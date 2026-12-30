@@ -54,6 +54,8 @@
 @import "./components/_internal/named-action.css";
 @import "./components/_internal/plain-text.css";
 @import "./components/FactList/FactList.css";
+@import "./components/TextList/TextList.css";
+@import "./components/GroupHeading/GroupHeading.css";
 
 /* Molecules: group C (card, department row, skills row, empty state, attachments) */
 @import "./components/DepartmentRow/DepartmentRow.css";

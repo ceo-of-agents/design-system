@@ -95,6 +95,7 @@ export const FilteredByStream: Story = {
       <div style={{ maxWidth: 'var(--size-panel-side)' }}>
         <WaitingList
           {...args}
+          filterKey={selected.join(' ')}
           filters={
             <>
               <StreamFilter {...sampleWords} ref={filter} streams={streams} none={{ id: 'none', label: 'No stream', count: 1 }} selected={selected} onSelectedChange={setSelected} />

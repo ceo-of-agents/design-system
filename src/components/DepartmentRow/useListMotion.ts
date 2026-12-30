@@ -68,6 +68,8 @@ function useMoveRow(): (...args: Parameters<typeof moveRow>) => void {
 export interface ListMotionOptions {
   /** The list shows the result of a filter: rows just appear and go. */
   filtered?: boolean;
+  /** What a filter lets through, as one string. A render in which it changes moves nothing. */
+  filterKey?: string;
   /** Which duration an entering row takes. `fold` is for cards. Default `base`. */
   enter?: 'base' | 'fold';
   /** `false`: a removed row goes at once, for a list whose rows run their own exit first (waiting cards). Default `true`. */
@@ -82,7 +84,7 @@ export interface ListMotionOptions {
  * Changes close together: a movement never restarts. A row added while one runs waits for it to end (with the other rows
  * waiting), a row removed while it appears, or added back while it leaves, turns round from where it is.
  * A removed row keeps its DOM node, inert, until its animation ends; a timer takes it out if the event never comes.
- * No motion: a filtered list, a side panel being resized, reduced motion, a hidden document or list, a closed section or one that is opening or closing,
+ * No motion: a filtered list, a filter that changes, a side panel being resized, reduced motion, a hidden document or list, a closed section or one that is opening or closing,
  * and a list inside a row that is itself leaving (one movement per change). A row added while the list's own wrapper is
  * still appearing waits for the wrapper.
  * Attach `ref` to the list element (`ul`/`ol`/`div`, a flex column) whose direct children are the rows and render the
@@ -90,8 +92,6 @@ export interface ListMotionOptions {
  */
 export function useListMotion<T extends HTMLElement>(children: ReactNode, options: ListMotionOptions = {}): { ref: RefObject<T>; children: ReactNode } {
   const resizing = useIsPanelResizing();
-  // A width change is not a list change: while the side panel is resized, rows rewrap and come and go at once.
-  const still = Boolean(options.filtered) || resizing;
   const exits = options.exit ?? true;
   const enter = options.enter ?? 'base';
   const ref = useRef<T>(null);
@@ -99,7 +99,10 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
   const items = Children.toArray(children).filter(isValidElement) as ReactElement[];
   const liveKeys = new Set(items.map((item) => item.key));
   /** What the last commit showed: all rows (leaving ones too) and the keys of the live ones. */
-  const shown = useRef({ rows: items, live: liveKeys });
+  const shown = useRef({ rows: items, live: liveKeys, filterKey: options.filterKey });
+  // A width change or a filter change is not a list change: rows come and go at once while the side panel is resized
+  // (they rewrap), in a filtered list, and in the render where the filter changes.
+  const still = Boolean(options.filtered) || resizing || options.filterKey !== shown.current.filterKey;
   const done = useRef(new WeakSet<ReactElement>());
   const before = useRef(new Map<Element, Place>());
   const movement = useRef<Movement>({ start: 0, end: 0 });
@@ -124,7 +127,7 @@ export function useListMotion<T extends HTMLElement>(children: ReactNode, option
     const list = ref.current;
     const known = shown.current.live;
     const previous = shown.current.rows;
-    shown.current = { rows: list ? out : items, live: liveKeys };
+    shown.current = { rows: list ? out : items, live: liveKeys, filterKey: options.filterKey };
     if (!list || reduced || still) return;
     const rows = Array.from(list.children) as HTMLElement[];
     const atOnce = isStill(list);

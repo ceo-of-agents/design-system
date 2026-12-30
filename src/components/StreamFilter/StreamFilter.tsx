@@ -44,6 +44,12 @@ export interface StreamFilterProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   moreText: (hidden: number, on: number) => string;
   /** Accessible name of the "+N" chip. When `on` is above zero it must say so too. */
   moreLabel: (hidden: number, on: number) => string;
+  /**
+   * Called with the ids, in order, of the streams the row would draw (not under "+N") with no chip on, whatever is on
+   * now. Called only once the row is measured, then when that list changes, from a layout effect: state set here is
+   * drawn before the next paint.
+   */
+  onUnfilteredChange?: (ids: string[]) => void;
 }
 
 interface Measured {
@@ -89,12 +95,15 @@ const words = (name: string, count: number): ReactNode => (
  * without a stream. Controlled; several chips can be on. It does not sort and does not filter anything itself.
  */
 export const StreamFilter = forwardRef<HTMLDivElement, StreamFilterProps>(function StreamFilter(
-  { label, allLabel, streams, none, selected, onSelectedChange, moreText, moreLabel, className, ...rest },
+  { label, allLabel, streams, none, selected, onSelectedChange, moreText, moreLabel, onUnfilteredChange, className, onKeyDown, ...rest },
   ref,
 ) {
   const root = useRef<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<Measured>({ width: 0, gap: 0, chips: {} });
   const last = useRef('');
+  // The newest measurement: `measured` is behind it until the next render.
+  const latest = useRef(measured);
+  const reported = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
   // The streams the popover lists, kept from the moment it opened so that ticking does not move them.
   const [listed, setListed] = useState<string[]>([]);
@@ -119,20 +128,27 @@ export const StreamFilter = forwardRef<HTMLDivElement, StreamFilterProps>(functi
   }
 
   const widths = measured.chips;
-  const ready = measured.width > 0 && widths.all !== undefined && streams.every((stream) => widths[`s:${stream.id}`] !== undefined);
-  const layout: Layout = ready
-    ? layoutStreamChips({
-        available: measured.width,
-        gap: measured.gap,
-        all: widths.all![0],
-        none: none ? (widths.none?.[0] ?? 0) : undefined,
-        streams: streams.map((stream) => {
-          const [width, nameWidth] = widths[`s:${stream.id}`]!;
-          return { width, nameWidth, on: isOn(stream.id) };
-        }),
-        more: (hidden, hiddenOn) => widths[`m:${hidden}:${hiddenOn}`]?.[0] ?? 0,
-      })
-    : { shown: streams.map((_, index) => ({ index, width: 0, cut: false })), hidden: [], rowStart: null };
+  /**
+   * The row as it would be with `chipOn` on, from the probes whose ids start with `prefix`; null until they are all
+   * measured.
+   */
+  const arrange = (prefix: '' | 'u:', chipOn: (id: string) => boolean): Layout | null => {
+    const probe = (id: string) => widths[`${prefix}${id}`];
+    const all = probe('all');
+    if (!(measured.width > 0) || !all || !streams.every((stream) => probe(`s:${stream.id}`) !== undefined)) return null;
+    return layoutStreamChips({
+      available: measured.width,
+      gap: measured.gap,
+      all: all[0],
+      none: none ? (probe('none')?.[0] ?? 0) : undefined,
+      streams: streams.map((stream) => {
+        const [width, nameWidth] = probe(`s:${stream.id}`)!;
+        return { width, nameWidth, on: chipOn(stream.id) };
+      }),
+      more: (hidden, hiddenOn) => probe(`m:${hidden}:${hiddenOn}`)?.[0] ?? 0,
+    });
+  };
+  const layout: Layout = arrange('', isOn) ?? { shown: streams.map((_, index) => ({ index, width: 0, cut: false })), hidden: [], rowStart: null };
 
   const hidden = layout.hidden.length;
   const hiddenOn = layout.hidden.filter((index) => isOn(streams[index]!.id)).length;
@@ -145,9 +161,21 @@ export const StreamFilter = forwardRef<HTMLDivElement, StreamFilterProps>(functi
     const key = JSON.stringify(next);
     if (key === last.current) return;
     last.current = key;
+    latest.current = next;
     setMeasured(next);
   };
   useLayoutEffect(() => remeasure.current());
+  // Declared after the measuring above: a render whose widths are already out of date reports nothing.
+  useLayoutEffect(() => {
+    if (!onUnfilteredChange || measured !== latest.current) return;
+    const unfiltered = arrange('u:', () => false);
+    if (!unfiltered) return;
+    const ids = unfiltered.shown.map(({ index }) => streams[index]!.id);
+    const key = JSON.stringify(ids);
+    if (key === reported.current) return;
+    reported.current = key;
+    onUnfilteredChange(ids);
+  });
   useLayoutEffect(() => {
     const probe = root.current?.querySelector(':scope > .ds-stream-filter__probe');
     let live = true;
@@ -294,7 +322,22 @@ export const StreamFilter = forwardRef<HTMLDivElement, StreamFilterProps>(functi
   }
 
   return (
-    <div {...rest} ref={mergeRefs(ref, root)} role="group" aria-label={label} className={cx('ds-stream-filter', className)}>
+    <div
+      {...rest}
+      ref={mergeRefs(ref, root)}
+      role="group"
+      aria-label={label}
+      className={cx('ds-stream-filter', className)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        // Escape on a chip while the popover is open closes the popover only, not what holds the row.
+        if (!open || event.defaultPrevented || event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        change(false);
+        root.current?.querySelector<HTMLElement>(':scope > .ds-stream-filter__row > [data-chip="more"]')?.focus();
+      }}
+    >
       <div className="ds-stream-filter__probe" />
       <div className="ds-stream-filter__row">
         {sequence.map(({ key, node }, position) => (
@@ -314,6 +357,19 @@ export const StreamFilter = forwardRef<HTMLDivElement, StreamFilterProps>(functi
           {moreProbes.map(([h, o]) => (
             <Probe key={`${h}:${o}`} id={`m:${h}:${o}`} on={o > 0} name={moreText(h, o)} />
           ))}
+          {/* The row with no chip on, for `onUnfilteredChange`: its own probes, whatever is on now. */}
+          {onUnfilteredChange ? (
+            <>
+              <Probe id="u:all" on name={allLabel} />
+              {streams.map((stream) => (
+                <Probe key={stream.id} id={`u:s:${stream.id}`} on={false} color={stream.color} name={stream.label} count={stream.count} />
+              ))}
+              {none ? <Probe id="u:none" on={false} name={none.label} count={none.count} /> : null}
+              {streams.map((stream, index) => (
+                <Probe key={`m:${stream.id}`} id={`u:m:${index + 1}:0`} on={false} name={moreText(index + 1, 0)} />
+              ))}
+            </>
+          ) : null}
         </div>
       </div>
     </div>

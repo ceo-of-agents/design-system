@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { sampleStreams, sampleWords } from '../StreamFilter/sample';
+import { StreamFilter } from '../StreamFilter/StreamFilter';
 import { Timeline as TimelineList, TimelinePeriod, TimelineTopic } from '../TimelineRow/TimelineRow';
 import { BackfillDialog, ChapterCard, TimelineHit, TimelinePanel, TimelineRail } from './Timeline';
 
@@ -285,6 +287,34 @@ function FocusFrame() {
     </div>
   );
 }
+
+function FilteredPanel({ on = [], streams = 3 }: { on?: string[]; streams?: number }) {
+  const [selected, setSelected] = useState<string[]>(on);
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <TimelinePanel
+        label="Timeline"
+        title="Timeline"
+        shortcut="Cmd+J"
+        searchLabel="Search the whole chat"
+        query=""
+        clearLabel="Clear search"
+        filters={<StreamFilter {...sampleWords} streams={sampleStreams(streams)} selected={selected} onSelectedChange={setSelected} />}
+        searchStatus={selected.length > 0 ? '3 of 12 topics.' : ''}
+        searchStatusAction={{ label: 'Show all', onAction: () => setSelected([]) }}
+      >
+        <Tree />
+      </TimelinePanel>
+    </div>
+  );
+}
+
+/** Filters under the search, outside the scrolling body; no chip on, so no status text. */
+export const Filters: Story = { name: 'With filters', render: () => <FilteredPanel /> };
+/** Two chips on: the status line says what is shown, then the link that clears the filter. */
+export const FiltersOn: Story = { name: 'With filters on', render: () => <FilteredPanel on={['s1', 's3']} /> };
+/** Streams that do not fit in two rows go under "+N". */
+export const FiltersMany: Story = { name: 'With many filters', render: () => <FilteredPanel streams={10} /> };
 
 const topicActions = (title: string) => ({
   onDetails: () => {},

@@ -12,7 +12,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { durationMs, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
-import type { LookName } from '../../looks';
+import type { StreamColorName } from '../../stream-colors';
 import { TagChip } from '../_internal/tag-chip';
 import { useUndoSequence } from '../WaitingCard/useUndoSequence';
 import type { WaitingKind, WaitingOption, WaitingSequenceAction, WaitingUrgency } from '../WaitingCard/WaitingCard';
@@ -56,8 +56,8 @@ export interface FocusItem {
   avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon' | 'iconNode'>;
   /** A second neutral chip, after the kind chip and before the urgency, as on `WaitingCard`. */
   tagLabel?: string;
-  /** A dot in this look colour before the tag's text. */
-  tagColor?: LookName;
+  /** The fill of the tag button, as on `WaitingCard`. */
+  tagColor?: StreamColorName;
   /** With the view's `onTagClick`: the tag chip becomes a button with this accessible name. Keep the words of `tagLabel` in it. */
   tagActionLabel?: string;
   /** "Waiting since {date}, {age}" or the due text. */
@@ -387,7 +387,7 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
               <div className={cx('ds-focus-view__meta', item.tagLabel && 'ds-focus-view__meta--tagged')}>
                 <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} color={item.avatar.color} icon={item.avatar.icon} iconNode={item.avatar.iconNode} />
                 {item.kind !== 'neutral' && item.kindLabel ? <Chip>{item.kindLabel}</Chip> : null}
-                {item.tagLabel ? <TagChip className="ds-focus-view__tag" dot={item.tagColor} onClick={onTagClick && (() => onTagClick(item))} label={item.tagActionLabel}>{item.tagLabel}</TagChip> : null}
+                {item.tagLabel ? <TagChip className="ds-focus-view__tag" color={item.tagColor} onClick={onTagClick && (() => onTagClick(item))} label={item.tagActionLabel}>{item.tagLabel}</TagChip> : null}
                 {item.urgency === 'high' && item.urgencyLabel ? <Chip tone="warning" compact>{item.urgencyLabel}</Chip> : null}
                 {item.urgency === 'low' && item.urgencyLabel ? <span className="ds-focus-view__low">{item.urgencyLabel}</span> : null}
                 {item.slotLabel ? <span className="ds-focus-view__slot">{item.slotLabel}</span> : null}

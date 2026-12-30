@@ -8,8 +8,7 @@ import { WaitingCard } from '../WaitingCard/WaitingCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels as labels } from '../WaitingCard/sample';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
-import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
-import { WaitingGroupHead, WaitingList } from './WaitingList';
+import { WaitingList } from './WaitingList';
 
 const card = (title: string, primary = false): WaitingCardProps => ({
   kind: 'approve',
@@ -47,29 +46,17 @@ describe('WaitingList', () => {
     expect(onOpenFocusView).toHaveBeenCalled();
   });
 
-  it('draws `control` last in the header, and hides it with the cards', async () => {
+  it('draws `filters` between the header and the cards, hidden with the closed section', async () => {
     const user = userEvent.setup();
-    const control = <SegmentedControl label="Group by" options={[{ value: 'a', label: 'Urgency' }, { value: 'b', label: 'Stream' }]} value="a" onValueChange={() => undefined} />;
-    const { container } = render(<WaitingList {...common} count={1} control={control} onOpenFocusView={() => undefined}><WaitingCard {...card('First')} /></WaitingList>);
-    expect([...container.querySelectorAll('.ds-section-head button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Waiting on you', 'Open focus view', 'Urgency', 'Stream']);
-    await user.click(screen.getByRole('button', { name: 'Waiting on you' }));
-    expect(screen.queryByRole('group', { name: 'Group by' })).not.toBeInTheDocument();
-  });
-
-  it('a group head opens what it names, or is plain text', async () => {
-    const onOpen = vi.fn();
-    const { container } = render(
-      <WaitingList {...common} count={2}>
-        <WaitingGroupHead title="Beta launch" count={1} color="blue" onOpen={onOpen} openLabel="Open Beta launch, 1 waiting on you" />
-        <WaitingCard {...card('First')} tagLabel="Pricing" tagColor="pink" />
-        <WaitingGroupHead title="No stream" count={0} />
+    render(
+      <WaitingList {...common} count={1} filters={<button type="button">All</button>}>
+        <WaitingCard {...card('First')} />
       </WaitingList>,
     );
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Open Beta launch, 1 waiting on you' }));
-    expect(onOpen).toHaveBeenCalledOnce();
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Beta launch1', 'No stream']);
-    expect([...container.querySelectorAll<HTMLElement>('.ds-look-dot')].map((d) => d.style.backgroundColor)).toEqual(['var(--color-look-blue-bg)', 'var(--color-look-pink-bg)']);
-    await expectNoA11yViolations(container);
+    const all = screen.getByRole('button', { name: 'All' });
+    expect(all.parentElement?.nextElementSibling).toBe(screen.getByRole('list'));
+    await user.click(screen.getByRole('button', { name: /Waiting on you/ }));
+    expect(all.closest('[inert]')).not.toBeNull();
   });
 
   it('empty: the line "Nothing waiting on you" and no focus view button', () => {
@@ -165,5 +152,12 @@ describe('WaitingList empty line alignment', () => {
     const textX = checkX + check + after + px(empty, 'gap')[0]!;
 
     expect({ centre: checkX + check / 2, text: textX }).toEqual({ centre: chevronX + chevron / 2, text: titleX });
+  });
+});
+
+describe('WaitingList focus ring room', () => {
+  it('lets the section and the fold clip reach past the content, inline only', () => {
+    const css = readFileSync(join(__dirname, 'WaitingList.css'), 'utf8');
+    expect(css).toMatch(/\.ds-waiting-list,\n\.ds-waiting-list > \.ds-fold > \.ds-fold__inner \{ margin-inline: calc\(-1 \* var\(--space-4\)\); padding-inline: var\(--space-4\); \}/);
   });
 });

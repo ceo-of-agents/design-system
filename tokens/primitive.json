@@ -323,6 +323,56 @@
           "$value": "#ECF0E6"
         }
       }
+    },
+    "stream": {
+      "blue": {
+        "hover-base": {
+          "$value": "#88A9D5"
+        },
+        "pressed-base": {
+          "$value": "#7D9CC5"
+        }
+      },
+      "pink": {
+        "hover-base": {
+          "$value": "#CA95AF"
+        },
+        "pressed-base": {
+          "$value": "#B989A1"
+        }
+      },
+      "lime": {
+        "hover-base": {
+          "$value": "#9AAF7F"
+        },
+        "pressed-base": {
+          "$value": "#8DA176"
+        }
+      },
+      "fuchsia": {
+        "hover-base": {
+          "$value": "#BD98C3"
+        },
+        "pressed-base": {
+          "$value": "#AD8CB4"
+        }
+      },
+      "navy": {
+        "hover-base": {
+          "$value": "#395984"
+        },
+        "pressed-base": {
+          "$value": "#49668E"
+        }
+      },
+      "plum": {
+        "hover-base": {
+          "$value": "#7A4357"
+        },
+        "pressed-base": {
+          "$value": "#845365"
+        }
+      }
     }
   },
   "font": {

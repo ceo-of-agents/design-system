@@ -50,6 +50,14 @@ describe('token build', () => {
     }
   });
 
+  it('takes a stream label rest fill from its look, and lists hover and pressed', () => {
+    expect(vars['--color-stream-blue-bg']).toBe(vars['--color-look-blue-bg']);
+    expect(vars['--color-stream-navy-bg-hover']).toBe('#395984');
+    expect(vars['--color-stream-plum-bg-pressed']).toBe('#845365');
+    expect(vars['--color-stream-lime-fg']).toBe(vars['--color-text-on-primary']);
+    expect(vars['--color-stream-plum-fg']).toBe(vars['--color-text-primary']);
+  });
+
   it('drops the "default" segment from names', () => {
     expect(css).not.toMatch(/--[\w-]*-default:/);
     expect(vars['--color-bg-soft']).toBe('#1C2330');

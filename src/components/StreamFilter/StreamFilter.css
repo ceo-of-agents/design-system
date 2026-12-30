@@ -1,0 +1,68 @@
+/* The filter chips of a list by stream. The calculation decides where the second row starts (layout.ts). */
+.ds-stream-filter { min-width: 0; }
+.ds-stream-filter__row { position: relative; display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.ds-stream-filter__row > .ds-tooltip-anchor,
+.ds-stream-filter__row > .ds-stream-chip { flex: none; max-width: 100%; }
+/* A full line of its own between the two rows: its height is the gap between them. */
+.ds-stream-filter__break { flex-basis: 100%; height: var(--space-8); }
+
+/* The measuring layer: drawn nowhere, with the words of each chip given by CSS. */
+.ds-stream-filter__measure { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.ds-stream-filter__ruler { display: flex; align-items: flex-start; width: max-content; }
+.ds-stream-filter__ruler > .ds-stream-chip { flex: none; }
+.ds-stream-filter__ruler [data-text]::before { content: attr(data-text); }
+
+.ds-stream-chip { height: var(--size-control-sm); padding: 0 var(--space-8); }
+.ds-stream-chip__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-stream-chip__count { flex: none; }
+
+/* Neutral chips are filter chips; the count is quieter than the name until the chip is on. */
+.ds-stream-chip.ds-chip--filter .ds-stream-chip__count { color: var(--color-text-muted); }
+.ds-stream-chip.ds-chip--filter:hover .ds-stream-chip__count,
+.ds-stream-chip.ds-chip--filter:active .ds-stream-chip__count,
+.ds-stream-chip.ds-chip--filter.is-hover .ds-stream-chip__count,
+.ds-stream-chip.ds-chip--filter.is-pressed .ds-stream-chip__count { color: var(--color-text-secondary); }
+.ds-stream-chip.ds-chip--filter.is-on .ds-stream-chip__count { color: var(--color-text-primary); }
+.ds-stream-chip.ds-chip--filter.is-on { background: var(--color-bg-selected); color: var(--color-text-primary); }
+.ds-stream-chip.ds-chip--filter.is-on:hover:not(:disabled),
+.ds-stream-chip.ds-chip--filter.is-on.is-hover { background: var(--color-bg-selected-hover); }
+.ds-stream-chip.ds-chip--filter.is-on:active:not(:disabled),
+.ds-stream-chip.ds-chip--filter.is-on.is-pressed { background: var(--color-bg-soft-pressed); transition-duration: var(--motion-duration-press); }
+
+/* Stream chips: the fill of the stream, in every state. */
+.ds-stream-chip--color {
+  background: var(--_bg);
+  color: var(--_fg);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
+              color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-stream-chip--color:hover,
+.ds-stream-chip--color.is-hover { background: var(--_bg-hover); }
+.ds-stream-chip--color:active,
+.ds-stream-chip--color.is-pressed { background: var(--_bg-pressed); transition-duration: var(--motion-duration-press); }
+.ds-stream-chip--color.is-focus { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset); }
+
+/* On: a light ring with a dark gap, inside, so the chip keeps its size and nothing is cut at an edge. */
+.ds-stream-chip.is-on {
+  box-shadow: inset 0 0 0 var(--border-width-ring) var(--color-border-selected),
+              inset 0 0 0 calc(var(--border-width-ring) + var(--border-width-hairline)) var(--color-bg-page);
+  font-weight: var(--font-weight-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-chip.ds-stream-chip { transition: none; }
+}
+
+/* The popover of "+N": it scrolls when there are many streams; the padding leaves room for the focus ring. */
+.ds-stream-filter__options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-height: var(--size-code-max-height);
+  margin: var(--space-8) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.ds-stream-filter__option-count { color: var(--color-text-muted); }

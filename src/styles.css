@@ -33,7 +33,6 @@
 
 /* Molecules */
 @import "./components/Tabs/Tabs.css";
-@import "./components/SegmentedControl/SegmentedControl.css";
 @import "./components/FormField/FormField.css";
 @import "./components/SettingsRow/SettingsRow.css";
 @import "./components/OptionRow/OptionRow.css";
@@ -82,6 +81,8 @@
 @import "./components/Composer/Composer.css";
 @import "./components/SelectionAction/SelectionAction.css";
 @import "./components/WaitingCard/WaitingCard.css";
+@import "./components/StreamFilter/StreamFilter.css";
+@import "./components/FilterStatus/FilterStatus.css";
 @import "./components/WaitingList/WaitingList.css";
 @import "./components/FocusView/FocusView.css";
 @import "./components/DepartmentsList/DepartmentsList.css";

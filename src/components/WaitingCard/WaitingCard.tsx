@@ -14,8 +14,9 @@ import { ExternalLabel, NamedButton } from '../_internal/named-action';
 import type { WaitingCardAction } from '../_internal/named-action';
 import { useCanPanelResize } from '../_internal/panel-resize';
 import { cx, mergeRefs } from '../_internal/refs';
-import type { LookName } from '../../looks';
+import type { StreamColorName } from '../../stream-colors';
 import { TagChip } from '../_internal/tag-chip';
+import { useTagLine } from './useTagLine';
 import { useUndoSequence } from './useUndoSequence';
 import type { UndoPending } from './useUndoSequence';
 
@@ -82,9 +83,12 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   kindLabel?: string;
   /** A second neutral chip ("Scheduled"), after the kind chip and before the urgency. Shown also when there is no kind chip. */
   tagLabel?: string;
-  /** A dot in this look colour before the tag's text: the same thing keeps its colour across cards. */
-  tagColor?: LookName;
-  /** With `tagActionLabel`: the tag chip becomes a button that calls this, to open what it names. It does not open the card. */
+  /** The fill of the tag button (with `onTagClick`): the same thing keeps its color across cards. Without it the button is a neutral outline. */
+  tagColor?: StreamColorName;
+  /**
+   * With `tagActionLabel`: the tag chip becomes a button that calls this, to open what it names. It does not open the card.
+   * The button sits on the first line of the head when the whole name fits there, else alone on a second line.
+   */
   onTagClick?: () => void;
   /** Accessible name of the chip button made by `onTagClick`. Keep the words of `tagLabel` in it ("Open Beta launch"). */
   tagActionLabel?: string;
@@ -323,6 +327,11 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     </span>
   ) : null;
 
+  const tagButton = Boolean(tagLabel && onTagClick && tagActionLabel);
+  const [head, setHead] = useState<HTMLDivElement | null>(null);
+  const tagLine = useTagLine(tagButton ? head : null, [tagLabel, kind, kindLabel, urgency, urgencyLabel, ageLabel, ageTooltip, Boolean(avatar)]);
+  const tag = tagLabel ? <TagChip color={tagColor} onClick={onTagClick} label={tagActionLabel}>{tagLabel}</TagChip> : null;
+
   const openable = Boolean(onOpen);
   const hasActions = actions.length > 0;
   const isGroup = kind === 'group';
@@ -384,10 +393,19 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     >
       {active && !leaving ? <span className="ds-waiting-card__marker" aria-hidden="true" /> : null}
       <div className="ds-waiting-card__inner">
-        <div className="ds-waiting-card__head">
+        <div ref={setHead} className={cx('ds-waiting-card__head', tagButton && 'ds-waiting-card__head--tag')}>
           {avatar ? <Avatar {...avatar} size={20} kind={avatar.kind ?? 'cos'} name={avatar.name} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} /> : null}
-          {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
-          {tagLabel ? <TagChip dot={tagColor} onClick={onTagClick} label={tagActionLabel}>{tagLabel}</TagChip> : null}
+          {kind !== 'neutral' && kindLabel ? <Chip className="ds-waiting-card__kind">{kindLabel}</Chip> : null}
+          {tagButton ? (
+            <span className={cx('ds-waiting-card__tag', tagLine.inline && 'ds-waiting-card__tag--inline')}>
+              {/* Always wrapped, so the button keeps focus when its name starts or stops being cut. */}
+              <Tooltip content={tagLine.cut ? tagLabel : null} forceOpen={tagLine.cut ? undefined : false}>
+                {tag!}
+              </Tooltip>
+            </span>
+          ) : (
+            tag
+          )}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}
         </div>

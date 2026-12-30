@@ -3,11 +3,37 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Chip, FileChip, FilterChip } from './Chip';
 import { expectNoA11yViolations } from '../_internal/axe';
+import { TagChip } from '../_internal/tag-chip';
 
 describe('Chip', () => {
   it('shows its text with the tone class', () => {
     render(<Chip tone="warning">Due today</Chip>);
     expect(screen.getByText('Due today')).toHaveClass('ds-chip', 'ds-chip--warning');
+  });
+});
+
+describe('TagChip', () => {
+  it('has no color and no button while it is still', () => {
+    render(<TagChip color="blue">Scheduled</TagChip>);
+    expect(screen.getByText('Scheduled').className).toBe('ds-chip ds-chip--neutral');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('is a button with its stream color, or a neutral outline, that calls onClick', async () => {
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <TagChip color="navy" label="Open stream: Hiring" onClick={onClick}>Hiring</TagChip>
+        <TagChip label="Open stream: Office move" onClick={onClick}>Office move</TagChip>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Open stream: Hiring' })).toHaveClass('ds-chip--stream-navy');
+    expect(screen.getByRole('button', { name: 'Open stream: Office move' })).toHaveClass('ds-chip--outline');
+    await user.tab();
+    await user.keyboard('{Enter} ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+    await expectNoA11yViolations(container);
   });
 });
 

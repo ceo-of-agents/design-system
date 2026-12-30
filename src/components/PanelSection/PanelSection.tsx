@@ -28,8 +28,6 @@ export interface PanelSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
   countLabel?: string;
   /** Zero to two Icon buttons (size sm) after the count, for example "Expand" and "Open org chart". */
   actions?: ReactNode;
-  /** A control of the content (how it is ordered or grouped), last in the header. It drops to a line of its own when the header has no room, and hides with the content. */
-  control?: ReactNode;
   /** `size.control.sm` high instead of `size.control.md`: the period row of a timeline. */
   compact?: boolean;
   /** The folded content. */
@@ -42,7 +40,7 @@ export interface PanelSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
  * Draw no rule under the header: space separates it.
  */
 export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function PanelSection(
-  { title, open, defaultOpen = true, onOpenChange, count, countKind = 'plain', countLabel, actions, control, compact = false, className, children, ...rest },
+  { title, open, defaultOpen = true, onOpenChange, count, countKind = 'plain', countLabel, actions, compact = false, className, children, ...rest },
   ref,
 ) {
   const base = useId();
@@ -86,7 +84,7 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
 
   return (
     <section {...rest} ref={ref} aria-labelledby={titleId} className={cx('ds-panel-section', compact && 'ds-panel-section--compact', animating && 'is-animating', className)}>
-      <div className={cx('ds-section-head', Boolean(control) && 'ds-section-head--control', compact && 'ds-section-head--compact')}>
+      <div className={cx('ds-section-head', compact && 'ds-section-head--compact')}>
         {inPanel ? (
           // Always wrapped here, so the button keeps focus when the title starts or stops being cut.
           <Tooltip content={title} forceOpen={cut ? undefined : false} className="ds-section-head__anchor">
@@ -102,7 +100,6 @@ export const PanelSection = forwardRef<HTMLElement, PanelSectionProps>(function 
         ) : null}
         {showCount && countKind === 'plain' ? <span className="ds-section-head__count">{count}</span> : null}
         {actions ? <div className="ds-section-head__actions">{actions}</div> : null}
-        {control && expanded ? <div className="ds-section-head__control">{control}</div> : null}
       </div>
       <div
         className={cx('ds-fold', expanded && 'is-open')}

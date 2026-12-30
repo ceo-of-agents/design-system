@@ -49,9 +49,13 @@ Each token has one value, in `$value`. The system is dark only: there is no them
 
 Regions adapt by their own width, not by the window. CSS `@container` conditions cannot read custom properties, so the four breakpoints (`size.breakpoint.centre-compact` 720, `composer-compact` 600, `settings-compact` 760, `skills-compact` 560) are exported in the typed `tokens` object (`tokens.size.breakpoint.*`) and any component CSS that needs one inlines the same value in its `@container` rule (atoms do not use them).
 
+### Stream colors
+
+`color.stream.<name>.bg`, `.bg.hover`, `.bg.pressed` and `.fg` (blue, pink, lime, fuchsia, navy, plum; `streamColorNames`, in the order to give them out) fill the label of a stream. The rest fill aliases the look of the same name, so the two can change apart. The name carries the meaning, never the color alone.
+
 ### Department looks and avatars
 
-`color.look.<name>.bg` and `.glyph` (ten looks) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds. `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
+`color.look.<name>.bg` and `.glyph` (ten looks) fill only a department avatar tile, always with a 1 px `color.avatar.border`. They are identity, not meaning: never text, dots, borders or backgrounds (a stream label uses its own tokens). `color.avatar.person` and `color.avatar.cos` colour the person and chief of staff circles. Violet and teal never fill an avatar. A custom colour is drawn as given, with `color.look.custom.glyph-ink` or `.glyph-paper` chosen by contrast.
 
 ## Dark only
 
@@ -76,6 +80,8 @@ Text colours are also checked: `npm test` measures WCAG 2.x contrast for the req
 | `Icon` (12, 16, 20; decorative or labelled) | sizes |
 | `Badge`, `Counter` (99+, pops when the waiting count changes), `Dot` (live work only) | tones, sizes, ring |
 | `Chip` (kind, urgency, status, hint; compact), `FileChip` (removable, openable), `FilterChip` (toggle) | default, hover, pressed, focus-visible, selected, disabled |
+| `StreamFilter` (All, one chip per stream, "+N" with a popover of checkboxes, the chip without a stream; two rows at most; controlled, several on) | rest, hover, pressed, on, focus-visible, cut name with tooltip, narrow |
+| `FilterStatus` (what a filter hides, then the link that clears it; a polite live region) | with text, empty |
 | `Avatar` (person, cos, department, org; 20 to 96; department looks, custom colour, icon), `OrgTile` | picture, icon, initials; org tile hover, active, count, working dot |
 | `StatusMark` (done, working, waiting, action, failed; health: fine, syncing) | all tones |
 | `Spinner` (12, 16) | still arc under reduced motion |

@@ -36,6 +36,10 @@ describe('FocusView', () => {
     expect([...document.querySelectorAll('.ds-focus-view__meta .ds-chip')].map((c) => c.textContent)).toEqual(['Approve', 'Beta launch', 'High']);
     expect(screen.queryByRole('button', { name: 'Open Beta launch' })).not.toBeInTheDocument();
     rerender(<Host items={items} onClose={onClose} onTagClick={onTagClick} />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--outline');
+    rerender(<Host items={items.map((item) => ({ ...item, tagColor: 'plum' }))} onClose={onClose} onTagClick={onTagClick} />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--stream-plum');
+    rerender(<Host items={items} onClose={onClose} onTagClick={onTagClick} />);
     await user.click(screen.getByRole('button', { name: 'Open Beta launch' }));
     expect(onTagClick).toHaveBeenCalledExactlyOnceWith(items[0]);
     expect(onClose).not.toHaveBeenCalled();

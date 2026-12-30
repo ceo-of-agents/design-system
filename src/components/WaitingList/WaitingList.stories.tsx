@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { durationMs } from '../_internal/motion';
+import { FilterStatus } from '../FilterStatus/FilterStatus';
+import { sampleStreams, sampleWords } from '../StreamFilter/sample';
+import { StreamFilter } from '../StreamFilter/StreamFilter';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels } from '../WaitingCard/sample';
-import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
-import { WaitingGroupHead, WaitingList } from './WaitingList';
+import { WaitingList } from './WaitingList';
 
 const meta: Meta<typeof WaitingList> = {
   title: 'Organisms/WaitingList',
@@ -72,6 +74,63 @@ export const Empty: Story = {
   ),
 };
 
+// Nine items: two of the first stream, one of each of six others, one without a stream.
+const filtered = ['s1', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'none'].map((stream, index) => ({
+  id: String(index),
+  stream,
+  title: `Item ${index + 1}`,
+  urgent: index === 0 || index === 3,
+}));
+const streams = sampleStreams(7);
+
+export const FilteredByStream: Story = {
+  args: { count: filtered.length, countLabel: `${filtered.length} waiting on you` },
+  render: function Render(args) {
+    const [selected, setSelected] = useState<string[]>([]);
+    const filter = useRef<HTMLDivElement>(null);
+    const shown = filtered.filter((item) => selected.length === 0 || selected.includes(item.stream));
+    const hidden = filtered.filter((item) => !shown.includes(item));
+    const urgent = hidden.filter((item) => item.urgent).length;
+    return (
+      <div style={{ maxWidth: 'var(--size-panel-side)' }}>
+        <WaitingList
+          {...args}
+          filters={
+            <>
+              <StreamFilter {...sampleWords} ref={filter} streams={streams} none={{ id: 'none', label: 'No stream', count: 1 }} selected={selected} onSelectedChange={setSelected} />
+              <FilterStatus
+                text={hidden.length ? `${hidden.length} hidden${urgent ? `, ${urgent} urgent` : ''}.` : ''}
+                actionLabel="Show all"
+                onAction={() => {
+                  setSelected([]);
+                  filter.current?.querySelector('button')?.focus();
+                }}
+              />
+            </>
+          }
+        >
+          {shown.map((item) => {
+            const stream = streams.find((other) => other.id === item.stream);
+            return (
+              <WaitingCard
+                key={item.id}
+                {...base}
+                title={item.title}
+                urgency={item.urgent ? 'high' : undefined}
+                urgencyLabel="High"
+                tagLabel={stream?.label}
+                tagColor={stream?.color}
+                tagActionLabel={stream ? `Open stream: ${stream.label}` : undefined}
+                onTagClick={stream ? () => undefined : undefined}
+              />
+            );
+          })}
+        </WaitingList>
+      </div>
+    );
+  },
+};
+
 export const OldFormat: Story = {
   args: { count: 1, oldFormatHint: 'These items have no action buttons because this org uses an older format. Update the org to add them.' },
   render: (args) => (
@@ -103,26 +162,6 @@ export const OnlyProblems: Story = {
       </WaitingList>
     </div>
   ),
-};
-
-export const Grouped: Story = {
-  name: 'Grouped, with a control',
-  parameters: { docs: { description: { story: 'Cards under the heads of their groups, and the control that orders them. In a narrow panel the control takes a line of its own.' } } },
-  render: function Render(args) {
-    const [by, setBy] = useState('stream');
-    const control = <SegmentedControl label="Group by" options={[{ value: 'urgency', label: 'Urgency' }, { value: 'stream', label: 'Stream' }]} value={by} onValueChange={setBy} />;
-    const tag = { tagLabel: 'Beta launch', tagColor: 'blue' as const, tagActionLabel: 'Open stream: Beta launch', onTagClick: () => undefined };
-    return (
-      <div style={{ maxWidth: 'var(--size-panel-side)' }}>
-        <WaitingList {...args} count={2} control={control}>
-          {by === 'stream' ? <WaitingGroupHead key="beta" title="Beta launch" count={1} color="blue" onOpen={() => undefined} openLabel="Open stream: Beta launch, 1 waiting on you" /> : null}
-          <WaitingCard {...base} title="Approve the launch copy" {...(by === 'urgency' ? tag : {})} />
-          {by === 'stream' ? <WaitingGroupHead key="none" title="No stream" count={1} /> : null}
-          <WaitingCard {...base} title="Send the weekly note" kind="task" kindLabel="Your task" />
-        </WaitingList>
-      </div>
-    );
-  },
 };
 
 export const ApproveAndLeave: Story = {

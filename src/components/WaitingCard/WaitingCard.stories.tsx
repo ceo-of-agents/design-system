@@ -6,6 +6,7 @@ import { Link } from '../Link/Link';
 import { MarkdownBody } from '../MarkdownBody/MarkdownBody';
 import { WaitingList } from '../WaitingList/WaitingList';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
+import { streamColorNames } from '../../stream-colors';
 import { TagChip } from '../_internal/tag-chip';
 import { WaitingCard } from './WaitingCard';
 import type { WaitingCardProps } from './WaitingCard';
@@ -137,21 +138,41 @@ export const LongTitleNoBody: Story = {
   },
   decorators: [narrow],
 };
+const openStream = (name: string) => ({ tagLabel: name, tagActionLabel: `Apri lo stream: ${name}`, onTagClick: () => undefined });
+
 export const TagButton: Story = {
-  parameters: { docs: { description: { story: '`onTagClick` with `tagActionLabel` makes the tag chip a button that opens what it names. It does not open the card. At rest, hover, pressed and focus; then a long name, which wraps.' } } },
-  render: (args) => (
-    <div style={{ maxWidth: 'var(--size-panel-side)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-12)' }}>
-      <WaitingCard {...args} compact onOpen={() => undefined} tagLabel="Beta launch" tagActionLabel="Open Beta launch" onTagClick={() => undefined} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
-        {['is-hover', 'is-pressed', 'is-focus'].map((state) => (
-          <TagChip key={state} className={state} label="Open Beta launch" onClick={() => undefined}>
-            Beta launch
+  name: 'Tag button states',
+  parameters: { docs: { description: { story: '`onTagClick` with `tagActionLabel` makes the tag chip a button that opens what it names. `tagColor` fills it; without one it is a neutral outline. At rest, hover, pressed and focus; hover and pressed underline the name.' } } },
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, max-content)', gap: 'var(--space-12) var(--space-24)', justifyItems: 'start' }}>
+      {[...streamColorNames, undefined].flatMap((color) =>
+        [undefined, 'is-hover', 'is-pressed', 'is-focus'].map((state) => (
+          <TagChip key={`${color}-${state}`} color={color} className={state} label={`Open stream: ${color ?? 'neutral'}`} onClick={() => undefined}>
+            {color ?? 'neutral'}
           </TagChip>
-        ))}
-      </div>
-      <WaitingCard {...args} compact urgency="high" urgencyLabel="High" tagLabel="Website and online orders for the holidays" tagActionLabel="Open Website and online orders for the holidays" onTagClick={() => undefined} />
+        )),
+      )}
     </div>
   ),
+};
+
+const streamCards = (args: WaitingCardProps, width: string) => (
+  <div style={{ width, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-12)' }}>
+    <WaitingCard {...args} compact labels={italianLabels} kindLabel="Approva" ageLabel="3 g" onOpen={() => undefined} tagColor="blue" {...openStream('Sito')} />
+    <WaitingCard {...args} compact labels={italianLabels} kindLabel="Approva" ageLabel="3 g" primary={false} urgency="high" urgencyLabel="Alta" tagColor="navy" {...openStream('Lancio della versione beta')} />
+    <WaitingCard {...args} compact labels={italianLabels} kind="task" kindLabel="Da fare" ageLabel="oggi" primary={false} urgency="low" urgencyLabel="Bassa" tagColor="pink" {...openStream('Rinnovo del contratto con i fornitori di zona')} />
+    <WaitingCard {...args} compact labels={italianLabels} kindLabel="Approva" ageLabel="3 g" primary={false} {...openStream('Contratti con i fornitori')} />
+  </div>
+);
+
+export const TagButtonOnCards: Story = {
+  name: 'Tag button on cards, 300 wide',
+  parameters: { docs: { description: { story: 'The button is on the first line when the whole name fits there, else alone on a second line. Only a name longer than that line is cut, with a tooltip. High, Low and the age stay on the first line.' } } },
+  render: (args) => streamCards(args, 'var(--size-panel-side)'),
+};
+export const TagButtonOnNarrowCards: Story = {
+  name: 'Tag button on cards, 256 wide',
+  render: (args) => streamCards(args, 'var(--size-panel-side-min)'),
 };
 export const AvatarButton: Story = {
   parameters: { docs: { description: { story: '`onAvatarClick` with `avatarLabel` makes the avatar a button. It does not open the card.' } } },

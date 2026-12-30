@@ -45,9 +45,16 @@ function Inline({ start = 0, items = sampleItems, onTagClick }: { start?: number
 export const Approve: Story = { render: () => <Inline /> };
 export const DecideWithOptions: Story = { render: () => <Inline start={1} /> };
 export const Task: Story = { render: () => <Inline start={2} /> };
+const tagged = (name: string, color: 'pink' | 'navy' | undefined) => sampleItems.map((item) => ({ ...item, tagLabel: name, tagColor: color, tagActionLabel: `Open stream: ${name}` }));
+
 export const TagButton: Story = {
-  parameters: { docs: { description: { story: '`tagLabel` is a second chip. With `tagActionLabel` and `onTagClick` it is a button that opens what it names.' } } },
-  render: () => <Inline items={sampleItems.map((item) => ({ ...item, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch' }))} onTagClick={() => undefined} />,
+  parameters: { docs: { description: { story: '`tagLabel` is a second chip, after the kind chip. With `tagActionLabel` and `onTagClick` it is a button that opens what it names, filled by `tagColor`.' } } },
+  render: () => <Inline items={tagged('Holiday website launch', 'pink')} onTagClick={() => undefined} />,
+};
+export const TagButtonLongName: Story = {
+  name: 'Tag button, long name',
+  parameters: { docs: { description: { story: 'The full name always shows and wraps.' } } },
+  render: () => <Inline items={tagged('Rinnovo del contratto con i fornitori di zona e delle condizioni di consegna per tutto il prossimo anno', 'navy')} onTagClick={() => undefined} />,
 };
 export const Empty: Story = { render: () => <Inline items={[]} /> };
 

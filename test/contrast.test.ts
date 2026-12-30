@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, disabledPairs, lookNames, measure, requiredPairs } from '../src';
+import { contrastRatio, disabledPairs, lookNames, measure, requiredPairs, streamColorNames } from '../src';
 
 describe('contrast maths', () => {
   it('matches the WCAG reference values', () => {
@@ -34,6 +34,12 @@ describe('required contrast pairs', () => {
     const pair = requiredPairs.find((p) => p.foreground === `look.${name}.glyph` && p.background === `look.${name}.bg`);
     expect(pair, name).toBeDefined();
     expect(measure(pair!)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(streamColorNames.map((n) => [n] as const))('stream %s: text on the fill in every state', (name) => {
+    const pairs = requiredPairs.filter((p) => p.foreground === `stream.${name}.fg`);
+    expect(pairs.map((p) => p.background)).toEqual([`stream.${name}.bg`, `stream.${name}.bg.hover`, `stream.${name}.bg.pressed`]);
+    for (const p of pairs) expect(measure(p)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(disabledPairs.map((p) => [`${p.foreground} on ${p.background}`, p] as const))('disabled %s aims for 3:1', (_label, p) => {

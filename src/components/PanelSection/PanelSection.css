@@ -62,11 +62,6 @@
   color: var(--color-text-muted);
 }
 .ds-section-head__actions { display: flex; align-items: center; margin-left: auto; }
-/* With a control the header may take a second line: the control goes there whole, before the title is cut. */
-.ds-section-head--control { flex-wrap: wrap; row-gap: var(--space-4); }
-.ds-section-head--control > .ds-section-head__toggle,
-.ds-section-head--control > .ds-section-head__anchor { min-height: calc(var(--space-24) + 2 * var(--space-4)); }
-.ds-section-head__control { flex: none; max-width: 100%; }
 
 /* The fold: the row track runs between 0 and the content's height. */
 .ds-fold {

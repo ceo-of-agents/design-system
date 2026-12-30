@@ -157,6 +157,16 @@
   overflow-wrap: anywhere;
   text-align: start;
 }
+/* A tag button: alone on a second line of the head, or after the kind chip when its whole name fits on the first. */
+.ds-waiting-card__head.ds-waiting-card__head--tag { flex-wrap: wrap; row-gap: var(--space-4); }
+.ds-waiting-card__tag { display: flex; flex: 0 0 100%; order: 1; min-width: 0; }
+.ds-waiting-card__tag--inline { flex: none; order: 0; }
+.ds-waiting-card__tag > .ds-tooltip-anchor { min-width: 0; max-width: 100%; }
+.ds-waiting-card__tag .ds-chip__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The first line never wraps: the kind chip takes what is left and wraps its own words. */
+.ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__head--tag > .ds-waiting-card__kind { flex: 1 1 0; max-width: max-content; }
+.ds-waiting-card__head--tag > .ds-chip:not(.ds-waiting-card__kind),
+.ds-waiting-card__head--tag > .ds-waiting-card__low { flex: none; }
 /* The 12 px spinner is centred on the first line of the label. */
 .ds-waiting-card--fluid > .ds-waiting-card__inner > .ds-waiting-card__foot .ds-button:not(.ds-button--loading-overlay) > .ds-spinner { margin-block: var(--space-4); }
 .ds-waiting-card__status,

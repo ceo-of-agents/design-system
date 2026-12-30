@@ -12,6 +12,8 @@ import { Tooltip } from '../Tooltip/Tooltip';
 import { useFocusTrap, useInertBackground } from '../_internal/focus-trap';
 import { durationMs, usePrefersReducedMotion, usePresence } from '../_internal/motion';
 import { cx, mergeRefs } from '../_internal/refs';
+import type { StreamColorName } from '../../stream-colors';
+import { TagChip } from '../_internal/tag-chip';
 import { useUndoSequence } from '../WaitingCard/useUndoSequence';
 import type { WaitingKind, WaitingOption, WaitingSequenceAction, WaitingUrgency } from '../WaitingCard/WaitingCard';
 
@@ -52,6 +54,12 @@ export interface FocusItem {
   urgency?: WaitingUrgency;
   urgencyLabel?: string;
   avatar: Pick<AvatarProps, 'name' | 'kind' | 'look' | 'src' | 'initials' | 'color' | 'icon' | 'iconNode'>;
+  /** A second neutral chip, after the kind chip and before the urgency, as on `WaitingCard`. */
+  tagLabel?: string;
+  /** The fill of the tag button, as on `WaitingCard`. */
+  tagColor?: StreamColorName;
+  /** With the view's `onTagClick`: the tag chip becomes a button with this accessible name. Keep the words of `tagLabel` in it. */
+  tagActionLabel?: string;
   /** "Waiting since {date}, {age}" or the due text. */
   slotLabel?: string;
   /** "Part of {parent title}". */
@@ -131,6 +139,8 @@ export interface FocusViewProps {
   /** Draws a close button (icon, `labels.close`) at the top right of the title line; it calls `onClose`. */
   closeButton?: boolean;
   onOpenLink?: (link: FocusLink) => void;
+  /** A press of an item's tag chip, for the items with a `tagActionLabel`. The view stays open: the host closes it. */
+  onTagClick?: (item: FocusItem) => void;
   /** Draws the open sheet in place: no portal, no focus trap, no inert background. For documentation. */
   inline?: boolean;
   /** Where focus goes on close if the opener is gone. */
@@ -146,7 +156,7 @@ function hasContent(node: ReactNode): boolean {
 
 /** The "Waiting on you" focus view: a sheet with one slide per item and the item's actions in the footer. */
 export const FocusView = forwardRef<HTMLDivElement, FocusViewProps>(function FocusView(
-  { open, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton = false, onOpenLink, inline = false, fallbackFocus, undoWindowMs },
+  { open, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton = false, onOpenLink, onTagClick, inline = false, fallbackFocus, undoWindowMs },
   ref,
 ) {
   const { mounted, leaving } = usePresence(open);
@@ -167,6 +177,7 @@ export const FocusView = forwardRef<HTMLDivElement, FocusViewProps>(function Foc
       onAnswer={onAnswer}
       closeButton={closeButton}
       onOpenLink={onOpenLink}
+      onTagClick={onTagClick}
       inline={inline}
       fallbackFocus={fallbackFocus}
       undoWindowMs={undoWindowMs}
@@ -179,7 +190,7 @@ interface SheetProps extends Omit<FocusViewProps, 'open'> {
 }
 
 const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusViewSheet(
-  { leaving, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton, onOpenLink, inline, fallbackFocus, undoWindowMs },
+  { leaving, items, index, onIndexChange, labels, onClose, onAction, onCommit, onUndo, onReply, onAnswer, closeButton, onOpenLink, onTagClick, inline, fallbackFocus, undoWindowMs },
   ref,
 ) {
   const titleId = useId();
@@ -373,9 +384,10 @@ const FocusViewSheet = forwardRef<HTMLDivElement, SheetProps>(function FocusView
               className={cx('ds-focus-view__slide', isOut ? `ds-focus-view__slide--out-${outgoing?.direction}` : `ds-focus-view__slide--${direction}`)}
               {...(isOut ? { inert: '', 'aria-hidden': true } : {})}
             >
-              <div className="ds-focus-view__meta">
+              <div className={cx('ds-focus-view__meta', item.tagLabel && 'ds-focus-view__meta--tagged')}>
                 <Avatar size={20} decorative kind={item.avatar.kind ?? 'cos'} name={item.avatar.name} look={item.avatar.look} src={item.avatar.src} initials={item.avatar.initials} color={item.avatar.color} icon={item.avatar.icon} iconNode={item.avatar.iconNode} />
                 {item.kind !== 'neutral' && item.kindLabel ? <Chip>{item.kindLabel}</Chip> : null}
+                {item.tagLabel ? <TagChip className="ds-focus-view__tag" color={item.tagColor} onClick={onTagClick && (() => onTagClick(item))} label={item.tagActionLabel}>{item.tagLabel}</TagChip> : null}
                 {item.urgency === 'high' && item.urgencyLabel ? <Chip tone="warning" compact>{item.urgencyLabel}</Chip> : null}
                 {item.urgency === 'low' && item.urgencyLabel ? <span className="ds-focus-view__low">{item.urgencyLabel}</span> : null}
                 {item.slotLabel ? <span className="ds-focus-view__slot">{item.slotLabel}</span> : null}

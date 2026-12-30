@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../Button/Button';
 import { durationMs } from '../_internal/motion';
+import { FilterStatus } from '../FilterStatus/FilterStatus';
+import { sampleStreams, sampleWords } from '../StreamFilter/sample';
+import { StreamFilter } from '../StreamFilter/StreamFilter';
 import { WaitingCard } from '../WaitingCard/WaitingCard';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
@@ -69,6 +72,64 @@ export const Empty: Story = {
       <WaitingList {...args} />
     </div>
   ),
+};
+
+// Nine items: two of the first stream, one of each of six others, one without a stream.
+const filtered = ['s1', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'none'].map((stream, index) => ({
+  id: String(index),
+  stream,
+  title: `Item ${index + 1}`,
+  urgent: index === 0 || index === 3,
+}));
+const streams = sampleStreams(7);
+
+export const FilteredByStream: Story = {
+  args: { count: filtered.length, countLabel: `${filtered.length} waiting on you` },
+  render: function Render(args) {
+    const [selected, setSelected] = useState<string[]>([]);
+    const filter = useRef<HTMLDivElement>(null);
+    const shown = filtered.filter((item) => selected.length === 0 || selected.includes(item.stream));
+    const hidden = filtered.filter((item) => !shown.includes(item));
+    const urgent = hidden.filter((item) => item.urgent).length;
+    return (
+      <div style={{ maxWidth: 'var(--size-panel-side)' }}>
+        <WaitingList
+          {...args}
+          filterKey={selected.join(' ')}
+          filters={
+            <>
+              <StreamFilter {...sampleWords} ref={filter} streams={streams} none={{ id: 'none', label: 'No stream', count: 1 }} selected={selected} onSelectedChange={setSelected} />
+              <FilterStatus
+                text={hidden.length ? `${hidden.length} hidden${urgent ? `, ${urgent} urgent` : ''}.` : ''}
+                actionLabel="Show all"
+                onAction={() => {
+                  setSelected([]);
+                  filter.current?.querySelector('button')?.focus();
+                }}
+              />
+            </>
+          }
+        >
+          {shown.map((item) => {
+            const stream = streams.find((other) => other.id === item.stream);
+            return (
+              <WaitingCard
+                key={item.id}
+                {...base}
+                title={item.title}
+                urgency={item.urgent ? 'high' : undefined}
+                urgencyLabel="High"
+                tagLabel={stream?.label}
+                tagColor={stream?.color}
+                tagActionLabel={stream ? `Open stream: ${stream.label}` : undefined}
+                onTagClick={stream ? () => undefined : undefined}
+              />
+            );
+          })}
+        </WaitingList>
+      </div>
+    );
+  },
 };
 
 export const OldFormat: Story = {

@@ -1,4 +1,4 @@
-import { Children, forwardRef, isValidElement } from 'react';
+import { Children, forwardRef, isValidElement, useLayoutEffect, useRef } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { useListMotion } from '../DepartmentRow/useListMotion';
 import { Icon } from '../Icon/Icon';
@@ -29,13 +29,17 @@ export interface WaitingListProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Above the cards, folding with them: a `StreamFilter` and its `FilterStatus`. */
+  filters?: ReactNode;
+  /** What the filter lets through, as one string. A render in which it changes moves nothing. */
+  filterKey?: string;
   /** The `WaitingCard`s, in order. */
   children?: ReactNode;
 }
 
 /** The "Waiting on you" section of the side panel: a toggle with a count, the focus view button (only with `onOpenFocusView`), then the cards. */
 export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function WaitingList(
-  { title, count, countLabel, focusViewLabel, focusViewShortcut, onOpenFocusView, emptyLabel, oldFormatHint, unparsed, open, defaultOpen, onOpenChange, className, children, ...rest },
+  { title, count, countLabel, focusViewLabel, focusViewShortcut, onOpenFocusView, emptyLabel, oldFormatHint, unparsed, open, defaultOpen, onOpenChange, filters, filterKey, className, children, ...rest },
   ref,
 ) {
   const items = Children.toArray(children);
@@ -47,8 +51,15 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
         {item}
       </li>
     )),
-    { enter: 'fold', exit: false },
+    { enter: 'fold', exit: false, filterKey },
   );
+  // An active card that a filter change brings back shows its marker already drawn.
+  const lastFilterKey = useRef(filterKey);
+  useLayoutEffect(() => {
+    if (lastFilterKey.current === filterKey) return;
+    lastFilterKey.current = filterKey;
+    motion.ref.current?.querySelectorAll('.ds-waiting-card__marker').forEach((marker) => marker.getAnimations?.().forEach((animation) => animation.finish()));
+  }, [filterKey, motion.ref]);
   const expand = (
     <IconButton size="sm" label={focusViewLabel} onClick={onOpenFocusView}>
       <Icon name="expand" size={16} />
@@ -68,6 +79,7 @@ export const WaitingList = forwardRef<HTMLElement, WaitingListProps>(function Wa
       className={cx('ds-waiting-list', className)}
       actions={count > 0 && onOpenFocusView ? <Tooltip placement="left" content={focusViewLabel} shortcut={focusViewShortcut}>{expand}</Tooltip> : undefined}
     >
+      {filters ? <div className="ds-waiting-list__filters">{filters}</div> : null}
       {items.length > 0 ? (
         <ul ref={motion.ref} className="ds-waiting-list__items">
           {motion.children}

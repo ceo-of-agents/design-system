@@ -30,6 +30,53 @@
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-edge);
 }
 
+/* A chip that opens what it names (the tag of a waiting item): a stream color, or the neutral outline without one. */
+.ds-chip--action {
+  --_bg: var(--color-bg-transparent);
+  --_bg-hover: var(--color-bg-soft-hover);
+  --_bg-pressed: var(--color-bg-soft-pressed);
+  --_fg: var(--color-text-secondary);
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--_bg);
+  color: var(--_fg);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move),
+              color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-chip__label { min-width: 0; }
+/* The chip is lower than the smallest hit target: the press area reaches over and under it. */
+.ds-chip--action::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--size-chip) - var(--size-hit-min)) / 2);
+}
+.ds-chip--action:hover,
+.ds-chip--action.is-hover { background: var(--_bg-hover); }
+.ds-chip--action:active,
+.ds-chip--action.is-pressed { background: var(--_bg-pressed); transition-duration: var(--motion-duration-press); }
+.ds-chip--action:hover .ds-chip__label,
+.ds-chip--action.is-hover .ds-chip__label,
+.ds-chip--action:active .ds-chip__label,
+.ds-chip--action.is-pressed .ds-chip__label { text-decoration: underline; text-decoration-thickness: var(--border-width-hairline); text-underline-offset: var(--space-2); }
+.ds-chip--action:focus-visible,
+.ds-chip--action.is-focus {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-chip.ds-chip--action { transition: none; }
+}
+.ds-chip--stream-blue { --_bg: var(--color-stream-blue-bg); --_bg-hover: var(--color-stream-blue-bg-hover); --_bg-pressed: var(--color-stream-blue-bg-pressed); --_fg: var(--color-stream-blue-fg); }
+.ds-chip--stream-pink { --_bg: var(--color-stream-pink-bg); --_bg-hover: var(--color-stream-pink-bg-hover); --_bg-pressed: var(--color-stream-pink-bg-pressed); --_fg: var(--color-stream-pink-fg); }
+.ds-chip--stream-lime { --_bg: var(--color-stream-lime-bg); --_bg-hover: var(--color-stream-lime-bg-hover); --_bg-pressed: var(--color-stream-lime-bg-pressed); --_fg: var(--color-stream-lime-fg); }
+.ds-chip--stream-fuchsia { --_bg: var(--color-stream-fuchsia-bg); --_bg-hover: var(--color-stream-fuchsia-bg-hover); --_bg-pressed: var(--color-stream-fuchsia-bg-pressed); --_fg: var(--color-stream-fuchsia-fg); }
+.ds-chip--stream-navy { --_bg: var(--color-stream-navy-bg); --_bg-hover: var(--color-stream-navy-bg-hover); --_bg-pressed: var(--color-stream-navy-bg-pressed); --_fg: var(--color-stream-navy-fg); }
+.ds-chip--stream-plum { --_bg: var(--color-stream-plum-bg); --_bg-hover: var(--color-stream-plum-bg-hover); --_bg-pressed: var(--color-stream-plum-bg-pressed); --_fg: var(--color-stream-plum-fg); }
+
 /* File chip */
 .ds-chip--file { background: var(--color-bg-soft); color: var(--color-text-primary); }
 .ds-chip--removable { padding-right: 0; cursor: default; }

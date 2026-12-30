@@ -358,6 +358,104 @@
         }
       }
     },
+    "stream": {
+      "blue": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.blue.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.blue.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.blue.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      },
+      "pink": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.pink.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.pink.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.pink.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      },
+      "lime": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.lime.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.lime.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.lime.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      },
+      "fuchsia": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.fuchsia.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.fuchsia.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.fuchsia.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.on-primary}"
+        }
+      },
+      "navy": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.navy.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.navy.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.navy.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.primary}"
+        }
+      },
+      "plum": {
+        "bg": {
+          "default": {
+            "$value": "{color.look.plum.bg}"
+          },
+          "hover": {
+            "$value": "{color.stream.plum.hover-base}"
+          },
+          "pressed": {
+            "$value": "{color.stream.plum.pressed-base}"
+          }
+        },
+        "fg": {
+          "$value": "{color.text.primary}"
+        }
+      }
+    },
     "look": {
       "neutral": {
         "bg": {

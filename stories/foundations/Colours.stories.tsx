@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { streamColorNames } from '../../src/stream-colors';
 import { tokens } from '../../src/tokens';
 import { flat, Page } from './helpers';
 
@@ -35,6 +36,33 @@ function Colours() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+      <section>
+        <h2>Stream colors</h2>
+        <p className="fd-meta">
+          The fill of a stream label, given out in this order. Rest, hover and pressed, each with the label text. The name carries the
+          meaning, not the color.
+        </p>
+        <div className="fd-grid">
+          {streamColorNames.map((name) => {
+            const { bg, fg } = tokens.color.stream[name];
+            return (
+              <div key={name} className="fd-swatch-card">
+                <div className="fd-name">stream.{name}</div>
+                {[bg.default, bg.hover, bg.pressed].map((fill) => (
+                  <div key={fill.var} className="fd-pane">
+                    <div className="fd-look-tile" style={{ background: fill.var, color: fg.var }}>
+                      A
+                    </div>
+                    <div className="fd-swatch-value">
+                      {fill.value} on {fg.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </section>
       <section>

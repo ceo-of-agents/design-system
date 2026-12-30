@@ -27,6 +27,25 @@ describe('FocusView', () => {
     expect(slide).toHaveFocus();
   });
 
+  it('shows a tag chip after the kind, a button only with a name and onTagClick', async () => {
+    const onTagClick = vi.fn();
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    const items = sampleItems.map((item, i) => (i === 0 ? { ...item, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch' } : item));
+    const { rerender } = render(<Host items={items} onClose={onClose} />);
+    expect([...document.querySelectorAll('.ds-focus-view__meta .ds-chip')].map((c) => c.textContent)).toEqual(['Approve', 'Beta launch', 'High']);
+    expect(screen.queryByRole('button', { name: 'Open Beta launch' })).not.toBeInTheDocument();
+    rerender(<Host items={items} onClose={onClose} onTagClick={onTagClick} />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--outline');
+    rerender(<Host items={items.map((item) => ({ ...item, tagColor: 'plum' }))} onClose={onClose} onTagClick={onTagClick} />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--stream-plum');
+    rerender(<Host items={items} onClose={onClose} onTagClick={onTagClick} />);
+    await user.click(screen.getByRole('button', { name: 'Open Beta launch' }));
+    expect(onTagClick).toHaveBeenCalledExactlyOnceWith(items[0]);
+    expect(onClose).not.toHaveBeenCalled();
+    await expectNoA11yViolations(document.body);
+  });
+
   it('draws a link chip per kind with its own icon', () => {
     render(<Host />);
     const chips = [...document.querySelectorAll('.ds-focus-view__link')];

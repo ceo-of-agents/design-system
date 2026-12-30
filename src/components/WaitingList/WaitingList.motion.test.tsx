@@ -59,6 +59,52 @@ describe('WaitingList enter', () => {
     expect(container.querySelectorAll('.ds-list-enter')).toHaveLength(0);
   });
 
+  it('a filter change moves no card; a card that arrives under the same filter still enters', () => {
+    const filtered = (filterKey: string, titles: string[]) => (
+      <WaitingList {...common} count={titles.length} countLabel="waiting" filterKey={filterKey}>
+        {titles.map((t) => (
+          <WaitingCard key={t} {...card(t)} />
+        ))}
+      </WaitingList>
+    );
+    const { container, rerender } = render(filtered('', ['First', 'Second', 'Third']), { reactStrictMode: true });
+    const entering = () => container.querySelectorAll('.ds-list-enter');
+    // Set, change, clear; then a filter that lets nothing through, and clear again.
+    for (const [key, titles] of [
+      ['a', ['First']],
+      ['b', ['Second']],
+      ['', ['First', 'Second', 'Third']],
+      ['c', []],
+      ['', ['First', 'Second', 'Third']],
+      ['a', ['First']],
+    ] as const) {
+      rerender(filtered(key, [...titles]));
+      expect(entering()).toHaveLength(0);
+      rerender(filtered(key, [...titles]));
+      expect(entering()).toHaveLength(0);
+    }
+    rerender(filtered('a', ['First', 'Fourth']));
+    expect(entering()).toHaveLength(1);
+    expect(entering()[0]).toHaveTextContent('Fourth');
+  });
+
+  it('a filter change finishes the marker of an active card at once; the first mount lets it draw', () => {
+    const finish = vi.fn();
+    Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [{ finish }] });
+    const active = (filterKey: string) => (
+      <WaitingList {...common} count={1} countLabel="waiting" filterKey={filterKey}>
+        <WaitingCard key="a" {...card('First')} active />
+      </WaitingList>
+    );
+    const { rerender } = render(active(''), { reactStrictMode: true });
+    expect(finish).not.toHaveBeenCalled();
+    rerender(active('a'));
+    expect(finish).toHaveBeenCalledTimes(1);
+    rerender(active('a'));
+    expect(finish).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
+  });
+
   it('a card in the list does not slide in: the list opens its space (CSS)', () => {
     const css = readFileSync(join(__dirname, '../WaitingCard/WaitingCard.css'), 'utf8');
     expect(css).toContain('.ds-waiting-list__item > .ds-waiting-card { animation: none; }');

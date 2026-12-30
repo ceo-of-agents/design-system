@@ -46,6 +46,19 @@ describe('WaitingList', () => {
     expect(onOpenFocusView).toHaveBeenCalled();
   });
 
+  it('draws `filters` between the header and the cards, hidden with the closed section', async () => {
+    const user = userEvent.setup();
+    render(
+      <WaitingList {...common} count={1} filters={<button type="button">All</button>}>
+        <WaitingCard {...card('First')} />
+      </WaitingList>,
+    );
+    const all = screen.getByRole('button', { name: 'All' });
+    expect(all.parentElement?.nextElementSibling).toBe(screen.getByRole('list'));
+    await user.click(screen.getByRole('button', { name: /Waiting on you/ }));
+    expect(all.closest('[inert]')).not.toBeNull();
+  });
+
   it('empty: the line "Nothing waiting on you" and no focus view button', () => {
     render(<WaitingList {...common} count={0} onOpenFocusView={() => undefined} />);
     expect(screen.getByText('Nothing waiting on you')).toBeInTheDocument();
@@ -139,5 +152,12 @@ describe('WaitingList empty line alignment', () => {
     const textX = checkX + check + after + px(empty, 'gap')[0]!;
 
     expect({ centre: checkX + check / 2, text: textX }).toEqual({ centre: chevronX + chevron / 2, text: titleX });
+  });
+});
+
+describe('WaitingList focus ring room', () => {
+  it('lets the section and the fold clip reach past the content, inline only', () => {
+    const css = readFileSync(join(__dirname, 'WaitingList.css'), 'utf8');
+    expect(css).toMatch(/\.ds-waiting-list,\n\.ds-waiting-list > \.ds-fold > \.ds-fold__inner \{ margin-inline: calc\(-1 \* var\(--space-4\)\); padding-inline: var\(--space-4\); \}/);
   });
 });

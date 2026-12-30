@@ -1,3 +1,9 @@
+/* Room for the focus ring of a control at the edge: the section and the fold's clip reach past the content, which keeps its
+   place and width. Inline only, so a closed section stays 0 tall. */
+.ds-waiting-list,
+.ds-waiting-list > .ds-fold > .ds-fold__inner { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); }
+/* The filter chips and their status line. */
+.ds-waiting-list__filters { display: flex; flex-direction: column; gap: var(--space-12); margin-bottom: var(--space-12); }
 /* Flex, not grid: a card's gap opens and closes with a negative margin, which a grid track ignores. */
 .ds-waiting-list__items { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
 .ds-waiting-list__item { min-width: 0; }

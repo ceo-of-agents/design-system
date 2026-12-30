@@ -288,6 +288,131 @@ describe('WaitingCard', () => {
   });
 });
 
+describe('WaitingCard tag button', () => {
+  const tagged: WaitingCardProps = { ...base, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch' };
+
+  it('makes the tag a button that opens what it names and not the card, by pointer and by keyboard', async () => {
+    const onTagClick = vi.fn();
+    const onOpen = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(<WaitingCard {...tagged} onTagClick={onTagClick} onOpen={onOpen} urgency="high" urgencyLabel="High" />);
+    const tag = screen.getByRole('button', { name: 'Open Beta launch' });
+    expect(tag).toHaveTextContent('Beta launch');
+    expect([...container.querySelectorAll('.ds-waiting-card__head .ds-chip')].map((c) => c.textContent)).toEqual(['Approve', 'Beta launch', 'High']);
+    await user.click(tag);
+    tag.focus();
+    await user.keyboard('{Enter}');
+    expect(onTagClick).toHaveBeenCalledTimes(2);
+    expect(onOpen).not.toHaveBeenCalled();
+    await expectNoA11yViolations(container);
+  });
+
+  it('fills the button with its stream color, and is a neutral outline without one', () => {
+    const { rerender } = render(<WaitingCard {...tagged} onTagClick={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--action', 'ds-chip--outline');
+    rerender(<WaitingCard {...tagged} onTagClick={() => undefined} tagColor="lime" />);
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toHaveClass('ds-chip--stream-lime');
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).not.toHaveClass('ds-chip--outline');
+  });
+
+  it('stays a plain chip without a handler or without a name', () => {
+    const { rerender } = render(<WaitingCard {...tagged} tagColor="blue" />);
+    expect(screen.queryByRole('button', { name: /Beta launch/ })).not.toBeInTheDocument();
+    rerender(<WaitingCard {...tagged} onTagClick={() => undefined} tagActionLabel={undefined} />);
+    expect(screen.queryByRole('button', { name: /Beta launch/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Beta launch').className).toBe('ds-chip ds-chip--neutral');
+  });
+});
+
+describe('WaitingCard tag button line', () => {
+  const tagged: WaitingCardProps = { ...base, tagLabel: 'Beta launch', tagActionLabel: 'Open Beta launch', onTagClick: () => undefined, ageLabel: '3 d' };
+  // jsdom has no layout: the head is `head` wide, each other item of it 40, the label `text` wide, cut at the line.
+  let head = 300;
+  let text = 80;
+  let resize: Array<() => void> = [];
+  const line = (container: Element) => container.querySelector('.ds-waiting-card__tag')!;
+  const tooltip = (container: Element) => line(container).querySelector('[role="tooltip"]')!;
+
+  beforeEach(() => {
+    head = 300;
+    text = 80;
+    resize = [];
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const width = this.matches('.ds-waiting-card__head') ? head : this.matches('.ds-chip--action') ? Math.min(text, head) : 40;
+      return new DOMRect(0, 0, width, 20);
+    });
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) {
+      return this.matches('.ds-chip__label') ? text : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+      return this.matches('.ds-chip__label') ? Math.min(text, head) : 0;
+    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resize.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const resizeTo = (width: number) => {
+    head = width;
+    act(() => resize.forEach((callback) => callback()));
+  };
+
+  it('is on the first line when the whole name fits there, else on the second, and follows the width', () => {
+    // Avatar, kind and age are 40 each: with the 80 of the name the line needs 200.
+    const { container } = render(<WaitingCard {...tagged} />);
+    const button = screen.getByRole('button', { name: 'Open Beta launch' });
+    expect(line(container)).toHaveClass('ds-waiting-card__tag--inline');
+    button.focus();
+    resizeTo(199);
+    expect(line(container)).not.toHaveClass('ds-waiting-card__tag--inline');
+    resizeTo(200);
+    expect(line(container)).toHaveClass('ds-waiting-card__tag--inline');
+    expect(screen.getByRole('button', { name: 'Open Beta launch' })).toBe(button);
+    expect(button).toHaveFocus();
+  });
+
+  it('measures again when the urgency or the name changes', () => {
+    head = 210;
+    const { container, rerender } = render(<WaitingCard {...tagged} />);
+    expect(line(container)).toHaveClass('ds-waiting-card__tag--inline');
+    rerender(<WaitingCard {...tagged} urgency="high" urgencyLabel="High" />);
+    expect(line(container)).not.toHaveClass('ds-waiting-card__tag--inline');
+    text = 20;
+    rerender(<WaitingCard {...tagged} urgency="high" urgencyLabel="High" tagLabel="Beta" />);
+    expect(line(container)).toHaveClass('ds-waiting-card__tag--inline');
+  });
+
+  it('has a tooltip with the full name only when the name is cut', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    text = 400;
+    const { container } = render(<WaitingCard {...tagged} />);
+    expect(line(container)).not.toHaveClass('ds-waiting-card__tag--inline');
+    await user.hover(screen.getByRole('button', { name: 'Open Beta launch' }));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(tooltip(container)).not.toHaveAttribute('hidden');
+    expect(tooltip(container)).toHaveTextContent('Beta launch');
+    resizeTo(600);
+    expect(tooltip(container)).toHaveAttribute('hidden');
+    expect(tooltip(container)).toHaveTextContent('');
+    vi.useRealTimers();
+  });
+});
+
 describe('WaitingCard from a report', () => {
   afterEach(() => {
     vi.useRealTimers();

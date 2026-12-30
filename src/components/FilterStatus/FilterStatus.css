@@ -1,0 +1,18 @@
+.ds-filter-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+}
+/* Out of a column's gaps, but still in the page: the live region has to exist before its text does. */
+.ds-filter-status.is-empty { position: absolute; }
+/* The link is lower than the smallest hit target: the press area reaches over and under it. */
+.ds-filter-status__action { position: relative; }
+.ds-filter-status__action::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--size-hit-min);
+  translate: 0 -50%;
+}

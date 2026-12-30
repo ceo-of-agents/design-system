@@ -1,9 +1,11 @@
 /* Reply quotes */
-.ds-reply-quotes { display: grid; gap: var(--space-4); justify-items: start; min-width: 0; }
+/* The column may be narrower than the text (nowrap), so a long quote is cut. */
+.ds-reply-quotes { display: grid; grid-template-columns: minmax(0, auto); gap: var(--space-4); justify-items: start; min-width: 0; }
 .ds-reply-quote {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
+  box-sizing: border-box; /* a static quote is a span: its padding and edge count inside the column, as in a button */
   max-width: 100%;
   min-height: var(--size-hit-min);
   padding: 0 0 0 var(--space-8);

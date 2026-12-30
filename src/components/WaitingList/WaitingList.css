@@ -25,3 +25,31 @@
 /* The 12 px check takes the head chevron's 16 px column, so it centres under it and the text starts where the title does. */
 .ds-waiting-list__empty .ds-icon { margin-inline: var(--space-2); }
 .ds-waiting-list__hint { margin: var(--space-12) 0 0; font: var(--font-small); letter-spacing: var(--tracking-small); color: var(--color-text-muted); }
+
+/* The head of a group of cards. */
+.ds-waiting-group-head { margin: 0; font: var(--font-ui-strong); letter-spacing: var(--tracking-ui-strong); }
+.ds-waiting-list__item:not(:first-child) > .ds-waiting-group-head { padding-block-start: var(--space-8); }
+.ds-waiting-group-head__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--size-control-md);
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-transparent);
+  color: var(--color-text-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+}
+.ds-waiting-group-head__row--action { cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-easing-move); }
+.ds-waiting-group-head__row--action:hover { background: var(--color-bg-soft); }
+.ds-waiting-group-head__row--action:active { background: var(--color-bg-soft-hover); transition-duration: var(--motion-duration-press); }
+/* Inside the row: the section's fold would clip an outer ring. */
+.ds-waiting-group-head__row--action:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }
+.ds-waiting-group-head__title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ds-waiting-group-head__count { flex: none; font: var(--font-caption); letter-spacing: var(--tracking-caption); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }

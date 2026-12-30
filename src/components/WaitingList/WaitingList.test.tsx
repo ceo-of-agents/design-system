@@ -8,7 +8,8 @@ import { WaitingCard } from '../WaitingCard/WaitingCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels as labels } from '../WaitingCard/sample';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
-import { WaitingList } from './WaitingList';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
+import { WaitingGroupHead, WaitingList } from './WaitingList';
 
 const card = (title: string, primary = false): WaitingCardProps => ({
   kind: 'approve',
@@ -46,13 +47,29 @@ describe('WaitingList', () => {
     expect(onOpenFocusView).toHaveBeenCalled();
   });
 
-  it('draws `actions` in the header before the focus view button, also without one', () => {
-    const actions = <button type="button">Group</button>;
-    const { container, rerender } = render(<WaitingList {...common} count={1} actions={actions} onOpenFocusView={() => undefined}><WaitingCard {...card('First')} /></WaitingList>);
-    const names = () => [...container.querySelectorAll('.ds-section-head__actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    expect(names()).toEqual(['Group', 'Open focus view']);
-    rerender(<WaitingList {...common} count={1} actions={actions}><WaitingCard {...card('First')} /></WaitingList>);
-    expect(names()).toEqual(['Group']);
+  it('draws `control` last in the header, and hides it with the cards', async () => {
+    const user = userEvent.setup();
+    const control = <SegmentedControl label="Group by" options={[{ value: 'a', label: 'Urgency' }, { value: 'b', label: 'Stream' }]} value="a" onValueChange={() => undefined} />;
+    const { container } = render(<WaitingList {...common} count={1} control={control} onOpenFocusView={() => undefined}><WaitingCard {...card('First')} /></WaitingList>);
+    expect([...container.querySelectorAll('.ds-section-head button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Waiting on you', 'Open focus view', 'Urgency', 'Stream']);
+    await user.click(screen.getByRole('button', { name: 'Waiting on you' }));
+    expect(screen.queryByRole('group', { name: 'Group by' })).not.toBeInTheDocument();
+  });
+
+  it('a group head opens what it names, or is plain text', async () => {
+    const onOpen = vi.fn();
+    const { container } = render(
+      <WaitingList {...common} count={2}>
+        <WaitingGroupHead title="Beta launch" count={1} color="blue" onOpen={onOpen} openLabel="Open Beta launch, 1 waiting on you" />
+        <WaitingCard {...card('First')} tagLabel="Pricing" tagColor="pink" />
+        <WaitingGroupHead title="No stream" count={0} />
+      </WaitingList>,
+    );
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Open Beta launch, 1 waiting on you' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Beta launch1', 'No stream']);
+    expect([...container.querySelectorAll<HTMLElement>('.ds-look-dot')].map((d) => d.style.backgroundColor)).toEqual(['var(--color-look-blue-bg)', 'var(--color-look-pink-bg)']);
+    await expectNoA11yViolations(container);
   });
 
   it('empty: the line "Nothing waiting on you" and no focus view button', () => {

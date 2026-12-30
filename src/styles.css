@@ -33,6 +33,7 @@
 
 /* Molecules */
 @import "./components/Tabs/Tabs.css";
+@import "./components/SegmentedControl/SegmentedControl.css";
 @import "./components/FormField/FormField.css";
 @import "./components/SettingsRow/SettingsRow.css";
 @import "./components/OptionRow/OptionRow.css";

@@ -6,7 +6,8 @@ import { WaitingCard } from '../WaitingCard/WaitingCard';
 import { WaitingProblemCard } from '../WaitingProblemCard/WaitingProblemCard';
 import type { WaitingCardProps } from '../WaitingCard/WaitingCard';
 import { sampleLabels } from '../WaitingCard/sample';
-import { WaitingList } from './WaitingList';
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
+import { WaitingGroupHead, WaitingList } from './WaitingList';
 
 const meta: Meta<typeof WaitingList> = {
   title: 'Organisms/WaitingList',
@@ -102,6 +103,26 @@ export const OnlyProblems: Story = {
       </WaitingList>
     </div>
   ),
+};
+
+export const Grouped: Story = {
+  name: 'Grouped, with a control',
+  parameters: { docs: { description: { story: 'Cards under the heads of their groups, and the control that orders them. In a narrow panel the control takes a line of its own.' } } },
+  render: function Render(args) {
+    const [by, setBy] = useState('stream');
+    const control = <SegmentedControl label="Group by" options={[{ value: 'urgency', label: 'Urgency' }, { value: 'stream', label: 'Stream' }]} value={by} onValueChange={setBy} />;
+    const tag = { tagLabel: 'Beta launch', tagColor: 'blue' as const, tagActionLabel: 'Open stream: Beta launch', onTagClick: () => undefined };
+    return (
+      <div style={{ maxWidth: 'var(--size-panel-side)' }}>
+        <WaitingList {...args} count={2} control={control}>
+          {by === 'stream' ? <WaitingGroupHead key="beta" title="Beta launch" count={1} color="blue" onOpen={() => undefined} openLabel="Open stream: Beta launch, 1 waiting on you" /> : null}
+          <WaitingCard {...base} title="Approve the launch copy" {...(by === 'urgency' ? tag : {})} />
+          {by === 'stream' ? <WaitingGroupHead key="none" title="No stream" count={1} /> : null}
+          <WaitingCard {...base} title="Send the weekly note" kind="task" kindLabel="Your task" />
+        </WaitingList>
+      </div>
+    );
+  },
 };
 
 export const ApproveAndLeave: Story = {

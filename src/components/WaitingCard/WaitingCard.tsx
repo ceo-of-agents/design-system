@@ -14,6 +14,7 @@ import { ExternalLabel, NamedButton } from '../_internal/named-action';
 import type { WaitingCardAction } from '../_internal/named-action';
 import { useCanPanelResize } from '../_internal/panel-resize';
 import { cx, mergeRefs } from '../_internal/refs';
+import type { LookName } from '../../looks';
 import { TagChip } from '../_internal/tag-chip';
 import { useUndoSequence } from './useUndoSequence';
 import type { UndoPending } from './useUndoSequence';
@@ -81,6 +82,8 @@ export interface WaitingCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   kindLabel?: string;
   /** A second neutral chip ("Scheduled"), after the kind chip and before the urgency. Shown also when there is no kind chip. */
   tagLabel?: string;
+  /** A dot in this look colour before the tag's text: the same thing keeps its colour across cards. */
+  tagColor?: LookName;
   /** With `tagActionLabel`: the tag chip becomes a button that calls this, to open what it names. It does not open the card. */
   onTagClick?: () => void;
   /** Accessible name of the chip button made by `onTagClick`. Keep the words of `tagLabel` in it ("Open Beta launch"). */
@@ -186,6 +189,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
     avatarLabel,
     kindLabel,
     tagLabel,
+    tagColor,
     onTagClick,
     tagActionLabel,
     actions = [],
@@ -383,7 +387,7 @@ export const WaitingCard = forwardRef<HTMLElement, WaitingCardProps>(function Wa
         <div className="ds-waiting-card__head">
           {avatar ? <Avatar {...avatar} size={20} kind={avatar.kind ?? 'cos'} name={avatar.name} decorative={!(onAvatarClick && avatarLabel)} onClick={onAvatarClick && avatarLabel ? onAvatarClick : undefined} label={onAvatarClick && avatarLabel ? avatarLabel : undefined} /> : null}
           {kind !== 'neutral' && kindLabel ? <Chip>{kindLabel}</Chip> : null}
-          {tagLabel ? <TagChip onClick={onTagClick} label={tagActionLabel}>{tagLabel}</TagChip> : null}
+          {tagLabel ? <TagChip dot={tagColor} onClick={onTagClick} label={tagActionLabel}>{tagLabel}</TagChip> : null}
           {urgencyNode}
           {slot ? <span className="ds-waiting-card__slot">{ageTooltip ? <Tooltip content={ageTooltip}>{slot}</Tooltip> : slot}</span> : null}
         </div>

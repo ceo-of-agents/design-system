@@ -1,0 +1,32 @@
+.ds-segmented {
+  display: inline-flex;
+  gap: var(--space-2);
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-page);
+}
+.ds-segmented__option {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-transparent);
+  color: var(--color-text-muted);
+  font: var(--font-small);
+  letter-spacing: var(--tracking-small);
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-move), color var(--motion-duration-fast) var(--motion-easing-move);
+}
+.ds-segmented__option:hover { color: var(--color-text-primary); }
+.ds-segmented__option:active { background: var(--color-bg-soft); transition-duration: var(--motion-duration-press); }
+.ds-segmented__option[aria-pressed="true"] { background: var(--color-bg-soft-hover); color: var(--color-text-primary); }
+.ds-segmented__option:focus-visible { outline: var(--focus-width) solid var(--color-focus-ring); outline-offset: var(--focus-offset-inset); }

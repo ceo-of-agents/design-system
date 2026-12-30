@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Dialog } from '../Dialog/Dialog';
 import { Button } from '../Button/Button';
+import { FilterStatusContent } from '../FilterStatus/FilterStatus';
 import { Icon } from '../Icon/Icon';
 import { IconButton } from '../IconButton/IconButton';
 import { Radio, RadioGroup } from '../Radio/Radio';
@@ -160,8 +161,15 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   onQueryChange?: (query: string) => void;
   /** Accessible name of the clear button ("Clear search"). */
   clearLabel: string;
+  /** Filters of the list, under the search and outside the scrolling body (for example a `StreamFilter`). */
+  filters?: ReactNode;
   /** Polite status line under the search ("3 topics found"). */
   searchStatus?: string;
+  /**
+   * A link right after the status text ("Show all"), drawn only while there is text; it is not part of what is
+   * announced. The link may go away when pressed, so `onAction` should move focus, for example to the "All" chip.
+   */
+  searchStatusAction?: { label: string; onAction: () => void };
   /** Overlay look: edge and shadow, drawn over the chat, with a scrim behind it. A click on the scrim calls `onClose`. */
   overlay?: boolean;
   /** Id of an element inside the panel (for example a `TimelinePeriod` `id`) that takes focus when the panel opens: the first button inside it, or the element itself. Leave it out to keep focus where it is. */
@@ -174,7 +182,7 @@ export interface TimelinePanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
 
 /** The 360 px timeline panel: head with heading and shortcut, a search, the results or the tree, and the passes. */
 export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(function TimelinePanel(
-  { label, title, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, searchStatus, overlay = false, initialFocusId, children, passes, className, onKeyDown, ...rest },
+  { label, title, onClose, shortcut, searchLabel, query, onQueryChange, clearLabel, filters, searchStatus, searchStatusAction, overlay = false, initialFocusId, children, passes, className, onKeyDown, ...rest },
   ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
@@ -226,8 +234,9 @@ export const TimelinePanel = forwardRef<HTMLDivElement, TimelinePanelProps>(func
           </IconButton>
         ) : null}
       </div>
-      <p role="status" className="ds-tl-panel__status">
-        {searchStatus}
+      {filters ? <div className="ds-tl-panel__filters">{filters}</div> : null}
+      <p className="ds-tl-panel__status">
+        <FilterStatusContent text={searchStatus} action={searchStatusAction} />
       </p>
       <div className="ds-tl-panel__body">
         {children}

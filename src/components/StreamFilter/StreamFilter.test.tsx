@@ -61,16 +61,18 @@ describe('StreamFilter', () => {
 
   describe('with a measured row', () => {
     let width = 268;
+    let onWidth = 100;
     let observers: (() => void)[] = [];
     const resize = () => observers.forEach((observed) => observed());
-    // jsdom has no layout: the row has `width`, each measured chip 100 and its name 60.
+    // jsdom has no layout: the row has `width`, each measured chip 100 (`onWidth` when on) and its name 60.
     beforeEach(() => {
       width = 268;
+      onWidth = 100;
       observers = [];
       const real = window.getComputedStyle.bind(window);
       vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
         const style = real(element, pseudo);
-        const size = element.matches('.ds-stream-filter__probe') ? width : element.matches('[data-measure]') ? 100 : element.matches('[data-measure] .ds-stream-chip__name') ? 60 : null;
+        const size = element.matches('.ds-stream-filter__probe') ? width : element.matches('[data-measure]') ? (element.matches('.is-on') ? onWidth : 100) : element.matches('[data-measure] .ds-stream-chip__name') ? 60 : null;
         if (size !== null) Object.defineProperty(style, 'width', { value: `${size}px`, configurable: true });
         return style;
       });
@@ -132,6 +134,115 @@ describe('StreamFilter', () => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       await user.keyboard('{Escape}');
       expect(screen.getByRole('button', { name: 'Office move 1' })).toHaveFocus();
+    });
+
+    it('closes only the popover on Escape from a chip', async () => {
+      const user = userEvent.setup();
+      const onKeyDown = vi.fn();
+      render(
+        <div onKeyDown={onKeyDown}>
+          <Demo />
+        </div>,
+      );
+      await user.click(more());
+      act(() => more().focus());
+      await user.keyboard('{Escape}');
+      expect(more()).toHaveAttribute('aria-expanded', 'false');
+      expect(onKeyDown).not.toHaveBeenCalled();
+      expect(more()).toHaveFocus();
+      // Closed: Escape is for what holds the row again.
+      await user.keyboard('{Escape}');
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+    });
+
+    describe('onUnfilteredChange', () => {
+      it('is not called before the row is measured', () => {
+        width = 0;
+        const report = vi.fn();
+        render(<Demo onUnfilteredChange={report} />);
+        expect(report).not.toHaveBeenCalled();
+        width = 268;
+        act(() => resize());
+        expect(report.mock.calls).toEqual([[['s1']]]);
+      });
+
+      it('reports once, and not while chips are toggled, although the drawn row changes', async () => {
+        onWidth = 160;
+        const report = vi.fn();
+        const user = userEvent.setup();
+        render(<Demo onUnfilteredChange={report} />);
+        expect(report.mock.calls).toEqual([[['s1']]]);
+        await user.click(more());
+        // A stream from "+N": it takes a place in the row, but not in the row with no chip on.
+        await user.click(screen.getByRole('checkbox', { name: 'Office move 1' }));
+        expect(screen.getByRole('button', { name: 'Office move 1', pressed: true })).toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        // The drawn row did change: the wider chip pushed the first stream under "+N".
+        expect(screen.queryByRole('button', { name: 'Beta launch 2' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'No stream 1' }));
+        await user.click(screen.getByRole('button', { name: 'Office move 1' }));
+        await user.click(screen.getByRole('button', { name: 'No stream 1' }));
+        await user.click(screen.getByRole('button', { name: 'All' }));
+        expect(report).toHaveBeenCalledTimes(1);
+      });
+
+      it('gives the same answer when it is mounted with chips on', () => {
+        onWidth = 160;
+        const report = vi.fn();
+        render(<Demo initial={['s4', 'none']} onUnfilteredChange={report} />);
+        expect(screen.getByRole('button', { name: 'Office move 1', pressed: true })).toBeInTheDocument();
+        expect(report.mock.calls).toEqual([[['s1']]]);
+      });
+
+      it('reports again when the width or the streams change', () => {
+        const report = vi.fn();
+        const { rerender } = render(<Demo onUnfilteredChange={report} />);
+        width = 600;
+        act(() => resize());
+        expect(report.mock.calls).toEqual([[['s1']], [['s1', 's2', 's3', 's4']]]);
+        rerender(<Demo onUnfilteredChange={report} streams={sampleStreams(3)} />);
+        expect(report.mock.calls.at(-1)).toEqual([['s1', 's2', 's3']]);
+        expect(report).toHaveBeenCalledTimes(3);
+        rerender(<Demo onUnfilteredChange={report} streams={[]} />);
+        expect(report.mock.calls.at(-1)).toEqual([[]]);
+        expect(report).toHaveBeenCalledTimes(4);
+      });
+
+      it('reports an empty list of streams once measured', () => {
+        const report = vi.fn();
+        render(<Demo onUnfilteredChange={report} streams={[]} />);
+        expect(report.mock.calls).toEqual([[[]]]);
+      });
+
+      it('takes a new callback on each render, and one that sets state, without further calls', async () => {
+        const report = vi.fn();
+        const user = userEvent.setup();
+        function Consumer() {
+          const [ids, setIds] = useState<string[]>([]);
+          const [renders, setRenders] = useState(0);
+          return (
+            <>
+              <button type="button" onClick={() => setRenders(renders + 1)}>Render again</button>
+              <output>{ids.join(',')}</output>
+              <Demo
+                onUnfilteredChange={(next) => {
+                  report(next);
+                  setIds(next);
+                }}
+              />
+            </>
+          );
+        }
+        render(<Consumer />);
+        await user.click(screen.getByRole('button', { name: 'Render again' }));
+        expect(report).toHaveBeenCalledTimes(1);
+        expect(screen.getByText('s1')).toBeInTheDocument();
+      });
+
+      it('adds no probe without the callback', () => {
+        const { container } = render(<Demo />);
+        expect(container.querySelector('[data-measure^="u:"]')).toBeNull();
+      });
     });
 
     it('keeps focus on a chip through a resize, and moves it to "+N" when the chip goes there', () => {
